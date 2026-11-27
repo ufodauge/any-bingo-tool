@@ -1,3 +1,4 @@
+import { CustomPointCounter } from "../CustomPointCounter";
 import { TeamMemberInput } from "./TeamMemberInput";
 
 type TeamColumnProps = {
@@ -24,6 +25,9 @@ export const TeamColumn = ({ teamNumber, members, color, onMemberNameChange }: T
           onChange={(newName) => onMemberNameChange(member.originalIndex, newName)}
         />
       ))}
+      <div className="flex gap-2 items-center">
+        <CustomPointCounter boardIndex={teamNumber} />
+      </div>
     </section>
   );
 };

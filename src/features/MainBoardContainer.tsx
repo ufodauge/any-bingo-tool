@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 
 import { BoardScaleSlider } from "./BoardScaleSlider";
 import { ColorCounter } from "./ColorCounter";
-import { CustomPointCounter } from "./CustomPointCounter";
 import { MainBoard } from "./MainBoard";
 import { PointsCalculateModeToggle } from "./PointsCalculateModeToggle";
 import { boardSizeAtom, useCellsSet } from "./store/board";
@@ -38,7 +37,7 @@ export const MainBoardContainer = () => {
                   <PointsCalculateModeToggle />
                   <ColorCounter cells={cells} />
                 </div>
-                <CustomPointCounter boardIndex={boardIndex} />
+                {/* <CustomPointCounter boardIndex={boardIndex} /> */}
               </div>
               <div
                 className="board-area grid h-full min-h-0 w-full min-w-0 place-items-center"

@@ -174,7 +174,7 @@ const encodeBoardMarks = (row: readonly number[], colorCount: number, out: numbe
 
   if (denseLength < sparse.length) {
     out.push(MARKS_MODE_DENSE, ...cellsHead);
-    const dense = new Array<number>(denseLength).fill(0);
+    const dense = Array.from<number>({ length: denseLength }).fill(0);
     values.forEach((v, i) => {
       for (let b = 0; b < bits; b++) {
         if ((v >> b) & 1) {
@@ -195,7 +195,7 @@ const decodeBoardMarks = (bytes: Uint8Array, cursor: Cursor, colorCount: number)
   if (cells > MARK_CELLS_MAX) {
     throw new Error(`Too many cells: ${cells}`);
   }
-  const row = new Array<number>(cells).fill(0);
+  const row = Array.from<number>({ length: cells }).fill(0);
 
   if (mode === MARKS_MODE_EMPTY) {
     return row;

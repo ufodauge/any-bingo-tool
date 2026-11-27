@@ -338,7 +338,7 @@ console.log("  OK  seed = 0");
   // version 1 の URL は marks が空として読める
   {
     const v3 = encode(oneBoardDefaults);
-    assert.deepStrictEqual([...v3.slice(-2)], [0, 0]);
+    assert.deepStrictEqual(v3.slice(-2), [0, 0]);
     const v1 = Uint8Array.from([1, ...v3.slice(1, -2)]);
     assert.deepStrictEqual(decode(v1), oneBoardDefaults);
     console.log("  OK  version 1 input decodes with empty marks");
