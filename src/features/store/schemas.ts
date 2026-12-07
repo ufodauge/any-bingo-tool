@@ -55,6 +55,8 @@ export const MARK_CELLS_MAX = 81;
 // 得点の絶対値の上限。zigzag varint で 3 byte (199998 < 2^21) に収まり、
 // 手でカウントする値としては十分に大きい
 export const CUSTOM_POINT_MAX = 99999;
+// 得点を持てるチーム数の上限 (チーム数の上限と同じ。ボード数とは無関係)
+export const CUSTOM_POINTS_COUNT_MAX = 4;
 
 export const gameStatusSchema = vb.object({
   seed: vb.fallback(vb.number(), () => Math.trunc(Math.random() * 1000000)),
@@ -105,7 +107,7 @@ export const gameStatusSchema = vb.object({
           vb.maxValue(CUSTOM_POINT_MAX),
         ),
       ),
-      vb.maxLength(BOARD_COUNT_MAX),
+      vb.maxLength(CUSTOM_POINTS_COUNT_MAX),
     ),
     () => [],
   ),

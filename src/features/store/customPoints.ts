@@ -3,7 +3,7 @@ import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
 import { queryParamsAtom } from "./queryParams";
-import { BOARD_COUNT_MAX, CUSTOM_POINT_MAX } from "./schemas";
+import { CUSTOM_POINTS_COUNT_MAX, CUSTOM_POINT_MAX } from "./schemas";
 
 const clampPoint = (value: number): number =>
   Math.max(-CUSTOM_POINT_MAX, Math.min(CUSTOM_POINT_MAX, value));
@@ -51,7 +51,7 @@ export const useSetCustomPoints = () =>
       switch (action.action) {
         case "add": {
           const { boardIndex, delta } = action;
-          if (boardIndex < 0 || boardIndex >= BOARD_COUNT_MAX) break;
+          if (boardIndex < 0 || boardIndex >= CUSTOM_POINTS_COUNT_MAX) break;
           set(
             customPointsAtom,
             updatePointAt(get(customPointsAtom), boardIndex, (v) => v + delta),
@@ -60,7 +60,7 @@ export const useSetCustomPoints = () =>
         }
         case "reset-board": {
           const { boardIndex } = action;
-          if (boardIndex < 0 || boardIndex >= BOARD_COUNT_MAX) break;
+          if (boardIndex < 0 || boardIndex >= CUSTOM_POINTS_COUNT_MAX) break;
           set(
             customPointsAtom,
             updatePointAt(get(customPointsAtom), boardIndex, () => 0),

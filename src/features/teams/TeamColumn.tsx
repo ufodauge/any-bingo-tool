@@ -26,7 +26,7 @@ export const TeamColumn = ({ teamNumber, members, color, onMemberNameChange }: T
         />
       ))}
       <div className="flex gap-2 items-center">
-        <CustomPointCounter boardIndex={teamNumber} />
+        <CustomPointCounter boardIndex={teamNumber - 1} />
       </div>
     </section>
   );

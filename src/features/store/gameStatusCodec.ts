@@ -32,9 +32,15 @@
 //   --- ここから version 3 (version 1, 2 はここで終わり。読み込むと customPoints は空) ---
 //   varint   customPoints の個数, 続けて各値を zigzag (0,-1,1,-2.. -> 0,1,2,3..) した varint
 //     末尾の 0 は省いて書く (全て 0 なら個数 0 の 1 byte だけ)
-//     個数は BOARD_COUNT_MAX、値は ±CUSTOM_POINT_MAX までで、
+//     個数は CUSTOM_POINTS_COUNT_MAX、値は ±CUSTOM_POINT_MAX までで、
 //     それを超える入力は不正として読み込みを失敗させる
-import { BOARD_COUNT_MAX, CUSTOM_POINT_MAX, MARK_CELLS_MAX, type GameStatus } from "./schemas.ts";
+import {
+  BOARD_COUNT_MAX,
+  CUSTOM_POINTS_COUNT_MAX,
+  CUSTOM_POINT_MAX,
+  MARK_CELLS_MAX,
+  type GameStatus,
+} from "./schemas.ts";
 
 export const FORMAT_VERSION = 3;
 
@@ -247,7 +253,7 @@ const zigzag = (value: number): number => (value >= 0 ? value * 2 : -value * 2 -
 const unzigzag = (value: number): number => (value % 2 === 0 ? value / 2 : -(value + 1) / 2);
 
 const encodeCustomPoints = (points: readonly number[], out: number[]): void => {
-  if (points.length > BOARD_COUNT_MAX) {
+  if (points.length > CUSTOM_POINTS_COUNT_MAX) {
     throw new Error("Too many boards");
   }
   for (const v of points) {
@@ -265,7 +271,7 @@ const encodeCustomPoints = (points: readonly number[], out: number[]): void => {
 
 const decodeCustomPoints = (bytes: Uint8Array, cursor: Cursor): number[] => {
   const count = decodeVarint(bytes, cursor, "customPoints count");
-  if (count > BOARD_COUNT_MAX) {
+  if (count > CUSTOM_POINTS_COUNT_MAX) {
     throw new Error(`Too many boards: ${count}`);
   }
   const points: number[] = [];
