@@ -1,17 +1,22 @@
+import { useAtomValue } from "jotai";
+
+import { SettingsPanels } from "../core/plugin/panels";
 import { IconResourceUrlInput } from "./icons/IconResourceUrlInput";
 import { OpenEditIconsButton } from "./icons/OpenEditIconsButton";
 import { GridSizeSelector } from "./settings/GridSizeSelector";
+import { LayoutModeSelector } from "./settings/LayoutModeSelector";
 import { KeepMarksOnSeedChangeToggle } from "./settings/KeepMarksOnSeedChangeToggle";
 import { MarkerColorSetters } from "./settings/MarkerColorSetters";
-import { RestrictCellFormToggle } from "./settings/RestrictCellFormToggle";
 import { SampleRandomizedCopyToggle } from "./settings/SampleRandomizedCopyToggle";
 import { SeedScopeToggle } from "./settings/SeedScopeToggle";
 import { ThemePicker } from "./settings/ThemePicker";
-import { VariableCellSizeToggle } from "./settings/VariableCellSizeToggle";
 import { useSetMarkerColors } from "./store/colors/colors";
+import { layoutModeAtom } from "./store/layoutMode";
 
 export const SettingsForm = () => {
   const setMarkerColors = useSetMarkerColors();
+  // 自由な形のときは幅・高さを別々に持つので、正方形の大きさの選択は出さない
+  const layoutMode = useAtomValue(layoutModeAtom);
 
   const addColor = () => {
     const value = `#${Math.floor(Math.random() * 0x1000000)
@@ -36,11 +41,9 @@ export const SettingsForm = () => {
         <fieldset className="fieldset">
           <legend className="fieldset-legend">マス目の数</legend>
           <div className="grid items-center gap-2 px-2">
-            <GridSizeSelector />
-            <VariableCellSizeToggle />
-            <div className="pb-2 pl-8">
-              <RestrictCellFormToggle />
-            </div>
+            {layoutMode !== "shape" && <GridSizeSelector />}
+            <LayoutModeSelector />
+            <SettingsPanels group="grid" />
             <SampleRandomizedCopyToggle />
           </div>
         </fieldset>
