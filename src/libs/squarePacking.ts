@@ -116,7 +116,9 @@ export function generateRandomRects(
     }
 
     // #region debug
-    if (import.meta.env.DEV) {
+    // node から直接読み込まれる scripts/game-status-binary では import.meta.env が無い
+    // (型も vite/client が無い tsconfig.node.json で検査されるので、env を省略可能として扱う)
+    if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
       console.log(`i: ${nextIndex}, w: ${newRectSize.width}, h: ${newRectSize.height}`);
       let str = "";
       for (let y = 0; y < n; y++) {
