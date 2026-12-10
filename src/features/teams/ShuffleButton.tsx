@@ -1,4 +1,4 @@
-import { IconShuffle } from "../../libs/icons/Shuffle";
+import { Shuffle } from "lucide-react";
 
 type Props = {
   onClick: () => void;
@@ -12,7 +12,7 @@ export const ShuffleButton = ({ onClick }: Props) => (
       aria-label="チーム分けをシャッフル"
     >
       <span className="size-5 fill-current">
-        <IconShuffle />
+        <Shuffle className="size-full" />
       </span>
     </button>
   </div>

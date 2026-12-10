@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { IconEdit } from "../../libs/icons/Edit";
+import { Pencil } from "lucide-react";
 import { EditMembersForm } from "./EditMembersForm";
 
 export const OpenEditMembersButton = () => {
@@ -20,7 +20,7 @@ export const OpenEditMembersButton = () => {
           className="btn btn-primary btn-sm btn-square"
         >
           <span className="size-5 fill-current">
-            <IconEdit />
+            <Pencil className="size-full" />
           </span>
         </button>
       </div>

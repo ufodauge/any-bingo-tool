@@ -2,9 +2,7 @@ import { useAtom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useMemo, useCallback } from "react";
 
-import { IconAdd } from "../libs/icons/Add";
-import { IconGroup } from "../libs/icons/Group";
-import { IconRemove } from "../libs/icons/Remove";
+import { Minus, Plus, Users } from "lucide-react";
 import { shuffleArray } from "../libs/random";
 import { useMarkerColorsValue } from "./store/colors/colors";
 import { teamMembersAtom, teamsCountAtom } from "./store/teamMembers";
@@ -103,12 +101,12 @@ export const TeamMembersContainer = () => {
               onClick={() => changeTeamsCount("-")}
             >
               <span className="size-4 fill-current">
-                <IconRemove />
+                <Minus className="size-full" />
               </span>
             </button>
             <span className="flex items-center gap-1 px-1 text-sm font-bold">
               <span className="size-4 fill-current opacity-70">
-                <IconGroup />
+                <Users className="size-full" />
               </span>
               {teamsCount}
             </span>
@@ -119,7 +117,7 @@ export const TeamMembersContainer = () => {
               onClick={() => changeTeamsCount("+")}
             >
               <span className="size-4 fill-current">
-                <IconAdd />
+                <Plus className="size-full" />
               </span>
             </button>
           </div>
