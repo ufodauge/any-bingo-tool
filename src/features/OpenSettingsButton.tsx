@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { createPortal } from "react-dom";
 
 import { Settings } from "lucide-react";
+import { FilledIcon } from "./common/FilledIcon";
+import { ModalDialog } from "./common/ModalDialog";
 import { SettingsForm } from "./SettingsForm";
 
 export const OpenSettingsButton = () => {
@@ -13,21 +14,11 @@ export const OpenSettingsButton = () => {
         onClick={() => dialogRef.current?.showModal()}
         className="btn btn-primary btn-sm btn-circle"
       >
-        <span className="size-4 fill-current">
-          <Settings className="size-full" />
-        </span>
+        <FilledIcon size={4} Icon={Settings} />
       </button>
-      {createPortal(
-        <dialog ref={dialogRef} className="modal">
-          <div className="modal-box bg-base-100/90 backdrop-blur-lg">
-            <SettingsForm />
-          </div>
-          <form method="dialog" className="modal-backdrop">
-            <button>close</button>
-          </form>
-        </dialog>,
-        document.body,
-      )}
+      <ModalDialog dialogRef={dialogRef}>
+        <SettingsForm />
+      </ModalDialog>
     </>
   );
 };

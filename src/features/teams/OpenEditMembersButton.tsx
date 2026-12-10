@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { createPortal } from "react-dom";
 
 import { Pencil } from "lucide-react";
+import { FilledIcon } from "../common/FilledIcon";
+import { ModalDialog } from "../common/ModalDialog";
 import { EditMembersForm } from "./EditMembersForm";
 
 export const OpenEditMembersButton = () => {
@@ -19,22 +20,12 @@ export const OpenEditMembersButton = () => {
           }}
           className="btn btn-primary btn-sm btn-square"
         >
-          <span className="size-5 fill-current">
-            <Pencil className="size-full" />
-          </span>
+          <FilledIcon size={5} Icon={Pencil} />
         </button>
       </div>
-      {createPortal(
-        <dialog ref={dialogRef} className="modal">
-          <div className="modal-box bg-base-100/90 backdrop-blur-lg">
-            <EditMembersForm key={key} />
-          </div>
-          <form method="dialog" className="modal-backdrop">
-            <button>close</button>
-          </form>
-        </dialog>,
-        document.body,
-      )}
+      <ModalDialog dialogRef={dialogRef}>
+        <EditMembersForm key={key} />
+      </ModalDialog>
     </>
   );
 };

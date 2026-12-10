@@ -6,7 +6,6 @@ import { useSeedValue, useSetSeed } from "../store/seed";
 import { seedVisibleAtom } from "../store/seedVisibility";
 
 type Props = {
-  /** 省くと共通シード */
   boardIndex?: number;
   label?: string;
 };

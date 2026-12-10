@@ -81,7 +81,6 @@ describe("旧キーのペイント色の読み替え", () => {
     expect(storage.getItem("fill:paint-color", 0)).toBe(3);
     storage.setItem("fill:paint-color", 1);
     expect(storage.getItem("fill:paint-color", 0)).toBe(1);
-    // 旧キーは書き換えない
     expect(data.get("board:board-operation-mode")).toContain("currentColorIndex");
   });
 

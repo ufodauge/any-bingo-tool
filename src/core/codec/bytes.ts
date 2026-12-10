@@ -1,9 +1,3 @@
-// バイナリ codec の低レベル部品 (varint・zigzag・cursor・RGB 変換)
-//
-// 形式ごとの構造 (どの順で何を書くか) は持たない。GameStatus に依存せず、
-// 以後プラグインごとの codec からも共通で使えるようにここへ切り出している。
-// node から直接読み込まれる (scripts/game-status-binary) ので import には拡張子を付ける
-
 export const VARINT_BYTES_MAX = 8;
 
 export const normalizeSeed = (value: number): number => {
@@ -56,24 +50,35 @@ export const decodeVarint = (bytes: Uint8Array, cursor: Cursor, label: string): 
 export const zigzag = (value: number): number => (value >= 0 ? value * 2 : -value * 2 - 1);
 export const unzigzag = (value: number): number => (value % 2 === 0 ? value / 2 : -(value + 1) / 2);
 
-const HEX3 = /^#([0-9a-f]{3})$/i;
-const HEX6 = /^#([0-9a-f]{6})$/i;
+/**
+ * @example "#fff"
+ * @example "#1A2"
+ * @example "#09f"
+ */
+const SHORT_HEX_COLOR = /^#(?<digits>[0-9a-f]{3})$/i;
+
+/**
+ * @example "#ffffff"
+ * @example "#1a2B3c"
+ * @example "#000000"
+ */
+const LONG_HEX_COLOR = /^#(?<digits>[0-9a-f]{6})$/i;
 
 export const colorToRgb = (color: string): [r: number, g: number, b: number] => {
-  const hex3 = HEX3.exec(color)?.[1];
-  if (hex3) {
+  const shortDigits = SHORT_HEX_COLOR.exec(color)?.groups?.digits;
+  if (shortDigits) {
     return [
-      parseInt(hex3.charAt(0).repeat(2), 16),
-      parseInt(hex3.charAt(1).repeat(2), 16),
-      parseInt(hex3.charAt(2).repeat(2), 16),
+      parseInt(shortDigits.charAt(0).repeat(2), 16),
+      parseInt(shortDigits.charAt(1).repeat(2), 16),
+      parseInt(shortDigits.charAt(2).repeat(2), 16),
     ];
   }
-  const hex6 = HEX6.exec(color)?.[1];
-  if (hex6) {
+  const longDigits = LONG_HEX_COLOR.exec(color)?.groups?.digits;
+  if (longDigits) {
     return [
-      parseInt(hex6.slice(0, 2), 16),
-      parseInt(hex6.slice(2, 4), 16),
-      parseInt(hex6.slice(4, 6), 16),
+      parseInt(longDigits.slice(0, 2), 16),
+      parseInt(longDigits.slice(2, 4), 16),
+      parseInt(longDigits.slice(4, 6), 16),
     ];
   }
   return [0, 0, 0];

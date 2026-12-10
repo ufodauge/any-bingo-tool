@@ -1,10 +1,6 @@
-// 可変サイズのマス (random-square / random)
-//
 // セクション本体 (tag 2):
 //   byte   squareOnly (0=形状・サイズ制限なし, 1=正方形のみ)
 //   既定値は 1 (正方形のみ)。既定値のときはセクションごと書かない
-//
-// codec に必要な定義だけを置く (node から読み込まれる)。画面に関わる寄与は index.tsx
 import * as vb from "valibot";
 
 import type { PluginDef } from "../../core/plugin/definePlugin.ts";
@@ -13,7 +9,20 @@ import { placeRandomRects } from "../../libs/placeRects.ts";
 
 export type RandomRectsOptions = { squareOnly: boolean };
 
+type Rect = { x: number; y: number; width: number; height: number };
+
 const emptyOptions: RandomRectsOptions = { squareOnly: true };
+
+const unitIdsOf = ({ x, y, width, height }: Rect, latticeWidth: number): number[] =>
+  Array.from(
+    { length: width * height },
+    (_, i) => x + (i % width) + (y + Math.floor(i / width)) * latticeWidth,
+  );
+
+const presentMaskOf = (rects: readonly Rect[], size: number): Uint8Array => {
+  const covered = new Set(rects.flatMap((rect) => unitIdsOf(rect, size)));
+  return Uint8Array.from({ length: size * size }, (_, u) => (covered.has(u) ? 1 : 0));
+};
 
 const state: StateSpec<RandomRectsOptions> = {
   schema: vb.object({ squareOnly: vb.boolean() }),
@@ -26,7 +35,6 @@ const state: StateSpec<RandomRectsOptions> = {
     }
     return { squareOnly: v === 1 };
   },
-  // 盤とは独立した設定。シードや盤サイズを変えても残す
   scope: "persistent",
 };
 
@@ -38,22 +46,14 @@ export const layoutRandomRectsDef: PluginDef<RandomRectsOptions> = {
   layout: {
     id: "layout-random-rects",
     label: "大きさがランダム",
-    // シードを変えると分割が変わる
     seedDependent: true,
     lattice: ({ size }) => ({ width: size, height: size }),
     compute: ({ options, size, rng }) => {
       const rects = placeRandomRects(size, options.squareOnly, rng);
-      const present = new Uint8Array(size * size);
-      for (const { x, y, width, height } of rects) {
-        for (let dy = 0; dy < height; dy++) {
-          for (let dx = 0; dx < width; dx++) present[x + dx + (y + dy) * size] = 1;
-        }
-      }
       return {
         lattice: { width: size, height: size },
-        present,
+        present: presentMaskOf(rects, size),
         rects,
-        // 中身は size² 個を抽選し、先頭から配置数ぶんだけ使う (既存の盤面を変えないため)
         contentSlots: size * size,
       };
     },

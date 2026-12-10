@@ -148,14 +148,12 @@ describe("キャラの状態", () => {
     status.sections[tag] = [[piece(1, 2, 1)]];
     status.sections[20] = [[1, 0, 0]];
     const bytes = gameStatusCodec.encode(status);
-    // 本体は [boards=1, count=1, key, icon, color]。個数を 17 に書き換える
     const index = bytes.findIndex((b, i) => b === 22 && bytes[i + 1] === 5 && bytes[i + 2] === 1);
     expect(index).toBeGreaterThan(0);
     const broken = Uint8Array.from(bytes);
     broken[index + 3] = PIECES_PER_BOARD_MAX + 1;
     vi.spyOn(console, "error").mockImplementation(() => {});
     const decoded = gameStatusCodec.decode(broken);
-    // 壊れたセクションは読み込まれず、無い tag と同じ (empty) 扱いになる
     expect(decoded.sections[tag]).toBeUndefined();
     expect(decoded.sections[20]).toEqual([[1, 0, 0]]);
   });

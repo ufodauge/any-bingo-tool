@@ -1,6 +1,6 @@
 import { definePlugin } from "../../core/plugin/definePlugin";
 import { setKeyedValues } from "../../core/state/keyedWrite";
-import { Square } from "lucide-react";
+import { Square, SquareDashed } from "lucide-react";
 import { decorateOutline } from "./decorate";
 import { outlineDef } from "./def";
 import { outlinePaintColorAtom } from "./paintColor";
@@ -9,6 +9,7 @@ import { OutlinePaintOptions } from "./PaintOptions";
 
 export const outlinePlugin = definePlugin({
   ...outlineDef,
+  Icon: SquareDashed,
   decorateTile: decorateOutline,
   tools: [
     {
@@ -16,7 +17,6 @@ export const outlinePlugin = definePlugin({
       label: "縁どり",
       Icon: Square,
       Options: OutlinePaintOptions,
-      // fill.paint と同じ動き。down・drag-enter・click のどれでも同じ色を付ける (down の直後の click は同じ値なので変化しない)
       onTile: ({ store, boardIndex, tile }) =>
         setKeyedValues(
           store,

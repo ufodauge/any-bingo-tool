@@ -4,11 +4,9 @@ import goldenJson from "./golden/boards.json";
 import { generateBoards } from "../generateBoards";
 import { boardCases, iconSets, serializeBoards } from "./boardsCases";
 
-// 抽出前の useCells が返していた盤面 (pathImage・rect・position)。
-// 乱数の消費順が変わると共有済みの URL が壊れるので、差分が出たらスナップショットを更新せず原因を直す
 const golden: Record<string, string[]> = goldenJson;
 
-describe("generateBoards golden", () => {
+describe("generateBoards golden (乱数の消費順が変わると共有済みの URL が壊れるので、差分はスナップショットを更新せず原因を直す)", () => {
   test("ケース数が保存済みと一致する", () => {
     expect(Object.keys(golden)).toHaveLength(boardCases.length);
   });

@@ -9,10 +9,6 @@ import { PieceSwatches } from "./Swatches";
 
 const ANCHOR_NAME = "--piece-picker-button";
 
-/**
- * キャラ配置ツールのヘッダー: 置くキャラ (押すとアイコンリソースのグリッドが開く) と、リングの色。
- * グリッドは選ぶと閉じる
- */
 export const PiecePlaceOptions = (): ReactNode => {
   const popoverId = useId();
   const items = useAtomValue(useIconItemsAtom());

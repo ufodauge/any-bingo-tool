@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Eraser } from "lucide-react";
 
 type Props = {
-  /** 0 = 消しゴム、1.. = パレットの添字 + 1 */
   value: number;
   palette: readonly string[];
   onChange: (value: number) => void;
@@ -12,7 +11,6 @@ type Props = {
 const base = "grid size-6 shrink-0 cursor-pointer place-items-center rounded-md";
 const selectedClass = (selected: boolean) => (selected ? "ring-primary ring-2 ring-offset-1" : "");
 
-/** 壁の色の選択。塗り (塗りつぶしの丸)・縁どり (輪) と見分けるため、壁の線そのままの太い棒にする */
 export const WallSwatches = ({ value, palette, onChange }: Props): ReactNode => (
   <div className="flex flex-wrap items-center gap-1.5">
     <span className="tooltip" data-tip="消しゴム">

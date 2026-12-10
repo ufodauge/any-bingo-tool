@@ -1,7 +1,3 @@
-// 中身の割り当て (パイプラインの②)。重み付き抽選でタイルにアイコンを割り当てる
-//
-// 乱数の消費順が変わると同じシードで別の盤面になり、共有済みの URL が壊れる。
-// 中身の抽選は配置 (レイアウト) とは別の SplitMix64(seed) を使うので、順序を入れ替えない
 import {
   shuffleArrayWith,
   SplitMix64,
@@ -9,8 +5,8 @@ import {
   weightedSampleWithReplacementWith,
   type Weighted,
 } from "../../libs/random";
+import { rngForBoard } from "../plugin/layout";
 
-/** features/store/icons の IconConfig のうち、抽選に使う部分 */
 export type IconWeight = {
   readonly pathImage: string;
   readonly enabled: boolean;
@@ -22,9 +18,7 @@ export type DrawContentsInput = {
   iconConfigs: readonly IconWeight[];
   boardCount: number;
   seed: number;
-  /** 共通シードのときは undefined。1 本の乱数列を全ボードで順に使う (既存の盤面を変えないため) */
   boardSeeds: readonly number[] | undefined;
-  /** ボードごとの抽選数 (LayoutResult.contentSlots)。grid / random 系は size²、外形 mask は存在するマスの数 */
   contentSlots: readonly number[];
   allowSameElementOccurrence: boolean;
 };
@@ -32,10 +26,33 @@ export type DrawContentsInput = {
 const toWeighted = (configs: readonly IconWeight[]): Weighted<string>[] =>
   configs.map((config) => ({ value: config.pathImage, weight: config.weight }));
 
-/**
- * ボードごとの中身 (pathImage) を contentSlots[i] 個ずつ抽選する。
- * random 系でも size² 個を抽選し、先頭から配置数ぶんだけを使う (既存の盤面を変えないため)
- */
+const pickRequired = (
+  required: readonly IconWeight[],
+  slots: number,
+  allowSameElementOccurrence: boolean,
+  rng: SplitMix64,
+): string[] =>
+  allowSameElementOccurrence
+    ? required.map((config) => config.pathImage).slice(0, slots)
+    : weightedSampleWithoutReplacementWith(
+        toWeighted(required),
+        Math.min(required.length, slots),
+        rng,
+      );
+
+const pickOptional = (
+  optional: readonly IconWeight[],
+  count: number,
+  allowSameElementOccurrence: boolean,
+  rng: SplitMix64,
+): string[] =>
+  allowSameElementOccurrence
+    ? weightedSampleWithReplacementWith(toWeighted(optional), count, rng)
+    : weightedSampleWithoutReplacementWith(toWeighted(optional), count, rng);
+
+const pickFiller = (enabled: readonly IconWeight[], shortfall: number, rng: SplitMix64): string[] =>
+  shortfall > 0 ? weightedSampleWithReplacementWith(toWeighted(enabled), shortfall, rng) : [];
+
 export const drawContents = ({
   iconConfigs,
   boardCount,
@@ -50,28 +67,18 @@ export const drawContents = ({
   const optionalConfigs = enabledConfigs.filter((config) => !config.required);
 
   return Array.from({ length: boardCount }, (_, boardIndex) => {
-    const cellsCount = contentSlots[boardIndex] ?? 0;
-    const rng = boardSeeds === undefined ? sharedRng : new SplitMix64(boardSeeds[boardIndex]);
-    const requiredPicks = allowSameElementOccurrence
-      ? requiredConfigs.map((config) => config.pathImage).slice(0, cellsCount)
-      : weightedSampleWithoutReplacementWith(
-          toWeighted(requiredConfigs),
-          Math.min(requiredConfigs.length, cellsCount),
-          rng,
-        );
+    const slots = contentSlots[boardIndex] ?? 0;
+    const rng = rngForBoard(sharedRng, boardSeeds, boardIndex);
 
-    const remainingCount = Math.max(cellsCount - requiredPicks.length, 0);
-
-    const optionalPicks = allowSameElementOccurrence
-      ? weightedSampleWithReplacementWith(toWeighted(optionalConfigs), remainingCount, rng)
-      : weightedSampleWithoutReplacementWith(toWeighted(optionalConfigs), remainingCount, rng);
-
-    // 有効な要素だけでは埋めきれない場合は重複を許可して穴埋めする
-    const shortfall = remainingCount - optionalPicks.length;
-    const fillerPicks =
-      shortfall > 0
-        ? weightedSampleWithReplacementWith(toWeighted(enabledConfigs), shortfall, rng)
-        : [];
+    const requiredPicks = pickRequired(requiredConfigs, slots, allowSameElementOccurrence, rng);
+    const remainingCount = Math.max(slots - requiredPicks.length, 0);
+    const optionalPicks = pickOptional(
+      optionalConfigs,
+      remainingCount,
+      allowSameElementOccurrence,
+      rng,
+    );
+    const fillerPicks = pickFiller(enabledConfigs, remainingCount - optionalPicks.length, rng);
 
     return shuffleArrayWith([...requiredPicks, ...optionalPicks, ...fillerPicks], rng);
   });

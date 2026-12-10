@@ -6,7 +6,7 @@ const clampPoint = (value: number): number =>
 export const pointAt = (points: readonly number[], teamIndex: number): number =>
   points[teamIndex] ?? 0;
 
-/** teamIndex の得点だけを update で書き換えた配列 (上限・下限に丸める)。途中の足りない分は 0 */
+/** @example updatePointAt([1], 2, (v) => v + 5) // => [1, 0, 5] */
 export const updatePointAt = (
   points: readonly number[],
   teamIndex: number,

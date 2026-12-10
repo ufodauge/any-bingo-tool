@@ -9,8 +9,12 @@ import { computeTargets, targetCandidates, type CellTarget } from "./cellActions
 
 type MenuPrefs = { target: CellTarget; overwrite: boolean; color: number; count: number };
 
-// NOTE: ページを開いている間だけ、最後に使った選択を覚える (全セル共通)
-const menuPrefsAtom = atom<MenuPrefs>({ target: "self", overwrite: false, color: 1, count: 1 });
+const lastUsedMenuPrefsAtom = atom<MenuPrefs>({
+  target: "self",
+  overwrite: false,
+  color: 1,
+  count: 1,
+});
 
 const TARGETS: { value: CellTarget; label: string; tip?: string }[] = [
   { value: "self", label: "このマスのみ" },
@@ -69,7 +73,6 @@ const Choice = <T,>({ name, options, value, onChange }: ChoiceProps<T>): ReactNo
     </div>
   );
 
-/** ⋯ メニューの「塗る」: 自マス・上下左右・ランダムに選んだマスを選んだ色で塗る */
 export const FillMenuSection = ({
   boardIndex,
   topology,
@@ -80,7 +83,7 @@ export const FillMenuSection = ({
   const store = useStore();
   const row = useKeyedRow(fillPlugin, boardIndex);
   const palette = withUnpainted(useAtomValue(paletteAtom));
-  const [prefs, setPrefs] = useAtom(menuPrefsAtom);
+  const [prefs, setPrefs] = useAtom(lastUsedMenuPrefsAtom);
   const update = (patch: Partial<MenuPrefs>) => setPrefs({ ...prefs, ...patch });
 
   const color = Math.min(prefs.color, palette.length - 1);

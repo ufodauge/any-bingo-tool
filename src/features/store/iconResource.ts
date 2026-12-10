@@ -1,5 +1,8 @@
-import { atom, type createStore } from "jotai";
+import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
+
+import { err, ok, type Result } from "../../libs/result";
+import { startReloadOnChange, type Store } from "./startReloadOnChange";
 
 export type IconResourceItem = {
   id: string;
@@ -24,8 +27,7 @@ export const iconResourceUrlAtom = atomWithStorage<string>(
   { getOnInit: true },
 );
 
-// 直近成功した取得結果。次回起動時はfetch完了を待たずに表示できるようにするためのキャッシュ
-const cachedIconResourceItemsAtom = atomWithStorage<IconResourceItem[]>(
+const lastSuccessfulIconResourceItemsAtom = atomWithStorage<IconResourceItem[]>(
   "icons:resource-cache",
   [],
   undefined,
@@ -41,65 +43,62 @@ export const iconResourceStatusAtom = atom<IconResourceStatus>({
   status: "loading",
 });
 
-export const iconResourceItemsAtom = atom((get) => get(cachedIconResourceItemsAtom));
+export const iconResourceItemsAtom = atom((get) => get(lastSuccessfulIconResourceItemsAtom));
+
+const parseIconResource = (
+  json: IconResourceJson,
+  resourceUrl: string,
+): Result<IconResourceItem[], Error> => {
+  if (!Array.isArray(json.icons)) {
+    return err('形式が不正です（"icons" が配列ではありません）');
+  }
+  const missingUrlIndex = json.icons.findIndex((icon) => !icon.url);
+  if (missingUrlIndex !== -1) {
+    return err(`${missingUrlIndex}番目の要素に "url" がありません`);
+  }
+  if (json.icons.length === 0) {
+    return err("アイコンが1件もありません");
+  }
+  return ok(
+    json.icons.map((icon) => ({
+      id: icon.id ?? icon.url,
+      url: new URL(icon.url, resourceUrl).href,
+      label: icon.label,
+    })),
+  );
+};
+
+const errorMessageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export const loadIconResourceAtom = atom(
   null,
   async (_get, set, url: string, signal?: AbortSignal) => {
+    const reportError = (message: string) => {
+      if (signal?.aborted) return;
+      set(iconResourceStatusAtom, { status: "error", message });
+    };
     set(iconResourceStatusAtom, { status: "loading" });
     try {
       const resourceUrl = new URL(url, location.href).href;
       const res = await fetch(resourceUrl, { signal });
       if (!res.ok) {
-        throw new Error(`リソースの取得に失敗しました（HTTP ${res.status}）`);
+        return reportError(`リソースの取得に失敗しました（HTTP ${res.status}）`);
       }
       const json = (await res.json()) as IconResourceJson;
-      // 中断済み (URL が変わった等) なら、古い結果で状態を上書きしない
       if (signal?.aborted) return;
-      if (!Array.isArray(json.icons)) {
-        throw new Error('形式が不正です（"icons" が配列ではありません）');
+      const parsed = parseIconResource(json, resourceUrl);
+      if (!parsed.ok) {
+        return reportError(parsed.error.message);
       }
-      const items = json.icons.map((icon, index) => {
-        if (!icon.url) {
-          throw new Error(`${index}番目の要素に "url" がありません`);
-        }
-        return {
-          id: icon.id ?? icon.url,
-          url: new URL(icon.url, resourceUrl).href,
-          label: icon.label,
-        };
-      });
-      if (items.length === 0) {
-        throw new Error("アイコンが1件もありません");
-      }
-
-      set(cachedIconResourceItemsAtom, items);
-      set(iconResourceStatusAtom, { status: "ready", count: items.length });
-    } catch (e) {
-      if (signal?.aborted) return;
-      set(iconResourceStatusAtom, {
-        status: "error",
-        message: e instanceof Error ? e.message : String(e),
-      });
+      set(lastSuccessfulIconResourceItemsAtom, parsed.value);
+      set(iconResourceStatusAtom, { status: "ready", count: parsed.value.length });
+    } catch (error) {
+      reportError(errorMessageOf(error));
     }
   },
 );
 
-// アイコンリソースの読み込みはアプリ全体で 1 つの処理なので React の外で行う。
-// 起動時に読み込みを始め、URL が変わったら前回の取得を中断して読み直す。
-// キャッシュ (localStorage) は atom の初期値として即座に描画に使われるので、fetch の完了は待たない。
-// 戻り値は購読の解除関数 (進行中の取得も中断する)。
-export const startIconResourceLoading = (store: ReturnType<typeof createStore>): (() => void) => {
-  let controller: AbortController | undefined;
-  const load = () => {
-    controller?.abort();
-    controller = new AbortController();
-    void store.set(loadIconResourceAtom, store.get(iconResourceUrlAtom), controller.signal);
-  };
-  load();
-  const unsub = store.sub(iconResourceUrlAtom, load);
-  return () => {
-    unsub();
-    controller?.abort();
-  };
-};
+export const startIconResourceLoading = (store: Store): (() => void) =>
+  startReloadOnChange(store, iconResourceUrlAtom, (url, signal) => {
+    void store.set(loadIconResourceAtom, url, signal);
+  });

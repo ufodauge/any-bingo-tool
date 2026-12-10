@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Ban } from "lucide-react";
 
 type Props = {
-  /** 0 = なし、1.. = パレットの添字 + 1 */
   value: number;
   palette: readonly string[];
   onChange: (value: number) => void;
@@ -12,7 +11,6 @@ type Props = {
 const base = "size-6 shrink-0 cursor-pointer rounded-full";
 const selectedClass = (selected: boolean) => (selected ? "ring-primary ring-2 ring-offset-1" : "");
 
-/** 縁どりの色の選択。塗りの色 (塗りつぶしの丸) と見分けるため、縁だけ色の付いた丸にする */
 export const OutlineSwatches = ({ value, palette, onChange }: Props): ReactNode => (
   <div className="flex flex-wrap items-center gap-1.5">
     <span className="tooltip" data-tip="なし">

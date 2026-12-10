@@ -11,10 +11,8 @@ const base = (id: string): IconConfig => ({
   weight: 1,
 });
 
-// public/icons.json の既定値 (全て候補 ON・必須 OFF・出現率 1)
 const defaultConfigs: IconConfig[] = iconIds.map(base);
 
-// 必須・出現率・無効を混ぜたもの
 const mixedConfigs: IconConfig[] = iconIds.map((id, i) => ({
   pathImage: id,
   enabled: i % 7 !== 3,
@@ -40,7 +38,6 @@ export type BoardCase = {
   boardCount: number;
   seedScope: (typeof SEED_SCOPES)[number];
   allowSameElementOccurrence: boolean;
-  /** seedScope が per-board のときの各ボードのシード (seedAtom の導出と同じ: 2 枚目以降は seed + i) */
   boardSeeds: number[] | undefined;
 };
 
@@ -85,7 +82,7 @@ type Cell = {
   position: { x: number; y: number };
 };
 
-/** 盤ごとに 1 行。セルは "アイコン番号,幅,高さ,x,y" を空白区切り */
+/** @example serializeBoards([[{ pathImage: iconIds[0], rect: { width: 1, height: 2 }, position: { x: 3, y: 4 } }]]) // => ["0,1,2,3,4"] */
 export const serializeBoards = (boards: readonly (readonly Cell[])[]): string[] =>
   boards.map((cells) =>
     cells

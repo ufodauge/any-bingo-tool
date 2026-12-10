@@ -33,7 +33,6 @@ export const keepRoundOnReseedAtom = atom(
   },
 );
 
-// 共通シードのときは undefined: 1 本の乱数列を全ボードで順に使う (既存の盤面を変えないため)
 const boardSeedsSourceAtom = atom((get) => deriveBoardSeeds(get(queryParamsAtom).core));
 
 export const boardSeedsAtom = selectAtom(

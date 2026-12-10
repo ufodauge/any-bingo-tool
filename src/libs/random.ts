@@ -15,8 +15,6 @@ export class SplitMix64 {
   }
 
   public nextInt(min: number, max: number) {
-    // const r = Math.abs(this.next());
-    // return min + (r % (max + 1 - min));
     return Math.floor(this.next() * (max - min) + min);
   }
 }
@@ -46,7 +44,9 @@ export const createRandomizedCopy = <T>(array: readonly T[], seed: number) => {
 
 export type Weighted<T> = { value: T; weight: number };
 
-// Efraimidis-Spirakis 法による重み付き非復元抽出
+const efraimidisSpirakisKey = (weight: number, rand: SplitMix64) =>
+  Math.pow(rand.next(), 1 / weight);
+
 export const weightedSampleWithoutReplacementWith = <T>(
   items: readonly Weighted<T>[],
   count: number,
@@ -56,11 +56,22 @@ export const weightedSampleWithoutReplacementWith = <T>(
     .filter((item) => item.weight > 0)
     .map((item) => ({
       value: item.value,
-      key: Math.pow(rand.next(), 1 / item.weight),
+      key: efraimidisSpirakisKey(item.weight, rand),
     }));
   keyed.sort((a, b) => b.key - a.key);
 
   return keyed.slice(0, count).map((item) => item.value);
+};
+
+const pickByCumulativeWeight = <T>(items: readonly Weighted<T>[], cursor: number): T => {
+  let remaining = cursor;
+  for (const item of items) {
+    remaining -= item.weight;
+    if (remaining <= 0) {
+      return item.value;
+    }
+  }
+  return items[items.length - 1].value;
 };
 
 export const weightedSampleWithReplacementWith = <T>(
@@ -74,14 +85,7 @@ export const weightedSampleWithReplacementWith = <T>(
     return [];
   }
 
-  return Array.from({ length: count }, () => {
-    let cursor = rand.next() * totalWeight;
-    for (const item of positive) {
-      cursor -= item.weight;
-      if (cursor <= 0) {
-        return item.value;
-      }
-    }
-    return positive[positive.length - 1].value;
-  });
+  return Array.from({ length: count }, () =>
+    pickByCumulativeWeight(positive, rand.next() * totalWeight),
+  );
 };

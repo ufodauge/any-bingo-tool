@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { edgeCell } from "../edgeGeometry";
+import { edgeCell, edgeTrack } from "../edgeGeometry";
 import { buildTopology } from "../topology";
 
 const lattice = { width: 3, height: 2 };
@@ -9,7 +9,6 @@ const topology = buildTopology(
   new Uint8Array(6).fill(1),
   Array.from({ length: 6 }, (_, i) => ({ x: i % 3, y: Math.floor(i / 3), width: 1, height: 1 })),
 );
-// 横の辺 (H + 1) * W = 9 本の次から縦の辺
 const V0 = 9;
 
 describe("辺 id と描画位置 (edgeCell)", () => {
@@ -38,5 +37,18 @@ describe("辺 id と描画位置 (edgeCell)", () => {
   test("範囲外は throw", () => {
     expect(() => edgeCell(lattice, -1)).toThrow();
     expect(() => edgeCell(lattice, topology.edgeCount)).toThrow();
+  });
+});
+
+describe("gap トラック上の辺の位置 (edgeTrack)", () => {
+  test("横の辺は gap の行・マスの列、縦の辺は gap の列・マスの行に置く", () => {
+    expect(edgeTrack(lattice, 0)).toEqual({ column: 2, row: 1, orientation: "horizontal" });
+    expect(edgeTrack(lattice, 2 * 3 + 2)).toEqual({ column: 6, row: 5, orientation: "horizontal" });
+    expect(edgeTrack(lattice, V0)).toEqual({ column: 1, row: 2, orientation: "vertical" });
+    expect(edgeTrack(lattice, V0 + 1 * 4 + 3)).toEqual({
+      column: 7,
+      row: 4,
+      orientation: "vertical",
+    });
   });
 });

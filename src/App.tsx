@@ -4,7 +4,6 @@ import { TeamMembersContainer } from "./features/TeamMembersContainer";
 
 export const App = () => {
   return (
-    // 画面全体を 1 画面に収めるサイズコンテナ。配置は index.css の .app-layout (コンテナクエリ) で切り替える
     <div className="app-root">
       <div className="app-layout">
         <div className="app-header min-w-0 p-2">

@@ -12,10 +12,6 @@ import { canPlace, removePiece } from "./rows";
 
 type Props = CellMenuProps & { plugin: Plugin<PieceRows> };
 
-/**
- * ⋯ メニューの「キャラ」: このタイルにいるキャラの一覧 (それぞれ外せる) と、選んでいるキャラを置くボタン。
- * 続けて操作できるよう、閉じない
- */
 export const PiecesMenuSection = ({ plugin, boardIndex, tile }: Props): ReactNode => {
   const store = useStore();
   const rows = useAtomValue(plugin.stateAtom);
@@ -31,9 +27,12 @@ export const PiecesMenuSection = ({ plugin, boardIndex, tile }: Props): ReactNod
       <h3 className="text-sm font-bold">キャラ</h3>
       <div className="flex flex-wrap items-center gap-1.5">
         {here.map(({ piece, index }) => (
-          <span key={index} className="relative">
+          <span key={index} className="grid">
             <PieceImage url={items[piece.icon]?.url} ringColor={palette[piece.color - 1]} />
-            <span className="tooltip absolute -top-1.5 -right-1.5" data-tip="外す">
+            <span
+              className="tooltip col-start-1 row-start-1 translate-x-1.5 -translate-y-1.5 self-start justify-self-end"
+              data-tip="外す"
+            >
               <button
                 type="button"
                 aria-label="外す"

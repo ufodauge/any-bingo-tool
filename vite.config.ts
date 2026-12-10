@@ -2,7 +2,13 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-// https://vite.dev/config/
+const EFFECT_DIRECTORIES = { directories: ["src/core/effects"] };
+
+const CORE_MUST_NOT_IMPORT_PLUGINS_OR_APP = {
+  regex: "(^|/)(plugins|app)(/|$)",
+  message: "core から plugins / app への import は禁止",
+};
+
 export default defineConfig(({ command }) => {
   return {
     staged: {
@@ -12,40 +18,28 @@ export default defineConfig(({ command }) => {
     lint: {
       jsPlugins: [
         { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
-        // useEffect の置き場所を制限する自作ルール (lint/)
         "./lint/effects-plugin.ts",
+        "./lint/layout-plugin.ts",
       ],
       rules: {
         "vite-plus/prefer-vite-plus-imports": "error",
-        // useEffect は src/core/effects の抽象フックにだけ置く
-        "effects/restrict-effect-hooks": ["error", { directories: ["src/core/effects"] }],
-        // ref コールバックも useEffect と同じ扱い (useRef のオブジェクト ref は対象外)
-        "effects/restrict-ref-callbacks": ["error", { directories: ["src/core/effects"] }],
+        "effects/restrict-effect-hooks": ["error", EFFECT_DIRECTORIES],
+        "effects/restrict-ref-callbacks": ["error", EFFECT_DIRECTORIES],
+        "layout/no-offset-positioning": "error",
+        "layout/no-layout-reads": "error",
       },
       options: { typeAware: true, typeCheck: true },
       overrides: [
         {
-          // src/core/effects には、useEffect を抽象化したドメイン知識のない汎用フックだけを置く
           files: ["src/core/effects/**"],
           rules: {
-            "effects/restrict-effects-directory": ["error", { directories: ["src/core/effects"] }],
+            "effects/restrict-effects-directory": ["error", EFFECT_DIRECTORIES],
           },
         },
         {
-          // 依存の向き: core は plugins / app を知らない
           files: ["src/core/**"],
           rules: {
-            "no-restricted-imports": [
-              "error",
-              {
-                patterns: [
-                  {
-                    regex: "(^|/)(plugins|app)(/|$)",
-                    message: "core から plugins / app への import は禁止",
-                  },
-                ],
-              },
-            ],
+            "no-restricted-imports": ["error", { patterns: [CORE_MUST_NOT_IMPORT_PLUGINS_OR_APP] }],
           },
         },
       ],

@@ -1,9 +1,11 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 
+import { enabledPluginsAtom } from "../../app/pluginAtoms";
 import { gameStatusAtom } from "../../core/state/gameStatus";
 import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "../../core/state/limits";
 import { Dices, Grid3x3, LayoutDashboard, LayoutGrid, Shapes, type LucideIcon } from "lucide-react";
+import { layoutRandomRectsDef } from "../../plugins/layout-random-rects/def";
 import { layoutShapeDef } from "../../plugins/layout-shape/def";
 import {
   clampShapeSize,
@@ -13,12 +15,23 @@ import {
 } from "../../plugins/layout-shape/shape";
 import { ShapeGrid } from "./ShapeGrid";
 import { layoutModeAtom, setShapeAtom, type LayoutMode } from "../store/layoutMode";
+import { FilledIcon } from "../common/FilledIcon";
 
-const MODES: readonly { mode: LayoutMode; label: string; Icon: LucideIcon }[] = [
+const MODES: readonly { mode: LayoutMode; label: string; Icon: LucideIcon; pluginId?: string }[] = [
   { mode: "normal", label: "通常", Icon: LayoutGrid },
-  { mode: "random-square", label: "大きさがランダム (正方形のみ)", Icon: Dices },
-  { mode: "random", label: "大きさがランダム (形も自由)", Icon: LayoutDashboard },
-  { mode: "shape", label: "自由な形", Icon: Shapes },
+  {
+    mode: "random-square",
+    label: "大きさがランダム (正方形のみ)",
+    Icon: Dices,
+    pluginId: layoutRandomRectsDef.id,
+  },
+  {
+    mode: "random",
+    label: "大きさがランダム (形も自由)",
+    Icon: LayoutDashboard,
+    pluginId: layoutRandomRectsDef.id,
+  },
+  { mode: "shape", label: "自由な形", Icon: Shapes, pluginId: layoutShapeDef.id },
 ];
 
 const sizes = Array.from(
@@ -28,7 +41,29 @@ const sizes = Array.from(
 
 const SHAPE_TAG = layoutShapeDef.tag!;
 
-/** 自由な形のときだけ出す、幅・高さ・全マス有効・外形のグリッド */
+type ShapeSizeSelectProps = {
+  label: string;
+  value: number;
+  onChange: (size: number) => void;
+};
+
+const ShapeSizeSelect = ({ label, value, onChange }: ShapeSizeSelectProps) => (
+  <span className="tooltip" data-tip={label}>
+    <select
+      className="select select-sm w-auto"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(clampShapeSize(Number(e.currentTarget.value)))}
+    >
+      {sizes.map((n) => (
+        <option key={n} value={n}>
+          {n}
+        </option>
+      ))}
+    </select>
+  </span>
+);
+
 const ShapeSettings = (): ReactNode => {
   const status = useAtomValue(gameStatusAtom);
   const shape =
@@ -37,43 +72,17 @@ const ShapeSettings = (): ReactNode => {
   return (
     <div className="grid gap-2">
       <div className="flex items-center gap-2">
-        <span className="tooltip" data-tip="幅">
-          <select
-            className="select select-sm w-auto"
-            aria-label="幅"
-            value={shape.width}
-            onChange={(e) =>
-              setShape(
-                resizeShape(shape, clampShapeSize(Number(e.currentTarget.value)), shape.height),
-              )
-            }
-          >
-            {sizes.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </span>
+        <ShapeSizeSelect
+          label="幅"
+          value={shape.width}
+          onChange={(width) => setShape(resizeShape(shape, width, shape.height))}
+        />
         <span>x</span>
-        <span className="tooltip" data-tip="高さ">
-          <select
-            className="select select-sm w-auto"
-            aria-label="高さ"
-            value={shape.height}
-            onChange={(e) =>
-              setShape(
-                resizeShape(shape, shape.width, clampShapeSize(Number(e.currentTarget.value))),
-              )
-            }
-          >
-            {sizes.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </span>
+        <ShapeSizeSelect
+          label="高さ"
+          value={shape.height}
+          onChange={(height) => setShape(resizeShape(shape, shape.width, height))}
+        />
         <span className="tooltip" data-tip="全マスを有効に戻す">
           <button
             type="button"
@@ -81,9 +90,7 @@ const ShapeSettings = (): ReactNode => {
             aria-label="全マスを有効に戻す"
             onClick={() => setShape(fullShape(shape.width, shape.height))}
           >
-            <span className="size-5 fill-current">
-              <Grid3x3 className="size-full" />
-            </span>
+            <FilledIcon size={5} Icon={Grid3x3} />
           </button>
         </span>
       </div>
@@ -92,13 +99,14 @@ const ShapeSettings = (): ReactNode => {
   );
 };
 
-/** 「マスの配置」の選択。アイコン + ツールチップのラジオ。自由な形を選ぶと幅・高さなどの設定が続く */
 export const LayoutModeSelector = (): ReactNode => {
   const [mode, setMode] = useAtom(layoutModeAtom);
+  const enabledIds = new Set(useAtomValue(enabledPluginsAtom).map((p) => p.id));
+  const modes = MODES.filter(({ pluginId }) => pluginId === undefined || enabledIds.has(pluginId));
   return (
     <div className="grid gap-2">
       <div className="join" role="radiogroup" aria-label="マスの配置">
-        {MODES.map(({ mode: value, label, Icon }) => (
+        {modes.map(({ mode: value, label, Icon }) => (
           <span key={value} className="tooltip" data-tip={label}>
             <label
               className={`btn btn-sm join-item ${mode === value ? "btn-primary" : "btn-ghost"}`}
@@ -111,9 +119,7 @@ export const LayoutModeSelector = (): ReactNode => {
                 checked={mode === value}
                 onChange={() => setMode(value)}
               />
-              <span className="size-5 fill-current">
-                <Icon className="size-full" />
-              </span>
+              <FilledIcon size={5} Icon={Icon} />
             </label>
           </span>
         ))}

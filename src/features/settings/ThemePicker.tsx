@@ -13,7 +13,24 @@ const Dots = () => (
   </span>
 );
 
-// 各テーマの配色をそのまま見せるスウォッチ (data-theme をスコープして色を引く)
+const LIGHT_AND_DARK_DEFAULTS = ["pastel", "dracula"] as const;
+
+const SystemThemeSwatch = () => (
+  <span className="grid size-full grid-cols-2 overflow-hidden rounded-md">
+    {LIGHT_AND_DARK_DEFAULTS.map((theme) => (
+      <span key={theme} data-theme={theme} className="bg-base-100 grid place-items-center">
+        <span className="bg-primary size-2.5 rounded-full" />
+      </span>
+    ))}
+  </span>
+);
+
+const ThemeSwatch = ({ theme }: { theme: string }) => (
+  <span data-theme={theme} className="bg-base-100 grid size-full place-items-center rounded-md">
+    <Dots />
+  </span>
+);
+
 export const ThemePicker = () => {
   const [theme, setTheme] = useAtom(themeAtom);
 
@@ -27,24 +44,7 @@ export const ThemePicker = () => {
       className={`${ITEM_CLASS} ${theme === value ? "ring-primary ring-2 ring-offset-1" : ""}`}
       onClick={() => setTheme(value)}
     >
-      {value === "system" ? (
-        // 既定のライト/ダークを半分ずつ見せる
-        <span className="grid size-full grid-cols-2 overflow-hidden rounded-md">
-          <span data-theme="pastel" className="bg-base-100 grid place-items-center">
-            <span className="bg-primary size-2.5 rounded-full" />
-          </span>
-          <span data-theme="dracula" className="bg-base-100 grid place-items-center">
-            <span className="bg-primary size-2.5 rounded-full" />
-          </span>
-        </span>
-      ) : (
-        <span
-          data-theme={value}
-          className="bg-base-100 grid size-full place-items-center rounded-md"
-        >
-          <Dots />
-        </span>
-      )}
+      {value === "system" ? <SystemThemeSwatch /> : <ThemeSwatch theme={value} />}
     </button>
   );
 

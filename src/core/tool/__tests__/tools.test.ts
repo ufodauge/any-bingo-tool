@@ -7,11 +7,15 @@ import { collectTools, resolveTool } from "../tools";
 const withTools = (id: string, ...toolIds: string[]): ErasedPlugin => ({
   id,
   label: id,
-  tools: toolIds.map((toolId) => ({ id: toolId, label: toolId })),
+  tools: toolIds.map((toolId) => ({
+    id: toolId,
+    label: toolId,
+    primary: toolId.endsWith(".one") ? (true as const) : undefined,
+  })),
 });
 
 describe("collectTools", () => {
-  test("registry の並び順で集める。先頭が既定のツール", () => {
+  test("registry の並び順で集める", () => {
     const tools = collectTools([
       { id: "none", label: "none" },
       withTools("a", "a.one", "a.two"),
@@ -32,9 +36,15 @@ describe("resolveTool", () => {
     expect(resolveTool(tools, "a.two")?.id).toBe("a.two");
   });
 
-  test("未選択・知らない id は先頭のツールに戻す", () => {
+  test("未選択・知らない id は primary のツールに戻す", () => {
     expect(resolveTool(tools, undefined)?.id).toBe("a.one");
     expect(resolveTool(tools, "gone.tool")?.id).toBe("a.one");
+  });
+
+  test("primary のツールが無ければ未選択・知らない id は undefined", () => {
+    const tools = collectTools([{ id: "a", label: "a", tools: [{ id: "a.x", label: "x" }] }]);
+    expect(resolveTool(tools, undefined)).toBeUndefined();
+    expect(resolveTool(tools, "gone.tool")).toBeUndefined();
   });
 
   test("ツールが無ければ undefined", () => {

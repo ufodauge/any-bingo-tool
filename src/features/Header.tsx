@@ -2,9 +2,9 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Fragment, memo } from "react";
 
 import { useActiveToolAtom } from "../core/plugin/context";
-import { resolveTool } from "../core/tool/tools";
+import { primaryTool, resolveTool, toggleableTools } from "../core/tool/tools";
 import { useTools } from "../core/tool/useTools";
-import { Redo2, Undo2 } from "lucide-react";
+import { Redo2, Undo2, type LucideIcon } from "lucide-react";
 import { OpenSettingsButton } from "./OpenSettingsButton";
 import { SeedInput } from "./settings/SeedInput";
 import { useBoardCount, useSetBoardCount } from "./store/boardCount";
@@ -12,8 +12,31 @@ import { canRedoAtom, canUndoAtom } from "../core/state/queryParams";
 import { redoAtom, undoAtom } from "./store/queryParams";
 import { isBoardCount } from "./store/schemas";
 import { seedScopeAtom } from "./store/seed";
+import { FilledIcon } from "./common/FilledIcon";
 
 const BOARD_LABELS = ["左", "右"];
+
+type HistoryButtonProps = {
+  label: string;
+  shortcut: string;
+  Icon: LucideIcon;
+  disabled: boolean;
+  onClick: () => void;
+};
+
+const HistoryButton = ({ label, shortcut, Icon, disabled, onClick }: HistoryButtonProps) => (
+  <span className="tooltip tooltip-bottom" data-tip={`${label} (${shortcut})`}>
+    <button
+      type="button"
+      className="btn btn-ghost btn-sm btn-circle"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <FilledIcon size={5} Icon={Icon} />
+    </button>
+  </span>
+);
 
 export const Header = memo(function Header() {
   const seedScope = useAtomValue(seedScopeAtom);
@@ -21,9 +44,8 @@ export const Header = memo(function Header() {
   const setBoardCount = useSetBoardCount();
   const tools = useTools();
   const [toolId, setToolId] = useAtom(useActiveToolAtom());
-  // 先頭のツールが通常の操作で、それ以外はヘッダーのチェックで入る・抜ける
   const activeTool = resolveTool(tools, toolId);
-  const defaultTool = tools[0];
+  const defaultTool = primaryTool(tools);
   const canUndo = useAtomValue(canUndoAtom);
   const canRedo = useAtomValue(canRedoAtom);
   const undo = useSetAtom(undoAtom);
@@ -34,34 +56,22 @@ export const Header = memo(function Header() {
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         {activeTool?.Options && <activeTool.Options />}
         <div className="flex items-center">
-          <span className="tooltip tooltip-bottom" data-tip="元に戻す (Ctrl+Z)">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-circle"
-              aria-label="元に戻す"
-              disabled={!canUndo}
-              onClick={undo}
-            >
-              <span className="size-5 fill-current">
-                <Undo2 className="size-full" />
-              </span>
-            </button>
-          </span>
-          <span className="tooltip tooltip-bottom" data-tip="やり直す (Ctrl+Shift+Z)">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-circle"
-              aria-label="やり直す"
-              disabled={!canRedo}
-              onClick={redo}
-            >
-              <span className="size-5 fill-current">
-                <Redo2 className="size-full" />
-              </span>
-            </button>
-          </span>
+          <HistoryButton
+            label="元に戻す"
+            shortcut="Ctrl+Z"
+            Icon={Undo2}
+            disabled={!canUndo}
+            onClick={undo}
+          />
+          <HistoryButton
+            label="やり直す"
+            shortcut="Ctrl+Shift+Z"
+            Icon={Redo2}
+            disabled={!canRedo}
+            onClick={redo}
+          />
         </div>
-        {tools.slice(1).map((tool) => (
+        {toggleableTools(tools).map((tool) => (
           <label
             key={tool.id}
             className={`label gap-1 select-none ${tool.Icon ? "tooltip tooltip-bottom" : ""}`}
@@ -72,15 +82,9 @@ export const Header = memo(function Header() {
               className="checkbox checkbox-sm"
               aria-label={tool.label}
               checked={activeTool?.id === tool.id}
-              onChange={(e) => setToolId(e.currentTarget.checked ? tool.id : defaultTool!.id)}
+              onChange={(e) => setToolId(e.currentTarget.checked ? tool.id : defaultTool?.id)}
             />
-            {tool.Icon ? (
-              <span className="size-5 fill-current">
-                <tool.Icon className="size-full" />
-              </span>
-            ) : (
-              tool.label
-            )}
+            {tool.Icon ? <FilledIcon size={5} Icon={tool.Icon} /> : tool.label}
           </label>
         ))}
         <select

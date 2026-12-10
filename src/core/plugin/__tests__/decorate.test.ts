@@ -15,8 +15,7 @@ const ctx = (get: TileContext["get"] = () => undefined as never): TileContext =>
   get,
 });
 
-// 呼ばれた順を background に書き足すだけの decorator
-const tagging = (id: string, order?: number): ErasedPlugin => ({
+const appendingIdToBackground = (id: string, order?: number): ErasedPlugin => ({
   id,
   label: id,
   decorateOrder: order,
@@ -25,14 +24,19 @@ const tagging = (id: string, order?: number): ErasedPlugin => ({
 
 describe("selectDecorators", () => {
   test("decorateOrder の昇順、同じなら registry の並び順", () => {
-    const plugins = [tagging("a", 5), tagging("b"), tagging("c", 5), tagging("d", -1)];
+    const plugins = [
+      appendingIdToBackground("a", 5),
+      appendingIdToBackground("b"),
+      appendingIdToBackground("c", 5),
+      appendingIdToBackground("d", -1),
+    ];
     expect(selectDecorators(plugins).map((p) => p.id)).toEqual(["d", "b", "a", "c"]);
   });
 
   test("decorateTile を持たないプラグインは含めない", () => {
-    expect(selectDecorators([{ id: "x", label: "x" }, tagging("a")]).map((p) => p.id)).toEqual([
-      "a",
-    ]);
+    expect(
+      selectDecorators([{ id: "x", label: "x" }, appendingIdToBackground("a")]).map((p) => p.id),
+    ).toEqual(["a"]);
   });
 });
 
@@ -45,8 +49,10 @@ describe("composeAppearance", () => {
   test("前の decorator の結果を次が受け取る (順序が結果に出る)", () => {
     const base = INITIAL_APPEARANCE.background;
     expect(
-      composeAppearance(selectDecorators([tagging("late", 1), tagging("early", 0)]), ctx())
-        .background,
+      composeAppearance(
+        selectDecorators([appendingIdToBackground("late", 1), appendingIdToBackground("early", 0)]),
+        ctx(),
+      ).background,
     ).toBe(`${base}>early>late`);
   });
 

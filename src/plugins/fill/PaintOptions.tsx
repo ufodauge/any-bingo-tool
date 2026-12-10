@@ -5,7 +5,6 @@ import { paletteAtom } from "../../core/state/coreAtoms";
 import { withUnpainted } from "./colors";
 import { fillPaintColorAtom } from "./paintColor";
 
-/** ペイントで塗る色の選択 (ヘッダーに出る) */
 export const PaintOptions = (): ReactNode => {
   const palette = withUnpainted(useAtomValue(paletteAtom));
   const [currentColorIndex, setCurrentColorIndex] = useAtom(fillPaintColorAtom);

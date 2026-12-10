@@ -2,7 +2,7 @@ import { atom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
-import { codecPlugins } from "../../../app/codecRegistry";
+import { codecPluginsAtom } from "../../../app/externalPluginAtoms";
 import { removePaletteColor } from "../../../core/state/transitions";
 import { queryParamsAtom } from "../queryParams";
 import { COLORS_MAX } from "../schemas";
@@ -22,7 +22,16 @@ type MarkerColorsAction =
       index: number;
     };
 
-const COLOR_REGEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+/**
+ * @example "#fff"
+ * @example "#1a2B3c"
+ * @example "#000000"
+ */
+const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+const isHexColor = (value: string) => HEX_COLOR.test(value.trim());
+
+const isIndexOf = (items: readonly unknown[], index: number) => 0 <= index && index < items.length;
 
 export const markerColorsAtom = atom(
   (get) => get(queryParamsAtom).core.palette,
@@ -37,37 +46,36 @@ export const useMarkerColorsValue = () => useAtomValue(markerColorsAtom);
 
 export const useSetMarkerColors = () =>
   useAtomCallback(
-    useCallback((get, set, action: MarkerColorsAction) => {
+    useCallback((get, set, action: MarkerColorsAction): boolean => {
       const current = get(markerColorsAtom);
 
-      if (action.action === "try-add") {
-        if (current.length < COLORS_MAX && COLOR_REGEX.test(action.value.trim())) {
+      switch (action.action) {
+        case "try-add": {
+          if (current.length >= COLORS_MAX || !isHexColor(action.value)) {
+            return false;
+          }
           set(markerColorsAtom, [...current, action.value.trim()]);
           return true;
         }
-        console.error(current.length < COLORS_MAX);
-        return false;
-      } else if (action.action === "try-remove") {
-        if (0 <= action.index && action.index < current.length) {
-          // 消した色を使う状態 (塗りなど) は、パレット番号を持つもの全てに remapPalette を掛けて
-          // 未塗りに戻し、後ろの色の番号を 1 つ詰める (1 回の書き込みで)
+        case "try-remove": {
+          if (!isIndexOf(current, action.index)) {
+            return false;
+          }
           set(
             queryParamsAtom,
-            removePaletteColor(get(queryParamsAtom), action.index, codecPlugins),
+            removePaletteColor(get(queryParamsAtom), action.index, get(codecPluginsAtom)),
           );
           return true;
         }
-        return false;
-      } else if (action.action === "try-update") {
-        if (
-          0 <= action.index &&
-          action.index < current.length &&
-          COLOR_REGEX.test(action.value.trim())
-        ) {
+        case "try-update": {
+          if (!isIndexOf(current, action.index) || !isHexColor(action.value)) {
+            return false;
+          }
           set(markerColorsAtom, current.toSpliced(action.index, 1, action.value.trim()));
           return true;
         }
-        return false;
+        default:
+          return action satisfies never;
       }
     }, []),
   );

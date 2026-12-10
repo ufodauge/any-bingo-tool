@@ -1,16 +1,17 @@
 import type { TileDecorator } from "../../core/plugin/definePlugin";
 import { fillPlugin } from "../fill";
 
-/** アイコンを隠している間の未塗りマスの色 */
 export const CONCEALED_COLOR = "var(--color-base-300)";
 
-/** 伏せるボードの、まだ塗っていないタイルを伏せる。伏せている間は割り当て順の添字を出す */
+const isBoardHidden = (hiddenBoardBits: number, boardIndex: number): boolean =>
+  (hiddenBoardBits & (1 << boardIndex)) !== 0;
+
 export const decorateConceal: TileDecorator<number> = (app, ctx, hiddenBoardBits) => {
-  if ((hiddenBoardBits & (1 << ctx.boardIndex)) === 0) {
+  if (!isBoardHidden(hiddenBoardBits, ctx.boardIndex)) {
     return app;
   }
-  const painted = ctx.get(fillPlugin)[ctx.boardIndex]?.[ctx.tile.key] ?? 0;
-  if (painted !== 0) {
+  const isPainted = (ctx.get(fillPlugin)[ctx.boardIndex]?.[ctx.tile.key] ?? 0) !== 0;
+  if (isPainted) {
     return app;
   }
   return {

@@ -13,9 +13,9 @@ import { iconResourceItemsAtom } from "./iconResource";
 import { queryParamsAtom } from "./queryParams";
 import { boardSeedsAtom, seedNumberAtom } from "./seed";
 
-// 配置に効く入力だけを取り出す。塗りなど他の状態が変わるたびに配置を計算し直さないよう、
-// 中身が同じなら前の参照を返す
-const layoutInputAtom = selectAtom(
+const isSameByJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const layoutDependenciesAtom = selectAtom(
   queryParamsAtom,
   (status) => {
     const { core } = status;
@@ -28,24 +28,17 @@ const layoutInputAtom = selectAtom(
       boardSeeds: deriveBoardSeeds(core),
     };
   },
-  (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  isSameByJson,
 );
 
-/** ボードごとの配置 (有効なレイアウトプラグインの計算結果) */
 export const boardLayoutsAtom = atom((get) => {
-  const { layoutTag, ...input } = get(layoutInputAtom);
+  const { layoutTag, ...input } = get(layoutDependenciesAtom);
   const { layout } = findLayoutPlugin(layoutTag);
   return computeLayouts({ layout: layout!, ...input });
 });
 
-/** ボードごとの Topology */
 export const boardTopologiesAtom = atom((get) => get(boardLayoutsAtom).map(topologyOf));
 
-/**
- * 盤面のパイプライン: レイアウト (①) の配置に、中身の割り当て (②) を重ねる。
- * 中身はレイアウトの contentSlots 個を抽選して先頭から配置数ぶんだけ使う
- * (grid / random 系は size² 個で、乱数の消費順を変えない)
- */
 export const boardsAtom = atom((get): BoardData[] => {
   const layouts = get(boardLayoutsAtom);
   const topologies = get(boardTopologiesAtom);

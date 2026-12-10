@@ -6,25 +6,22 @@ import { legacyGameStatusSchema, type LegacyGameStatus } from "./schema.ts";
 
 const decoder = new TextDecoder();
 
-const decodeBytes = (raw: string): Uint8Array => {
-  const candidates = raw.includes(" ") ? [raw.replaceAll(" ", "+")] : [raw];
-
-  const attempts: Array<() => Uint8Array> = candidates.flatMap((candidate) => [
-    () => Uint8Array.fromBase64(candidate, { alphabet: "base64url" }),
-    () => Uint8Array.fromBase64(candidate, { alphabet: "base64" }),
-  ]);
-
-  for (const attempt of attempts) {
-    try {
-      return attempt();
-    } catch {
-      // 次の方式を試す
-    }
+const tryDecodeBase64 = (raw: string, alphabet: "base64" | "base64url"): Uint8Array | undefined => {
+  try {
+    return Uint8Array.fromBase64(raw, { alphabet });
+  } catch {
+    return undefined;
   }
-
-  throw new Error(`Failed to decode game-status base64: ${raw}`);
 };
 
-/** 不正なら throw */
+const decodeBytes = (raw: string): Uint8Array => {
+  const restored = raw.replaceAll(" ", "+");
+  const bytes = tryDecodeBase64(restored, "base64url") ?? tryDecodeBase64(restored, "base64");
+  if (bytes === undefined) {
+    throw new Error(`Failed to decode game-status base64: ${raw}`);
+  }
+  return bytes;
+};
+
 export const parseLegacyJson = (raw: string): LegacyGameStatus =>
   vb.parse(legacyGameStatusSchema, JSON.parse(decoder.decode(decodeBytes(raw))));

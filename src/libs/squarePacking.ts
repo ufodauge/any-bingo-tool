@@ -1,5 +1,19 @@
 import type { Placement, Rect } from "./forms";
 
+const isDevelopmentBuild = () => (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
+
+const renderOccupancy = (n: number, occupied: readonly boolean[]) =>
+  Array.from({ length: n }, (_, y) =>
+    Array.from({ length: n }, (_, x) => (occupied[x + y * n] ? "[]" : "__")).join(""),
+  )
+    .map((row) => `${row}\n`)
+    .join("");
+
+const logPackingStep = (n: number, occupied: readonly boolean[], index: number, size: Rect) => {
+  console.log(`i: ${index}, w: ${size.width}, h: ${size.height}`);
+  console.log(renderOccupancy(n, occupied));
+};
+
 export function generateRandomRects(
   n: number,
   maxSize: number,
@@ -19,7 +33,6 @@ export function generateRandomRects(
     throw new Error(`maxSize (${maxSize}) should be upper than or equal to 1.`);
   }
 
-  // baseIndex を左上とする width x height の領域がすべて空いているか
   const isAreaFree = (
     baseIndex: number,
     width: number,
@@ -67,7 +80,6 @@ export function generateRandomRects(
     return Math.floor(rng() * capableWidth + 1);
   };
 
-  // NOTE: 幅方向にはみ出したセルと衝突しないよう、確定済みの width で空き判定する
   const generateHeight = (baseIndex: number, width: number, map: readonly boolean[]) => {
     const maxHeight = Math.min(maxSize, n - Math.floor(baseIndex / n));
 
@@ -115,21 +127,9 @@ export function generateRandomRects(
       }
     }
 
-    // #region debug
-    // node から直接読み込まれる scripts/game-status-binary では import.meta.env が無い
-    // (型も vite/client が無い tsconfig.node.json で検査されるので、env を省略可能として扱う)
-    if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
-      console.log(`i: ${nextIndex}, w: ${newRectSize.width}, h: ${newRectSize.height}`);
-      let str = "";
-      for (let y = 0; y < n; y++) {
-        for (let x = 0; x < n; x++) {
-          str += state[x + y * n] ? "[]" : "__";
-        }
-        str += "\n";
-      }
-      console.log(str);
+    if (isDevelopmentBuild()) {
+      logPackingStep(n, state, nextIndex, newRectSize);
     }
-    // #endregion
   }
 
   return results;

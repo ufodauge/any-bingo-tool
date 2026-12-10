@@ -1,5 +1,5 @@
 import { definePlugin } from "../../core/plugin/definePlugin";
-import { User } from "lucide-react";
+import { User, Users } from "lucide-react";
 import { decoratePieces, pieceIndexOf } from "./decorate";
 import { piecesDef } from "./def";
 import { PiecePlaceOptions } from "./PlaceOptions";
@@ -9,6 +9,7 @@ import { removePiece } from "./rows";
 
 export const piecesPlugin = definePlugin({
   ...piecesDef,
+  Icon: Users,
   decorateTile: decoratePieces,
   tools: [
     {
@@ -16,11 +17,9 @@ export const piecesPlugin = definePlugin({
       label: "キャラ",
       Icon: User,
       Options: PiecePlaceOptions,
-      // down の直後に click も来るので、置くのは down だけ (ドラッグでなぞったマスには置かない)
       onTile: ({ kind, store, boardIndex, tile }) => {
         if (kind === "down") placeSelectedPiece(store, piecesPlugin, boardIndex, tile.key);
       },
-      // このツールの間だけ、置いてあるキャラを押して取り除ける
       onBadge: ({ store, boardIndex, badgeId }) => {
         const index = pieceIndexOf(badgeId);
         if (index === undefined) return;

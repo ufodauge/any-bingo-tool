@@ -11,7 +11,6 @@ type Props = {
   scale: number;
 };
 
-/** 1 枚のボード: 見出し (プラグインの panels.BoardHeader) と盤面 */
 export const MainBoard = memo(function MainBoard({ board, boardIndex, scale }: Props) {
   return (
     <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2 p-6">

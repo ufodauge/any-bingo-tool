@@ -9,7 +9,6 @@ import { concealPlugin } from "../index";
 
 const tile: Tile = { key: 5, x: 1, y: 1, width: 1, height: 1 };
 
-/** fill の行を持つ ctx。tileIndex は topology.tiles の添字 (anchor とは別の値) */
 const ctx = (boardIndex: number, filled: number[][], tileIndex = 7): TileContext => ({
   boardIndex,
   tile,
@@ -24,10 +23,9 @@ const base = { background: "var(--color-base-100)", content: { kind: "icon" } } 
 describe("decorateConceal", () => {
   const unpainted = [Array.from({ length: 9 }, () => 0)];
 
-  test("伏せるボードの未塗りタイルを、伏せ色・割り当て順の添字にする", () => {
+  test("伏せるボードの未塗りタイルを、伏せ色にし、中身を anchor ではなく topology.tiles の添字にする", () => {
     const out = decorateConceal(base, ctx(0, unpainted), 0b01);
     expect(out.background).toBe(CONCEALED_COLOR);
-    // anchor (5) ではなく topology.tiles の添字 (7) を出す
     expect(out.content).toEqual({ kind: "concealed", label: "7" });
   });
 
@@ -50,7 +48,7 @@ describe("decorateConceal", () => {
 });
 
 describe("fill と conceal の合成順", () => {
-  const plugins = [erasePlugin(concealPlugin), erasePlugin(fillPlugin)]; // registry の並びとは逆に置く
+  const plugins = [erasePlugin(concealPlugin), erasePlugin(fillPlugin)];
   const decorators = selectDecorators(plugins);
   const compose = (filled: number[][], hidden: number) =>
     composeAppearance(decorators, {

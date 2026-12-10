@@ -11,7 +11,6 @@ const tiles: Tile[] = [
 ];
 
 describe("countColors", () => {
-  // key 0 -> 1, key 1 -> 1, key 9 -> 2, key 10 -> 0 (未塗り)
   const row = Array.from({ length: 16 }, () => 0);
   row[0] = 1;
   row[1] = 1;

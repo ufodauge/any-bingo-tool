@@ -1,5 +1,3 @@
-// 通常のマス配置 (size x size の 1x1 タイル)。状態は持たない
-// codec に必要な定義だけを置く (node から読み込まれる)。画面に関わる寄与は index.ts
 import type { PluginDef } from "../../core/plugin/definePlugin.ts";
 
 export const layoutGridDef: PluginDef = {
@@ -9,7 +7,6 @@ export const layoutGridDef: PluginDef = {
   layout: {
     id: "layout-grid",
     label: "通常",
-    // タイルはシードに関係なくラスタ順に並ぶ
     seedDependent: false,
     lattice: ({ size }) => ({ width: size, height: size }),
     compute: ({ size }) => ({
@@ -21,7 +18,6 @@ export const layoutGridDef: PluginDef = {
         width: 1,
         height: 1,
       })),
-      // 中身は size² 個を抽選する (乱数の消費順を保つため)
       contentSlots: size * size,
     }),
   },

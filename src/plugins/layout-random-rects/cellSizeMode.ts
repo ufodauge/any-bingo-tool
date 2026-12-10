@@ -5,8 +5,6 @@ import type { GameStatus } from "../../core/state/status";
 import { layoutGridDef } from "../layout-grid/def";
 import { layoutRandomRectsDef, type RandomRectsOptions } from "./def";
 
-// 設定画面の「マスの大きさ」の 3 択は、有効なレイアウトプラグイン (core.layoutTag) と
-// このプラグインの squareOnly の組み合わせとして保存される
 export type CellSizeMode = "normal" | "random-square" | "random";
 
 const RANDOM_TAG = layoutRandomRectsDef.tag!;
@@ -21,7 +19,6 @@ export const cellSizeModeOf = ({ core, sections }: GameStatus): CellSizeMode => 
   return options.squareOnly ? "random-square" : "random";
 };
 
-/** status を書き換えずに、モードを変えた状態を返す。通常に戻すときも squareOnly は残す */
 export const withCellSizeMode = (status: GameStatus, mode: CellSizeMode): GameStatus => ({
   core: { ...status.core, layoutTag: mode === "normal" ? GRID_TAG : RANDOM_TAG },
   sections:

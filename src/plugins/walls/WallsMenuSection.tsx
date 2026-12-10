@@ -20,11 +20,6 @@ const SIDES: { side: Side; Icon: LucideIcon; label: string; place: string }[] = 
   { side: "bottom", Icon: ArrowDown, label: "下", place: "col-start-2 row-start-3" },
 ];
 
-/**
- * ⋯ メニューの「壁」: このマスの上下左右の壁を切り替える。
- * 大きいタイルでは、その側に並ぶ辺すべてをまとめて切り替える (全部その色なら消す、でなければ全部その色に)。
- * 色はツールで選んでいる色 (消しゴムや未選択ならパレットの 1 色目)。続けて切り替えられるよう、閉じない
- */
 export const WallsMenuSection = ({ plugin, boardIndex, topology, tile }: Props): ReactNode => {
   const store = useStore();
   const palette = useAtomValue(paletteAtom);

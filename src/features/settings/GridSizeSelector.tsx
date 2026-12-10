@@ -15,7 +15,6 @@ export const GridSizeSelector = () => {
     useCallback((_get, set, value: number) => {
       if (vb.safeParse(boardSizeSchema, value).success) {
         set(boardSizeAtom, value);
-        // 盤サイズが変わると塗りや得点は意味を失う。scope にもとづいて core が消す
         set(resetByEventAtom, { kind: "layout" });
         return true;
       }

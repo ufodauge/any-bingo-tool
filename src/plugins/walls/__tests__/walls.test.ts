@@ -13,7 +13,6 @@ import { isSideOn, menuColor, sideEdges, toggledSideValue } from "../sides";
 const spec = wallsDef.state!;
 const tag = wallsDef.tag!;
 
-// 3x3 の格子。左上の 2x2 が 1 つの大きいタイル (key 0)、残りは 1x1
 const bigTileTopology = () =>
   buildTopology({ width: 3, height: 3 }, new Uint8Array(9).fill(1), [
     { x: 0, y: 0, width: 2, height: 2 },
@@ -109,9 +108,7 @@ describe("上下左右のトグル", () => {
   });
 
   test("大きいタイルの下側は、その下の 2 本の横の辺 (y = 2)", () => {
-    // 横の辺は y * W + x。2x2 の下端は y = 2、x = 0, 1
     expect(sideEdges(topology, 0, "bottom").sort((a, b) => a - b)).toEqual([2 * 3 + 0, 2 * 3 + 1]);
-    // 縦の辺は 12 + y * 4 + x。2x2 の右端は x = 2、y = 0, 1
     expect(sideEdges(topology, 0, "right").sort((a, b) => a - b)).toEqual([12 + 2, 12 + 4 + 2]);
   });
 
@@ -124,18 +121,15 @@ describe("上下左右のトグル", () => {
       row = row.map((v, i) => (edges.includes(i) ? value : v));
     };
 
-    // 1 本だけ違う色が入っていても、全部その色にそろえる
     row[bottom[0]!] = 2;
     apply(bottom, 1);
     expect(bottom.map((e) => row[e])).toEqual([1, 1]);
     expect(row.filter((v) => v !== 0)).toHaveLength(2);
 
-    // 全部その色なら消える
     apply(bottom, 1);
     expect(bottom.map((e) => row[e])).toEqual([0, 0]);
     expect(row.every((v) => v === 0)).toBe(true);
 
-    // 別の側には影響しない
     apply(sideEdges(topology, 0, "top"), 3);
     expect(row.filter((v) => v !== 0)).toHaveLength(2);
     expect(isSideOn(row, sideEdges(topology, 0, "top"), 3)).toBe(true);
@@ -143,7 +137,6 @@ describe("上下左右のトグル", () => {
   });
 
   test("隣のタイルと共有する辺は、どちらのタイルからでも同じ辺", () => {
-    // 大きいタイルの右 (x = 2) の辺は、右隣 (key 2) の左側でもある
     expect(sideEdges(topology, 2, "left")).toContain(12 + 2);
     expect(sideEdges(topology, 0, "right")).toContain(12 + 2);
   });

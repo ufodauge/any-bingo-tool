@@ -1,9 +1,6 @@
-// 盤面を伏せる (hiddenBoardBits)
-//
 // セクション本体 (tag 11):
 //   byte   伏せるボードのビットフラグ (bit 0 = 1 枚目, bit 1 = 2 枚目。0..3)
-//
-// codec に必要な定義だけを置く (node から読み込まれる)。画面に関わる寄与は index.tsx
+
 import * as vb from "valibot";
 
 import type { PluginDef } from "../../core/plugin/definePlugin.ts";
@@ -22,7 +19,6 @@ const state: StateSpec<number> = {
     }
     return bits;
   },
-  // 盤とは独立した設定。リロールしても伏せたままにする
   scope: "persistent",
 };
 
@@ -30,5 +26,6 @@ export const concealDef: PluginDef<number> = {
   id: "conceal",
   tag: 11,
   label: "盤面を伏せる",
+  requires: ["fill"],
   state,
 };

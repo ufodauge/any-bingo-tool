@@ -28,8 +28,10 @@ describe("defineKeyedState の形式", () => {
     const s = spec(8);
     expect(encode(s, [])).toEqual([0]);
     expect(encode(s, [zeros(9), zeros(9)])).toEqual([0]);
-    // 先頭だけ全て 0 のときはそのボードを書く (後ろのボードの位置が分かるように)
-    expect(encode(s, [zeros(4), [0, 0, 5, 0]])).toEqual([2, 0, 4, 2, 4, 1, 2, 5]);
+  });
+
+  test("先頭だけ全て 0 のボードは、後ろのボードの位置が分かるよう書く", () => {
+    expect(encode(spec(8), [zeros(4), [0, 0, 5, 0]])).toEqual([2, 0, 4, 2, 4, 1, 2, 5]);
   });
 
   test("疎は先頭がキーそのもの、以降は前のキーとの差分", () => {
@@ -57,8 +59,8 @@ describe("defineKeyedState の形式", () => {
 
   test("ビット幅は各ボードの実際の最大値で決まる", () => {
     const s = spec(8);
-    const board0 = [1, 1, 0, 1, 1, 1, 1, 0]; // 最大 1 -> 幅 1
-    const board1 = [8, 7, 0, 1, 2, 3, 4, 5]; // 最大 8 -> 幅 4
+    const board0 = [1, 1, 0, 1, 1, 1, 1, 0];
+    const board1 = [8, 7, 0, 1, 2, 3, 4, 5];
     const bytes = encode(s, [board0, board1]);
     expect(bytes).toEqual([
       2,
@@ -104,10 +106,14 @@ describe("defineKeyedState の形式", () => {
     for (const [label, bytes] of bad) {
       expect(() => decode(s, bytes), label).toThrow();
     }
-    // valueMax が 2 の累乗でないとき、幅いっぱいの値が valueMax を超えうる (幅 3 で 6 > 5)
+  });
+
+  test("valueMax が 2 の累乗でないとき、幅いっぱいの値が valueMax を超えれば不正", () => {
     expect(() => decode(spec(5), [1, 1, 2, 3, 6])).toThrow();
-    // 密の値 3 は valueMax (3) 以内なので読める
-    expect(decode(s, [1, 1, 4, 2, 0b00000011])).toEqual([[3, 0, 0, 0]]);
+  });
+
+  test("密の値が valueMax 以内なら読める", () => {
+    expect(decode(spec(3), [1, 1, 4, 2, 0b00000011])).toEqual([[3, 0, 0, 0]]);
   });
 
   test("schema は読み込んだ結果を検証する", () => {

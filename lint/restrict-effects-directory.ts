@@ -1,5 +1,6 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
+import type { AnyNode } from "./ast.ts";
 import { isRelativeImportInside, matchDirectory } from "./paths.ts";
 
 interface Options {
@@ -7,18 +8,60 @@ interface Options {
   allowedImports?: string[];
 }
 
-interface AnyNode {
-  type: string;
-  [key: string]: unknown;
+/**
+ * @example "useFoo"
+ * @example "use1"
+ * @example "use_x"
+ */
+const HOOK_NAME = /^use[A-Z0-9_]/;
+
+const TYPE_ONLY_DECLARATIONS = new Set([
+  "TSTypeAliasDeclaration",
+  "TSInterfaceDeclaration",
+  "TSDeclareFunction",
+]);
+
+interface NamedExport extends AnyNode {
+  exportKind?: string;
+  declaration: (AnyNode & { id?: { name?: string }; declarations?: AnyNode[] }) | null;
+  specifiers: Array<AnyNode & { exportKind?: string; exported: { name?: string; value?: string } }>;
 }
 
-// React の慣習に合わせ、use の直後は大文字・数字・_ (`user` のような単語は除く)
-const isHookName = (name: string): boolean => /^use[A-Z0-9_]/.test(name);
+const nonHookValueExports = (decl: NamedExport): AnyNode[] => {
+  if (decl.exportKind === "type") return [];
+  const { declaration } = decl;
+  if (!declaration) {
+    return decl.specifiers.filter(
+      (spec) =>
+        spec.exportKind !== "type" &&
+        !HOOK_NAME.test(spec.exported.name ?? spec.exported.value ?? ""),
+    );
+  }
+  if (TYPE_ONLY_DECLARATIONS.has(declaration.type)) return [];
+  switch (declaration.type) {
+    case "FunctionDeclaration":
+      return HOOK_NAME.test(declaration.id?.name ?? "") ? [] : [declaration];
+    case "VariableDeclaration":
+      return (declaration.declarations ?? []).filter((d) => {
+        const id = d.id as AnyNode & { name?: string };
+        return id.type !== "Identifier" || !HOOK_NAME.test(id.name ?? "");
+      });
+    default:
+      return [declaration];
+  }
+};
 
-/**
- * 指定ディレクトリには「useEffect を抽象化した汎用フック」だけを置かせる。
- * ドメイン知識を持つかどうかは機械では判定できないので、依存 (import) と公開物 (export) の形だけを検査する。
- */
+const defaultExportName = (target: AnyNode & { id?: { name?: string }; name?: string }) => {
+  switch (target.type) {
+    case "FunctionDeclaration":
+      return target.id?.name;
+    case "Identifier":
+      return target.name;
+    default:
+      return undefined;
+  }
+};
+
 export const restrictEffectsDirectory = defineRule({
   meta: {
     messages: {
@@ -46,12 +89,13 @@ export const restrictEffectsDirectory = defineRule({
     const allowedImports = options.allowedImports ?? ["react"];
     const allowed = allowedImports.join(", ");
 
+    const isAllowedSource = (source: string): boolean =>
+      source.startsWith(".")
+        ? isRelativeImportInside(source, match.pathInDirectory)
+        : allowedImports.some((name) => source === name || source.startsWith(`${name}/`));
+
     const checkSource = (node: unknown, source: string) => {
-      if (source.startsWith(".")) {
-        if (isRelativeImportInside(source, match.pathInDirectory)) return;
-      } else if (allowedImports.some((name) => source === name || source.startsWith(`${name}/`))) {
-        return;
-      }
+      if (isAllowedSource(source)) return;
       context.report({
         node: node as never,
         messageId: "forbiddenImport",
@@ -65,66 +109,22 @@ export const restrictEffectsDirectory = defineRule({
 
     return {
       ImportDeclaration(node) {
-        const decl = node as unknown as { source: { value: string } };
-        checkSource(node, decl.source.value);
+        checkSource(node, (node as unknown as { source: { value: string } }).source.value);
       },
       ExportAllDeclaration(node) {
-        const decl = node as unknown as { source: { value: string } };
-        checkSource(node, decl.source.value);
+        checkSource(node, (node as unknown as { source: { value: string } }).source.value);
       },
       ExportNamedDeclaration(node) {
-        const decl = node as unknown as AnyNode & {
-          exportKind?: string;
-          source: { value: string } | null;
-          declaration: (AnyNode & { id?: { name?: string }; declarations?: AnyNode[] }) | null;
-          specifiers: Array<
-            AnyNode & { exportKind?: string; exported: { name?: string; value?: string } }
-          >;
-        };
+        const decl = node as unknown as NamedExport & { source: { value: string } | null };
         if (decl.source) checkSource(node, decl.source.value);
-        if (decl.exportKind === "type") return;
-
-        const declaration = decl.declaration;
-        if (declaration) {
-          switch (declaration.type) {
-            case "TSTypeAliasDeclaration":
-            case "TSInterfaceDeclaration":
-            case "TSDeclareFunction":
-              return;
-            case "FunctionDeclaration":
-              if (!isHookName(declaration.id?.name ?? "")) reportExport(declaration);
-              return;
-            case "VariableDeclaration":
-              for (const d of declaration.declarations ?? []) {
-                const id = d.id as AnyNode & { name?: string };
-                if (id.type !== "Identifier" || !isHookName(id.name ?? "")) reportExport(d);
-              }
-              return;
-            default:
-              // クラス・enum・namespace など
-              reportExport(declaration);
-              return;
-          }
-        }
-        for (const spec of decl.specifiers) {
-          if (spec.exportKind === "type") continue;
-          const name = spec.exported.name ?? spec.exported.value ?? "";
-          if (!isHookName(name)) reportExport(spec);
-        }
+        nonHookValueExports(decl).forEach(reportExport);
       },
       ExportDefaultDeclaration(node) {
-        const decl = node as unknown as {
+        const { declaration } = node as unknown as {
           declaration: AnyNode & { id?: { name?: string }; name?: string };
         };
-        const target = decl.declaration;
-        const name =
-          target.type === "FunctionDeclaration"
-            ? target.id?.name
-            : target.type === "Identifier"
-              ? target.name
-              : undefined;
-        if (target.type === "TSInterfaceDeclaration") return;
-        if (!isHookName(name ?? "")) reportExport(node);
+        if (declaration.type === "TSInterfaceDeclaration") return;
+        if (!HOOK_NAME.test(defaultExportName(declaration) ?? "")) reportExport(node);
       },
     };
   },

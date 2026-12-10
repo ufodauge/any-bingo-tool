@@ -33,3 +33,11 @@ release. Add a tool name to select part of the graph. For example, run
 # useEffect の置き場所
 
 useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effects/restrict-effect-hooks`)。そこにはドメイン知識を持たない汎用フックだけを置き (`effects/restrict-effects-directory`)、具体的な処理は呼び出し側に書く。core/effects のフックは外部システムとの同期 (購読と解除、DOM への反映と復元、開始と中断) に限る。派生値の計算やイベントに対する処理は effect に書かない。関数形式の ref (ref コールバック) も cleanup を返せる抜け道なので同じ扱い (lint: `effects/restrict-ref-callbacks`。`useRef` のオブジェクト ref は対象外)。
+
+# 配置
+
+要素の位置は CSS の関係で宣言する: 重ねるのは grid の同じ領域 (`grid-area: 1 / 1`)、寄せるのは `place-self`、並べるのは grid / flex と `gap`、ずらすのは `translate`、追従するのは anchor positioning、比率はコンテナクエリ単位 (`cqw`)。`absolute` / `fixed` と `top` / `left` / `right` / `bottom` のオフセットで置かない (lint: `layout/no-offset-positioning`。`popover` の要素と `sticky` は対象外)。JS で寸法を読まない (`getBoundingClientRect`・`offsetWidth` など。lint: `layout/no-layout-reads`)。
+
+# コメント
+
+説明のコメントを書かない (JSDoc の文章・行コメント・TODO)。意図は名前に、挙動の制約はテストの名前に入れる。名前と型で伝わらない入出力だけを `@example` にコードで書く (`// =>` の後ろは値だけ)。正規表現は名前付きの定数にして、受理する入力 (置換・分割に使うものは一致する部分) の例を `@example` で 3 つ付ける。例外はバイナリ形式・ABI の仕様 (`src/core/state/codec.ts`・各プラグインの `def.ts` のセクション本体・`docs/wasm-plugin-abi.md` など) と、lint / 型検査のディレクティブ。グローバル skill `readable-code` があれば、それに従う。

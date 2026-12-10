@@ -1,26 +1,40 @@
+import { decodeEdge, type EdgeOrientation } from "./edgeId.ts";
 import type { EdgeId, Lattice, Side } from "./topology.ts";
 
-/** 辺が接するマス (格子上の位置) と、そのマスのどの側にあたるか */
+export type { EdgeOrientation };
+
 export type EdgeCell = { readonly x: number; readonly y: number; readonly side: Side };
 
-/**
- * 辺 id を、描画位置の基準になるマスと側に直す (番号付けは Topology と同じ)。
- * 内側の辺は「下のマスの上端」「右のマスの左端」に寄せ、外周の辺 (y = H / x = W) は
- * 最下段・右端のマスの下端・右端に置く。CSS grid では辺の位置を 1 マス分の枠でしか指せないため
- */
 export const edgeCell = (lattice: Lattice, edge: EdgeId): EdgeCell => {
-  const { width: W, height: H } = lattice;
-  const horizontalCount = (H + 1) * W;
-  if (!Number.isInteger(edge) || edge < 0 || edge >= horizontalCount + H * (W + 1)) {
-    throw new Error(`Edge out of range: ${edge}`);
+  const { width, height } = lattice;
+  const { orientation, x, y } = decodeEdge(lattice, edge);
+  if (orientation === "horizontal") {
+    return y < height ? { x, y, side: "top" } : { x, y: height - 1, side: "bottom" };
   }
-  if (edge < horizontalCount) {
-    const x = edge % W;
-    const y = Math.floor(edge / W);
-    return y < H ? { x, y, side: "top" } : { x, y: H - 1, side: "bottom" };
+  return x < width ? { x, y, side: "left" } : { x: width - 1, y, side: "right" };
+};
+
+export type EdgeTrack = {
+  readonly column: number;
+  readonly row: number;
+  readonly orientation: EdgeOrientation;
+};
+
+/**
+ * @example edgeTrack({ width: 3, height: 2 }, 0) // => { column: 2, row: 1, orientation: "horizontal" }
+ * @example edgeTrack({ width: 3, height: 2 }, 9) // => { column: 1, row: 2, orientation: "vertical" }
+ * @example edgeTrack({ width: 3, height: 2 }, 12) // => { column: 7, row: 2, orientation: "vertical" }
+ */
+export const edgeTrack = (lattice: Lattice, edge: EdgeId): EdgeTrack => {
+  const { x, y, side } = edgeCell(lattice, edge);
+  switch (side) {
+    case "top":
+      return { column: 2 * x + 2, row: 2 * y + 1, orientation: "horizontal" };
+    case "bottom":
+      return { column: 2 * x + 2, row: 2 * y + 3, orientation: "horizontal" };
+    case "left":
+      return { column: 2 * x + 1, row: 2 * y + 2, orientation: "vertical" };
+    case "right":
+      return { column: 2 * x + 3, row: 2 * y + 2, orientation: "vertical" };
   }
-  const e = edge - horizontalCount;
-  const x = e % (W + 1);
-  const y = Math.floor(e / (W + 1));
-  return x < W ? { x, y, side: "left" } : { x: W - 1, y, side: "right" };
 };

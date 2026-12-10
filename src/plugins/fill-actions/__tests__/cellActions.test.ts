@@ -2,7 +2,6 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { computeTargets, filterUnpainted, pickRandom, targetCandidates } from "../cellActions";
 
-// キーは anchor。タイルの無いキー (1, 2, 4 など) が row に混ざっても候補にならない
 const allKeys = [0, 3, 5, 8];
 const row = [1, 0, 0, 0, 0, 2, 0, 0, 0];
 const params = {
@@ -28,9 +27,9 @@ describe("targetCandidates", () => {
     ]);
   });
 
-  test("ランダムの母集団は盤にあるタイルだけ (row の余りのキーは含めない)", () => {
+  test("ランダムの母集団は盤にあるタイルだけ (タイルの無いキーが row に混ざっても候補にならない) で、上書きは今の色と違うタイルが対象", () => {
     expect(targetCandidates({ ...params, target: "random" })).toEqual([3, 8]);
-    // 上書きは「いまの色と違う」タイルが対象
+
     expect(targetCandidates({ ...params, target: "random", overwrite: true })).toEqual([3, 5, 8]);
   });
 });

@@ -10,7 +10,6 @@ import { OutlineSwatches } from "./Swatches";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 
-/** ⋯ メニューの「縁どり」: このマスの縁どりの色を選ぶ (選んだらメニューを閉じる) */
 export const OutlineMenuSection = ({ plugin, boardIndex, tile, close }: Props): ReactNode => {
   const store = useStore();
   const palette = useAtomValue(paletteAtom);

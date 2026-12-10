@@ -6,10 +6,6 @@ import type { PieceRows } from "./def";
 import { placePiece } from "./rows";
 import { pieceColorAtom, pieceIconAtom } from "./selection";
 
-/**
- * 選んでいるキャラをタイル key に置く。盤が上限 (16 体) なら何もしない。
- * 色はパレットの色数に収める (色を減らしたあとに古い選択が残っていても、範囲外の値を書かない)
- */
 export const placeSelectedPiece = (
   store: AtomStore,
   plugin: Plugin<PieceRows>,

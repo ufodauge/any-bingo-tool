@@ -1,20 +1,15 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
+import type { AnyNode } from "./ast.ts";
 import { matchDirectory } from "./paths.ts";
 
 interface Options {
   directories?: string[];
 }
 
-interface AnyNode {
-  type: string;
-  [key: string]: unknown;
-}
-
 const isFunction = (node: AnyNode | null | undefined): boolean =>
   node?.type === "ArrowFunctionExpression" || node?.type === "FunctionExpression";
 
-// useCallback(...) / React.useCallback(...)
 const isUseCallback = (node: AnyNode | null | undefined): boolean => {
   if (node?.type !== "CallExpression") return false;
   const callee = node.callee as AnyNode & { name?: string; property?: AnyNode & { name?: string } };
@@ -22,11 +17,6 @@ const isUseCallback = (node: AnyNode | null | undefined): boolean => {
   return callee.type === "MemberExpression" && callee.property?.name === "useCallback";
 };
 
-/**
- * 関数形式の ref (ref コールバック) を、指定ディレクトリ以外で書くことを禁止する。
- * React 19 では ref コールバックが cleanup を返せるので、useEffect と同じく DOM への命令的な処理の抜け道になる。
- * useRef のオブジェクト ref は DOM を触らないので対象外。
- */
 export const restrictRefCallbacks = defineRule({
   meta: {
     messages: {
@@ -47,10 +37,15 @@ export const restrictRefCallbacks = defineRule({
     if (matchDirectory(context.filename, context.cwd, directories)) return {};
 
     const label = directories.join(", ");
-    // 同じファイル内で「関数」に束縛された名前 (関数宣言は巻き上げられるので、判定は Program:exit で行う)
     const functionNames = new Set<string>();
-    // ref={識別子} の参照 (後で束縛を引く)
     const identifierRefs: Array<{ node: AnyNode; name: string }> = [];
+
+    const report = (node: AnyNode) =>
+      context.report({
+        node: node as never,
+        messageId: "outside",
+        data: { directories: label },
+      });
 
     return {
       VariableDeclarator(node) {
@@ -74,24 +69,15 @@ export const restrictRefCallbacks = defineRule({
         const expression = attr.value?.expression;
         if (attr.value?.type !== "JSXExpressionContainer" || !expression) return;
         if (isFunction(expression)) {
-          context.report({
-            node: expression as never,
-            messageId: "outside",
-            data: { directories: label },
-          });
+          report(expression);
         } else if (expression.type === "Identifier" && expression.name) {
           identifierRefs.push({ node: expression, name: expression.name });
         }
       },
       "Program:exit"() {
-        for (const { node, name } of identifierRefs) {
-          if (!functionNames.has(name)) continue;
-          context.report({
-            node: node as never,
-            messageId: "outside",
-            data: { directories: label },
-          });
-        }
+        identifierRefs
+          .filter(({ name }) => functionNames.has(name))
+          .forEach(({ node }) => report(node));
       },
     };
   },

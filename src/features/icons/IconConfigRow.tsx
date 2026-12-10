@@ -1,8 +1,14 @@
-import type { IconConfig, IconConfigWithResource } from "../store/icons";
+import type { IconConfigWithResource } from "../store/icons";
+import {
+  nonNegativeWeightOf,
+  setEnabledWithRequired,
+  setRequiredWithEnabled,
+  type ConfigSetter,
+} from "./iconConfigEdits";
 
 type Props = {
   config: IconConfigWithResource;
-  setConfig: <Key extends keyof IconConfig>(field: Key, value: IconConfig[Key]) => void;
+  setConfig: ConfigSetter;
 };
 
 export const IconConfigRow = ({ config, setConfig }: Props) => {
@@ -19,26 +25,14 @@ export const IconConfigRow = ({ config, setConfig }: Props) => {
         type="checkbox"
         className="checkbox checkbox-sm"
         checked={config.enabled}
-        onChange={(e) => {
-          const enabled = e.currentTarget.checked;
-          setConfig("enabled", enabled);
-          if (!enabled) {
-            setConfig("required", false);
-          }
-        }}
+        onChange={(e) => setEnabledWithRequired(setConfig, e.currentTarget.checked)}
       />
       <input
         type="checkbox"
         className="checkbox checkbox-sm"
         checked={config.required}
         disabled={!config.enabled}
-        onChange={(e) => {
-          const required = e.currentTarget.checked;
-          setConfig("required", required);
-          if (required) {
-            setConfig("enabled", true);
-          }
-        }}
+        onChange={(e) => setRequiredWithEnabled(setConfig, e.currentTarget.checked)}
       />
       <input
         type="number"
@@ -47,10 +41,7 @@ export const IconConfigRow = ({ config, setConfig }: Props) => {
         min={0}
         step={0.1}
         disabled={!config.enabled}
-        onChange={(e) => {
-          const value = e.currentTarget.valueAsNumber;
-          setConfig("weight", Number.isFinite(value) ? Math.max(value, 0) : 0);
-        }}
+        onChange={(e) => setConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))}
       />
     </div>
   );

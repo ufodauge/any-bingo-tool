@@ -1,10 +1,6 @@
 import type { Tile } from "../../core/topology/topology";
 import type { PointsCalculateMode } from "./def";
 
-/**
- * 値 (0 = 未塗り, 1.. = パレット番号 + 1) ごとの合計。
- * マス数 (count) は 1 タイル = 1、面積 (size) はタイルの幅 x 高さ。row のキーはタイルの anchor
- */
 export const countColors = (
   tiles: readonly Tile[],
   row: readonly number[],

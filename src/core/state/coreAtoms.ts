@@ -1,26 +1,24 @@
-// core が持つ状態 (CoreStatus) のうち、描画側が読み書きするもの
-import { atom } from "jotai";
+import { atom, type Getter, type Setter } from "jotai";
 
 import { gameStatusAtom } from "./gameStatus";
-import type { BoardSize } from "./status";
+import type { CoreStatus } from "./status";
+
+const writeCoreField =
+  <K extends keyof CoreStatus>(key: K) =>
+  (get: Getter, set: Setter, value: CoreStatus[K]): void => {
+    const status = structuredClone(get(gameStatusAtom));
+    status.core[key] = value;
+    set(gameStatusAtom, status);
+  };
 
 export const boardSizeAtom = atom(
   (get) => get(gameStatusAtom).core.boardSize,
-  (get, set, size: BoardSize) => {
-    const status = structuredClone(get(gameStatusAtom));
-    status.core.boardSize = size;
-    set(gameStatusAtom, status);
-  },
+  writeCoreField("boardSize"),
 );
 
 export const allowSameElementOccurrenceAtom = atom(
   (get) => get(gameStatusAtom).core.allowSameElementOccurrence,
-  (get, set, allow: boolean) => {
-    const status = structuredClone(get(gameStatusAtom));
-    status.core.allowSameElementOccurrence = allow;
-    set(gameStatusAtom, status);
-  },
+  writeCoreField("allowSameElementOccurrence"),
 );
 
-/** マーカーの色 (#rrggbb)。状態の値 1.. が palette[値 - 1] を指す */
 export const paletteAtom = atom((get) => get(gameStatusAtom).core.palette);

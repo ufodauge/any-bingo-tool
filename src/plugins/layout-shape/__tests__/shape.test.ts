@@ -53,7 +53,6 @@ describe("外形 mask の codec", () => {
     const body = bodyOf(fullShape(5, 3));
     expect(body[0]).toBe((4 << 4) | 2);
     expect(body).toHaveLength(1 + Math.ceil(15 / 8));
-    // 下位 bit から詰める: 1 マス目だけ有効
     const one = { ...fullShape(3, 3), present: [1, 0, 0, 0, 0, 0, 0, 0, 0] };
     expect(bodyOf(one)).toEqual([(2 << 4) | 2, 0b1, 0]);
   });
@@ -101,7 +100,6 @@ describe("外形 mask のレイアウト", () => {
     });
 
   test("存在する単位マスが 1x1 のタイルになり、ラスタ順に並ぶ。中身の数は存在するマスの数", () => {
-    // 4x3: 左上と右下を欠く
     const shape: ShapeState = {
       width: 4,
       height: 3,
@@ -156,7 +154,6 @@ describe("外形の編集", () => {
       expect(after.tileByKey(tile.key)).toEqual(tile);
     }
     expect(after.tileByKey(6)).toBeUndefined();
-    // 欠けたマスを戻すと、タイルも元通り
     const restored = topologyOf(compute(setPresent(setPresent(holey, 6, 0), 6, 1)));
     expect(restored.tiles).toEqual(before.tiles);
   });
@@ -172,11 +169,9 @@ describe("外形の編集", () => {
 
   test("present だけの変更では、塗り・壁・縁どり・キャラの状態を消さない (幅・高さを変えると消す)", () => {
     const status = shapeStatus(holey);
-    status.sections[10] = [[1, 2, 3]]; // fill (round)
-    status.sections[21] = [[0, 1, 0, 2]]; // walls (lattice)
-    status.sections[20] = [[0, 1]]; // outline (tiles)
-    // 同じ幅・高さで present だけ変えた状態は、書き込み側 (withShape) がリセットしない。
-    // ここではリセットの表そのもの: layout イベントは persistent 以外を消し、外形の状態は残す
+    status.sections[10] = [[1, 2, 3]];
+    status.sections[21] = [[0, 1, 0, 2]];
+    status.sections[20] = [[0, 1]];
     const reset = resetSections(status, { kind: "layout" }, codecPlugins);
     expect(reset.sections[10]).toEqual([]);
     expect(reset.sections[21]).toEqual([]);
@@ -195,9 +190,9 @@ describe("外形の編集", () => {
   test("resizeShape: 同じ (x, y) の有無を引き継ぎ、増えた分は有効にする", () => {
     const resized = resizeShape(holey, 5, 4);
     expect(resized.present).toHaveLength(20);
-    expect(resized.present[1 + 1 * 5]).toBe(0); // 元の (1, 1) の欠け
-    expect(resized.present[4]).toBe(1); // 増えた列
-    expect(resized.present[3 * 5]).toBe(1); // 増えた行
+    expect(resized.present[1 + 1 * 5]).toBe(0);
+    expect(resized.present[4]).toBe(1);
+    expect(resized.present[3 * 5]).toBe(1);
     const cropped = resizeShape(holey, 3, 3);
     expect(cropped.present).toEqual([1, 1, 1, 1, 0, 1, 1, 1, 1]);
     expect(clampShapeSize(20)).toBe(9);
@@ -206,7 +201,6 @@ describe("外形の編集", () => {
 });
 
 describe("欠けたマスに接する辺と上下左右の塗り", () => {
-  // 3x3 の中央 (key 4) が欠けた「口」の字
   const ring: ShapeState = { width: 3, height: 3, present: [1, 1, 1, 1, 0, 1, 1, 1, 1] };
   const topology = topologyOf(
     layoutShapeDef.layout!.compute({
@@ -218,12 +212,8 @@ describe("欠けたマスに接する辺と上下左右の塗り", () => {
   );
 
   test("isVisibleEdge: 片側だけ存在する辺は見え、両側が欠けた辺は見えない", () => {
-    // 横の辺 (1, 1) = マス (1, 0) と欠けた (1, 1) の間
     expect(topology.isVisibleEdge(1 * 3 + 1)).toBe(true);
-    // 縦の辺 (1, 1) = 欠けた (1, 1) とマス (0, 1) の間
     expect(topology.isVisibleEdge(12 + 1 * 4 + 1)).toBe(true);
-    // 欠けた 1 マスの 4 辺はすべて、相手側のマスが存在するので見える。
-    // 2 つ欠けると、間の辺は両側が欠けて見えなくなる
     const two = topologyOf(
       layoutShapeDef.layout!.compute({
         options: { width: 3, height: 3, present: [1, 1, 1, 1, 0, 0, 1, 1, 1] },
@@ -232,16 +222,12 @@ describe("欠けたマスに接する辺と上下左右の塗り", () => {
         rng: new SplitMix64(1),
       }),
     );
-    // 欠けた (1, 1) と (2, 1) の間の縦の辺 (2, 1)
     expect(two.isVisibleEdge(12 + 1 * 4 + 2)).toBe(false);
-    // 欠けたマスの外周側の辺 (盤の外に接する) も両側が無いので見えない
     expect(two.isVisibleEdge(12 + 1 * 4 + 3)).toBe(false);
-    // 存在するマス (0, 1) と欠けた (1, 1) の間は見える
     expect(two.isVisibleEdge(12 + 1 * 4 + 1)).toBe(true);
   });
 
   test("neighbors は存在するタイルだけを返し、欠けたマスを飛ばして越えない", () => {
-    // マス 1 (上中) の下は欠けているので、隣は 0 と 2 だけ
     expect(topology.neighbors(1).toSorted((a, b) => a - b)).toEqual([0, 2]);
     expect(topology.neighbors(3).toSorted((a, b) => a - b)).toEqual([0, 6]);
     expect(topology.tileByKey(4)).toBeUndefined();

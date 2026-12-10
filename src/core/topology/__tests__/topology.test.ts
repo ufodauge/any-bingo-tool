@@ -21,11 +21,8 @@ describe("辺の番号付け", () => {
 
   test("横の辺は y * W + x、縦の辺は (H + 1) * W + y * (W + 1) + x", () => {
     const t = grid(3, 2);
-    // 横: (H + 1) * W = 9 本、縦: H * (W + 1) = 8 本
     expect(t.edgeCount).toBe(17);
-    // 横の辺 (x=1, y=1) は (1,0) と (1,1) の間
     expect(t.edgeSides(1 * 3 + 1)).toEqual([1, 4]);
-    // 縦の辺 (x=2, y=1) は (1,1) と (2,1) の間
     expect(t.edgeSides(9 + 1 * 4 + 2)).toEqual([4, 5]);
   });
 
@@ -46,7 +43,6 @@ describe("辺の番号付け", () => {
 describe("edgesOf", () => {
   test("1x1 のタイルは 4 辺", () => {
     const t = grid(3, 3);
-    // 中央 (1,1) = key 4
     expect(t.edgesOf(4)).toHaveLength(4);
     expect(new Set(t.edgesOf(4).map((e) => e.side))).toEqual(
       new Set(["top", "right", "bottom", "left"]),
@@ -70,7 +66,6 @@ describe("edgesOf", () => {
     expect(count("bottom")).toBe(2);
     expect(count("left")).toBe(3);
     expect(count("right")).toBe(3);
-    // 右側の辺はすべてもう一方のタイル (key 2) との境界
     for (const { edge } of edges.filter((e) => e.side === "right")) {
       expect(t.edgeSides(edge)).toEqual([0, 2]);
     }
@@ -88,12 +83,10 @@ describe("isVisibleEdge", () => {
     const t = buildTopology({ width: 2, height: 2 }, full(2, 2), [
       { x: 0, y: 0, width: 2, height: 2 },
     ]);
-    // 内部: 横 (x=0..1, y=1)、縦 (x=1, y=0..1)
     expect(t.isVisibleEdge(1 * 2 + 0)).toBe(false);
     expect(t.isVisibleEdge(1 * 2 + 1)).toBe(false);
     expect(t.isVisibleEdge(6 + 1)).toBe(false);
     expect(t.isVisibleEdge(6 + 1 * 3 + 1)).toBe(false);
-    // 外周は見える
     expect(t.isVisibleEdge(0)).toBe(true);
     expect(t.isVisibleEdge(6)).toBe(true);
   });
@@ -105,20 +98,15 @@ describe("isVisibleEdge", () => {
   });
 
   test("両側とも欠けた辺は見えず、片側だけ欠けた辺は見える", () => {
-    // 3x1 の中央が欠けている: 存在するのは x=0 と x=2
     const present = Uint8Array.from([1, 0, 1]);
     const t = buildTopology({ width: 3, height: 1 }, present, [
       { x: 0, y: 0, width: 1, height: 1 },
       { x: 2, y: 0, width: 1, height: 1 },
     ]);
-    // 横の辺 (x=1, y=0), (x=1, y=1) は両側とも欠け
     expect(t.isVisibleEdge(1)).toBe(false);
     expect(t.isVisibleEdge(3 + 1)).toBe(false);
-    // 縦の辺 x=1 (左がタイル 0、右が欠け) は見える
     expect(t.isVisibleEdge(6 + 1)).toBe(true);
-    // 縦の辺 x=2 (左が欠け、右がタイル 2) も見える
     expect(t.isVisibleEdge(6 + 2)).toBe(true);
-    // 欠けたマスを挟んだ 2 タイルは隣接しない
     expect(t.neighbors(0)).toEqual([]);
   });
 });

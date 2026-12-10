@@ -11,9 +11,9 @@ export const MainBoardContainer = () => {
   const scale = useAtomValue(boardScaleAtom);
 
   return (
-    <div className="relative h-full min-h-0">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
       <div
-        className="grid h-full min-h-0 grid-flow-col-dense items-stretch"
+        className="col-start-1 row-start-1 grid h-full min-h-0 grid-flow-col-dense items-stretch"
         style={{ gridAutoColumns: "minmax(0, 1fr)" }}
       >
         {boards.map((board, boardIndex) =>

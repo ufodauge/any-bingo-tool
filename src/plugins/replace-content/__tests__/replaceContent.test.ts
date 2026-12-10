@@ -1,0 +1,131 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { codecPlugins, gameStatusCodec } from "../../../app/codecRegistry";
+import type { TileAppearance, TileContext } from "../../../core/plugin/definePlugin";
+import { createDefaultGameStatus } from "../../../core/state/status";
+import { resetSections } from "../../../core/state/transitions";
+import type { Tile } from "../../../core/topology/topology";
+import { SplitMix64 } from "../../../libs/random";
+import { decorateConceal } from "../../conceal/decorate";
+import { decorateReplaceContent } from "../decorate";
+import { REPLACE_CONTENT_VALUE_MAX, replaceContentDef } from "../def";
+import { matchingIcons } from "../filter";
+
+const spec = replaceContentDef.state!;
+const tag = replaceContentDef.tag!;
+const tile = (key: number): Tile => ({ key, x: key, y: 0, width: 1, height: 1 });
+const ctx = (boardIndex: number, key: number): TileContext => ({
+  boardIndex,
+  tile: tile(key),
+  tileIndex: key,
+  palette: [],
+  iconUrls: ["/a", "/b"],
+  get: () => undefined as never,
+});
+const base: TileAppearance = { background: "var(--color-base-100)", content: { kind: "icon" } };
+
+describe("decorateReplaceContent", () => {
+  const rows = [[0, 2, 1, 9], [1]];
+
+  test("値 n は iconUrls[n - 1] を中身の url にする。背景は触らない", () => {
+    const out = decorateReplaceContent(base, ctx(0, 1), rows);
+    expect(out.content).toEqual({ kind: "icon", url: "/b" });
+    expect(out.background).toBe(base.background);
+    expect(decorateReplaceContent(base, ctx(1, 0), rows).content).toEqual({
+      kind: "icon",
+      url: "/a",
+    });
+  });
+
+  test("差し替えなし (0)・行やキーが無い・アイコンの範囲外は抽選結果のまま", () => {
+    expect(decorateReplaceContent(base, ctx(0, 0), rows)).toBe(base);
+    expect(decorateReplaceContent(base, ctx(0, 8), rows)).toBe(base);
+    expect(decorateReplaceContent(base, ctx(5, 0), rows)).toBe(base);
+    expect(decorateReplaceContent(base, ctx(0, 3), rows)).toBe(base);
+  });
+
+  test("伏せた見た目は差し替えても伏せたまま", () => {
+    const concealed: TileAppearance = { ...base, content: { kind: "concealed", label: "7" } };
+    expect(decorateReplaceContent(concealed, ctx(0, 1), rows)).toBe(concealed);
+  });
+
+  test("差し替えたあとに伏せると、伏せた見た目になる", () => {
+    const replaced = decorateReplaceContent(base, ctx(0, 1), rows);
+    const out = decorateConceal(replaced, { ...ctx(0, 1), get: () => [] as never }, 0b1);
+    expect(out.content).toEqual({ kind: "concealed", label: "1" });
+  });
+});
+
+describe("中身の差し替えの状態", () => {
+  test("tag は 23、scope は round", () => {
+    expect(tag).toBe(23);
+    expect(spec.scope).toBe("round");
+  });
+
+  test("codec の往復 (ランダムな状態を URL の全体で)", () => {
+    const rng = new SplitMix64(23);
+    for (let n = 0; n < 200; n++) {
+      const size = rng.nextInt(3, 10);
+      const boardCount = rng.nextInt(1, 3) as 1 | 2;
+      const rate = [0.05, 0.3, 1][rng.nextInt(0, 3)]!;
+      const rows = Array.from({ length: rng.nextInt(1, boardCount + 1) }, () =>
+        Array.from({ length: size * size }, () =>
+          rng.next() < rate ? rng.nextInt(1, REPLACE_CONTENT_VALUE_MAX + 1) : 0,
+        ),
+      );
+      while (rows.length > 0 && rows.at(-1)!.every((v) => v === 0)) rows.pop();
+      const status = createDefaultGameStatus(1);
+      status.core.boardSize = size;
+      status.core.boardCount = boardCount;
+      if (rows.length > 0) status.sections[tag] = rows;
+      const decoded = gameStatusCodec.decode(gameStatusCodec.encode(status));
+      expect(decoded.sections[tag], `case ${n}`).toEqual(status.sections[tag]);
+    }
+  });
+
+  test("上限を超える値は書き込み時に 0 になる", () => {
+    const status = createDefaultGameStatus(1);
+    status.core.boardSize = 3;
+    status.sections[tag] = [[0, REPLACE_CONTENT_VALUE_MAX + 1, 5, 0, 0, 0, 0, 0, 0]];
+    const decoded = gameStatusCodec.decode(gameStatusCodec.encode(status));
+    expect(decoded.sections[tag]).toEqual([[0, 0, 5, 0, 0, 0, 0, 0, 0]]);
+  });
+});
+
+describe("中身を抽選し直したときの差し替え", () => {
+  const filled = () => {
+    const status = createDefaultGameStatus(1);
+    status.sections[tag] = [[1, 0, 2]];
+    return status;
+  };
+
+  test("シード変更で消え、塗りを残す設定では残る", () => {
+    const event = { kind: "reseed", layoutSeedDependent: false } as const;
+    expect(resetSections(filled(), event, codecPlugins).sections[tag]).toEqual([]);
+    const keep = filled();
+    keep.core.keepRoundOnReseed = true;
+    expect(resetSections(keep, event, codecPlugins).sections[tag]).toEqual([[1, 0, 2]]);
+  });
+
+  test("盤サイズ・レイアウトの変更では消える", () => {
+    expect(resetSections(filled(), { kind: "layout" }, codecPlugins).sections[tag]).toEqual([]);
+  });
+});
+
+describe("matchingIcons", () => {
+  const items = [
+    { id: "a", url: "/a", label: "Cat" },
+    { id: "dog", url: "/d" },
+    { id: "c", url: "/c", label: "Cattle" },
+  ];
+
+  test("ラベル (無ければ id) に含むものを、リソースの番号つきで残す", () => {
+    expect(matchingIcons(items, "cat").map(({ index }) => index)).toEqual([0, 2]);
+    expect(matchingIcons(items, "DO").map(({ index }) => index)).toEqual([1]);
+  });
+
+  test("空の入力は全て残す。前後の空白は無視する", () => {
+    expect(matchingIcons(items, "")).toHaveLength(3);
+    expect(matchingIcons(items, "  cattle ").map(({ index }) => index)).toEqual([2]);
+  });
+});

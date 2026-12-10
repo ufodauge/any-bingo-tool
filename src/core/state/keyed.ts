@@ -21,11 +21,15 @@
 import * as vb from "valibot";
 
 import { encodeVarint } from "../codec/bytes.ts";
+import type { Plugin } from "../plugin/definePlugin.ts";
+import { edgeCountOf } from "../topology/edgeId.ts";
 import type { Lattice } from "../topology/topology.ts";
 import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "./limits.ts";
 import type { Reader, Scope, StateSpec, Writer } from "./spec.ts";
 
 export type KeyedRows = number[][];
+
+export type KeySpace = "tile" | "edge";
 
 const MODE_EMPTY = 0;
 const MODE_DENSE = 1;
@@ -33,16 +37,17 @@ const MODE_SPARSE = 2;
 
 const bitLength = (n: number): number => (n <= 0 ? 0 : 32 - Math.clz32(n));
 
-/** 格子に対するキーの数 (行の長さ) */
-export const keyCountOf = (lattice: Lattice, keySpace: "tile" | "edge"): number =>
-  keySpace === "tile"
-    ? lattice.width * lattice.height
-    : (lattice.height + 1) * lattice.width + lattice.height * (lattice.width + 1);
+export const keyCountOf = (lattice: Lattice, keySpace: KeySpace): number =>
+  keySpace === "tile" ? lattice.width * lattice.height : edgeCountOf(lattice);
 
-/**
- * 行を length 本のキーに合わせる。範囲外のキーは捨て、足りない分は 0 にする。
- * 盤サイズやボード数が変わっても行ごと捨てずに済むようにするため
- */
+export const keySpaceOf = (plugin: Plugin<KeyedRows>): KeySpace => {
+  const keySpace = plugin.state?.keySpace;
+  if (keySpace === undefined) {
+    throw new Error(`Plugin "${plugin.id}" has no keyed state`);
+  }
+  return keySpace;
+};
+
 export const normalizeKeyedRow = (
   rows: KeyedRows,
   boardIndex: number,
@@ -54,13 +59,23 @@ export const normalizeKeyedRow = (
 };
 
 export type KeyedStateOptions = {
-  keySpace: "tile" | "edge";
+  keySpace: KeySpace;
   scope: Scope;
-  /** 値の上限 (これを超えた値は書き込み時に 0 へ丸める) */
   valueMax: number;
-  /** 値がパレット番号なら true (remapPalette を付ける) */
   palette?: boolean;
   coalesce?: boolean;
+};
+
+type PaintedKey = readonly [key: number, value: number];
+
+const encodeSparseBody = (painted: readonly PaintedKey[]): number[] => {
+  const body: number[] = [];
+  encodeVarint(painted.length, body);
+  painted.forEach(([key, value], i) => {
+    encodeVarint(key - (painted[i - 1]?.[0] ?? 0), body);
+    encodeVarint(value, body);
+  });
+  return body;
 };
 
 export const defineKeyedState = ({
@@ -89,10 +104,7 @@ export const defineKeyedState = ({
       throw new Error("Too many keys");
     }
     const values = row.map((v) => (valueOk(v) ? v : 0));
-    const painted: Array<[key: number, value: number]> = [];
-    values.forEach((v, key) => {
-      if (v !== 0) painted.push([key, v]);
-    });
+    const painted = values.flatMap((v, key): PaintedKey[] => (v !== 0 ? [[key, v]] : []));
 
     if (painted.length === 0) {
       w.byte(MODE_EMPTY);
@@ -102,15 +114,7 @@ export const defineKeyedState = ({
 
     const width = bitLength(Math.max(...values));
     const denseLength = 1 + Math.ceil((values.length * width) / 8);
-    // 疎は (個数 varint) + (差分 varint, 値 varint) の列。長さは実際に書いて測る
-    const sparse: number[] = [];
-    encodeVarint(painted.length, sparse);
-    let previous = 0;
-    for (const [key, value] of painted) {
-      encodeVarint(key - previous, sparse);
-      encodeVarint(value, sparse);
-      previous = key;
-    }
+    const sparse = encodeSparseBody(painted);
 
     w.byte(denseLength < sparse.length ? MODE_DENSE : MODE_SPARSE);
     w.varint(values.length);
@@ -122,54 +126,60 @@ export const defineKeyedState = ({
     }
   };
 
+  const decodeDenseRow = (r: Reader, keys: number): number[] => {
+    const width = r.byte("keyed width");
+    if (width < 1 || width > widthMax) {
+      throw new Error(`Invalid bit width: ${width}`);
+    }
+    return r.bits(keys, width, "keyed values").map((v) => {
+      if (v > valueMax) {
+        throw new Error(`Value out of range: ${v}`);
+      }
+      return v;
+    });
+  };
+
+  const decodeSparseRow = (r: Reader, keys: number): number[] => {
+    const row = Array.from<number>({ length: keys }).fill(0);
+    const count = r.varint("keyed count");
+    if (count > keys) {
+      throw new Error(`Too many entries: ${count}`);
+    }
+    let key = 0;
+    for (let i = 0; i < count; i++) {
+      const diff = r.varint("keyed key");
+      if (i > 0 && diff < 1) {
+        throw new Error("Keys are not ascending");
+      }
+      key += diff;
+      const value = r.varint("keyed value");
+      if (key >= keys) {
+        throw new Error(`Invalid key: ${key}`);
+      }
+      if (value < 1 || value > valueMax) {
+        throw new Error(`Value out of range: ${value}`);
+      }
+      row[key] = value;
+    }
+    return row;
+  };
+
   const decodeBoard = (r: Reader): number[] => {
     const mode = r.byte("keyed mode");
     const keys = r.varint("keyed keys");
     if (keys > EDGE_KEYS_MAX) {
       throw new Error(`Too many keys: ${keys}`);
     }
-    const row = Array.from<number>({ length: keys }).fill(0);
-
-    if (mode === MODE_EMPTY) {
-      return row;
+    switch (mode) {
+      case MODE_EMPTY:
+        return Array.from<number>({ length: keys }).fill(0);
+      case MODE_DENSE:
+        return decodeDenseRow(r, keys);
+      case MODE_SPARSE:
+        return decodeSparseRow(r, keys);
+      default:
+        throw new Error(`Unknown keyed mode: ${mode}`);
     }
-    if (mode === MODE_DENSE) {
-      const width = r.byte("keyed width");
-      if (width < 1 || width > widthMax) {
-        throw new Error(`Invalid bit width: ${width}`);
-      }
-      r.bits(keys, width, "keyed values").forEach((v, i) => {
-        if (v > valueMax) {
-          throw new Error(`Value out of range: ${v}`);
-        }
-        row[i] = v;
-      });
-      return row;
-    }
-    if (mode === MODE_SPARSE) {
-      const count = r.varint("keyed count");
-      if (count > keys) {
-        throw new Error(`Too many entries: ${count}`);
-      }
-      let key = 0;
-      for (let i = 0; i < count; i++) {
-        const diff = r.varint("keyed key");
-        if (i > 0 && diff < 1) {
-          throw new Error("Keys are not ascending");
-        }
-        key += diff;
-        const value = r.varint("keyed value");
-        if (key >= keys) {
-          throw new Error(`Invalid key: ${key}`);
-        }
-        if (value < 1 || value > valueMax) {
-          throw new Error(`Value out of range: ${value}`);
-        }
-        row[key] = value;
-      }
-      return row;
-    }
-    throw new Error(`Unknown keyed mode: ${mode}`);
   };
 
   const emptyRows: KeyedRows = [];
@@ -184,14 +194,9 @@ export const defineKeyedState = ({
       if (rows.length > BOARD_COUNT_MAX) {
         throw new Error("Too many boards");
       }
-      // 末尾の全て 0 のボードは書かない。全て 0 の状態を empty と同じ表現にして、
-      // 「塗りを全部消した」状態が URL を太らせないようにする
-      let boards = rows.length;
-      while (boards > 0 && !rows[boards - 1]!.some(valueOk)) boards--;
+      const boards = rows.findLastIndex((row) => row.some(valueOk)) + 1;
       w.varint(boards);
-      for (let i = 0; i < boards; i++) {
-        encodeBoard(rows[i]!, w);
-      }
+      rows.slice(0, boards).forEach((row) => encodeBoard(row, w));
     },
     decode: (r) => {
       const boards = r.varint("keyed boards");

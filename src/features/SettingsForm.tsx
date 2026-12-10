@@ -1,28 +1,33 @@
 import { useAtomValue } from "jotai";
 
 import { SettingsPanels } from "../core/plugin/panels";
+import { SettingsGroup } from "./common/SettingsGroup";
 import { IconResourceUrlInput } from "./icons/IconResourceUrlInput";
 import { OpenEditIconsButton } from "./icons/OpenEditIconsButton";
+import { ExternalPluginEditor } from "./settings/ExternalPluginEditor";
 import { GridSizeSelector } from "./settings/GridSizeSelector";
 import { LayoutModeSelector } from "./settings/LayoutModeSelector";
 import { KeepMarksOnSeedChangeToggle } from "./settings/KeepMarksOnSeedChangeToggle";
 import { MarkerColorSetters } from "./settings/MarkerColorSetters";
+import { PluginToggles } from "./settings/PluginToggles";
 import { SampleRandomizedCopyToggle } from "./settings/SampleRandomizedCopyToggle";
 import { SeedScopeToggle } from "./settings/SeedScopeToggle";
 import { ThemePicker } from "./settings/ThemePicker";
 import { useSetMarkerColors } from "./store/colors/colors";
 import { layoutModeAtom } from "./store/layoutMode";
 
+const randomHexColor = () =>
+  `#${Math.floor(Math.random() * 0x1000000)
+    .toString(16)
+    .padStart(6, "0")}`;
+
 export const SettingsForm = () => {
   const setMarkerColors = useSetMarkerColors();
-  // 自由な形のときは幅・高さを別々に持つので、正方形の大きさの選択は出さない
   const layoutMode = useAtomValue(layoutModeAtom);
+  const showsSquareSizeSelector = layoutMode !== "shape";
 
   const addColor = () => {
-    const value = `#${Math.floor(Math.random() * 0x1000000)
-      .toString(16)
-      .padStart(6, "0")}`;
-    if (setMarkerColors({ action: "try-add", value }) === false) {
+    if (setMarkerColors({ action: "try-add", value: randomHexColor() }) === false) {
       console.error("failed to add color");
     }
   };
@@ -31,54 +36,41 @@ export const SettingsForm = () => {
     <div className="grid gap-2">
       <h3 className="text-2xl font-bold">設定</h3>
       <div className="grid gap-2 px-4">
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">テーマ</legend>
-          <div className="grid gap-2 px-2">
-            <ThemePicker />
-          </div>
-        </fieldset>
+        <SettingsGroup legend="機能">
+          <PluginToggles />
+          <ExternalPluginEditor />
+        </SettingsGroup>
 
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">マス目の数</legend>
-          <div className="grid items-center gap-2 px-2">
-            {layoutMode !== "shape" && <GridSizeSelector />}
-            <LayoutModeSelector />
-            <SettingsPanels group="grid" />
-            <SampleRandomizedCopyToggle />
-          </div>
-        </fieldset>
+        <SettingsGroup legend="テーマ">
+          <ThemePicker />
+        </SettingsGroup>
 
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">シード</legend>
-          <div className="grid items-center gap-2 px-2">
-            <SeedScopeToggle />
-            <KeepMarksOnSeedChangeToggle />
-          </div>
-        </fieldset>
+        <SettingsGroup legend="マス目の数" centered>
+          {showsSquareSizeSelector && <GridSizeSelector />}
+          <LayoutModeSelector />
+          <SettingsPanels group="grid" />
+          <SampleRandomizedCopyToggle />
+        </SettingsGroup>
 
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">アイコンセットの読み込み元</legend>
-          <div className="grid gap-2 px-2">
-            <IconResourceUrlInput />
-          </div>
-        </fieldset>
+        <SettingsGroup legend="シード" centered>
+          <SeedScopeToggle />
+          <KeepMarksOnSeedChangeToggle />
+        </SettingsGroup>
 
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">出現する要素</legend>
-          <div className="grid gap-2 px-2">
-            <OpenEditIconsButton />
-          </div>
-        </fieldset>
+        <SettingsGroup legend="アイコンセットの読み込み元">
+          <IconResourceUrlInput />
+        </SettingsGroup>
 
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">マーカーの色設定</legend>
-          <div className="grid gap-2 px-2">
-            <MarkerColorSetters />
-            <button className="btn btn-primary" onClick={addColor}>
-              色を追加
-            </button>
-          </div>
-        </fieldset>
+        <SettingsGroup legend="出現する要素">
+          <OpenEditIconsButton />
+        </SettingsGroup>
+
+        <SettingsGroup legend="マーカーの色設定">
+          <MarkerColorSetters />
+          <button className="btn btn-primary" onClick={addColor}>
+            色を追加
+          </button>
+        </SettingsGroup>
       </div>
     </div>
   );

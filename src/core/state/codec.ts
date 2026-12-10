@@ -24,7 +24,9 @@
 //   本体     プラグインごとの形式 (各プラグインの codec の先頭コメントに記す)
 //     - tag の昇順で書く。同じ tag が 2 回出たら URL 全体を不正とする
 //     - 本体の encode 結果が empty() の encode 結果と同じなら書かない
-//     - 知らない tag は本体ごと読み飛ばして捨てる。無い tag は empty
+//     - 知らない tag の本体は解釈せず Uint8Array のまま sections[tag] に持ち (byte をコピーする)、
+//       書くときも tag の昇順で、知っているセクションと混ぜて、そのままの byte を書く
+//       (長さ 0 の本体は書かない)。外部プラグインの状態 (tag 64..127) もこの形で持つ。無い tag は empty
 //     - 本体の decode が throw するか、読んだ byte 数が長さと合わなければ、
 //       そのセクションだけ empty にして続行する
 //     - 長さが残りの byte 数を超えるときは、以降を読めないので URL 全体を不正とする
@@ -42,7 +44,7 @@ import {
   type Cursor,
 } from "../codec/bytes.ts";
 import { assertUniquePlugins, type ErasedPlugin } from "../plugin/definePlugin.ts";
-import { createReader, createWriter } from "./spec.ts";
+import { createReader, createWriter, type StateSpec } from "./spec.ts";
 import { coreStatusSchema, type BoardCount, type CoreStatus, type GameStatus } from "./status.ts";
 
 export const FORMAT_VERSION = 4;
@@ -52,6 +54,24 @@ const BOARD_SIZE_MIN = 3;
 
 const SEED_SCOPES: CoreStatus["seedScope"][] = ["shared", "per-board"];
 
+type CoreFlags = Pick<
+  CoreStatus,
+  "boardCount" | "allowSameElementOccurrence" | "seedScope" | "keepRoundOnReseed"
+>;
+
+const packFlags = (core: CoreFlags): number =>
+  ((core.boardCount - 1) & 0b1) |
+  ((core.allowSameElementOccurrence ? 1 : 0) << 1) |
+  (SEED_SCOPES.indexOf(core.seedScope) << 2) |
+  ((core.keepRoundOnReseed ? 1 : 0) << 3);
+
+const unpackFlags = (flags: number): CoreFlags => ({
+  boardCount: ((flags & 0b1) + 1) as BoardCount,
+  allowSameElementOccurrence: ((flags >> 1) & 0b1) === 1,
+  seedScope: SEED_SCOPES[(flags >> 2) & 0b1]!,
+  keepRoundOnReseed: ((flags >> 3) & 0b1) === 1,
+});
+
 const decodeCount = (bytes: Uint8Array, cursor: Cursor, label: string): number => {
   const count = decodeVarint(bytes, cursor, label);
   if (count > COUNT_MAX) {
@@ -60,7 +80,14 @@ const decodeCount = (bytes: Uint8Array, cursor: Cursor, label: string): number =
   return count;
 };
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const decodeList = <T>(
+  bytes: Uint8Array,
+  cursor: Cursor,
+  label: string,
+  decodeItem: () => T,
+): T[] => Array.from({ length: decodeCount(bytes, cursor, label) }, decodeItem);
+
+const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const bytesEqual = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
@@ -77,9 +104,16 @@ const CORE_KEYS = [
   "layoutTag",
 ] as const satisfies readonly (keyof CoreStatus)[];
 
+const opaqueEqual = (a: unknown, b: unknown): boolean => {
+  const x = a instanceof Uint8Array ? a : new Uint8Array();
+  const y = b instanceof Uint8Array ? b : new Uint8Array();
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+};
+
+export const CHANGE_KIND_SEPARATOR = "+";
+
 export const sectionKind = (tag: number): string => `s${tag}`;
 
-/** 連続入力を 1 件の undo にまとめてよい項目のキー */
 export const createCoalescingKeys = (plugins: readonly ErasedPlugin[]): ReadonlySet<string> =>
   new Set([
     "seed",
@@ -90,6 +124,88 @@ export const createCoalescingKeys = (plugins: readonly ErasedPlugin[]): Readonly
     ),
   ]);
 
+type SectionBody = { tag: number; body: readonly number[] };
+
+type DecodedSection = { kind: "decoded"; value: unknown } | { kind: "broken"; error: unknown };
+
+const decodeKnownSection = (
+  tag: number,
+  state: StateSpec<unknown>,
+  body: Uint8Array,
+): DecodedSection => {
+  try {
+    const reader = createReader(body);
+    const value = state.decode(reader);
+    if (!reader.done) {
+      throw new Error(`Section ${tag}: length does not match the body`);
+    }
+    const parsed = vb.safeParse(state.schema, value);
+    if (!parsed.success) {
+      throw new Error(`Section ${tag}: invalid state`);
+    }
+    return { kind: "decoded", value: parsed.output };
+  } catch (error) {
+    return { kind: "broken", error };
+  }
+};
+
+const encodeCore = (core: CoreStatus): number[] => {
+  if (core.extraBoardSeeds.length > COUNT_MAX || core.palette.length > COUNT_MAX) {
+    throw new Error("Too many items");
+  }
+  if (!Number.isInteger(core.layoutTag) || core.layoutTag < 0) {
+    throw new Error(`Invalid layoutTag: ${core.layoutTag}`);
+  }
+
+  const out: number[] = [
+    FORMAT_VERSION,
+    packFlags(core),
+    (core.boardSize - BOARD_SIZE_MIN) & 0b111,
+  ];
+  encodeVarint(core.seed, out);
+  encodeVarint(core.extraBoardSeeds.length, out);
+  for (const seed of core.extraBoardSeeds) {
+    encodeVarint(seed, out);
+  }
+  encodeVarint(core.palette.length, out);
+  for (const color of core.palette) {
+    out.push(...colorToRgb(color));
+  }
+  encodeVarint(core.layoutTag, out);
+  return out;
+};
+
+const decodeCore = (bytes: Uint8Array, cursor: Cursor): CoreStatus => {
+  const version = readByte(bytes, cursor, "version");
+  if (version !== FORMAT_VERSION) {
+    throw new Error(`Unsupported format version: ${version}`);
+  }
+  const flags = readByte(bytes, cursor, "flags");
+  const size = readByte(bytes, cursor, "size");
+
+  const seed = decodeVarint(bytes, cursor, "seed");
+  const extraBoardSeeds = decodeList(bytes, cursor, "extraBoardSeeds", () =>
+    decodeVarint(bytes, cursor, "extraBoardSeed"),
+  );
+  const palette = decodeList(bytes, cursor, "palette", () =>
+    rgbToColor(
+      readByte(bytes, cursor, "color"),
+      readByte(bytes, cursor, "color"),
+      readByte(bytes, cursor, "color"),
+    ),
+  );
+  const layoutTag = decodeVarint(bytes, cursor, "layoutTag");
+
+  return vb.parse(coreStatusSchema, {
+    seed,
+    extraBoardSeeds,
+    boardSize: (size & 0b111) + BOARD_SIZE_MIN,
+    ...unpackFlags(flags),
+    palette,
+    layoutTag,
+  });
+};
+
 export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
   assertUniquePlugins(plugins);
   const stateful = plugins
@@ -98,8 +214,11 @@ export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
     )
     .toSorted((a, b) => a.tag - b.tag);
   const byTag = new Map(stateful.map((p) => [p.tag, p.state]));
+  const opaqueEntries = ({ sections }: GameStatus): [number, Uint8Array][] =>
+    Object.entries(sections).flatMap(([tag, value]) =>
+      value instanceof Uint8Array && !byTag.has(Number(tag)) ? [[Number(tag), value]] : [],
+    );
 
-  // empty と同じ本体は書かないので、比較用に一度だけ encode しておく
   const emptyBodies = new Map(
     stateful.map(({ tag, state }) => {
       const w = createWriter();
@@ -108,88 +227,34 @@ export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
     }),
   );
 
-  const encode = (status: GameStatus): Uint8Array => {
-    const { core } = status;
-    if (core.extraBoardSeeds.length > COUNT_MAX || core.palette.length > COUNT_MAX) {
-      throw new Error("Too many items");
-    }
-    if (!Number.isInteger(core.layoutTag) || core.layoutTag < 0) {
-      throw new Error(`Invalid layoutTag: ${core.layoutTag}`);
-    }
-
-    const flags =
-      ((core.boardCount - 1) & 0b1) |
-      ((core.allowSameElementOccurrence ? 1 : 0) << 1) |
-      (SEED_SCOPES.indexOf(core.seedScope) << 2) |
-      ((core.keepRoundOnReseed ? 1 : 0) << 3);
-    const size = (core.boardSize - BOARD_SIZE_MIN) & 0b111;
-
-    const out: number[] = [FORMAT_VERSION, flags, size];
-    encodeVarint(core.seed, out);
-    encodeVarint(core.extraBoardSeeds.length, out);
-    for (const seed of core.extraBoardSeeds) {
-      encodeVarint(seed, out);
-    }
-    encodeVarint(core.palette.length, out);
-    for (const c of core.palette) {
-      out.push(...colorToRgb(c));
-    }
-    encodeVarint(core.layoutTag, out);
-
-    for (const { tag, state } of stateful) {
+  const knownSectionBodies = (status: GameStatus): SectionBody[] =>
+    stateful.flatMap(({ tag, state }) => {
       const value = status.sections[tag];
-      if (value === undefined) continue;
+      if (value === undefined) return [];
       const w = createWriter();
       state.encode(value, w);
-      if (bytesEqual(w.bytes, emptyBodies.get(tag)!)) continue;
+      return bytesEqual(w.bytes, emptyBodies.get(tag)!) ? [] : [{ tag, body: w.bytes }];
+    });
+
+  const opaqueSectionBodies = (status: GameStatus): SectionBody[] =>
+    opaqueEntries(status)
+      .filter(([, body]) => body.length > 0)
+      .map(([tag, body]) => ({ tag, body: Array.from(body) }));
+
+  const encode = (status: GameStatus): Uint8Array => {
+    const out = encodeCore(status.core);
+    const sections = [...knownSectionBodies(status), ...opaqueSectionBodies(status)].toSorted(
+      (a, b) => a.tag - b.tag,
+    );
+    for (const { tag, body } of sections) {
       encodeVarint(tag, out);
-      encodeVarint(w.bytes.length, out);
-      for (const b of w.bytes) out.push(b);
+      encodeVarint(body.length, out);
+      for (const b of body) out.push(b);
     }
     return Uint8Array.from(out);
   };
 
-  const decode = (bytes: Uint8Array): GameStatus => {
-    const cursor: Cursor = { pos: 0 };
-
-    const version = readByte(bytes, cursor, "version");
-    if (version !== FORMAT_VERSION) {
-      throw new Error(`Unsupported format version: ${version}`);
-    }
-    const flags = readByte(bytes, cursor, "flags");
-    const size = readByte(bytes, cursor, "size");
-
-    const seed = decodeVarint(bytes, cursor, "seed");
-
-    const extraBoardSeeds: number[] = [];
-    const extraCount = decodeCount(bytes, cursor, "extraBoardSeeds");
-    for (let i = 0; i < extraCount; i++) {
-      extraBoardSeeds.push(decodeVarint(bytes, cursor, "extraBoardSeed"));
-    }
-
-    const palette: string[] = [];
-    const colorCount = decodeCount(bytes, cursor, "palette");
-    for (let i = 0; i < colorCount; i++) {
-      const r = readByte(bytes, cursor, "color");
-      const g = readByte(bytes, cursor, "color");
-      const b = readByte(bytes, cursor, "color");
-      palette.push(rgbToColor(r, g, b));
-    }
-
-    const layoutTag = decodeVarint(bytes, cursor, "layoutTag");
-
-    const core = vb.parse(coreStatusSchema, {
-      seed,
-      extraBoardSeeds,
-      boardSize: (size & 0b111) + BOARD_SIZE_MIN,
-      boardCount: ((flags & 0b1) + 1) as BoardCount,
-      seedScope: SEED_SCOPES[(flags >> 2) & 0b1]!,
-      keepRoundOnReseed: ((flags >> 3) & 0b1) === 1,
-      allowSameElementOccurrence: ((flags >> 1) & 0b1) === 1,
-      palette,
-      layoutTag,
-    });
-
+  const decodeSections = (bytes: Uint8Array, cursor: Cursor): Record<number, unknown> => {
     const sections: Record<number, unknown> = {};
     const seen = new Set<number>();
     while (cursor.pos < bytes.length) {
@@ -206,36 +271,43 @@ export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
       cursor.pos += length;
 
       const state = byTag.get(tag);
-      if (state === undefined) continue;
-      try {
-        const reader = createReader(body);
-        const value = state.decode(reader);
-        if (!reader.done) {
-          throw new Error(`Section ${tag}: length does not match the body`);
-        }
-        const parsed = vb.safeParse(state.schema, value);
-        if (!parsed.success) {
-          throw new Error(`Section ${tag}: invalid state`);
-        }
-        sections[tag] = parsed.output;
-      } catch (error) {
-        // 壊れたセクションだけを empty に戻し、他のセクションは活かす
-        console.error(error);
+      if (state === undefined) {
+        sections[tag] = body.slice();
+        continue;
+      }
+      const decoded = decodeKnownSection(tag, state, body);
+      if (decoded.kind === "decoded") {
+        sections[tag] = decoded.value;
+      } else {
+        console.error(decoded.error);
       }
     }
-
-    return { core, sections };
+    return sections;
   };
 
-  /** 前後の状態の差を表すキーの列 ("a+b")。core のフィールド名と s<tag> を並べる */
+  const decode = (bytes: Uint8Array): GameStatus => {
+    const cursor: Cursor = { pos: 0 };
+    const core = decodeCore(bytes, cursor);
+    return { core, sections: decodeSections(bytes, cursor) };
+  };
+
   const changeKind = (prev: GameStatus, next: GameStatus): string => {
-    const keys: string[] = CORE_KEYS.filter((key) => !same(prev.core[key], next.core[key]));
-    for (const { tag, state } of stateful) {
-      const a = prev.sections[tag] ?? state.empty();
-      const b = next.sections[tag] ?? state.empty();
-      if (!same(a, b)) keys.push(sectionKind(tag));
-    }
-    return keys.join("+");
+    const changedCore = CORE_KEYS.filter((key) => !jsonEqual(prev.core[key], next.core[key]));
+    const changedKnown = stateful
+      .filter(
+        ({ tag, state }) =>
+          !jsonEqual(prev.sections[tag] ?? state.empty(), next.sections[tag] ?? state.empty()),
+      )
+      .map(({ tag }) => sectionKind(tag));
+    const opaqueTags = new Set([
+      ...opaqueEntries(prev).map(([tag]) => tag),
+      ...opaqueEntries(next).map(([tag]) => tag),
+    ]);
+    const changedOpaque = [...opaqueTags]
+      .toSorted((a, b) => a - b)
+      .filter((tag) => !opaqueEqual(prev.sections[tag], next.sections[tag]))
+      .map(sectionKind);
+    return [...changedCore, ...changedKnown, ...changedOpaque].join(CHANGE_KIND_SEPARATOR);
   };
 
   return {

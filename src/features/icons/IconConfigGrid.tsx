@@ -1,7 +1,13 @@
 import { useState } from "react";
 
-import { useElementProperty } from "../../core/effects/useElementProperty";
+import { useElementProperty } from "../../libs/dom/useElementProperty";
 import type { IconConfig, IconConfigWithResource } from "../store/icons";
+import {
+  nonNegativeWeightOf,
+  setEnabledWithRequired,
+  setRequiredWithEnabled,
+  type ConfigSetter,
+} from "./iconConfigEdits";
 
 type Props = {
   iconConfigs: IconConfigWithResource[];
@@ -14,6 +20,8 @@ type Props = {
 
 export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) => {
   const [selectedPaths, setSelectedPaths] = useState<string[]>([]);
+  const setSelectionConfig: ConfigSetter = (field, value) =>
+    setConfigForSelection(selectedPaths, field, value);
 
   const toggleSelected = (pathImage: string) =>
     setSelectedPaths((prev) =>
@@ -47,7 +55,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
               type="button"
               title={config.label}
               onClick={() => toggleSelected(config.pathImage)}
-              className={`relative flex items-center justify-center rounded-md border p-1 transition-colors ${
+              className={`grid place-items-center rounded-md border p-1 transition-colors ${
                 isSelected
                   ? "border-primary bg-primary/10"
                   : "hover:bg-base-300/60 border-transparent"
@@ -56,11 +64,11 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
               <img
                 src={config.url}
                 alt={config.label}
-                className="size-8 object-scale-down"
+                className="col-start-1 row-start-1 size-8 object-scale-down"
                 draggable={false}
               />
               {config.required && (
-                <span className="bg-secondary absolute -top-1 -right-1 size-2 rounded-full" />
+                <span className="bg-secondary col-start-1 row-start-1 size-2 translate-x-2 -translate-y-2 self-start justify-self-end rounded-full" />
               )}
             </button>
           );
@@ -78,7 +86,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                     type="button"
                     title={`${config.label}（クリックで選択解除）`}
                     onClick={() => toggleSelected(config.pathImage)}
-                    className="border-primary/40 hover:border-error hover:bg-error/10 relative rounded-md border p-0.5"
+                    className="border-primary/40 hover:border-error hover:bg-error/10 rounded-md border p-0.5"
                   >
                     <img
                       src={config.url}
@@ -108,13 +116,9 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                   className="checkbox checkbox-sm"
                   checked={allEnabled}
                   ref={enabledRef}
-                  onChange={(e) => {
-                    const enabled = e.currentTarget.checked;
-                    setConfigForSelection(selectedPaths, "enabled", enabled);
-                    if (!enabled) {
-                      setConfigForSelection(selectedPaths, "required", false);
-                    }
-                  }}
+                  onChange={(e) =>
+                    setEnabledWithRequired(setSelectionConfig, e.currentTarget.checked)
+                  }
                 />
                 候補にする
               </label>
@@ -124,13 +128,9 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                   className="checkbox checkbox-sm"
                   checked={allRequired}
                   ref={requiredRef}
-                  onChange={(e) => {
-                    const required = e.currentTarget.checked;
-                    setConfigForSelection(selectedPaths, "required", required);
-                    if (required) {
-                      setConfigForSelection(selectedPaths, "enabled", true);
-                    }
-                  }}
+                  onChange={(e) =>
+                    setRequiredWithEnabled(setSelectionConfig, e.currentTarget.checked)
+                  }
                 />
                 必須にする
               </label>
@@ -143,14 +143,9 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                   placeholder={weightMixed ? "複数の値" : undefined}
                   min={0}
                   step={0.1}
-                  onChange={(e) => {
-                    const value = e.currentTarget.valueAsNumber;
-                    setConfigForSelection(
-                      selectedPaths,
-                      "weight",
-                      Number.isFinite(value) ? Math.max(value, 0) : 0,
-                    );
-                  }}
+                  onChange={(e) =>
+                    setSelectionConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))
+                  }
                 />
               </label>
             </div>

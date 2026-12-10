@@ -1,4 +1,3 @@
-// core のテスト用プラグイン。core は plugins / app を import できないので、ここで最小のものを定義する
 import * as vb from "valibot";
 
 import { definePlugin, erasePlugin } from "../../plugin/definePlugin";

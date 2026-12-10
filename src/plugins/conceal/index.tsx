@@ -1,3 +1,4 @@
+import { EyeOff } from "lucide-react";
 import { definePlugin } from "../../core/plugin/definePlugin";
 import { decorateConceal } from "./decorate";
 import { concealDef } from "./def";
@@ -5,11 +6,13 @@ import { ConcealSettings } from "./Settings";
 
 export { CONCEALED_COLOR } from "./decorate";
 
+const AFTER_FILL_DECORATED = 10;
+
 export const concealPlugin = definePlugin({
   ...concealDef,
+  Icon: EyeOff,
   decorateTile: decorateConceal,
-  // 塗り (order 0) で色が決まったあとに、未塗りのタイルを伏せる
-  decorateOrder: 10,
+  decorateOrder: AFTER_FILL_DECORATED,
   panels: {
     Settings: () => <ConcealSettings plugin={concealPlugin} />,
     settingsGroup: "marker",

@@ -1,22 +1,35 @@
 import { createActiveToolAtom } from "../core/tool/activeTool";
 import { LEGACY_OPERATION_MODE_KEY } from "../plugins/fill";
 
+const TOOL_ID_BY_LEGACY_MODE: Readonly<Record<string, string>> = {
+  default: "fill.cycle",
+  paint: "fill.paint",
+};
+
+const parseJsonOrUndefined = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
+const legacyModeOf = (value: unknown): string | undefined =>
+  typeof value === "object" && value !== null && "mode" in value && typeof value.mode === "string"
+    ? value.mode
+    : undefined;
+
 /**
- * 旧キーの値から toolId への読み替え。`{mode:"default"}` は fill.cycle、`{mode:"paint"}` は fill.paint。
- * ペイントの色は fill プラグインの設定 (fill:paint-color) が同じ旧キーから読む
+ * @example toolIdFromLegacy('{"mode":"default"}') // => "fill.cycle"
+ * @example toolIdFromLegacy('{"mode":"paint","currentColorIndex":2}') // => "fill.paint"
+ * @example toolIdFromLegacy('{"mode":"wall"}') // => undefined
  */
 export const toolIdFromLegacy = (raw: string | null): string | undefined => {
   if (raw === null) return undefined;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (typeof value === "object" && value !== null && "mode" in value) {
-      if (value.mode === "default") return "fill.cycle";
-      if (value.mode === "paint") return "fill.paint";
-    }
-  } catch {
-    // 壊れた値は無かったものとして扱う
-  }
-  return undefined;
+  const mode = legacyModeOf(parseJsonOrUndefined(raw));
+  return mode === undefined || !Object.hasOwn(TOOL_ID_BY_LEGACY_MODE, mode)
+    ? undefined
+    : TOOL_ID_BY_LEGACY_MODE[mode];
 };
 
 export const activeToolAtom = createActiveToolAtom({

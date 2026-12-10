@@ -8,7 +8,6 @@ import type { CellSizeMode } from "./schemas";
 export type GeneratedCell = {
   pathImage: string;
   rect: Rect;
-  /** 盤面左上を原点とする格子座標 (セルが占有する領域の左上) */
   position: Point;
 };
 
@@ -16,7 +15,6 @@ export type GenerateBoardsInput = {
   iconConfigs: readonly IconConfig[];
   boardCount: number;
   seed: number;
-  /** 共通シードのときは undefined。1 本の乱数列を全ボードで順に使う (既存の盤面を変えないため) */
   boardSeeds: readonly number[] | undefined;
   size: number;
   cellSizeMode: CellSizeMode;
@@ -43,11 +41,6 @@ const placeAllBoards = ({
   });
 };
 
-/**
- * 旧実装の盤面生成 (cellSizeMode で配置を分岐する)。いまの画面は core のパイプライン
- * (レイアウトプラグイン + drawContents) で組んでいて、これはゴールデンテストと
- * layoutParity.test.ts が「旧実装と同じ盤面か」を確かめる基準としてだけ残している
- */
 export const generateBoards = (input: GenerateBoardsInput): GeneratedCell[][] => {
   const icons = drawContents({
     ...input,

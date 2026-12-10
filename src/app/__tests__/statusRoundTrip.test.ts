@@ -17,10 +17,26 @@ import {
 } from "../registry";
 import { decodeStatus, encodeStatus } from "../statusCodec";
 
-// SplitMix64 で作るランダムな状態。seed が同じなら同じ状態になるので、失敗しても再現できる
+/**
+ * @example "AQIDBA"
+ * @example "a-b_c"
+ * @example "Z"
+ */
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+
+const withoutTrailingZeroRows = (rows: readonly number[][]): number[][] => {
+  const lastPaintedIndex = rows.findLastIndex((row) => row.some((value) => value !== 0));
+  return rows.slice(0, lastPaintedIndex + 1);
+};
+
+const withoutTrailingZeros = (values: readonly number[]): number[] => {
+  const lastNonZeroIndex = values.findLastIndex((value) => value !== 0);
+  return values.slice(0, lastNonZeroIndex + 1);
+};
+
 const randomStatus = (seed: number): GameStatus => {
   const rng = new SplitMix64(seed);
-  const int = (min: number, max: number) => rng.nextInt(min, max + 1); // 両端を含む
+  const int = (min: number, max: number) => rng.nextInt(min, max + 1);
   const chance = (p: number) => rng.next() < p;
 
   const size = int(3, 9);
@@ -32,24 +48,16 @@ const randomStatus = (seed: number): GameStatus => {
   );
 
   const rate = [0, 0.05, 0.3, 0.7, 1][int(0, 4)]!;
-  const rows = Array.from({ length: int(0, boardCount) }, () =>
-    Array.from({ length: size * size }, () =>
-      paletteLength > 0 && chance(rate) ? int(1, paletteLength) : 0,
-    ),
-  );
+  const randomRows = (cellCount: number, paintRate: number) =>
+    Array.from({ length: int(0, boardCount) }, () =>
+      Array.from({ length: cellCount }, () =>
+        paletteLength > 0 && chance(paintRate) ? int(1, paletteLength) : 0,
+      ),
+    );
 
-  const outlineRows = Array.from({ length: int(0, boardCount) }, () =>
-    Array.from({ length: size * size }, () =>
-      paletteLength > 0 && chance(rate / 2) ? int(1, paletteLength) : 0,
-    ),
-  );
-
-  const edgeCount = 2 * size * (size + 1);
-  const wallRows = Array.from({ length: int(0, boardCount) }, () =>
-    Array.from({ length: edgeCount }, () =>
-      paletteLength > 0 && chance(rate / 3) ? int(1, paletteLength) : 0,
-    ),
-  );
+  const rows = randomRows(size * size, rate);
+  const outlineRows = randomRows(size * size, rate / 2);
+  const wallRows = randomRows(2 * size * (size + 1), rate / 3);
 
   return {
     core: {
@@ -77,33 +85,38 @@ const randomStatus = (seed: number): GameStatus => {
   };
 };
 
-// 書き込みで正規化される分 (末尾の全て 0 のボード・末尾の 0 の得点・既定値と同じセクション) を取り除いた期待値
+type SectionEntry = readonly [tag: number, value: unknown];
+
+const sectionUnless = (isDefault: boolean, entry: SectionEntry): SectionEntry[] =>
+  isDefault ? [] : [entry];
+
 const canonical = (status: GameStatus): GameStatus => {
-  const sections: Record<number, unknown> = {};
-  const rows = [...(status.sections[fillPlugin.tag!] as number[][])];
-  while (rows.length > 0 && rows.at(-1)!.every((v) => v === 0)) rows.pop();
-  if (rows.length > 0) sections[fillPlugin.tag!] = rows;
-  const outlineRows = [...(status.sections[outlinePlugin.tag!] as number[][])];
-  while (outlineRows.length > 0 && outlineRows.at(-1)!.every((v) => v === 0)) outlineRows.pop();
-  if (outlineRows.length > 0) sections[outlinePlugin.tag!] = outlineRows;
-  const wallRows = [...(status.sections[wallsPlugin.tag!] as number[][])];
-  while (wallRows.length > 0 && wallRows.at(-1)!.every((v) => v === 0)) wallRows.pop();
-  if (wallRows.length > 0) sections[wallsPlugin.tag!] = wallRows;
-  if (status.sections[concealPlugin.tag!] !== 0) {
-    sections[concealPlugin.tag!] = status.sections[concealPlugin.tag!];
-  }
-  if (status.sections[scorePlugin.tag!] !== "count") {
-    sections[scorePlugin.tag!] = status.sections[scorePlugin.tag!];
-  }
-  const points = [...(status.sections[customPointsPlugin.tag!] as number[])];
-  while (points.length > 0 && points.at(-1) === 0) points.pop();
-  if (points.length > 0) sections[customPointsPlugin.tag!] = points;
-  if ((status.sections[layoutRandomRectsPlugin.tag!] as { squareOnly: boolean }).squareOnly) {
-    // 既定値 (正方形のみ) は書かない
-  } else {
-    sections[layoutRandomRectsPlugin.tag!] = { squareOnly: false };
-  }
-  return { core: status.core, sections };
+  const sectionOf = (tag: number) => status.sections[tag];
+  const rowsOf = (tag: number) => withoutTrailingZeroRows(sectionOf(tag) as number[][]);
+  const fillRows = rowsOf(fillPlugin.tag!);
+  const outlineRows = rowsOf(outlinePlugin.tag!);
+  const wallRows = rowsOf(wallsPlugin.tag!);
+  const points = withoutTrailingZeros(sectionOf(customPointsPlugin.tag!) as number[]);
+  const squareOnly = (sectionOf(layoutRandomRectsPlugin.tag!) as { squareOnly: boolean })
+    .squareOnly;
+  return {
+    core: status.core,
+    sections: Object.fromEntries([
+      ...sectionUnless(fillRows.length === 0, [fillPlugin.tag!, fillRows]),
+      ...sectionUnless(outlineRows.length === 0, [outlinePlugin.tag!, outlineRows]),
+      ...sectionUnless(wallRows.length === 0, [wallsPlugin.tag!, wallRows]),
+      ...sectionUnless(sectionOf(concealPlugin.tag!) === 0, [
+        concealPlugin.tag!,
+        sectionOf(concealPlugin.tag!),
+      ]),
+      ...sectionUnless(sectionOf(scorePlugin.tag!) === "count", [
+        scorePlugin.tag!,
+        sectionOf(scorePlugin.tag!),
+      ]),
+      ...sectionUnless(points.length === 0, [customPointsPlugin.tag!, points]),
+      ...sectionUnless(squareOnly, [layoutRandomRectsPlugin.tag!, { squareOnly: false }]),
+    ]),
+  };
 };
 
 describe("v4 の往復 (実際のプラグイン)", () => {
@@ -113,7 +126,6 @@ describe("v4 の往復 (実際のプラグイン)", () => {
       const bytes = gameStatusCodec.encode(status);
       const decoded = gameStatusCodec.decode(bytes);
       expect(decoded, `seed ${seed}`).toEqual(canonical(status));
-      // 読み込んだ結果を書き直しても同じ byte 列になる (書き込みが正規形)
       expect(Array.from(gameStatusCodec.encode(decoded)), `seed ${seed}`).toEqual(
         Array.from(bytes),
       );
@@ -124,7 +136,7 @@ describe("v4 の往復 (実際のプラグイン)", () => {
     for (let seed = 1; seed <= 50; seed++) {
       const status = randomStatus(seed);
       const raw = encodeStatus(status);
-      expect(raw).toMatch(/^[A-Za-z0-9_-]+$/);
+      expect(raw).toMatch(BASE64URL);
       expect(Uint8Array.fromBase64(raw, { alphabet: "base64url" })[0]).toBe(4);
       expect(decodeStatus(raw)).toEqual(canonical(status));
     }
@@ -143,7 +155,7 @@ describe("v4 の往復 (実際のプラグイン)", () => {
     const tags = plugins.flatMap((p) => (p.tag === undefined ? [] : [p.tag]));
     expect(tags).toEqual(tags.toSorted((a, b) => a - b));
     expect(new Set(tags).size).toBe(tags.length);
-    expect(tags).toEqual([1, 2, 3, 10, 11, 12, 13, 20, 21, 22]);
+    expect(tags).toEqual([1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23]);
   });
 
   test("画面の registry と codec の registry は、tag を持つプラグインの並びが同じ", () => {

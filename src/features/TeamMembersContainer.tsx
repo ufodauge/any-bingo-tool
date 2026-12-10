@@ -9,8 +9,14 @@ import { teamMembersAtom, teamsCountAtom } from "./store/teamMembers";
 import { OpenEditMembersButton } from "./teams/OpenEditMembersButton";
 import { ShuffleButton } from "./teams/ShuffleButton";
 import { TeamColumn } from "./teams/TeamColumn";
+import { FilledIcon } from "./common/FilledIcon";
 
 const RANDOM_SEED_MULTIPLIER = 1000000;
+const MIN_TEAMS_COUNT = 2;
+const MAX_TEAMS_COUNT = 4;
+
+const incremented = (count: number) => (count >= MAX_TEAMS_COUNT ? count : count + 1);
+const decremented = (count: number) => (count <= MIN_TEAMS_COUNT ? count : count - 1);
 
 export const TeamMembersContainer = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);
@@ -18,17 +24,12 @@ export const TeamMembersContainer = () => {
   const colors = useMarkerColorsValue();
 
   const teams = useMemo(() => {
-    return allMembers
-      .filter((v) => v.enabled)
-      .reduce(
-        (acc, member, originalIndex) => {
-          const teamId = member.index;
-          acc[teamId] ??= [];
-          acc[teamId].push({ ...member, originalIndex });
-          return acc;
-        },
-        [] as Array<{ name: string; index: number; originalIndex: number }[]>,
-      );
+    const enabledMembers = allMembers
+      .map((member, originalIndex) => ({ ...member, originalIndex }))
+      .filter((member) => member.enabled);
+    return [...Map.groupBy(enabledMembers, (member) => member.index)].sort(
+      ([teamIdA], [teamIdB]) => teamIdA - teamIdB,
+    );
   }, [allMembers]);
 
   const shuffleTeamMembers = useAtomCallback(
@@ -57,13 +58,7 @@ export const TeamMembersContainer = () => {
       (get, set, act: "+" | "-") => {
         const currentTeamsCount = get(teamsCountAtom);
         const newTeamsCount =
-          act === "+"
-            ? currentTeamsCount > 3
-              ? currentTeamsCount
-              : currentTeamsCount + 1
-            : currentTeamsCount < 3
-              ? currentTeamsCount
-              : currentTeamsCount - 1;
+          act === "+" ? incremented(currentTeamsCount) : decremented(currentTeamsCount);
 
         if (newTeamsCount === currentTeamsCount) {
           return;
@@ -97,12 +92,10 @@ export const TeamMembersContainer = () => {
             <button
               className="btn btn-ghost btn-xs btn-square"
               aria-label="チームを減らす"
-              disabled={teamsCount <= 2}
+              disabled={teamsCount <= MIN_TEAMS_COUNT}
               onClick={() => changeTeamsCount("-")}
             >
-              <span className="size-4 fill-current">
-                <Minus className="size-full" />
-              </span>
+              <FilledIcon size={4} Icon={Minus} />
             </button>
             <span className="flex items-center gap-1 px-1 text-sm font-bold">
               <span className="size-4 fill-current opacity-70">
@@ -113,12 +106,10 @@ export const TeamMembersContainer = () => {
             <button
               className="btn btn-ghost btn-xs btn-square"
               aria-label="チームを増やす"
-              disabled={teamsCount >= 4}
+              disabled={teamsCount >= MAX_TEAMS_COUNT}
               onClick={() => changeTeamsCount("+")}
             >
-              <span className="size-4 fill-current">
-                <Plus className="size-full" />
-              </span>
+              <FilledIcon size={4} Icon={Plus} />
             </button>
           </div>
         </div>
@@ -132,11 +123,11 @@ export const TeamMembersContainer = () => {
         className="grid items-start gap-2"
         style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 9rem), 1fr))" }}
       >
-        {teams.map((members, i) => (
+        {teams.map(([teamId, members]) => (
           <TeamColumn
-            key={`team-${i}`}
-            teamNumber={i + 1}
-            color={colors.at(i)}
+            key={`team-${teamId}`}
+            teamNumber={teamId + 1}
+            color={colors.at(teamId)}
             members={members}
             onMemberNameChange={handleNameChange}
           />

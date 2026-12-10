@@ -5,8 +5,9 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import { App } from "./App.tsx";
 import { activeToolAtom } from "./app/activeTool.ts";
-import { plugins } from "./app/registry.ts";
+import { enabledPluginsAtom } from "./app/pluginAtoms.ts";
 import { RegistryProvider } from "./core/plugin/context.tsx";
+import { startExternalPluginLoading } from "./features/store/externalPlugins.ts";
 import {
   iconResourceItemsAtom as iconItemsAtom,
   startIconResourceLoading,
@@ -14,19 +15,19 @@ import {
 import { startThemeSync } from "./features/store/theme.ts";
 import { startUndoRedoShortcuts } from "./features/undoRedoShortcuts.ts";
 
-// アプリ全体で 1 つの処理は React の外で始める。<Provider> を使っていないので、jotai の既定ストアが React 側と同一になる
 const store = getDefaultStore();
-const stops = [
+const appWideProcessStops = [
   startThemeSync(store),
   startUndoRedoShortcuts(store),
   startIconResourceLoading(store),
+  startExternalPluginLoading(store),
 ];
-import.meta.hot?.dispose(() => stops.forEach((stop) => stop()));
+import.meta.hot?.dispose(() => appWideProcessStops.forEach((stop) => stop()));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RegistryProvider
-      plugins={plugins}
+      pluginsAtom={enabledPluginsAtom}
       activeToolAtom={activeToolAtom}
       iconItemsAtom={iconItemsAtom}
     >

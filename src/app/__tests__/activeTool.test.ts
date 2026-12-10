@@ -1,8 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { collectTools, resolveTool } from "../../core/tool/tools";
+import { collectTools, primaryTool, resolveTool, toggleableTools } from "../../core/tool/tools";
 import { toolIdFromLegacy } from "../activeTool";
 import { plugins } from "../registry";
+import { fillPlugin } from "../../plugins/fill";
+
+const GRID_TAG = 1;
 
 describe("旧キー board:board-operation-mode の読み替え", () => {
   test("default -> fill.cycle、paint -> fill.paint", () => {
@@ -19,10 +22,9 @@ describe("旧キー board:board-operation-mode の読み替え", () => {
 });
 
 describe("registry のツール", () => {
-  // 通常の配置 (layout-grid, tag 1)
-  const tools = collectTools(plugins, 1);
+  const tools = collectTools(plugins, GRID_TAG);
 
-  test("fill.cycle が先頭 (既定)、次が fill.paint、縁どり・壁・キャラのツールが続く", () => {
+  test("fill.cycle が既定 (primary)、次が fill.paint、縁どり・壁・キャラのツールが続く", () => {
     expect(tools.map((t) => t.id)).toEqual([
       "fill.cycle",
       "fill.paint",
@@ -41,8 +43,27 @@ describe("registry のツール", () => {
   });
 });
 
+describe("fill をオフにしたプラグインの並び", () => {
+  const withoutFill = collectTools(
+    plugins.filter((plugin) => plugin.id !== fillPlugin.id),
+    1,
+  );
+
+  test("何も選んでいないときのツールは無く、縁どりはヘッダーにチェックボックスとして出る", () => {
+    expect(primaryTool(withoutFill)).toBeUndefined();
+    expect(resolveTool(withoutFill, undefined)).toBeUndefined();
+    expect(toggleableTools(withoutFill).map((t) => t.id)).toContain("outline.paint");
+  });
+
+  test("fill がオンならヘッダーのチェックボックスに fill.cycle は出ない", () => {
+    const tools = collectTools(plugins, 1);
+    expect(primaryTool(tools)?.id).toBe("fill.cycle");
+    expect(toggleableTools(tools).map((t) => t.id)).not.toContain("fill.cycle");
+  });
+});
+
 describe("自由な形のときだけ出るツール", () => {
-  test("shape.edit は layout-shape (tag 3) のときだけ出て、末尾に並ぶ (既定のツールは変わらない)", () => {
+  test("shape.edit は layout-shape (tag 3) のときだけ出て、末尾に並ぶ", () => {
     const shapeTools = collectTools(plugins, 3);
     expect(shapeTools.map((t) => t.id)).toEqual([
       "fill.cycle",

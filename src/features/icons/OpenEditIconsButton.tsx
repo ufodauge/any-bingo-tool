@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { createPortal } from "react-dom";
 
+import { ModalDialog } from "../common/ModalDialog";
 import { EditIconsForm } from "./EditIconsForm";
 
 export const OpenEditIconsButton = () => {
@@ -19,17 +19,9 @@ export const OpenEditIconsButton = () => {
       >
         出現要素を編集
       </button>
-      {createPortal(
-        <dialog ref={dialogRef} className="modal">
-          <div className="modal-box bg-base-100/90 max-w-3xl backdrop-blur-lg">
-            <EditIconsForm key={key} />
-          </div>
-          <form method="dialog" className="modal-backdrop">
-            <button>close</button>
-          </form>
-        </dialog>,
-        document.body,
-      )}
+      <ModalDialog dialogRef={dialogRef} boxClassName="max-w-3xl">
+        <EditIconsForm key={key} />
+      </ModalDialog>
     </>
   );
 };

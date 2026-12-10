@@ -2,7 +2,8 @@ import { atom } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
-import { codecPlugins, resolveLayout } from "../../app/codecRegistry";
+import { resolveLayout } from "../../app/codecRegistry";
+import { codecPluginsAtom } from "../../app/externalPluginAtoms";
 import { runInTransaction } from "../../core/state/queryParams";
 import { resetSections, type ResetEvent } from "../../core/state/transitions";
 import { boardCountAtom } from "./boardCount";
@@ -10,15 +11,10 @@ import { queryParamsAtom } from "./queryParams";
 import type { SeedScope } from "./schemas";
 import { getRandomSeedNumber, seedScopeAtom, setBoardSeedAtom } from "./seed";
 
-/**
- * イベントに応じて、各状態が宣言した scope にもとづきリセットする。
- * どの機能の状態を消すかはここでは名指しせず、core の resetSections が scope を見て決める
- */
 export const resetByEventAtom = atom(null, (get, set, event: ResetEvent) => {
-  set(queryParamsAtom, resetSections(get(queryParamsAtom), event, codecPlugins));
+  set(queryParamsAtom, resetSections(get(queryParamsAtom), event, get(codecPluginsAtom)));
 });
 
-/** boardIndex を省くと共通シードを変え、全ボードが対象になる */
 export const useRerollSeed = () =>
   useAtomCallback(
     useCallback(
@@ -35,7 +31,6 @@ export const useRerollSeed = () =>
     ),
   );
 
-// 切り替えると 2 枚目以降の中身が変わるので、シード変更と同じ扱いでリセットする
 export const useSetSeedScope = () =>
   useAtomCallback(
     useCallback(
@@ -43,8 +38,12 @@ export const useSetSeedScope = () =>
         runInTransaction(() => {
           set(seedScopeAtom, scope);
           const layoutSeedDependent = resolveLayout(get(queryParamsAtom)).layout.seedDependent;
-          for (let i = 1; i < get(boardCountAtom); i++) {
-            set(resetByEventAtom, { kind: "reseed", boardIndex: i, layoutSeedDependent });
+          const boardIndexesAfterFirst = Array.from(
+            { length: Math.max(get(boardCountAtom) - 1, 0) },
+            (_, i) => i + 1,
+          );
+          for (const boardIndex of boardIndexesAfterFirst) {
+            set(resetByEventAtom, { kind: "reseed", boardIndex, layoutSeedDependent });
           }
         }),
       [],

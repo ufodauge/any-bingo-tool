@@ -5,8 +5,6 @@ import { boardCases, iconSets } from "../../features/store/__tests__/boardsCases
 import { generateBoards } from "../../features/store/generateBoards";
 import { layoutGridPlugin, layoutRandomRectsPlugin } from "../registry";
 
-// レイアウトプラグインの配置は、ゴールデンで守っている generateBoards の配置と一致していなければならない
-// (旧 marks の移行と、塗りの anchor 変換が、実際に描かれるタイルの並びと同じ並びを使うため)
 describe("レイアウトプラグインと generateBoards の配置が一致する", () => {
   const cases = boardCases.filter((c) => c.iconSet === "default");
 
@@ -46,7 +44,6 @@ describe("レイアウトプラグインと generateBoards の配置が一致す
           rect: { width, height },
         })),
       ).toEqual(generated[boardIndex]!.map(({ position, rect }) => ({ position, rect })));
-      // Topology の不変条件 (長方形・重ならない・全マスを覆う) も満たす
       expect(topologyOf(layout).tiles).toHaveLength(layout.rects.length);
     });
   });

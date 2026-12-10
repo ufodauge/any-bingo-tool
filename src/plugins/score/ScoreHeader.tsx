@@ -13,7 +13,6 @@ import type { PointsCalculateMode } from "./def";
 
 type Props = BoardSlotProps & { plugin: Plugin<PointsCalculateMode> };
 
-// 面積で数える意味があるのは、大きさがばらつくレイアウトのときだけ
 const useIsVariableLayout = (): boolean =>
   useAtomValue(gameStatusAtom).core.layoutTag === layoutRandomRectsPlugin.tag;
 
@@ -60,7 +59,6 @@ const ColorCounter = memo(function ColorCounter({ boardIndex, topology, plugin }
   );
 });
 
-/** ボード見出し: 集計の単位の切り替えと、色ごとの集計 */
 export const ScoreHeader = (props: Props): ReactNode => {
   const isVariableLayout = useIsVariableLayout();
 

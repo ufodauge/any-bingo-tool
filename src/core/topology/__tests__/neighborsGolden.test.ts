@@ -4,7 +4,6 @@ import { generateBoards } from "../../../features/store/generateBoards";
 import { boardCases, iconSets } from "../../../features/store/__tests__/boardsCases";
 import { topologyFromCells } from "../fromCells";
 
-// --- 旧 features/store/neighbors.ts の写し (比較の基準。ここ以外では使わない) ---
 type OldCell = {
   rect: { width: number; height: number };
   position: { x: number; y: number };

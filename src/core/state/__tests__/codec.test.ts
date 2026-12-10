@@ -7,7 +7,6 @@ import { TAG_EDGE, TAG_NUM, TAG_TILE, baseStatus, testPlugins, tilePlugin } from
 
 const codec = createGameStatusCodec(testPlugins);
 
-// ヘッダー (core) だけの URL の長さ。セクションはこの後ろに並ぶ
 const headerLength = codec.encode(baseStatus()).length;
 
 const section = (tag: number, body: number[]): number[] => {
@@ -25,7 +24,7 @@ describe("v4 のセクション (TLV)", () => {
     const status = baseStatus();
     status.sections[TAG_NUM] = 4;
     status.sections[TAG_TILE] = [[1, 0, 2]];
-    status.sections[TAG_EDGE] = []; // empty と同じ
+    status.sections[TAG_EDGE] = [];
     const bytes = codec.encode(status);
     const tail = Array.from(bytes.slice(headerLength));
     // 1 board, 密, 3 keys, 幅 2 bit, 値 [1, 0, 2] を下位から詰める (01 | 00 << 2 | 10 << 4)
@@ -37,18 +36,22 @@ describe("v4 のセクション (TLV)", () => {
   test("既定値だけの状態はセクションを 1 つも書かない", () => {
     const status = baseStatus();
     status.sections[TAG_NUM] = 0;
-    status.sections[TAG_TILE] = [[0, 0, 0]]; // 全て 0 のボードは書かない
+    status.sections[TAG_TILE] = [[0, 0, 0]];
     expect(codec.encode(status).length).toBe(headerLength);
     expect(codec.decode(codec.encode(status)).sections).toEqual({});
   });
 
-  test("知らない tag は読み飛ばし、他のセクションは残る", () => {
+  test("知らない tag は Uint8Array のまま残り、他のセクションも読める", () => {
     const bytes = withSections(
       section(TAG_TILE, [1, 2, 3, 1, 1, 3]),
       section(50, [9, 9, 9, 9]),
       section(TAG_NUM, [7]),
     );
-    expect(codec.decode(bytes).sections).toEqual({ [TAG_TILE]: [[0, 3, 0]], [TAG_NUM]: 7 });
+    expect(codec.decode(bytes).sections).toEqual({
+      [TAG_TILE]: [[0, 3, 0]],
+      50: Uint8Array.of(9, 9, 9, 9),
+      [TAG_NUM]: 7,
+    });
   });
 
   test("同じ tag が 2 回出たら URL 全体を不正とする (知らない tag でも)", () => {
@@ -66,17 +69,14 @@ describe("v4 のセクション (TLV)", () => {
   test("壊れた・長さの合わないセクションだけが empty になり、他は残る", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      const bytes = withSections(
-        section(TAG_TILE, [1, 2, 3, 1, 0, 9]), // 値 9 は valueMax (3) を超える: throw
-        section(TAG_EDGE, [0]), // ボード数 0 の本体の後ろに余りが無いので正しい (空)
-        section(TAG_NUM, [3, 3]), // 本体が 1 byte 余る: 長さ不一致
-      );
+      const tileValueAboveMax = section(TAG_TILE, [1, 2, 3, 1, 0, 9]);
+      const edgeWithoutBoards = section(TAG_EDGE, [0]);
+      const numWithTrailingByte = section(TAG_NUM, [3, 3]);
+      const bytes = withSections(tileValueAboveMax, edgeWithoutBoards, numWithTrailingByte);
       expect(codec.decode(bytes).sections).toEqual({ [TAG_EDGE]: [] });
 
-      const mixed = withSections(
-        section(TAG_TILE, [1, 2, 3, 1, 1, 3]),
-        section(TAG_NUM, [10]), // 範囲外: throw
-      );
+      const numOutOfRange = section(TAG_NUM, [10]);
+      const mixed = withSections(section(TAG_TILE, [1, 2, 3, 1, 1, 3]), numOutOfRange);
       expect(codec.decode(mixed).sections).toEqual({ [TAG_TILE]: [[0, 3, 0]] });
 
       const truncated = withSections(section(TAG_TILE, [1, 2]), section(TAG_NUM, [5]));
@@ -185,5 +185,49 @@ describe("Writer / Reader", () => {
     for (const v of [0, -1, 1, -64, 63, -99999]) w.zigzag(v);
     const r = createReader(Uint8Array.from(w.bytes));
     expect([0, 1, 2, 3, 4, 5].map(() => r.zigzag("z"))).toEqual([0, -1, 1, -64, 63, -99999]);
+  });
+});
+
+describe("知らない tag のセクション (opaque)", () => {
+  const OPAQUE_LOW = 64;
+  const OPAQUE_HIGH = 100;
+  const OPAQUE_BELOW_KNOWN = 2;
+
+  test("decode して encode すると同じ byte になり、知っている tag と昇順に混ざる", () => {
+    const bytes = withSections(
+      section(OPAQUE_BELOW_KNOWN, [8]),
+      section(TAG_TILE, [1, 1, 3, 2, 0b100001]),
+      section(TAG_NUM, [4]),
+      section(OPAQUE_LOW, [1, 2, 3]),
+      section(OPAQUE_HIGH, [255]),
+    );
+    const status = codec.decode(bytes);
+    expect(status.sections[OPAQUE_LOW]).toEqual(Uint8Array.of(1, 2, 3));
+    expect(Array.from(codec.encode(status))).toEqual(Array.from(bytes));
+  });
+
+  test("本体は元の buffer のコピーで、書き換えても元に影響しない", () => {
+    const bytes = withSections(section(OPAQUE_LOW, [1, 2, 3]));
+    const status = codec.decode(bytes);
+    (status.sections[OPAQUE_LOW] as Uint8Array)[0] = 99;
+    expect(bytes[headerLength + 2]).toBe(1);
+  });
+
+  test("長さ 0 の本体は書かない", () => {
+    const status = baseStatus();
+    status.sections[OPAQUE_LOW] = new Uint8Array();
+    expect(codec.encode(status).length).toBe(headerLength);
+  });
+
+  test("changeKind は opaque セクションの変化を s<tag> で返す", () => {
+    const a = baseStatus();
+    const b = baseStatus();
+    a.sections[OPAQUE_LOW] = Uint8Array.of(1);
+    b.sections[OPAQUE_LOW] = Uint8Array.of(1);
+    expect(codec.changeKind(a, b)).toBe("");
+    b.sections[OPAQUE_LOW] = Uint8Array.of(2);
+    b.sections[OPAQUE_HIGH] = Uint8Array.of(3);
+    b.sections[TAG_NUM] = 1;
+    expect(codec.changeKind(a, b)).toBe(`s${TAG_NUM}+s${OPAQUE_LOW}+s${OPAQUE_HIGH}`);
   });
 });

@@ -7,7 +7,6 @@ import { removePaletteColor, resetSections, shouldReset, type ResetEvent } from 
 import type { Scope } from "../spec";
 import { baseStatus } from "./testPlugins";
 
-// 各 scope の状態を 1 つずつ持つ (どれも 2 ボード分の値が入っている)
 const scopes: Scope[] = ["round", "tiles", "lattice", "persistent"];
 const plugins = scopes.map((scope, i) =>
   erasePlugin(
@@ -38,11 +37,9 @@ type Case = {
   name: string;
   event: ResetEvent;
   keepRound: boolean;
-  /** scope ごとに、(全ボード / 指定ボード / 残す) のどれになるか */
   expected: Record<Scope, "all" | "board" | "keep">;
 };
 
-// scope × イベントの表 (round / tiles / lattice / persistent が何で失効するか)
 const cases: Case[] = [
   {
     name: "シード変更 (配置はシードに依存しない)",
@@ -75,9 +72,9 @@ const cases: Case[] = [
     expected: { round: "board", tiles: "board", lattice: "keep", persistent: "keep" },
   },
   {
-    name: "盤サイズ・レイアウト変更",
+    name: "盤サイズ・レイアウト変更 (塗りを残す設定でも失効する)",
     event: { kind: "layout" },
-    keepRound: true, // 塗りを残す設定でも、格子が変わったら意味を失う
+    keepRound: true,
     expected: { round: "all", tiles: "all", lattice: "all", persistent: "keep" },
   },
 ];
@@ -146,7 +143,7 @@ describe("scope × イベントのリセット表", () => {
 });
 
 describe("色の削除 (remapPalette)", () => {
-  const paletteAware = plugins[0]!; // round: palette: true
+  const paletteAware = plugins[0]!;
   const noPalette = erasePlugin(
     definePlugin({
       id: "edge-no-palette",
@@ -161,10 +158,10 @@ describe("色の削除 (remapPalette)", () => {
     status.core.palette = ["#111111", "#222222", "#333333", "#444444"];
     status.sections[paletteAware.tag!] = [[0, 1, 2, 3, 4, 2]];
     status.sections[noPalette.tag!] = [[1, 2, 3]];
-    const next = removePaletteColor(status, 1, [paletteAware, noPalette]); // 2 番目の色 (値 2) を消す
+    const secondColor = 1;
+    const next = removePaletteColor(status, secondColor, [paletteAware, noPalette]);
     expect(next.core.palette).toEqual(["#111111", "#333333", "#444444"]);
     expect(next.sections[paletteAware.tag!]).toEqual([[0, 1, 0, 2, 3, 0]]);
-    // palette: true でない状態は触らない
     expect(next.sections[noPalette.tag!]).toEqual([[1, 2, 3]]);
     expect(status.core.palette).toHaveLength(4);
   });

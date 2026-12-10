@@ -1,15 +1,35 @@
 import { useAtom } from "jotai";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 
 import type { Plugin } from "../../core/plugin/definePlugin";
 import { CUSTOM_POINTS_COUNT_MAX } from "../../core/state/limits";
-import { Minus, Plus, RefreshCw } from "lucide-react";
+import { Minus, Plus, RefreshCw, type LucideIcon } from "lucide-react";
 import { pointAt, updatePointAt } from "./points";
 
 type Props = {
   teamIndex: number;
   plugin: Plugin<number[]>;
 };
+
+type PointButtonProps = {
+  Icon: LucideIcon;
+  label: string;
+  className?: string;
+  onClick: () => void;
+};
+
+const PointButton = ({ Icon, label, className = "", onClick }: PointButtonProps): ReactNode => (
+  <button
+    type="button"
+    className={`btn btn-primary btn-xs ${className}`}
+    aria-label={label}
+    onClick={onClick}
+  >
+    <span className="size-4 fill-current">
+      <Icon className="size-full" />
+    </span>
+  </button>
+);
 
 export const CustomPointCounter = memo(function CustomPointCounter({ teamIndex, plugin }: Props) {
   const [points, setPoints] = useAtom(plugin.stateAtom);
@@ -23,41 +43,24 @@ export const CustomPointCounter = memo(function CustomPointCounter({ teamIndex, 
   return (
     <>
       <div className="join ml-auto" role="group" aria-label="得点" title="得点">
-        <button
-          type="button"
-          className="btn join-item btn-primary btn-xs"
-          aria-label="得点を1減らす"
+        <PointButton
+          Icon={Minus}
+          label="得点を1減らす"
+          className="join-item"
           onClick={() => update((v) => v - 1)}
-        >
-          <span className="size-4 fill-current">
-            <Minus className="size-full" />
-          </span>
-        </button>
+        />
         <output className="join-item border-base-300 bg-base-100 grid min-w-10 place-items-center px-2 text-sm font-bold tabular-nums">
           {point}
         </output>
-        <button
-          type="button"
-          className="btn join-item btn-primary btn-xs"
-          aria-label="得点を1増やす"
+        <PointButton
+          Icon={Plus}
+          label="得点を1増やす"
+          className="join-item"
           onClick={() => update((v) => v + 1)}
-        >
-          <span className="size-4 fill-current">
-            <Plus className="size-full" />
-          </span>
-        </button>
+        />
       </div>
       <div>
-        <button
-          type="button"
-          className="btn btn-primary btn-xs"
-          aria-label="得点をリセットする"
-          onClick={() => update(() => 0)}
-        >
-          <span className="size-4 fill-current">
-            <RefreshCw className="size-full" />
-          </span>
-        </button>
+        <PointButton Icon={RefreshCw} label="得点をリセットする" onClick={() => update(() => 0)} />
       </div>
     </>
   );

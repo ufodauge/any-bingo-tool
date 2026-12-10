@@ -1,51 +1,61 @@
 import { posix } from "node:path";
 
-// Windows の `\` を `/` に揃え、先頭の `./` と末尾の `/` を落とす
+/**
+ * @example "./src/core/"
+ * @example ".//a"
+ * @example "././x"
+ */
+const LEADING_CURRENT_DIRECTORY = /^(\.\/)+/;
+
+/**
+ * @example "src/core/"
+ * @example "a//"
+ * @example "x/"
+ */
+const TRAILING_SLASHES = /\/+$/;
+
+/** @example normalizePath(".\\src\\core\\") // => "src/core" */
 export const normalizePath = (path: string): string =>
-  path
-    .replaceAll("\\", "/")
-    .replace(/^(\.\/)+/, "")
-    .replace(/\/+$/, "");
+  path.replaceAll("\\", "/").replace(LEADING_CURRENT_DIRECTORY, "").replace(TRAILING_SLASHES, "");
 
 export interface DirectoryMatch {
-  // 一致したディレクトリ (正規化済み)
   directory: string;
-  // そのディレクトリを根としたファイルの相対パス (例: "useFoo.ts", "sub/useBar.ts")
   pathInDirectory: string;
 }
 
+const relativeToRoot = (file: string, root: string): string =>
+  root && file.toLowerCase().startsWith(`${root.toLowerCase()}/`)
+    ? file.slice(root.length + 1)
+    : file;
+
 /**
- * filename が directories のどれかの配下なら、その情報を返す。
- * filename は絶対パスでも相対パスでもよい。
- * パス区切り単位で比較するので `src/core/effectsXxx` は `src/core/effects` に一致しない。
+ * @example matchDirectory("/repo/src/core/effects/sub/useBar.ts", "/repo", ["src/core/effects"]) // => { directory: "src/core/effects", pathInDirectory: "sub/useBar.ts" }
+ * @example matchDirectory("src/core/effectsXxx/useFoo.ts", undefined, ["src/core/effects"]) // => undefined
  */
 export const matchDirectory = (
   filename: string,
   cwd: string | undefined,
   directories: readonly string[],
 ): DirectoryMatch | undefined => {
-  let file = normalizePath(filename);
-  const root = cwd ? normalizePath(cwd) : "";
-  // cwd 配下なら相対パスにして、絶対パス側の偶然の一致 (親ディレクトリ名など) を避ける
-  if (root && file.toLowerCase().startsWith(`${root.toLowerCase()}/`)) {
-    file = file.slice(root.length + 1);
-  }
+  const file = relativeToRoot(normalizePath(filename), cwd ? normalizePath(cwd) : "");
   const haystack = `/${file}`;
-  for (const raw of directories) {
-    const directory = normalizePath(raw);
-    if (!directory) continue;
-    const marker = `/${directory}/`;
-    const index = haystack.indexOf(marker);
-    if (index !== -1) {
-      return { directory, pathInDirectory: haystack.slice(index + marker.length) };
-    }
-  }
-  return undefined;
+  return directories
+    .map(normalizePath)
+    .filter((directory) => directory !== "")
+    .map((directory): DirectoryMatch | undefined => {
+      const marker = `/${directory}/`;
+      const index = haystack.indexOf(marker);
+      return index === -1
+        ? undefined
+        : { directory, pathInDirectory: haystack.slice(index + marker.length) };
+    })
+    .find((match) => match !== undefined);
 };
 
 /**
- * ディレクトリ内のファイルから見た相対 import が、同じディレクトリの内側を指すか。
- * `./x` や `./sub/x` は内側、`../x` は外側。
+ * @example isRelativeImportInside("./x", "useFoo.ts") // => true
+ * @example isRelativeImportInside("../x", "sub/useBar.ts") // => true
+ * @example isRelativeImportInside("../x", "useFoo.ts") // => false
  */
 export const isRelativeImportInside = (source: string, pathInDirectory: string): boolean => {
   if (!source.startsWith(".")) return false;

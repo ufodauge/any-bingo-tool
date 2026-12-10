@@ -1,44 +1,26 @@
 import { atom, type Getter, type Setter } from "jotai";
 
 import { getCurrentQueryParams } from "../../libs/getCurrentQueryParams";
+import { CHANGE_KIND_SEPARATOR } from "./codec";
 
 const PARAM_NAME = "s";
 const LEGACY_PARAM_NAME = "game-status";
 
-/**
- * 状態 S の具体的な形 (codec・schema・既定値) は core が知らなくてよいので、呼び出し側から受け取る。
- * core が features の型や値に依存すると、依存の向きが逆転してしまうため
- */
 export type StatusCodec<S> = {
   defaultStatus: S;
-  /** `?s=` の値 (base64url) から状態へ。不正なら throw */
   decode: (raw: string) => S;
-  /** 旧形式 `?game-status=` の値から状態へ。不正なら throw */
   decodeLegacy: (raw: string) => S;
-  /** 状態から `?s=` の値へ。表現できなければ throw */
   encode: (status: S) => string;
-  /** 前後の状態の差を表すキーの列 ("a+b")。連続入力のまとめ判定に使う */
   changeKind: (prev: S, next: S) => string;
-  /** 連続入力を 1 件の undo にまとめてよい項目のキー */
   coalescingKeys: ReadonlySet<string>;
 };
 
-// --- undo / redo ---
-//
-// 履歴はエンコード済みの状態文字列 (?s= の値) をメモリにだけ持つ。
-//
-// まとめ方 (1 回の undo で戻る単位):
-// - トランザクション: beginTransaction から endTransaction までの書き込みは 1 件。
-//   ペイントのドラッグ (pointerdown から pointerup) や、シード変更に伴うマスのリセットなど
-//   複数の書き込みで 1 操作になるものに使う
-// - 連続入力: シード・色の文字列のように 1 文字ごとに書き込まれる項目は、
-//   同じ項目だけを変える書き込みが COALESCE_MS 以内に続く間は 1 件にまとめる
-//   (マスの塗りは項目が marks、得点は customPoints なので、まとめず素早い連打も 1 クリック 1 件)
-// - 変化のない書き込み (エンコード結果が同じ) は積まない
 const HISTORY_MAX = 200;
 const COALESCE_MS = 500;
 
 type History = { past: string[]; future: string[] };
+type HistorySide = keyof History;
+
 const historyAtom = atom<History>({ past: [], future: [] });
 
 export const canUndoAtom = atom((get) => get(historyAtom).past.length > 0);
@@ -71,57 +53,52 @@ export const runInTransaction = <T>(fn: () => T): T => {
 
 let pointerTransactionActive = false;
 
-/** 次の pointerup / pointercancel (取りこぼし対策で blur も) まで 1 つのトランザクションにする (ペイントのドラッグ用) */
+const POINTER_TRANSACTION_END_EVENTS = ["pointerup", "pointercancel", "blur"] as const;
+
 export const beginPointerTransaction = (): void => {
   if (pointerTransactionActive) return;
   pointerTransactionActive = true;
   beginTransaction();
   const end = () => {
-    window.removeEventListener("pointerup", end);
-    window.removeEventListener("pointercancel", end);
-    window.removeEventListener("blur", end);
+    for (const type of POINTER_TRANSACTION_END_EVENTS) window.removeEventListener(type, end);
     pointerTransactionActive = false;
     endTransaction();
   };
-  window.addEventListener("pointerup", end);
-  window.addEventListener("pointercancel", end);
-  window.addEventListener("blur", end);
+  for (const type of POINTER_TRANSACTION_END_EVENTS) window.addEventListener(type, end);
 };
 
-/**
- * 状態を `?s=` に書く atom と undo / redo の atom を作る。
- * 履歴とトランザクションはモジュールで 1 つだけ持つ (URL が 1 つしかないため)
- */
+const isCoalescingKind = (kind: string, coalescingKeys: ReadonlySet<string>): boolean =>
+  kind.split(CHANGE_KIND_SEPARATOR).every((key) => coalescingKeys.has(key));
+
+const isCoalescedWithLastWrite = (kind: string, now: number, coalescingKeys: ReadonlySet<string>) =>
+  lastWrite !== undefined &&
+  lastWrite.kind === kind &&
+  now - lastWrite.time < COALESCE_MS &&
+  isCoalescingKind(kind, coalescingKeys);
+
+const recordedPast = (past: readonly string[], entry: string): string[] =>
+  [...past, entry].slice(-HISTORY_MAX);
+
+const logAndFallback = <T>(fallback: T, compute: () => T): T => {
+  try {
+    return compute();
+  } catch (error) {
+    console.error(error);
+    return fallback;
+  }
+};
+
 export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
   const { defaultStatus } = codec;
 
-  const toStatusString = (status: S): string | undefined => {
-    try {
-      // base64url なら `+` が無いので URLSearchParams にスペースへ壊されない
-      return codec.encode(status);
-    } catch (error) {
-      console.error(error);
-      return undefined;
-    }
-  };
+  const toStatusString = (status: S): string | undefined =>
+    logAndFallback(undefined, () => codec.encode(status));
 
-  const fromStatusString = (raw: string): S => {
-    try {
-      return codec.decode(raw);
-    } catch (error) {
-      console.error(error);
-      return defaultStatus;
-    }
-  };
+  const fromStatusString = (raw: string): S =>
+    logAndFallback(defaultStatus, () => codec.decode(raw));
 
-  const fromLegacyStatusString = (raw: string): S => {
-    try {
-      return codec.decodeLegacy(raw);
-    } catch (error) {
-      console.error(error);
-      return defaultStatus;
-    }
-  };
+  const fromLegacyStatusString = (raw: string): S =>
+    logAndFallback(defaultStatus, () => codec.decodeLegacy(raw));
 
   const queryParamsPrimitiveAtom = atom<S>();
 
@@ -140,7 +117,6 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
     return primitive ?? defaultStatus;
   };
 
-  // 履歴に積まずに URL とメモリ上の状態を更新する
   const writeStatus = (set: Setter, value: S): void => {
     const queryParams = getCurrentQueryParams();
     const status = toStatusString(value);
@@ -158,6 +134,24 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
     set(queryParamsPrimitiveAtom, value);
   };
 
+  const recordHistory = (set: Setter, prevEncoded: string, kind: string): void => {
+    const now = Date.now();
+    const coalesce =
+      transactionDepth > 0
+        ? transactionRecorded
+        : isCoalescedWithLastWrite(kind, now, codec.coalescingKeys);
+
+    set(historyAtom, ({ past }) => ({
+      past: coalesce ? past : recordedPast(past, prevEncoded),
+      future: [],
+    }));
+    if (transactionDepth > 0) {
+      transactionRecorded = true;
+    } else {
+      lastWrite = { time: now, kind };
+    }
+  };
+
   const queryParamsAtom = atom(
     (get) => readStatus(get(queryParamsPrimitiveAtom)),
     (get, set, value: S) => {
@@ -166,42 +160,20 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
       const nextEncoded = toStatusString(value);
 
       if (prevEncoded !== undefined && nextEncoded !== undefined && prevEncoded !== nextEncoded) {
-        const now = Date.now();
-        const kind = codec.changeKind(prev, value);
-        const inTransaction = transactionDepth > 0;
-        const coalesce = inTransaction
-          ? transactionRecorded
-          : lastWrite !== undefined &&
-            lastWrite.kind === kind &&
-            now - lastWrite.time < COALESCE_MS &&
-            kind.split("+").every((key) => codec.coalescingKeys.has(key));
-
-        if (!coalesce) {
-          set(historyAtom, ({ past }) => ({
-            past: [...past, prevEncoded].slice(-HISTORY_MAX),
-            future: [],
-          }));
-        } else {
-          set(historyAtom, ({ past }) => ({ past, future: [] }));
-        }
-        if (inTransaction) {
-          transactionRecorded = true;
-        } else {
-          lastWrite = { time: now, kind };
-        }
+        recordHistory(set, prevEncoded, codec.changeKind(prev, value));
       }
       writeStatus(set, value);
     },
   );
 
-  const moveHistory = (get: Getter, set: Setter, from: "past" | "future"): void => {
+  const moveHistory = (get: Getter, set: Setter, from: HistorySide): void => {
     const history = get(historyAtom);
     const source = history[from];
     const target = source.at(-1);
     if (target === undefined) return;
 
     const currentEncoded = toStatusString(readStatus(get(queryParamsPrimitiveAtom)));
-    const to = from === "past" ? "future" : "past";
+    const to: HistorySide = from === "past" ? "future" : "past";
     set(historyAtom, {
       ...history,
       [from]: source.slice(0, -1),

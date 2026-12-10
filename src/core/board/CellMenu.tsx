@@ -8,10 +8,6 @@ type Props = BoardSlotProps & { tile: Tile };
 
 const ANCHOR_NAME = "--cell-menu-button";
 
-/**
- * セルの ⋯ ボタンと、押すと開くメニューの枠。中身はプラグインの CellMenuSection が出す。
- * 開いている間だけ中身を描画するので、閉じたメニューのぶんの状態は購読しない
- */
 export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
   const popoverId = useId();
   const [open, setOpen] = useState(false);
@@ -29,8 +25,8 @@ export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
         onPointerEnter={(e) => e.stopPropagation()}
-        className="bg-base-100 border-base-300 text-base-content absolute top-0.5 right-0.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full border text-xs leading-none opacity-0 group-focus-within:opacity-60 group-hover:opacity-60 group-has-[:popover-open]:opacity-100 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-40"
-        style={{ anchorName: ANCHOR_NAME }}
+        className="bg-base-100 border-base-300 text-base-content z-10 m-0.5 grid size-5 self-start justify-self-end cursor-pointer place-items-center rounded-full border text-xs leading-none opacity-0 group-focus-within:opacity-60 group-hover:opacity-60 group-has-[:popover-open]:opacity-100 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-40"
+        style={{ gridArea: "1 / 1", anchorName: ANCHOR_NAME }}
       >
         ⋯
       </button>

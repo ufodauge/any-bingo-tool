@@ -5,8 +5,30 @@ import type { Plugin } from "../../core/plugin/definePlugin";
 import { UNPAINTED_COLOR } from "../fill";
 import { CONCEALED_COLOR } from "./decorate";
 
-// 「デフォルト色」の欄。未塗りのマスを伏せるかを、ボード (左・右) ごとに切り替える
-// plugin は index.tsx の定義そのもの (import すると循環するので引数で受け取る)
+const LEFT_BOARD_BIT = 0b01;
+const RIGHT_BOARD_BIT = 0b10;
+
+const withBit = (bits: number, bit: number, on: boolean): number => (on ? bits | bit : bits & ~bit);
+
+type BoardToggleProps = {
+  label: string;
+  bit: number;
+  bits: number;
+  onChange: (bits: number) => void;
+};
+
+const BoardToggle = ({ label, bit, bits, onChange }: BoardToggleProps): ReactNode => (
+  <label className="label">
+    {label}
+    <input
+      type="checkbox"
+      className="checkbox"
+      checked={(bits & bit) > 0}
+      onChange={(e) => onChange(withBit(bits, bit, e.currentTarget.checked))}
+    />
+  </label>
+);
+
 export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNode => {
   const [hiddenBoardBits, setHiddenBoardBits] = useAtom(plugin.stateAtom);
 
@@ -20,32 +42,18 @@ export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNo
         }}
       />
       <div className="grid grid-cols-2 gap-2">
-        <label className="label">
-          アイコンを隠す (左)
-          <input
-            type="checkbox"
-            className="checkbox"
-            checked={(hiddenBoardBits & 0b01) > 0}
-            onChange={(e) =>
-              setHiddenBoardBits(
-                e.currentTarget.checked ? hiddenBoardBits | 0b01 : hiddenBoardBits & ~0b01,
-              )
-            }
-          />
-        </label>
-        <label className="label">
-          アイコンを隠す (右)
-          <input
-            type="checkbox"
-            className="checkbox"
-            checked={(hiddenBoardBits & 0b10) > 0}
-            onChange={(e) =>
-              setHiddenBoardBits(
-                e.currentTarget.checked ? hiddenBoardBits | 0b10 : hiddenBoardBits & ~0b10,
-              )
-            }
-          />
-        </label>
+        <BoardToggle
+          label="アイコンを隠す (左)"
+          bit={LEFT_BOARD_BIT}
+          bits={hiddenBoardBits}
+          onChange={setHiddenBoardBits}
+        />
+        <BoardToggle
+          label="アイコンを隠す (右)"
+          bit={RIGHT_BOARD_BIT}
+          bits={hiddenBoardBits}
+          onChange={setHiddenBoardBits}
+        />
       </div>
     </fieldset>
   );
