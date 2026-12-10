@@ -29,3 +29,7 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+# useEffect の置き場所
+
+useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effects/restrict-effect-hooks`)。そこにはドメイン知識を持たない汎用フックだけを置き (`effects/restrict-effects-directory`)、具体的な処理は呼び出し側に書く。core/effects のフックは外部システムとの同期 (購読と解除、DOM への反映と復元、開始と中断) に限る。派生値の計算やイベントに対する処理は effect に書かない。関数形式の ref (ref コールバック) も cleanup を返せる抜け道なので同じ扱い (lint: `effects/restrict-ref-callbacks`。`useRef` のオブジェクト ref は対象外)。
