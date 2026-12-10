@@ -1,20 +1,11 @@
-import { atom, useAtom, useAtomValue } from "jotai";
-import { useId, useState, type ReactNode } from "react";
+import { atom, useAtom, useAtomValue, useStore } from "jotai";
+import { useId, type ReactNode } from "react";
 
-import { boardSizeAtom, type BoardCell } from "../store/board";
-import { computeTargets, targetCandidates, type CellTarget } from "../store/cellActions";
-import { usePaletteValue } from "../store/colors/colors";
-import { useColorIndices, useSetColorIndices } from "../store/colors/indices";
-import { buildNeighborIndices } from "../store/neighbors";
-import type { BoardCount } from "../store/schemas";
-
-type Props = {
-  cells: readonly BoardCell[];
-  index: number;
-  boardIndex: BoardCount;
-};
-
-const ANCHOR_NAME = "--cell-menu-button";
+import type { CellMenuProps } from "../../core/plugin/definePlugin";
+import { paletteAtom } from "../../core/state/coreAtoms";
+import { useKeyedRow } from "../../core/state/useKeyedRow";
+import { fillPlugin, paintTiles, withUnpainted } from "../fill";
+import { computeTargets, targetCandidates, type CellTarget } from "./cellActions";
 
 type MenuPrefs = { target: CellTarget; overwrite: boolean; color: number; count: number };
 
@@ -36,51 +27,6 @@ const swatchClass = (selected: boolean) =>
   `size-8 shrink-0 cursor-pointer rounded-full border-2 border-base-content/20 ${
     selected ? "ring-primary ring-2 ring-offset-1" : ""
   }`;
-
-export const CellPopupMenu = ({ cells, index, boardIndex }: Props): ReactNode => {
-  const popoverId = useId();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <button
-        type="button"
-        popoverTarget={popoverId}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerEnter={(e) => e.stopPropagation()}
-        className="bg-base-100 border-base-300 text-base-content absolute top-0.5 right-0.5 z-10 grid size-5 cursor-pointer place-items-center rounded-full border text-xs leading-none opacity-0 group-focus-within:opacity-60 group-hover:opacity-60 group-has-[:popover-open]:opacity-100 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-40"
-        style={{ anchorName: ANCHOR_NAME }}
-      >
-        ⋯
-      </button>
-      <div
-        id={popoverId}
-        popover="auto"
-        className="rounded-box bg-base-100 outline-base-300 absolute m-0 w-max max-w-[min(18rem,calc(100vw-1rem))] cursor-auto p-3 shadow-lg outline-1"
-        onToggle={(e) => setOpen(e.newState === "open")}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        style={{
-          positionAnchor: ANCHOR_NAME,
-          positionArea: "bottom span-left",
-          positionTryFallbacks: "flip-block, flip-inline",
-        }}
-      >
-        {open && (
-          <MenuBody
-            cells={cells}
-            index={index}
-            boardIndex={boardIndex}
-            close={() => document.getElementById(popoverId)?.hidePopover()}
-          />
-        )}
-      </div>
-    </>
-  );
-};
-
-type BodyProps = Props & { close: () => void };
 
 type ChoiceProps<T> = {
   name: string;
@@ -123,40 +69,40 @@ const Choice = <T,>({ name, options, value, onChange }: ChoiceProps<T>): ReactNo
     </div>
   );
 
-const MenuBody = ({ cells, index, boardIndex, close }: BodyProps): ReactNode => {
+/** ⋯ メニューの「塗る」: 自マス・上下左右・ランダムに選んだマスを選んだ色で塗る */
+export const FillMenuSection = ({
+  boardIndex,
+  topology,
+  tile,
+  close,
+}: CellMenuProps): ReactNode => {
   const popoverId = useId();
-  const setColorIndices = useSetColorIndices();
-  const colorIndices = useColorIndices();
-  const palette = usePaletteValue();
-  const size = useAtomValue(boardSizeAtom);
+  const store = useStore();
+  const row = useKeyedRow(fillPlugin, boardIndex);
+  const palette = withUnpainted(useAtomValue(paletteAtom));
   const [prefs, setPrefs] = useAtom(menuPrefsAtom);
   const update = (patch: Partial<MenuPrefs>) => setPrefs({ ...prefs, ...patch });
 
-  const row = colorIndices.at(boardIndex) ?? [];
   const color = Math.min(prefs.color, palette.length - 1);
   const params = {
     target: prefs.target,
     overwrite: prefs.overwrite,
-    index,
+    key: tile.key,
     row,
-    neighbors: buildNeighborIndices(cells, size)[index] ?? [],
+    neighbors: topology.neighbors(tile.key),
+    allKeys: topology.tiles.map((t) => t.key),
     color,
   };
   const candidateCount = targetCandidates(params).length;
   const count = Math.min(Math.max(prefs.count, 1), Math.max(candidateCount, 1));
 
   const run = () => {
-    setColorIndices({
-      action: "set-values",
-      indices: computeTargets({ ...params, count }),
-      boardIndex,
-      value: color,
-    });
+    paintTiles(store, boardIndex, computeTargets({ ...params, count }), color);
     close();
   };
 
   return (
-    <div className="flex min-w-60 flex-col gap-2">
+    <>
       <div className="grid grid-flow-col-dense gap-1">
         {palette.map((c, i) => (
           <button
@@ -212,6 +158,6 @@ const MenuBody = ({ cells, index, boardIndex, close }: BodyProps): ReactNode => 
           塗る
         </button>
       </div>
-    </div>
+    </>
   );
 };

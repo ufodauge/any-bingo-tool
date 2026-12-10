@@ -1,10 +1,9 @@
-/** colorIndex が 0 (未塗り) のマスの index 一覧 */
-export const unpaintedIndices = (row: readonly number[]): number[] =>
-  row.flatMap((v, i) => (v === 0 ? [i] : []));
+// ⋯ メニューの「塗る」で、どのタイルを塗るかを決める純関数。
+// タイルは anchor (塗りの行のキー) で表し、row は塗りの行 (キー -> 値、0 = 未塗り)
 
 /** `candidates` のうち未塗りのものだけを返す */
 export const filterUnpainted = (row: readonly number[], candidates: readonly number[]): number[] =>
-  candidates.filter((i) => row[i] === 0);
+  candidates.filter((key) => row[key] === 0);
 
 /**
  * `candidates` から重複なしでランダムに最大 `count` 個選ぶ (部分 Fisher-Yates)。
@@ -28,33 +27,37 @@ export type CellTarget = "self" | "neighbors" | "random";
 
 type TargetParams = {
   target: CellTarget;
-  /** true: 塗られたマスも上書きする / false: 未着色のみ */
+  /** true: 塗られたタイルも上書きする / false: 未着色のみ */
   overwrite: boolean;
-  index: number;
+  /** メニューを開いたタイルの anchor */
+  key: number;
   row: readonly number[];
-  /** `index` のマスの上下左右 */
+  /** `key` のタイルの上下左右 (anchor) */
   neighbors: readonly number[];
+  /** 盤にあるすべてのタイルの anchor (ランダムの母集団) */
+  allKeys: readonly number[];
   /** これから塗る色 */
   color: number;
 };
 
-/** 実行対象になりうるマス (ランダムの母集団を含む)。決定的 */
+/** 実行対象になりうるタイル (ランダムの母集団を含む)。決定的 */
 export const targetCandidates = ({
   target,
   overwrite,
-  index,
+  key,
   row,
   neighbors,
+  allKeys,
   color,
 }: TargetParams): number[] => {
   if (target === "random") {
-    return row.flatMap((v, i) => ((overwrite ? v !== color : v === 0) ? [i] : []));
+    return allKeys.filter((k) => (overwrite ? (row[k] ?? 0) !== color : (row[k] ?? 0) === 0));
   }
-  const base = target === "self" ? [index] : neighbors;
+  const base = target === "self" ? [key] : neighbors;
   return overwrite ? [...base] : filterUnpainted(row, base);
 };
 
-/** 実際に塗るマス。ランダムのときだけ候補から `count` 個選ぶ */
+/** 実際に塗るタイル。ランダムのときだけ候補から `count` 個選ぶ */
 export const computeTargets = (
   params: TargetParams & { count: number },
   random?: () => number,
