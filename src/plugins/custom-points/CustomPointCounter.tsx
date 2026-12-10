@@ -1,17 +1,24 @@
+import { useAtom } from "jotai";
 import { memo } from "react";
 
-import { IconAdd } from "../libs/icons/Add";
-import { IconRefresh } from "../libs/icons/Refresh";
-import { IconRemove } from "../libs/icons/Remove";
-import { useCustomPoint, useSetCustomPoints } from "./store/customPoints";
+import type { Plugin } from "../../core/plugin/definePlugin";
+import { CUSTOM_POINTS_COUNT_MAX } from "../../core/state/limits";
+import { Minus, Plus, RefreshCw } from "lucide-react";
+import { pointAt, updatePointAt } from "./points";
 
 type Props = {
-  boardIndex: number;
+  teamIndex: number;
+  plugin: Plugin<number[]>;
 };
 
-export const CustomPointCounter = memo(function CustomPointCounter({ boardIndex }: Props) {
-  const point = useCustomPoint(boardIndex);
-  const setCustomPoints = useSetCustomPoints();
+export const CustomPointCounter = memo(function CustomPointCounter({ teamIndex, plugin }: Props) {
+  const [points, setPoints] = useAtom(plugin.stateAtom);
+  const point = pointAt(points, teamIndex);
+
+  const update = (change: (value: number) => number) => {
+    if (teamIndex < 0 || teamIndex >= CUSTOM_POINTS_COUNT_MAX) return;
+    setPoints(updatePointAt(points, teamIndex, change));
+  };
 
   return (
     <>
@@ -20,10 +27,10 @@ export const CustomPointCounter = memo(function CustomPointCounter({ boardIndex 
           type="button"
           className="btn join-item btn-primary btn-xs"
           aria-label="得点を1減らす"
-          onClick={() => setCustomPoints({ action: "add", boardIndex, delta: -1 })}
+          onClick={() => update((v) => v - 1)}
         >
           <span className="size-4 fill-current">
-            <IconRemove />
+            <Minus className="size-full" />
           </span>
         </button>
         <output className="join-item border-base-300 bg-base-100 grid min-w-10 place-items-center px-2 text-sm font-bold tabular-nums">
@@ -33,10 +40,10 @@ export const CustomPointCounter = memo(function CustomPointCounter({ boardIndex 
           type="button"
           className="btn join-item btn-primary btn-xs"
           aria-label="得点を1増やす"
-          onClick={() => setCustomPoints({ action: "add", boardIndex, delta: 1 })}
+          onClick={() => update((v) => v + 1)}
         >
           <span className="size-4 fill-current">
-            <IconAdd />
+            <Plus className="size-full" />
           </span>
         </button>
       </div>
@@ -45,10 +52,10 @@ export const CustomPointCounter = memo(function CustomPointCounter({ boardIndex 
           type="button"
           className="btn btn-primary btn-xs"
           aria-label="得点をリセットする"
-          onClick={() => setCustomPoints({ action: "reset-board", boardIndex })}
+          onClick={() => update(() => 0)}
         >
           <span className="size-4 fill-current">
-            <IconRefresh />
+            <RefreshCw className="size-full" />
           </span>
         </button>
       </div>
