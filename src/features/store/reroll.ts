@@ -1,73 +1,52 @@
+import { atom } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
+import { codecPlugins, resolveLayout } from "../../app/codecRegistry";
+import { runInTransaction } from "../../core/state/queryParams";
+import { resetSections, type ResetEvent } from "../../core/state/transitions";
 import { boardCountAtom } from "./boardCount";
-import { useSetColorIndices } from "./colors/indices";
-import { useSetCustomPoints } from "./customPoints";
-import { runInTransaction } from "./queryParams";
+import { queryParamsAtom } from "./queryParams";
 import type { SeedScope } from "./schemas";
-import {
-  getRandomSeedNumber,
-  keepMarksOnSeedChangeAtom,
-  seedScopeAtom,
-  setBoardSeedAtom,
-} from "./seed";
+import { getRandomSeedNumber, seedScopeAtom, setBoardSeedAtom } from "./seed";
 
-const useResetBoard = () => {
-  const setColorIndices = useSetColorIndices();
-  const setCustomPoints = useSetCustomPoints();
-  return useCallback(
-    (boardIndex: number) => {
-      setColorIndices({ action: "clear-board", boardIndex });
-      setCustomPoints({ action: "reset-board", boardIndex });
-    },
-    [setColorIndices, setCustomPoints],
-  );
-};
+/**
+ * イベントに応じて、各状態が宣言した scope にもとづきリセットする。
+ * どの機能の状態を消すかはここでは名指しせず、core の resetSections が scope を見て決める
+ */
+export const resetByEventAtom = atom(null, (get, set, event: ResetEvent) => {
+  set(queryParamsAtom, resetSections(get(queryParamsAtom), event, codecPlugins));
+});
 
 /** boardIndex を省くと共通シードを変え、全ボードが対象になる */
-export const useRerollSeed = () => {
-  const setColorIndices = useSetColorIndices();
-  const setCustomPoints = useSetCustomPoints();
-  const resetBoard = useResetBoard();
-
-  return useAtomCallback(
+export const useRerollSeed = () =>
+  useAtomCallback(
     useCallback(
       (get, set, boardIndex?: number) =>
         runInTransaction(() => {
           set(setBoardSeedAtom, { boardIndex: boardIndex ?? 0, seed: getRandomSeedNumber() });
-          if (get(keepMarksOnSeedChangeAtom)) {
-            return;
-          }
-          if (boardIndex === undefined) {
-            setColorIndices({ action: "clear" });
-            setCustomPoints({ action: "reset" });
-          } else {
-            resetBoard(boardIndex);
-          }
+          set(resetByEventAtom, {
+            kind: "reseed",
+            boardIndex,
+            layoutSeedDependent: resolveLayout(get(queryParamsAtom)).layout.seedDependent,
+          });
         }),
-      [resetBoard, setColorIndices, setCustomPoints],
+      [],
     ),
   );
-};
 
 // 切り替えると 2 枚目以降の中身が変わるので、シード変更と同じ扱いでリセットする
-export const useSetSeedScope = () => {
-  const resetBoard = useResetBoard();
-
-  return useAtomCallback(
+export const useSetSeedScope = () =>
+  useAtomCallback(
     useCallback(
       (get, set, scope: SeedScope) =>
         runInTransaction(() => {
           set(seedScopeAtom, scope);
-          if (get(keepMarksOnSeedChangeAtom)) {
-            return;
-          }
+          const layoutSeedDependent = resolveLayout(get(queryParamsAtom)).layout.seedDependent;
           for (let i = 1; i < get(boardCountAtom); i++) {
-            resetBoard(i);
+            set(resetByEventAtom, { kind: "reseed", boardIndex: i, layoutSeedDependent });
           }
         }),
-      [resetBoard],
+      [],
     ),
   );
-};
