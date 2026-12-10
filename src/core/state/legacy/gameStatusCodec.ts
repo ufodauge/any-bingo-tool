@@ -1,4 +1,7 @@
-// GameStatus をバイナリへ変換する
+// 旧形式 (v1〜v3) の GameStatus をバイナリと相互変換する
+//
+// 本番では読み込み (decode) だけを使う。書き込みは常に v4 (core/state/codec.ts)。
+// encode は旧形式のテスト用データ作りと、scripts/game-status-binary の v3 との大きさ比較のために残している
 //
 // レイアウト:
 //   byte 0   バージョン
@@ -39,13 +42,22 @@ import {
   CUSTOM_POINTS_COUNT_MAX,
   CUSTOM_POINT_MAX,
   MARK_CELLS_MAX,
-  type GameStatus,
-} from "./schemas.ts";
+} from "../limits.ts";
+import type { LegacyGameStatus as GameStatus } from "./schema.ts";
+import {
+  colorToRgb,
+  decodeVarint,
+  encodeVarint,
+  readByte,
+  rgbToColor,
+  unzigzag,
+  zigzag,
+  type Cursor,
+} from "../../codec/bytes.ts";
 
-export const FORMAT_VERSION = 3;
+export const LEGACY_FORMAT_VERSION = 3;
 
 const COUNT_MAX = 255;
-const VARINT_BYTES_MAX = 8;
 const BOARD_SIZE_MIN = 3;
 
 const POINTS_CALCULATE_MODES: GameStatus["mode"]["pointsCalculate"][] = ["count", "size"];
@@ -60,53 +72,6 @@ const indexOfOrThrow = <T>(list: readonly T[], value: T, label: string): number 
   return index;
 };
 
-export const normalizeSeed = (value: number): number => {
-  if (!Number.isFinite(value)) return 0;
-  return Math.min(Math.abs(Math.trunc(value)), Number.MAX_SAFE_INTEGER);
-};
-
-const encodeVarint = (input: number, out: number[]): void => {
-  let value = normalizeSeed(input);
-  for (;;) {
-    const byte = value % 128;
-    value = Math.floor(value / 128);
-    if (value > 0) {
-      out.push(byte | 0x80);
-    } else {
-      out.push(byte);
-      return;
-    }
-  }
-};
-
-type Cursor = { pos: number };
-
-const readByte = (bytes: Uint8Array, cursor: Cursor, label: string): number => {
-  const byte = bytes[cursor.pos];
-  if (byte === undefined) {
-    throw new Error(`Unexpected end of buffer (${label})`);
-  }
-  cursor.pos += 1;
-  return byte;
-};
-
-const decodeVarint = (bytes: Uint8Array, cursor: Cursor, label: string): number => {
-  let result = 0;
-  let multiplier = 1;
-  for (let i = 0; i < VARINT_BYTES_MAX; i++) {
-    const byte = readByte(bytes, cursor, label);
-    result += (byte & 0x7f) * multiplier;
-    if ((byte & 0x80) === 0) {
-      if (!Number.isSafeInteger(result)) {
-        throw new Error(`Varint out of range (${label})`);
-      }
-      return result;
-    }
-    multiplier *= 128;
-  }
-  throw new Error(`Varint too long (${label})`);
-};
-
 const decodeCount = (bytes: Uint8Array, cursor: Cursor, label: string): number => {
   const count = decodeVarint(bytes, cursor, label);
   if (count > COUNT_MAX) {
@@ -114,34 +79,6 @@ const decodeCount = (bytes: Uint8Array, cursor: Cursor, label: string): number =
   }
   return count;
 };
-
-const HEX3 = /^#([0-9a-f]{3})$/i;
-const HEX6 = /^#([0-9a-f]{6})$/i;
-
-const colorToRgb = (color: string): [r: number, g: number, b: number] => {
-  const hex3 = HEX3.exec(color)?.[1];
-  if (hex3) {
-    return [
-      parseInt(hex3.charAt(0).repeat(2), 16),
-      parseInt(hex3.charAt(1).repeat(2), 16),
-      parseInt(hex3.charAt(2).repeat(2), 16),
-    ];
-  }
-  const hex6 = HEX6.exec(color)?.[1];
-  if (hex6) {
-    return [
-      parseInt(hex6.slice(0, 2), 16),
-      parseInt(hex6.slice(2, 4), 16),
-      parseInt(hex6.slice(4, 6), 16),
-    ];
-  }
-  return [0, 0, 0];
-};
-
-const rgbToColor = (r: number, g: number, b: number): string =>
-  `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-
-export const normalizeColor = (color: string): string => rgbToColor(...colorToRgb(color));
 
 const MARKS_MODE_EMPTY = 0;
 const MARKS_MODE_DENSE = 1;
@@ -249,9 +186,6 @@ const decodeBoardMarks = (bytes: Uint8Array, cursor: Cursor, colorCount: number)
   throw new Error(`Unknown marks mode: ${mode}`);
 };
 
-const zigzag = (value: number): number => (value >= 0 ? value * 2 : -value * 2 - 1);
-const unzigzag = (value: number): number => (value % 2 === 0 ? value / 2 : -(value + 1) / 2);
-
 const encodeCustomPoints = (points: readonly number[], out: number[]): void => {
   if (points.length > CUSTOM_POINTS_COUNT_MAX) {
     throw new Error("Too many boards");
@@ -302,7 +236,7 @@ export const encode = (status: GameStatus): Uint8Array => {
   const size =
     ((mode.boardSize - BOARD_SIZE_MIN) & 0b111) | ((color.default.hiddenBoardBits & 0b11) << 3);
 
-  const out: number[] = [FORMAT_VERSION, flags, size];
+  const out: number[] = [LEGACY_FORMAT_VERSION, flags, size];
   encodeVarint(status.seed, out);
   encodeVarint(status.extraBoardSeeds.length, out);
   for (const seed of status.extraBoardSeeds) {
@@ -327,7 +261,7 @@ export const decode = (bytes: Uint8Array): GameStatus => {
   const cursor: Cursor = { pos: 0 };
 
   const version = readByte(bytes, cursor, "version");
-  if (version < 1 || version > FORMAT_VERSION) {
+  if (version < 1 || version > LEGACY_FORMAT_VERSION) {
     throw new Error(`Unsupported format version: ${version}`);
   }
   const flags = readByte(bytes, cursor, "flags");

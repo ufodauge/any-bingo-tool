@@ -1,15 +1,26 @@
 import assert from "node:assert";
 import { deflateRawSync } from "node:zlib";
 
+import { migrateLegacy } from "../../src/app/migrateLegacy.ts";
+import { gameStatusCodec } from "../../src/app/codecRegistry.ts";
+import { layoutShapeDef } from "../../src/plugins/layout-shape/def.ts";
+import { fullShape } from "../../src/plugins/layout-shape/shape.ts";
+import { outlineDef } from "../../src/plugins/outline/def.ts";
+import { piecesDef } from "../../src/plugins/pieces/def.ts";
+import { wallsDef } from "../../src/plugins/walls/def.ts";
+import { normalizeColor } from "../../src/core/codec/bytes.ts";
+import { createWriter } from "../../src/core/state/spec.ts";
 import {
-  FORMAT_VERSION,
+  LEGACY_FORMAT_VERSION as FORMAT_VERSION,
   decode,
   decodeFromBase64Url,
   encode,
   encodeToBase64Url,
-  normalizeColor,
-} from "../../src/features/store/gameStatusCodec.ts";
-import type { GameStatus } from "../../src/features/store/schemas.ts";
+} from "../../src/core/state/legacy/gameStatusCodec.ts";
+import type { LegacyGameStatus as GameStatus } from "../../src/core/state/legacy/schema.ts";
+
+// このファイルの前半は旧形式 (v1〜v3) の codec の検証 (読み込み互換の確認)。
+// v4 (現行) の検証と大きさは、後半の「v4」の節にある
 
 const textEncoder = new TextEncoder();
 
@@ -338,7 +349,7 @@ console.log("  OK  seed = 0");
   // version 1 の URL は marks が空として読める
   {
     const v3 = encode(oneBoardDefaults);
-    assert.deepStrictEqual(v3.slice(-2), [0, 0]);
+    assert.deepStrictEqual(Array.from(v3.slice(-2)), [0, 0]);
     const v1 = Uint8Array.from([1, ...v3.slice(1, -2)]);
     assert.deepStrictEqual(decode(v1), oneBoardDefaults);
     console.log("  OK  version 1 input decodes with empty marks");
@@ -435,7 +446,7 @@ console.log("  OK  seed = 0");
   {
     const base = encode(oneBoardDefaults).slice(0, -1);
     const cases: Array<[string, number[]]> = [
-      ["too many boards", [3, 0, 0, 0]],
+      ["too many boards", [5, 0, 0, 0, 0, 0]],
       ["huge count", [0xff, 0xff, 0x7f]],
       ["value 100000 (zigzag 200000)", [1, 0xc0, 0x9a, 0x0c]],
       ["value -100000 (zigzag 199999)", [1, 0xbf, 0x9a, 0x0c]],
@@ -458,9 +469,238 @@ console.log("  OK  seed = 0");
     );
     assert.throws(() => encode(withPoints(oneBoardDefaults, [100000])), Error);
     assert.throws(() => encode(withPoints(oneBoardDefaults, [1.5])), Error);
-    assert.throws(() => encode(withPoints(oneBoardDefaults, [1, 2, 3])), Error);
+    assert.throws(() => encode(withPoints(oneBoardDefaults, [1, 2, 3, 4, 5])), Error);
     console.log(
       `  OK  customPoints round-trips, v2 compatibility, ${cases.length} malformed inputs`,
+    );
+  }
+}
+
+// --- v4 ---
+// 現行の形式。v3 で表せる状態を migrateLegacy で v4 にして、往復と大きさの増分を確かめる
+{
+  const v4 = gameStatusCodec;
+  const lcg = (seedInit: number) => {
+    let state = seedInit;
+    return () => (state = (state * 1103515245 + 12345) & 0x7fffffff) >> 8;
+  };
+  const fillRows = (
+    boards: number,
+    cells: number,
+    colors: number,
+    rate: number,
+    seedInit: number,
+  ) => {
+    const r = lcg(seedInit);
+    return Array.from({ length: boards }, () =>
+      Array.from({ length: cells }, () => (r() % 1000 < rate * 1000 ? (r() % colors) + 1 : 0)),
+    );
+  };
+
+  const reencode = (status: GameStatus): Uint8Array => v4.encode(migrateLegacy(status));
+
+  console.log("\nRunning v4 assertions...\n");
+  for (const { label, status } of samples) {
+    const bytes = reencode(status);
+    assert.strictEqual(bytes[0], 4, `[${label}] version byte`);
+    assert.deepStrictEqual(
+      Array.from(v4.encode(v4.decode(bytes))),
+      Array.from(bytes),
+      `[${label}] v4 round-trip`,
+    );
+    assert.deepStrictEqual(
+      v4.decodeFromBase64Url(v4.encodeToBase64Url(migrateLegacy(status))).core,
+      migrateLegacy(status).core,
+    );
+  }
+  console.log("  OK  v4 round-trips (samples)");
+
+  // v3 で表せる状態 (塗りだけ) を v4 にしたときの増分 (layoutTag とセクション見出しのぶん)
+  const DELTA_MAX = 4;
+  type DeltaRow = { label: string; v3: number; v4: number; delta: number };
+  const deltaRows: DeltaRow[] = [];
+  const measureDelta = (label: string, status: GameStatus, limit: number | undefined) => {
+    const v3 = encode(status).length;
+    const v4Length = reencode(status).length;
+    deltaRows.push({ label, v3, v4: v4Length, delta: v4Length - v3 });
+    if (limit !== undefined) {
+      assert.ok(
+        v4Length - v3 <= limit,
+        `[${label}] v4 is ${v4Length - v3} bytes larger than v3 (limit ${limit})`,
+      );
+    }
+  };
+
+  // 塗り以外の状態 (伏せる・集計の単位・random 配置・得点) が既定のままなら、増えるのは layoutTag と塗りの見出しだけ
+  const isFillOnly = (status: GameStatus) =>
+    status.color.default.hiddenBoardBits === 0 &&
+    status.mode.pointsCalculate === "count" &&
+    status.mode.cellSize !== "random" &&
+    status.customPoints.length === 0;
+  for (const { label, status } of samples) {
+    measureDelta(label, status, isFillOnly(status) ? DELTA_MAX : undefined);
+  }
+  const nineByNine: GameStatus = {
+    ...manyColors,
+    mode: { ...manyColors.mode, boardSize: 9, boardCount: 2, pointsCalculate: "count" },
+  };
+  for (const rate of [0.05, 0.3, 1]) {
+    measureDelta(
+      `1 board 7x7, 3 colors, fill ${Math.round(rate * 100)}%`,
+      { ...oneBoardDefaults, marks: fillRows(1, 49, 3, rate, 3) },
+      DELTA_MAX,
+    );
+    measureDelta(
+      `2 boards 9x9, 8 colors, fill ${Math.round(rate * 100)}%`,
+      { ...nineByNine, marks: fillRows(2, 81, 8, rate, 5) },
+      DELTA_MAX,
+    );
+  }
+  // 塗り以外の状態を持つと、その分のセクション見出し (tag と長さの 2 byte) が増える。上限は付けず記録する
+  measureDelta(
+    "1 board 7x7, fill + customPoints [3, -2]",
+    { ...oneBoardDefaults, marks: fillRows(1, 49, 3, 0.3, 3), customPoints: [3, -2] },
+    undefined,
+  );
+  measureDelta(
+    "2 boards 9x9 random, size mode, hidden 0b11, fill 50%",
+    {
+      ...nineByNine,
+      mode: { ...nineByNine.mode, cellSize: "random", pointsCalculate: "size" },
+      color: { ...nineByNine.color, default: { hiddenBoardBits: 0b11 } },
+      marks: fillRows(2, 81, 8, 0.5, 5),
+    },
+    undefined,
+  );
+  console.log(`  OK  v4 is at most ${DELTA_MAX} bytes larger than v3 for fill-only states`);
+
+  // 最悪ケースの目安 (塗りだけ。壁・縁どり・キャラを足した大きさはこのあとのケースで出す)
+  const worst = migrateLegacy({
+    ...nineByNine,
+    marks: Array.from({ length: 2 }, (_, b) =>
+      Array.from({ length: 81 }, (_, i) => ((i * 5 + b * 3) % 8) + 1),
+    ),
+  });
+  const worstBytes = v4.encode(worst);
+  assert.deepStrictEqual(Array.from(v4.encode(v4.decode(worstBytes))), Array.from(worstBytes));
+  console.log(
+    `  OK  worst case (9x9, 2 boards, every tile painted): ${worstBytes.length} bytes, ?s= ${v4.encodeToBase64Url(worst).length} chars`,
+  );
+
+  // 縁どり 10 マス (9x9・2 枚・縁どりは 1 枚目だけ。ほかの状態は既定) の大きさ。
+  // 疎モード (キー差分 + 値) が選ばれて数十 byte に収まることを確かめる
+  {
+    const outlineTag = outlineDef.tag!;
+    const outlined = migrateLegacy(nineByNine);
+    // 盤上に散らした 10 マス (anchor = 単位マス id) に、色 1..8 を順に付ける
+    const row = Array.from({ length: 81 }, () => 0);
+    for (let n = 0; n < 10; n++) row[n * 8 + 1] = (n % 8) + 1;
+    outlined.sections[outlineTag] = [row];
+    const base = v4.encode(migrateLegacy(nineByNine));
+    const withOutline = v4.encode(outlined);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(withOutline))), Array.from(withOutline));
+    console.log(
+      `  OK  outline 10 tiles (9x9, 1 board): +${withOutline.length - base.length} bytes (${base.length} -> ${withOutline.length}), ?s= ${v4.encodeToBase64Url(outlined).length} chars`,
+    );
+  }
+
+  // 壁 40 本 (9x9・1 枚。辺は 180 本)。疎モード (キー差分 + 値) か密モードの短い方が選ばれて、
+  // 数十 byte に収まることを確かめる。盤の外周と内側に散らし、色 1..8 を順に付ける
+  {
+    const wallsTag = wallsDef.tag!;
+    const walled = migrateLegacy(nineByNine);
+    const row = Array.from({ length: 180 }, () => 0);
+    for (let n = 0; n < 40; n++) row[n * 4 + 1] = (n % 8) + 1;
+    assert.strictEqual(row.filter((v) => v !== 0).length, 40);
+    walled.sections[wallsTag] = [row];
+    const base = v4.encode(migrateLegacy(nineByNine));
+    const withWalls = v4.encode(walled);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(withWalls))), Array.from(withWalls));
+    assert.deepStrictEqual(v4.decode(withWalls).sections[wallsTag], [row]);
+    console.log(
+      `  OK  walls 40 edges (9x9, 1 board): +${withWalls.length - base.length} bytes (${base.length} -> ${withWalls.length}), ?s= ${v4.encodeToBase64Url(walled).length} chars`,
+    );
+
+    // 最悪ケースの目安: 全マス塗り (2 枚) に、壁 40 本 (2 枚とも)・縁どり 10 マス・キャラ 8 体を足す
+    const heavy = migrateLegacy({
+      ...nineByNine,
+      marks: Array.from({ length: 2 }, (_, b) =>
+        Array.from({ length: 81 }, (_, i) => ((i * 5 + b * 3) % 8) + 1),
+      ),
+    });
+    heavy.sections[wallsTag] = [row, row.map((v, i) => (v === 0 ? 0 : ((i + 3) % 8) + 1))];
+    const outlineRow = Array.from({ length: 81 }, () => 0);
+    for (let n = 0; n < 10; n++) outlineRow[n * 8 + 1] = (n % 8) + 1;
+    heavy.sections[outlineDef.tag!] = [outlineRow];
+    // アイコンの番号は 89 種ほどのリソースを想定 (varint 1 byte)。色付きと色なしを混ぜ、同じマスに 2 体置く
+    heavy.sections[piecesDef.tag!] = [
+      Array.from({ length: 8 }, (_, n) => ({
+        key: n * 10 + (n % 2),
+        icon: 7 + n * 11,
+        color: n % 4,
+      })),
+    ];
+    const heavyBytes = v4.encode(heavy);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(heavyBytes))), Array.from(heavyBytes));
+    console.log(
+      `  OK  worst case + walls 40 x 2 boards + outline 10 tiles + 8 pieces: ${heavyBytes.length} bytes, ?s= ${v4.encodeToBase64Url(heavy).length} chars`,
+    );
+  }
+
+  // キャラ 8 体 (9x9・1 枚)。1 体 3 varint = 約 3 byte。盤 1 枚あたりの上限の 16 体 x 2 枚も測る
+  {
+    const piecesTag = piecesDef.tag!;
+    const placed = migrateLegacy(nineByNine);
+    const piece = (n: number) => ({ key: (n * 10) % 81, icon: (7 + n * 11) % 89, color: n % 4 });
+    placed.sections[piecesTag] = [Array.from({ length: 8 }, (_, n) => piece(n))];
+    const base = v4.encode(migrateLegacy(nineByNine));
+    const withPieces = v4.encode(placed);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(withPieces))), Array.from(withPieces));
+    assert.deepStrictEqual(v4.decode(withPieces).sections[piecesTag], placed.sections[piecesTag]);
+    console.log(
+      `  OK  pieces 8 (9x9, 1 board): +${withPieces.length - base.length} bytes (${base.length} -> ${withPieces.length}), ?s= ${v4.encodeToBase64Url(placed).length} chars`,
+    );
+
+    const full = migrateLegacy(nineByNine);
+    full.sections[piecesTag] = Array.from({ length: 2 }, () =>
+      Array.from({ length: 16 }, (_, n) => piece(n)),
+    );
+    const fullBytes = v4.encode(full);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(fullBytes))), Array.from(fullBytes));
+    console.log(
+      `  OK  pieces 16 x 2 boards (upper limit): +${fullBytes.length - base.length} bytes (${base.length} -> ${fullBytes.length}), ?s= ${v4.encodeToBase64Url(full).length} chars`,
+    );
+  }
+
+  // 外形 mask (layout-shape)。9x9 の本体は 1 + ceil(81 / 8) = 12 byte。セクション見出し (tag・長さ) と
+  // layoutTag の 1 byte 分を足した、通常配置からの増分を測る
+  {
+    const shapeTag = layoutShapeDef.tag!;
+    const base = v4.encode(migrateLegacy(nineByNine));
+    const shaped = migrateLegacy(nineByNine);
+    shaped.core.layoutTag = shapeTag;
+    // 9x9 の四隅を欠いた形
+    const shape = fullShape(9, 9);
+    for (const u of [0, 8, 72, 80]) shape.present[u] = 0;
+    shaped.sections[shapeTag] = shape;
+    const withShape = v4.encode(shaped);
+    assert.deepStrictEqual(Array.from(v4.encode(v4.decode(withShape))), Array.from(withShape));
+    assert.deepStrictEqual(v4.decode(withShape).sections[shapeTag], shape);
+    assert.strictEqual(v4.decode(withShape).core.layoutTag, shapeTag);
+    const body = createWriter();
+    layoutShapeDef.state!.encode(shape, body);
+    assert.strictEqual(body.bytes.length, 12);
+    console.log(
+      `  OK  shape 9x9 (4 corners missing): +${withShape.length - base.length} bytes (${base.length} -> ${withShape.length}), body 12 bytes, ?s= ${v4.encodeToBase64Url(shaped).length} chars`,
+    );
+  }
+
+  // 同じ内容の v3 の大きさと並べて表示する
+  console.log("\nv3 -> v4 size (bytes):\n");
+  const labelWidth = Math.max(...deltaRows.map((r) => r.label.length));
+  for (const r of deltaRows) {
+    console.log(
+      `  ${r.label.padEnd(labelWidth)}  v3 ${String(r.v3).padStart(3)}  v4 ${String(r.v4).padStart(3)}  (${r.delta >= 0 ? "+" : ""}${r.delta})`,
     );
   }
 }
