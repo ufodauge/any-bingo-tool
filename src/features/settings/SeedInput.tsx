@@ -1,8 +1,6 @@
 import { useAtom } from "jotai";
 
-import { IconInvisible } from "../../libs/icons/Invisible";
-import { IconRefresh } from "../../libs/icons/Refresh";
-import { IconVisible } from "../../libs/icons/Visible";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { useRerollSeed } from "../store/reroll";
 import { useSeedValue, useSetSeed } from "../store/seed";
 import { seedVisibleAtom } from "../store/seedVisibility";
@@ -43,10 +41,10 @@ export const SeedInput = ({ boardIndex, label }: Props) => {
                 onChange={(e) => setSeedVisible(e.currentTarget.checked)}
               />
               <span className="swap-on size-4 fill-current">
-                <IconVisible />
+                <Eye className="size-full" />
               </span>
               <span className="swap-off size-4 fill-current">
-                <IconInvisible />
+                <EyeOff className="size-full" />
               </span>
             </label>
           </div>
@@ -58,7 +56,7 @@ export const SeedInput = ({ boardIndex, label }: Props) => {
         onClick={() => reroll(boardIndex)}
       >
         <span className="size-4 fill-current stroke-current">
-          <IconRefresh />
+          <RefreshCw className="size-full" />
         </span>
       </button>
     </div>

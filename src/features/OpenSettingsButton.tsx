@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { IconSettings } from "../libs/icons/Settings";
+import { Settings } from "lucide-react";
 import { SettingsForm } from "./SettingsForm";
 
 export const OpenSettingsButton = () => {
@@ -14,7 +14,7 @@ export const OpenSettingsButton = () => {
         className="btn btn-primary btn-sm btn-circle"
       >
         <span className="size-4 fill-current">
-          <IconSettings />
+          <Settings className="size-full" />
         </span>
       </button>
       {createPortal(

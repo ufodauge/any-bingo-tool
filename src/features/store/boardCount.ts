@@ -4,10 +4,10 @@ import { queryParamsAtom } from "./queryParams";
 import type { BoardCount } from "./schemas";
 
 export const boardCountAtom = atom(
-  (get) => get(queryParamsAtom).mode.boardCount as BoardCount,
+  (get) => get(queryParamsAtom).core.boardCount,
   (get, set, count: BoardCount) => {
     const status = structuredClone(get(queryParamsAtom));
-    status.mode.boardCount = count;
+    status.core.boardCount = count;
     set(queryParamsAtom, status);
   },
 );

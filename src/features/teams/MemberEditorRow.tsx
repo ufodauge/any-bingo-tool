@@ -1,4 +1,4 @@
-import { IconDelete } from "../../libs/icons/Delete";
+import { Trash2 } from "lucide-react";
 import type { Member } from "../store/teamMembers";
 
 type Props = {
@@ -29,7 +29,7 @@ export const MemberEditorRow = ({ member, setMember, removeMember }: Props) => {
         onClick={() => removeMember(member.id)}
       >
         <span className="size-4 fill-current">
-          <IconDelete />
+          <Trash2 className="size-full" />
         </span>
       </button>
     </div>

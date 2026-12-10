@@ -1,9 +1,11 @@
-import { atom, useAtomValue, useSetAtom } from "jotai";
+import { atom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
+import { codecPlugins } from "../../../app/codecRegistry";
+import { removePaletteColor } from "../../../core/state/transitions";
 import { queryParamsAtom } from "../queryParams";
-import { COLORS_MAX, type GameStatus } from "../schemas";
+import { COLORS_MAX } from "../schemas";
 
 type MarkerColorsAction =
   | {
@@ -22,37 +24,17 @@ type MarkerColorsAction =
 
 const COLOR_REGEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
-const defaultColorOptionAtom = atom(
-  (get) => get(queryParamsAtom).color.default,
-  (get, set, value: GameStatus["color"]["default"]) => {
-    const status = structuredClone(get(queryParamsAtom));
-    status.color.default = value;
-    set(queryParamsAtom, status);
-  },
-);
-
-export const useDefaultMarkerColorOption = () => useAtomValue(defaultColorOptionAtom);
-export const useSetDefaultMarkerColorOption = () => useSetAtom(defaultColorOptionAtom);
-
 export const markerColorsAtom = atom(
-  (get) => get(queryParamsAtom).color.colors,
-  (get, set, value: GameStatus["color"]["colors"]) => {
+  (get) => get(queryParamsAtom).core.palette,
+  (get, set, value: string[]) => {
     const status = structuredClone(get(queryParamsAtom));
-    status.color.colors = value;
+    status.core.palette = value;
     set(queryParamsAtom, status);
   },
 );
 
 export const useMarkerColorsValue = () => useAtomValue(markerColorsAtom);
 
-/** 未着色 (colorIndex 0) の色。テーマに追従させるため CSS 変数のまま持つ */
-export const DEFAULT_COLOR = "var(--color-base-100)";
-/** アイコンを隠している間の未着色マスの色 */
-export const CONCEALED_COLOR = "var(--color-base-300)";
-
-/** colorIndex でそのまま引けるパレット (0 = 未着色, 1.. = マーカー色) */
-export const paletteAtom = atom((get) => [DEFAULT_COLOR, ...get(markerColorsAtom)]);
-export const usePaletteValue = () => useAtomValue(paletteAtom);
 export const useSetMarkerColors = () =>
   useAtomCallback(
     useCallback((get, set, action: MarkerColorsAction) => {
@@ -67,14 +49,12 @@ export const useSetMarkerColors = () =>
         return false;
       } else if (action.action === "try-remove") {
         if (0 <= action.index && action.index < current.length) {
-          // 消した色のマスは未塗りに戻し、後ろの色の番号を 1 つ詰める (1 回の書き込みで)
-          const removed = action.index + 1;
-          const status = structuredClone(get(queryParamsAtom));
-          status.color.colors = current.toSpliced(action.index, 1);
-          status.marks = status.marks.map((row) =>
-            row.map((v) => (v === removed ? 0 : v > removed ? v - 1 : v)),
+          // 消した色を使う状態 (塗りなど) は、パレット番号を持つもの全てに remapPalette を掛けて
+          // 未塗りに戻し、後ろの色の番号を 1 つ詰める (1 回の書き込みで)
+          set(
+            queryParamsAtom,
+            removePaletteColor(get(queryParamsAtom), action.index, codecPlugins),
           );
-          set(queryParamsAtom, status);
           return true;
         }
         return false;
