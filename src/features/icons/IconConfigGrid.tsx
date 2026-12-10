@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useElementProperty } from "../../core/effects/useElementProperty";
 import type { IconConfig, IconConfigWithResource } from "../store/icons";
 
 type Props = {
@@ -24,6 +25,14 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
   const enabledMixed = !allEnabled && selectedConfigs.some((c) => c.enabled);
   const allRequired = selectedConfigs.every((c) => c.required);
   const requiredMixed = !allRequired && selectedConfigs.some((c) => c.required);
+  const enabledRef = useElementProperty<HTMLInputElement, "indeterminate">(
+    "indeterminate",
+    enabledMixed,
+  );
+  const requiredRef = useElementProperty<HTMLInputElement, "indeterminate">(
+    "indeterminate",
+    requiredMixed,
+  );
   const weightValues = new Set(selectedConfigs.map((c) => c.weight));
   const weightMixed = weightValues.size > 1;
 
@@ -98,9 +107,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                   type="checkbox"
                   className="checkbox checkbox-sm"
                   checked={allEnabled}
-                  ref={(el) => {
-                    if (el) el.indeterminate = enabledMixed;
-                  }}
+                  ref={enabledRef}
                   onChange={(e) => {
                     const enabled = e.currentTarget.checked;
                     setConfigForSelection(selectedPaths, "enabled", enabled);
@@ -116,9 +123,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
                   type="checkbox"
                   className="checkbox checkbox-sm"
                   checked={allRequired}
-                  ref={(el) => {
-                    if (el) el.indeterminate = requiredMixed;
-                  }}
+                  ref={requiredRef}
                   onChange={(e) => {
                     const required = e.currentTarget.checked;
                     setConfigForSelection(selectedPaths, "required", required);

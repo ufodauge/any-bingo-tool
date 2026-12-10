@@ -1,6 +1,5 @@
-import { atom, useAtomValue } from "jotai";
+import { atom, type createStore } from "jotai";
 import { atomWithStorage } from "jotai/utils";
-import { useEffect } from "react";
 
 // src/index.css の daisyUI の themes と揃える (system は OS の配色設定に従う = data-theme を付けない)
 export const THEMES = [
@@ -40,15 +39,18 @@ export const themeAtom = atom(
   },
 );
 
-// 選択中のテーマを <html data-theme> に反映する (system のときは属性を外して OS の配色に任せる)
-export const useApplyTheme = () => {
-  const theme = useAtomValue(themeAtom);
-  useEffect(() => {
+// 選択中のテーマを <html data-theme> に反映する (system のときは属性を外して OS の配色に任せる)。
+// テーマはアプリ全体で 1 つの状態なので React の外で store を購読する。
+// 初回描画前に同期で適用するため、React のマウント後に effect で反映するときのちらつきがない
+// (index.html のインラインスクリプトと合わせて、読み込み直後から正しいテーマになる)。
+// 戻り値は購読の解除関数 (HMR で再実行されるときに二重登録しないため)。
+export const startThemeSync = (store: ReturnType<typeof createStore>): (() => void) => {
+  const apply = () => {
+    const theme = store.get(themeAtom);
     const root = document.documentElement;
-    if (theme === "system") {
-      delete root.dataset.theme;
-    } else {
-      root.dataset.theme = theme;
-    }
-  }, [theme]);
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+  };
+  apply();
+  return store.sub(themeAtom, apply);
 };
