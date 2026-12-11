@@ -1,10 +1,11 @@
-import { describe, expect, test } from "vite-plus/test";
+import { createStore } from "jotai";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import type { TileContext } from "../../../core/plugin/definePlugin";
 import type { Tile } from "../../../core/topology/topology";
 import { decorateFill } from "../decorate";
-import { createPaintColorStorage, readLegacyPaintColor } from "../paintColor";
-import { clampValue, cycleAt, nextValue, setAt } from "../rows";
+import { clampValue, setAt } from "../../../core/state/keyedWrite";
+import { cycleAt } from "../rows";
 
 const tile = (key: number): Tile => ({ key, x: key, y: 0, width: 1, height: 1 });
 const ctx = (boardIndex: number, key: number): TileContext => ({
@@ -48,7 +49,7 @@ describe("decorateFill", () => {
 
 describe("塗りの行の書き換え", () => {
   test("色送りは 0 -> 1 -> ... -> 色数 -> 0 (色数 3 なら 4 周期)", () => {
-    expect([0, 1, 2, 3].map((v) => nextValue(v, 3))).toEqual([1, 2, 3, 0]);
+    expect([0, 1, 2, 3].map((v) => cycleAt([v], 0, 3)[0])).toEqual([1, 2, 3, 0]);
     expect(cycleAt([0, 3, 1], 1, 3)).toEqual([0, 0, 1]);
   });
 
@@ -59,43 +60,59 @@ describe("塗りの行の書き換え", () => {
   });
 });
 
+const PAINT_COLOR_KEY = "fill:paint-color";
+const LEGACY_KEY = "board:board-operation-mode";
+
+const memoryStorage = (initial: Record<string, string>) => {
+  const data = new Map(Object.entries(initial));
+  return {
+    data,
+    storage: {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+      removeItem: (key: string) => void data.delete(key),
+    },
+  };
+};
+
+const paintColorStoreOn = async (storage: ReturnType<typeof memoryStorage>["storage"]) => {
+  vi.resetModules();
+  vi.stubGlobal("window", { localStorage: storage });
+  const { fillPaintColorAtom } = await import("../paintColor");
+  const store = createStore();
+  return { store, atom: fillPaintColorAtom };
+};
+
+const paintColorFromLegacy = async (legacy: string | null): Promise<number> => {
+  const { storage } = memoryStorage(legacy === null ? {} : { [LEGACY_KEY]: legacy });
+  const { store, atom } = await paintColorStoreOn(storage);
+  return store.get(atom);
+};
+
 describe("旧キーのペイント色の読み替え", () => {
-  test("paint のときの currentColorIndex だけを色として使う", () => {
-    expect(readLegacyPaintColor('{"mode":"paint","currentColorIndex":2}')).toBe(2);
-    expect(readLegacyPaintColor('{"mode":"default"}')).toBeUndefined();
-    expect(readLegacyPaintColor('{"mode":"paint","currentColorIndex":-1}')).toBeUndefined();
-    expect(readLegacyPaintColor('{"mode":"paint"}')).toBeUndefined();
-    expect(readLegacyPaintColor("{")).toBeUndefined();
-    expect(readLegacyPaintColor(null)).toBeUndefined();
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
-  test("新しいキーが無いときだけ旧キーを読み、新しいキーが優先", () => {
-    const data = new Map([
-      ["board:board-operation-mode", '{"mode":"paint","currentColorIndex":3}'],
-    ]);
-    const storage = createPaintColorStorage({
-      getItem: (k) => data.get(k) ?? null,
-      setItem: (k, v) => void data.set(k, v),
-      removeItem: (k) => void data.delete(k),
-    });
-    expect(storage.getItem("fill:paint-color", 0)).toBe(3);
-    storage.setItem("fill:paint-color", 1);
-    expect(storage.getItem("fill:paint-color", 0)).toBe(1);
-    expect(data.get("board:board-operation-mode")).toContain("currentColorIndex");
+  test("paint のときの currentColorIndex だけを色として使う", async () => {
+    expect(await paintColorFromLegacy('{"mode":"paint","currentColorIndex":2}')).toBe(2);
+    expect(await paintColorFromLegacy('{"mode":"default"}')).toBe(0);
+    expect(await paintColorFromLegacy('{"mode":"paint","currentColorIndex":-1}')).toBe(0);
+    expect(await paintColorFromLegacy('{"mode":"paint"}')).toBe(0);
+    expect(await paintColorFromLegacy("{")).toBe(0);
+    expect(await paintColorFromLegacy(null)).toBe(0);
   });
 
-  test("旧キーがデフォルト操作・無いときは初期値", () => {
-    const empty = createPaintColorStorage({
-      getItem: () => null,
-      setItem: () => {},
-      removeItem: () => {},
+  test("新しいキーが無いときだけ旧キーを読み、新しいキーが優先", async () => {
+    const { data, storage } = memoryStorage({
+      [LEGACY_KEY]: '{"mode":"paint","currentColorIndex":3}',
     });
-    expect(empty.getItem("fill:paint-color", 0)).toBe(0);
-    const legacyDefault = createPaintColorStorage({
-      getItem: (k) => (k === "board:board-operation-mode" ? '{"mode":"default"}' : null),
-      setItem: () => {},
-      removeItem: () => {},
-    });
-    expect(legacyDefault.getItem("fill:paint-color", 0)).toBe(0);
+    const { store, atom } = await paintColorStoreOn(storage);
+    expect(store.get(atom)).toBe(3);
+    store.set(atom, 1);
+    expect(data.get(PAINT_COLOR_KEY)).toBe("1");
+    const reopened = await paintColorStoreOn(storage);
+    expect(reopened.store.get(reopened.atom)).toBe(1);
+    expect(data.get(LEGACY_KEY)).toContain("currentColorIndex");
   });
 });

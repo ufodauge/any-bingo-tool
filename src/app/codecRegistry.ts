@@ -36,7 +36,7 @@ export const codecPlugins: readonly ErasedPlugin[] = [
 assertUniquePlugins(codecPlugins);
 assertBuiltinTags(codecPlugins);
 
-export const layoutPlugins = codecPlugins.filter((p) => p.layout !== undefined);
+const layoutPlugins = codecPlugins.filter((p) => p.layout !== undefined);
 
 export const defaultGameStatus: GameStatus = createDefaultGameStatus(layoutGridDef.tag!);
 

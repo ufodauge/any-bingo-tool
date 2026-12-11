@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import type { ErasedPlugin } from "../../core/plugin/definePlugin";
 import { deriveEnabledPlugins, pluginAvailabilities } from "../enabledPlugins";
 import { codecPlugins } from "../codecRegistry";
-import { fillActionsPlugin } from "../registry";
+import { fillActionsPlugin } from "../../plugins/fill-actions";
 
 const GRID_TAG = 1;
 const RANDOM_TAG = 2;

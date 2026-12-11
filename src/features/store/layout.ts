@@ -31,13 +31,13 @@ const layoutDependenciesAtom = selectAtom(
   isSameByJson,
 );
 
-export const boardLayoutsAtom = atom((get) => {
+const boardLayoutsAtom = atom((get) => {
   const { layoutTag, ...input } = get(layoutDependenciesAtom);
   const { layout } = findLayoutPlugin(layoutTag);
   return computeLayouts({ layout: layout!, ...input });
 });
 
-export const boardTopologiesAtom = atom((get) => get(boardLayoutsAtom).map(topologyOf));
+const boardTopologiesAtom = atom((get) => get(boardLayoutsAtom).map(topologyOf));
 
 export const boardsAtom = atom((get): BoardData[] => {
   const layouts = get(boardLayoutsAtom);

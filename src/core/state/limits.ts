@@ -9,7 +9,6 @@ export const CUSTOM_POINTS_COUNT_MAX = 4;
 export const PLUGIN_TAG_MIN = 1;
 export const PLUGIN_TAG_MAX = 127;
 export const EXTERNAL_PLUGIN_TAG_MIN = 64;
-export const EXTERNAL_PLUGIN_TAG_MAX = PLUGIN_TAG_MAX;
 export const EXTERNAL_PLUGIN_STATE_MAX = 4096;
 export const EXTERNAL_PLUGIN_LABEL_MAX = 64;
 export const PIECES_PER_BOARD_MAX = 16;

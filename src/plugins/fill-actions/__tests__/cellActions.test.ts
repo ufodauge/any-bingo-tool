@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeTargets, filterUnpainted, pickRandom, targetCandidates } from "../cellActions";
+import { computeTargets, targetCandidates } from "../cellActions";
 
 const allKeys = [0, 3, 5, 8];
 const row = [1, 0, 0, 0, 0, 2, 0, 0, 0];
@@ -46,13 +46,11 @@ describe("computeTargets", () => {
   });
 });
 
-describe("pickRandom / filterUnpainted", () => {
-  test("候補が足りなければ全件、0 以下は空", () => {
-    expect(pickRandom([1, 2], 5).toSorted((a, b) => a - b)).toEqual([1, 2]);
-    expect(pickRandom([1, 2], 0)).toEqual([]);
-  });
+describe("ランダムの個数", () => {
+  const random = { ...params, target: "random" as const, overwrite: true };
 
-  test("filterUnpainted は row が 0 のキーだけ", () => {
-    expect(filterUnpainted(row, [0, 1, 5])).toEqual([1]);
+  test("候補が足りなければ全件、0 以下は空", () => {
+    expect(computeTargets({ ...random, count: 5 }).toSorted((a, b) => a - b)).toEqual([3, 5, 8]);
+    expect(computeTargets({ ...random, count: 0 })).toEqual([]);
   });
 });

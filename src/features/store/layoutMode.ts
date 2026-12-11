@@ -16,7 +16,7 @@ export type LayoutMode = CellSizeMode | "shape";
 
 const SHAPE_TAG = layoutShapeDef.tag!;
 
-export const layoutModeOf = (status: GameStatus): LayoutMode =>
+const layoutModeOf = (status: GameStatus): LayoutMode =>
   status.core.layoutTag === SHAPE_TAG ? "shape" : cellSizeModeOf(status);
 
 const resetLayoutSectionsIfLatticeChanged = (
@@ -31,7 +31,7 @@ const resetLayoutSectionsIfLatticeChanged = (
     : resetSections(next, { kind: "layout" }, plugins);
 };
 
-export const withLayoutMode = (
+const withLayoutMode = (
   status: GameStatus,
   mode: LayoutMode,
   plugins: readonly ErasedPlugin[] = codecPlugins,
@@ -56,7 +56,7 @@ export const layoutModeAtom = atom(
   },
 );
 
-export const withShape = (
+const withShape = (
   status: GameStatus,
   shape: ShapeState,
   plugins: readonly ErasedPlugin[] = codecPlugins,

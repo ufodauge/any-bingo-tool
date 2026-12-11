@@ -4,9 +4,6 @@ import { editUnit } from "./edit";
 import { layoutShapeDef } from "./def";
 import { SHAPE_TOOL_ID, ShapeOverlay } from "./ShapeOverlay";
 
-export { clampShapeSize, fullShape, resizeShape } from "./shape";
-export type { ShapeState } from "./shape";
-
 export const layoutShapePlugin = definePlugin({
   ...layoutShapeDef,
   Icon: Hexagon,

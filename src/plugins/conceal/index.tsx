@@ -4,8 +4,6 @@ import { decorateConceal } from "./decorate";
 import { concealDef } from "./def";
 import { ConcealSettings } from "./Settings";
 
-export { CONCEALED_COLOR } from "./decorate";
-
 const AFTER_FILL_DECORATED = 10;
 
 export const concealPlugin = definePlugin({

@@ -8,7 +8,7 @@ import type { GameStatus } from "../core/state/status.ts";
 import { migrateLegacy } from "./migrateLegacy.ts";
 import { gameStatusCodec } from "./codecRegistry.ts";
 
-export const decodeStatusBytes = (bytes: Uint8Array): GameStatus =>
+const decodeStatusBytes = (bytes: Uint8Array): GameStatus =>
   bytes[0] === FORMAT_VERSION
     ? gameStatusCodec.decode(bytes)
     : migrateLegacy(vb.parse(legacyGameStatusSchema, decodeLegacyBinary(bytes)));

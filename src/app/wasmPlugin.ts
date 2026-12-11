@@ -10,14 +10,14 @@ import { latticeAtom } from "../core/state/gameStatus";
 import {
   EXTERNAL_PLUGIN_LABEL_MAX,
   EXTERNAL_PLUGIN_STATE_MAX,
-  EXTERNAL_PLUGIN_TAG_MAX,
   EXTERNAL_PLUGIN_TAG_MIN,
+  PLUGIN_TAG_MAX,
 } from "../core/state/limits";
 import type { Reader, Scope, StateSpec } from "../core/state/spec";
 import type { Tile } from "../core/topology/topology";
 import { err, ok, type Result } from "../libs/result";
 
-export const WASM_ABI_VERSION = 1;
+const WASM_ABI_VERSION = 1;
 
 export type WasmPluginErrorCode =
   | "compile"
@@ -157,11 +157,8 @@ const validateLayout = (exports: Exports, usedTags: ReadonlySet<number>) => {
     );
   }
   const tag = exports.tag();
-  if (!Number.isInteger(tag) || tag < EXTERNAL_PLUGIN_TAG_MIN || tag > EXTERNAL_PLUGIN_TAG_MAX) {
-    return fail(
-      "tag-range",
-      `tag must be ${EXTERNAL_PLUGIN_TAG_MIN}..${EXTERNAL_PLUGIN_TAG_MAX}: ${tag}`,
-    );
+  if (!Number.isInteger(tag) || tag < EXTERNAL_PLUGIN_TAG_MIN || tag > PLUGIN_TAG_MAX) {
+    return fail("tag-range", `tag must be ${EXTERNAL_PLUGIN_TAG_MIN}..${PLUGIN_TAG_MAX}: ${tag}`);
   }
   if (usedTags.has(tag)) {
     return fail("tag-collision", `tag ${tag} is already used`);

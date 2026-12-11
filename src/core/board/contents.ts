@@ -7,7 +7,7 @@ import {
 } from "../../libs/random";
 import { rngForBoard } from "../plugin/layout";
 
-export type IconWeight = {
+type IconWeight = {
   readonly pathImage: string;
   readonly enabled: boolean;
   readonly required: boolean;

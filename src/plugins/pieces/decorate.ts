@@ -1,7 +1,7 @@
 import type { TileBadge, TileDecorator } from "../../core/plugin/definePlugin";
 import type { PieceRows } from "./def";
 
-export const badgeIdOf = (index: number): string => `piece:${index}`;
+const badgeIdOf = (index: number): string => `piece:${index}`;
 
 /**
  * @example "piece:0"

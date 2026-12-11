@@ -22,12 +22,12 @@ const mixedConfigs: IconConfig[] = iconIds.map((id, i) => ({
 
 export const iconSets = { default: defaultConfigs, mixed: mixedConfigs } as const;
 
-export const SEEDS = [0, 1, 12345, 999999];
-export const SIZES = [3, 5, 7, 9];
-export const CELL_SIZE_MODES: CellSizeMode[] = ["normal", "random-square", "random"];
-export const BOARD_COUNTS = [1, 2];
-export const SEED_SCOPES = ["shared", "per-board"] as const;
-export const ALLOW_SAME = [false, true];
+const SEEDS = [0, 1, 12345, 999999];
+const SIZES = [3, 5, 7, 9];
+const CELL_SIZE_MODES: CellSizeMode[] = ["normal", "random-square", "random"];
+const BOARD_COUNTS = [1, 2];
+const SEED_SCOPES = ["shared", "per-board"] as const;
+const ALLOW_SAME = [false, true];
 
 export type BoardCase = {
   key: string;
@@ -74,7 +74,7 @@ for (const iconSet of Object.keys(iconSets) as (keyof typeof iconSets)[])
               });
             }
 
-export const iconIndex = new Map(iconIds.map((id, i) => [id, i]));
+const iconIndex = new Map(iconIds.map((id, i) => [id, i]));
 
 type Cell = {
   pathImage: string;

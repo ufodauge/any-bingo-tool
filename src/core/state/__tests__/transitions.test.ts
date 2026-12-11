@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { definePlugin, erasePlugin } from "../../plugin/definePlugin";
 import { defineKeyedState } from "../keyed";
-import { removePaletteColor, resetSections, shouldReset, type ResetEvent } from "../transitions";
+import { removePaletteColor, resetSections, type ResetEvent } from "../transitions";
 import type { Scope } from "../spec";
 import { baseStatus } from "./testPlugins";
 
@@ -101,7 +101,6 @@ describe("scope × イベントのリセット表", () => {
                 [3, 4],
               ],
       );
-      expect(shouldReset(scope, c.event, c.keepRound), scope).toBe(outcome !== "keep");
     }
   });
 

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import type { Piece, PieceRows } from "../../plugins/pieces/def";
 import { activeToolAtom } from "../activeTool";
-import { piecesPlugin } from "../registry";
+import { piecesPlugin } from "../../plugins/pieces";
 import {
   countOf,
   gridBoard,

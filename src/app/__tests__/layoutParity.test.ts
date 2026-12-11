@@ -2,8 +2,9 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { computeLayouts, topologyOf } from "../../core/plugin/layout";
 import { boardCases, iconSets } from "../../features/store/__tests__/boardsCases";
-import { generateBoards } from "../../features/store/generateBoards";
-import { layoutGridPlugin, layoutRandomRectsPlugin } from "../registry";
+import { generateBoards } from "../../features/store/__tests__/generateBoards";
+import { layoutGridPlugin } from "../../plugins/layout-grid";
+import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
 
 describe("レイアウトプラグインと generateBoards の配置が一致する", () => {
   const cases = boardCases.filter((c) => c.iconSet === "default");

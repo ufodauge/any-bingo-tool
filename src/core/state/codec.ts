@@ -112,9 +112,9 @@ const opaqueEqual = (a: unknown, b: unknown): boolean => {
 
 export const CHANGE_KIND_SEPARATOR = "+";
 
-export const sectionKind = (tag: number): string => `s${tag}`;
+const sectionKind = (tag: number): string => `s${tag}`;
 
-export const createCoalescingKeys = (plugins: readonly ErasedPlugin[]): ReadonlySet<string> =>
+const createCoalescingKeys = (plugins: readonly ErasedPlugin[]): ReadonlySet<string> =>
   new Set([
     "seed",
     "extraBoardSeeds",
@@ -321,5 +321,3 @@ export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
     coalescingKeys: createCoalescingKeys(plugins),
   };
 };
-
-export type GameStatusCodec = ReturnType<typeof createGameStatusCodec>;

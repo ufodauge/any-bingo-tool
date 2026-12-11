@@ -70,33 +70,30 @@ const parseIconResource = (
 
 const errorMessageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export const loadIconResourceAtom = atom(
-  null,
-  async (_get, set, url: string, signal?: AbortSignal) => {
-    const reportError = (message: string) => {
-      if (signal?.aborted) return;
-      set(iconResourceStatusAtom, { status: "error", message });
-    };
-    set(iconResourceStatusAtom, { status: "loading" });
-    try {
-      const resourceUrl = new URL(url, location.href).href;
-      const res = await fetch(resourceUrl, { signal });
-      if (!res.ok) {
-        return reportError(`リソースの取得に失敗しました（HTTP ${res.status}）`);
-      }
-      const json = (await res.json()) as IconResourceJson;
-      if (signal?.aborted) return;
-      const parsed = parseIconResource(json, resourceUrl);
-      if (!parsed.ok) {
-        return reportError(parsed.error.message);
-      }
-      set(lastSuccessfulIconResourceItemsAtom, parsed.value);
-      set(iconResourceStatusAtom, { status: "ready", count: parsed.value.length });
-    } catch (error) {
-      reportError(errorMessageOf(error));
+const loadIconResourceAtom = atom(null, async (_get, set, url: string, signal?: AbortSignal) => {
+  const reportError = (message: string) => {
+    if (signal?.aborted) return;
+    set(iconResourceStatusAtom, { status: "error", message });
+  };
+  set(iconResourceStatusAtom, { status: "loading" });
+  try {
+    const resourceUrl = new URL(url, location.href).href;
+    const res = await fetch(resourceUrl, { signal });
+    if (!res.ok) {
+      return reportError(`リソースの取得に失敗しました（HTTP ${res.status}）`);
     }
-  },
-);
+    const json = (await res.json()) as IconResourceJson;
+    if (signal?.aborted) return;
+    const parsed = parseIconResource(json, resourceUrl);
+    if (!parsed.ok) {
+      return reportError(parsed.error.message);
+    }
+    set(lastSuccessfulIconResourceItemsAtom, parsed.value);
+    set(iconResourceStatusAtom, { status: "ready", count: parsed.value.length });
+  } catch (error) {
+    reportError(errorMessageOf(error));
+  }
+});
 
 export const startIconResourceLoading = (store: Store): (() => void) =>
   startReloadOnChange(store, iconResourceUrlAtom, (url, signal) => {

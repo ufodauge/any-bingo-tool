@@ -1,7 +1,8 @@
+import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { ErasedPlugin } from "../../plugin/definePlugin";
-import { createToolIdStorage, type StringBackend } from "../activeTool";
+import { createActiveToolAtom } from "../activeTool";
 import { collectTools, resolveTool } from "../tools";
 
 const withTools = (id: string, ...toolIds: string[]): ErasedPlugin => ({
@@ -54,48 +55,51 @@ describe("resolveTool", () => {
 
 const memoryBackend = (initial: Record<string, string> = {}) => {
   const data = new Map(Object.entries(initial));
-  const backend: StringBackend = {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => void data.set(key, value),
-    removeItem: (key) => void data.delete(key),
+  const backend = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
   };
   return { backend, data };
 };
 
-describe("createToolIdStorage", () => {
+const activeToolOn = (options: Omit<Parameters<typeof createActiveToolAtom>[0], "key">) => {
+  const atom = createActiveToolAtom({ key: "k", ...options });
+  const store = createStore();
+  return { read: () => store.get(atom), write: (id: string | undefined) => store.set(atom, id) };
+};
+
+describe("createActiveToolAtom", () => {
   test("toolId だけを JSON の文字列で保存する", () => {
     const { backend, data } = memoryBackend();
-    const storage = createToolIdStorage({ backend });
-    storage.setItem("k", "fill.paint");
+    const tool = activeToolOn({ backend });
+    tool.write("fill.paint");
     expect(data.get("k")).toBe('"fill.paint"');
-    expect(storage.getItem("k", undefined)).toBe("fill.paint");
-    storage.setItem("k", undefined);
+    expect(tool.read()).toBe("fill.paint");
+    tool.write(undefined);
     expect(data.has("k")).toBe(false);
   });
 
   test("新しいキーが無ければ旧キーの読み替えを使い、新しいキーがあればそちらが優先", () => {
     const { backend } = memoryBackend({ old: "legacy-value" });
-    const storage = createToolIdStorage({
+    const tool = activeToolOn({
       backend,
       readLegacy: (read) => (read("old") === null ? undefined : "from-legacy"),
     });
-    expect(storage.getItem("k", undefined)).toBe("from-legacy");
-    storage.setItem("k", "chosen");
-    expect(storage.getItem("k", undefined)).toBe("chosen");
+    expect(tool.read()).toBe("from-legacy");
+    tool.write("chosen");
+    expect(tool.read()).toBe("chosen");
   });
 
   test("壊れた値・文字列でない値は未選択として扱う", () => {
-    expect(
-      createToolIdStorage({ backend: memoryBackend({ k: "{" }).backend }).getItem("k", undefined),
-    ).toBeUndefined();
-    expect(
-      createToolIdStorage({ backend: memoryBackend({ k: "5" }).backend }).getItem("k", undefined),
-    ).toBeUndefined();
+    expect(activeToolOn({ backend: memoryBackend({ k: "{" }).backend }).read()).toBeUndefined();
+    expect(activeToolOn({ backend: memoryBackend({ k: "5" }).backend }).read()).toBeUndefined();
   });
 
   test("localStorage が無い環境では何も保存せず未選択", () => {
-    const storage = createToolIdStorage({ backend: undefined });
-    storage.setItem("k", "x");
-    expect(storage.getItem("k", undefined)).toBeUndefined();
+    const tool = activeToolOn({ backend: undefined });
+    tool.write("x");
+    expect(tool.read()).toBe("x");
+    expect(activeToolOn({ backend: undefined }).read()).toBeUndefined();
   });
 });

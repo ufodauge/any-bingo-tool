@@ -29,7 +29,7 @@ const isColorIndex = (value: unknown): value is number =>
  * @example readLegacyPaintColor('{"mode":"paint","currentColorIndex":2}') // => 2
  * @example readLegacyPaintColor('{"mode":"default"}') // => undefined
  */
-export const readLegacyPaintColor = (raw: string | null): number | undefined => {
+const readLegacyPaintColor = (raw: string | null): number | undefined => {
   if (raw === null) return undefined;
   const value = parseJsonOrUndefined(raw);
   return typeof value === "object" &&
@@ -42,7 +42,7 @@ export const readLegacyPaintColor = (raw: string | null): number | undefined => 
     : undefined;
 };
 
-export const createPaintColorStorage = (backend: Backend | undefined): SyncStorage<number> => ({
+const createPaintColorStorage = (backend: Backend | undefined): SyncStorage<number> => ({
   getItem: (key, initialValue) => {
     if (backend === undefined) return initialValue;
     return attempt(() => {

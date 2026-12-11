@@ -1,7 +1,7 @@
-export const filterUnpainted = (row: readonly number[], candidates: readonly number[]): number[] =>
+const filterUnpainted = (row: readonly number[], candidates: readonly number[]): number[] =>
   candidates.filter((key) => row[key] === 0);
 
-export const pickRandom = (
+const pickRandom = (
   candidates: readonly number[],
   count: number,
   random: () => number = Math.random,

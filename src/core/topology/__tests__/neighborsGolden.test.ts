@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { generateBoards } from "../../../features/store/generateBoards";
+import { generateBoards } from "../../../features/store/__tests__/generateBoards";
 import { boardCases, iconSets } from "../../../features/store/__tests__/boardsCases";
-import { topologyFromCells } from "../fromCells";
+import { topologyFromCells } from "./fromCells";
 
 type OldCell = {
   rect: { width: number; height: number };

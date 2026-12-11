@@ -6,7 +6,8 @@ import { buildTopology } from "../../core/topology/topology";
 import { queryParamsAtom } from "../../features/store/queryParams";
 import { wallsPaintColorAtom } from "../../plugins/walls/paintColor";
 import { activeToolAtom } from "../activeTool";
-import { plugins, wallsPlugin } from "../registry";
+import { wallsPlugin } from "../../plugins/walls";
+import { plugins } from "../registry";
 import { boardOf, countOf, renderBoard, stubBrowserLocation, type Store } from "./boardTestSupport";
 
 stubBrowserLocation();

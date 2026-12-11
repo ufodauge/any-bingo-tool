@@ -17,28 +17,6 @@ import { replaceContentPlugin } from "../plugins/replace-content";
 import { scorePlugin } from "../plugins/score";
 import { wallsPlugin } from "../plugins/walls";
 
-export {
-  defaultGameStatus,
-  findLayoutPlugin,
-  gameStatusCodec,
-  layoutPlugins,
-  resolveLayout,
-} from "./codecRegistry";
-export {
-  concealPlugin,
-  customPointsPlugin,
-  fillActionsPlugin,
-  fillPlugin,
-  layoutGridPlugin,
-  layoutRandomRectsPlugin,
-  layoutShapePlugin,
-  outlinePlugin,
-  piecesPlugin,
-  replaceContentPlugin,
-  scorePlugin,
-  wallsPlugin,
-};
-
 export const plugins: readonly ErasedPlugin[] = [
   erasePlugin(layoutGridPlugin),
   erasePlugin(layoutRandomRectsPlugin),

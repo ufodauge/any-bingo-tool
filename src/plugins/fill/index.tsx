@@ -8,7 +8,7 @@ import { fillPaintColorAtom } from "./paintColor";
 import { PaintOptions } from "./PaintOptions";
 
 export { UNPAINTED_COLOR, withUnpainted } from "./colors";
-export { fillPaintColorAtom, LEGACY_OPERATION_MODE_KEY } from "./paintColor";
+export { LEGACY_OPERATION_MODE_KEY } from "./paintColor";
 
 export const fillPlugin = definePlugin({
   ...fillDef,

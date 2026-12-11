@@ -11,7 +11,8 @@
     "fmt:check": "vp fmt --check",
     "codec:check": "node --js-base-64 scripts/game-status-binary/measure.ts",
     "preview": "vp preview",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "knip": "knip --no-config-hints && knip --production"
   },
   "dependencies": {
     "lucide-react": "^1.88.0",
@@ -27,12 +28,11 @@
     "daisyui": "^5.8.3",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jotai": "^3.1.0",
+    "knip": "^6.53.0",
     "oxc-transform-react": "~0.156.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
-    "react-hook-form": "^7.93.0",
     "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0-rc.3",
     "typescript": "~6.0.3",
     "valibot": "^1.6.0",
     "vite": "catalog:",

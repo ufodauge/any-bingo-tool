@@ -1,6 +1,6 @@
 import type { ErasedPlugin } from "../core/plugin/definePlugin.ts";
 
-export const FALLBACK_LAYOUT_ID = "layout-grid";
+const FALLBACK_LAYOUT_ID = "layout-grid";
 
 export type PluginAvailability = "on" | "off" | "locked" | "blocked";
 
@@ -15,7 +15,7 @@ type DeriveInput = {
   readonly layoutTag: number;
 };
 
-export const lockedPluginIds = ({
+const lockedPluginIds = ({
   plugins,
   layoutTag,
 }: Pick<DeriveInput, "plugins" | "layoutTag">): ReadonlySet<string> =>

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "lint/*-plugin.ts!",
+    "scripts/game-status-binary/measure.ts!",
+    "scripts/wasm-plugin-example/build.ts!"
+  ],
+  "project": ["src/**/*.{ts,tsx,css}!", "lint/**/*.ts!", "scripts/**/*.ts!", "!**/__tests__/**!"]
+}

@@ -1,9 +1,11 @@
-import type { Point, Rect } from "../../libs/forms";
-import { drawContents } from "../../core/board/contents";
-import { SplitMix64 } from "../../libs/random";
-import { placeRandomRects } from "../../libs/placeRects";
-import type { IconConfig } from "./icons";
-import type { CellSizeMode } from "./schemas";
+import type { Placement, Rect } from "../../../libs/forms";
+import { drawContents } from "../../../core/board/contents";
+import { SplitMix64 } from "../../../libs/random";
+import { placeRandomRects } from "../../../libs/placeRects";
+import type { IconConfig } from "../icons";
+import type { CellSizeMode } from "../schemas";
+
+type Point = Pick<Placement, "x" | "y">;
 
 export type GeneratedCell = {
   pathImage: string;

@@ -1,5 +1,7 @@
-import type { Point, Rect } from "../../libs/forms";
-import { buildTopology, type Topology } from "./topology";
+import type { Placement, Rect } from "../../../libs/forms";
+import { buildTopology, type Topology } from "../topology";
+
+type Point = Pick<Placement, "x" | "y">;
 
 export type CellShape = {
   readonly rect: Rect;

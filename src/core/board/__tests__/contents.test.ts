@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { drawContents, type IconWeight } from "../contents";
+import { drawContents } from "../contents";
+
+type IconWeight = Parameters<typeof drawContents>[0]["iconConfigs"][number];
 
 const icons: IconWeight[] = Array.from({ length: 12 }, (_, i) => ({
   pathImage: `i${i}`,

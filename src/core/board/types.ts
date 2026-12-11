@@ -1,6 +1,6 @@
 import type { Topology } from "../topology/topology";
 
-export type TileContent = {
+type TileContent = {
   readonly pathImage: string;
   readonly url: string;
 };

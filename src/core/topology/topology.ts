@@ -1,7 +1,7 @@
 import type { Placement } from "../../libs/forms";
 import { decodeEdge, edgeCountOf, horizontalEdgeCountOf } from "./edgeId.ts";
 
-export type UnitId = number;
+type UnitId = number;
 export type EdgeId = number;
 export type TileKey = UnitId;
 
@@ -17,7 +17,7 @@ export type Tile = {
 
 export type Side = "top" | "right" | "bottom" | "left";
 
-export type TileEdge = { edge: EdgeId; side: Side };
+type TileEdge = { edge: EdgeId; side: Side };
 
 export type Topology = {
   readonly lattice: Lattice;

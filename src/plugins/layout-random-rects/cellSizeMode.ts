@@ -1,6 +1,3 @@
-import { atom } from "jotai";
-
-import { gameStatusAtom } from "../../core/state/gameStatus";
 import type { GameStatus } from "../../core/state/status";
 import { layoutGridDef } from "../layout-grid/def";
 import { layoutRandomRectsDef, type RandomRectsOptions } from "./def";
@@ -26,10 +23,3 @@ export const withCellSizeMode = (status: GameStatus, mode: CellSizeMode): GameSt
       ? status.sections
       : { ...status.sections, [RANDOM_TAG]: { squareOnly: mode === "random-square" } },
 });
-
-export const cellSizeModeAtom = atom(
-  (get) => cellSizeModeOf(get(gameStatusAtom)),
-  (get, set, mode: CellSizeMode) => {
-    set(gameStatusAtom, withCellSizeMode(get(gameStatusAtom), mode));
-  },
-);

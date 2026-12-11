@@ -6,7 +6,7 @@ type SyncStorage<Value> = {
   removeItem: (key: string) => void;
 };
 
-export type StringBackend = {
+type StringBackend = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
@@ -31,7 +31,7 @@ const parseToolId = (raw: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-export const createToolIdStorage = ({
+const createToolIdStorage = ({
   backend,
   readLegacy,
 }: Omit<ActiveToolOptions, "key">): SyncStorage<string | undefined> => ({

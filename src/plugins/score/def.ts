@@ -5,7 +5,7 @@ import * as vb from "valibot";
 import type { PluginDef } from "../../core/plugin/definePlugin.ts";
 import type { StateSpec } from "../../core/state/spec.ts";
 
-export const pointsCalculateModeSchema = vb.union([vb.literal("count"), vb.literal("size")]);
+const pointsCalculateModeSchema = vb.union([vb.literal("count"), vb.literal("size")]);
 
 export type PointsCalculateMode = vb.InferOutput<typeof pointsCalculateModeSchema>;
 

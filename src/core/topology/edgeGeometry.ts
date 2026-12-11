@@ -1,11 +1,9 @@
 import { decodeEdge, type EdgeOrientation } from "./edgeId.ts";
 import type { EdgeId, Lattice, Side } from "./topology.ts";
 
-export type { EdgeOrientation };
+type EdgeCell = { readonly x: number; readonly y: number; readonly side: Side };
 
-export type EdgeCell = { readonly x: number; readonly y: number; readonly side: Side };
-
-export const edgeCell = (lattice: Lattice, edge: EdgeId): EdgeCell => {
+const edgeCell = (lattice: Lattice, edge: EdgeId): EdgeCell => {
   const { width, height } = lattice;
   const { orientation, x, y } = decodeEdge(lattice, edge);
   if (orientation === "horizontal") {

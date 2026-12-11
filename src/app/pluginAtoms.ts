@@ -17,12 +17,9 @@ export const allPluginsAtom = atom<readonly ErasedPlugin[]>((get) => [
   ...get(externalPluginsAtom),
 ]);
 
-export const pluginOverridesAtom = atomWithStorage<PluginOverrides>(
-  "plugins:overrides",
-  {},
-  undefined,
-  { getOnInit: true },
-);
+const pluginOverridesAtom = atomWithStorage<PluginOverrides>("plugins:overrides", {}, undefined, {
+  getOnInit: true,
+});
 
 const layoutTagAtom = atom((get) => get(gameStatusAtom).core.layoutTag);
 

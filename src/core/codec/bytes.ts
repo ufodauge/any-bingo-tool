@@ -1,6 +1,6 @@
-export const VARINT_BYTES_MAX = 8;
+const VARINT_BYTES_MAX = 8;
 
-export const normalizeSeed = (value: number): number => {
+const normalizeSeed = (value: number): number => {
   if (!Number.isFinite(value)) return 0;
   return Math.min(Math.abs(Math.trunc(value)), Number.MAX_SAFE_INTEGER);
 };

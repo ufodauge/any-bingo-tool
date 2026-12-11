@@ -1,12 +1,14 @@
 import { createStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { customPointsPlugin, fillPlugin, scorePlugin } from "../../../app/registry";
+import { customPointsPlugin } from "../../../plugins/custom-points";
+import { fillPlugin } from "../../../plugins/fill";
+import { scorePlugin } from "../../../plugins/score";
 import { encodeToBase64Url } from "../../../core/state/legacy/gameStatusCodec";
 import type { LegacyGameStatus } from "../../../core/state/legacy/schema";
 import { boardSizeAtom } from "../../../core/state/coreAtoms";
 import { paintTiles } from "../../../plugins/fill";
-import { cellSizeModeAtom } from "../../../plugins/layout-random-rects/cellSizeMode";
+import { layoutModeAtom } from "../layoutMode";
 import { queryParamsAtom, undoAtom } from "../queryParams";
 import { resetByEventAtom } from "../reroll";
 
@@ -67,7 +69,7 @@ describe("旧 URL を開いて操作する", () => {
     const store = createStore();
 
     expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
-    expect(store.get(cellSizeModeAtom)).toBe("random");
+    expect(store.get(layoutModeAtom)).toBe("random");
     expect(store.get(fillPlugin.stateAtom)).toEqual([
       [1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 1, 2, 0, 0, 0],
     ]);
@@ -132,14 +134,14 @@ describe("旧 URL を開いて操作する", () => {
   test("セルの大きさの 3 択は layoutTag と squareOnly に保存される", () => {
     setUrl("");
     const store = createStore();
-    expect(store.get(cellSizeModeAtom)).toBe("normal");
-    store.set(cellSizeModeAtom, "random-square");
+    expect(store.get(layoutModeAtom)).toBe("normal");
+    store.set(layoutModeAtom, "random-square");
     expect(store.get(queryParamsAtom).core.layoutTag).toBe(2);
-    expect(store.get(cellSizeModeAtom)).toBe("random-square");
-    store.set(cellSizeModeAtom, "random");
-    expect(store.get(cellSizeModeAtom)).toBe("random");
-    store.set(cellSizeModeAtom, "normal");
+    expect(store.get(layoutModeAtom)).toBe("random-square");
+    store.set(layoutModeAtom, "random");
+    expect(store.get(layoutModeAtom)).toBe("random");
+    store.set(layoutModeAtom, "normal");
     expect(store.get(queryParamsAtom).core.layoutTag).toBe(1);
-    expect(store.get(cellSizeModeAtom)).toBe("normal");
+    expect(store.get(layoutModeAtom)).toBe("normal");
   });
 });

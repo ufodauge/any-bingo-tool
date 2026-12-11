@@ -16,7 +16,7 @@ export const tilePlugin = definePlugin({
   state: defineKeyedState({ keySpace: "tile", scope: "round", valueMax: 3, palette: true }),
 });
 
-export const edgePlugin = definePlugin({
+const edgePlugin = definePlugin({
   id: "test-edge",
   tag: TAG_EDGE,
   label: "edge",
@@ -41,7 +41,7 @@ const numState: StateSpec<number> = {
   scope: "persistent",
 };
 
-export const numPlugin = definePlugin<number>({
+const numPlugin = definePlugin<number>({
   id: "test-num",
   tag: TAG_NUM,
   label: "num",

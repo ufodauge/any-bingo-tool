@@ -6,19 +6,17 @@ import { computeLayouts, topologyOf } from "../../core/plugin/layout";
 import { runInTransaction } from "../../core/state/queryParams";
 import { ShapeGrid } from "../../features/settings/ShapeGrid";
 import { boardsAtom } from "../../features/store/layout";
-import {
-  layoutModeAtom,
-  layoutModeOf,
-  setShapeAtom,
-  withLayoutMode,
-  withShape,
-} from "../../features/store/layoutMode";
+import { layoutModeAtom, setShapeAtom } from "../../features/store/layoutMode";
 import { queryParamsAtom, undoAtom } from "../../features/store/queryParams";
+import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
 import { layoutShapePlugin } from "../../plugins/layout-shape";
 import { editUnit } from "../../plugins/layout-shape/edit";
 import { fullShape, type ShapeState } from "../../plugins/layout-shape/shape";
 import { activeToolAtom } from "../activeTool";
-import { defaultGameStatus, fillPlugin, wallsPlugin } from "../registry";
+import type { GameStatus } from "../../core/state/status";
+import { defaultGameStatus } from "../codecRegistry";
+import { fillPlugin } from "../../plugins/fill";
+import { wallsPlugin } from "../../plugins/walls";
 import { boardOf, countOf, renderBoard, stubBrowserLocation, type Store } from "./boardTestSupport";
 
 stubBrowserLocation();
@@ -169,38 +167,55 @@ describe("外形の編集 (shape.edit)", () => {
   });
 });
 
+const storeWithStatus = (edit: (status: GameStatus) => void): Store => {
+  const store = createStore();
+  const status = structuredClone(defaultGameStatus);
+  edit(status);
+  store.set(queryParamsAtom, status);
+  return store;
+};
+
+const updateSections = (store: Store, sections: GameStatus["sections"]): void => {
+  const status = store.get(queryParamsAtom);
+  store.set(queryParamsAtom, { ...status, sections: { ...status.sections, ...sections } });
+};
+
 describe("マスの配置の選択", () => {
   test("自由な形を選んだ直後は、いまの boardSize の全マスが有効", () => {
-    const status = structuredClone(defaultGameStatus);
-    status.core.boardSize = 5;
-    const next = withLayoutMode(status, "shape");
-    expect(layoutModeOf(next)).toBe("shape");
+    const store = storeWithStatus((status) => {
+      status.core.boardSize = 5;
+    });
+    store.set(layoutModeAtom, "shape");
+    const next = store.get(queryParamsAtom);
+    expect(store.get(layoutModeAtom)).toBe("shape");
     expect(next.core.layoutTag).toBe(SHAPE_TAG);
     expect(next.sections[SHAPE_TAG]).toEqual(fullShape(5, 5));
-    status.sections[10] = [[1, 2]];
-    expect(withLayoutMode(status, "shape").sections[10]).toEqual([[1, 2]]);
+    updateSections(store, { 10: [[1, 2]] });
+    store.set(layoutModeAtom, "shape");
+    expect(store.get(queryParamsAtom).sections[10]).toEqual([[1, 2]]);
   });
 
   test("自由な形から戻すとき、格子の大きさが変わるなら lattice / round をリセットする", () => {
-    const status = withShape(withLayoutMode(structuredClone(defaultGameStatus), "shape"), {
-      ...fullShape(5, 4),
-    });
-    status.sections[10] = [[1, 2]];
-    status.sections[21] = [[0, 1]];
-    const back = withLayoutMode(status, "normal");
-    expect(layoutModeOf(back)).toBe("normal");
-    expect(back.sections[10]).toEqual([]);
-    expect(back.sections[21]).toEqual([]);
-    expect(back.sections[SHAPE_TAG]).toEqual(fullShape(5, 4));
+    const store = storeWithStatus(() => {});
+    store.set(layoutModeAtom, "shape");
+    store.set(setShapeAtom, { ...fullShape(5, 4) });
+    updateSections(store, { 10: [[1, 2]], 21: [[0, 1]] });
+    store.set(layoutModeAtom, "normal");
+    expect(store.get(layoutModeAtom)).toBe("normal");
+    expect(store.get(fillPlugin.stateAtom)).toEqual([]);
+    expect(store.get(wallsPlugin.stateAtom)).toEqual([]);
+    expect(store.get(layoutShapePlugin.stateAtom)).toEqual(fullShape(5, 4));
   });
 
   test("従来の 3 択 (通常 / 正方形のみのランダム / ランダム) の URL 表現は変わらない", () => {
-    const status = structuredClone(defaultGameStatus);
-    const square = withLayoutMode(status, "random-square");
-    expect(square.core.layoutTag).toBe(2);
-    expect(square.sections[2]).toEqual({ squareOnly: true });
-    expect(withLayoutMode(square, "random").sections[2]).toEqual({ squareOnly: false });
-    expect(withLayoutMode(square, "normal").core.layoutTag).toBe(1);
+    const store = storeWithStatus(() => {});
+    store.set(layoutModeAtom, "random-square");
+    expect(store.get(queryParamsAtom).core.layoutTag).toBe(2);
+    expect(store.get(layoutRandomRectsPlugin.stateAtom)).toEqual({ squareOnly: true });
+    store.set(layoutModeAtom, "random");
+    expect(store.get(layoutRandomRectsPlugin.stateAtom)).toEqual({ squareOnly: false });
+    store.set(layoutModeAtom, "normal");
+    expect(store.get(queryParamsAtom).core.layoutTag).toBe(1);
   });
 
   test("atom 経由でも選べて、盤 (boardsAtom) は外形のタイルと中身の数になる", () => {

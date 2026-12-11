@@ -34,14 +34,6 @@ export const shuffleArray = <T>(array: readonly T[], seed: number) => {
   return shuffleArrayWith(array, rand);
 };
 
-export const createRandomizedCopyWith = <T>(array: readonly T[], rand: SplitMix64) =>
-  array.map(() => array[rand.nextInt(0, array.length - 1)]);
-
-export const createRandomizedCopy = <T>(array: readonly T[], seed: number) => {
-  const rand = new SplitMix64(seed);
-  return createRandomizedCopyWith(array, rand);
-};
-
 export type Weighted<T> = { value: T; weight: number };
 
 const efraimidisSpirakisKey = (weight: number, rand: SplitMix64) =>

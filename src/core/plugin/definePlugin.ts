@@ -8,7 +8,7 @@ import { gameStatusAtom } from "../state/gameStatus.ts";
 import type { StateSpec } from "../state/spec.ts";
 import type { EdgeId, Lattice, Tile, Topology } from "../topology/topology.ts";
 
-export type LayoutInput<O> = {
+type LayoutInput<O> = {
   readonly options: O;
   readonly size: number;
   readonly boardIndex: number;
@@ -71,19 +71,19 @@ export type CellMenuProps = BoardSlotProps & {
   readonly close: () => void;
 };
 
-export type TilePointerEvent = BoardSlotProps & {
+type TilePointerEvent = BoardSlotProps & {
   readonly kind: "click" | "down" | "drag-enter";
   readonly tile: Tile;
   readonly store: AtomStore;
 };
 
-export type EdgePointerEvent = BoardSlotProps & {
+type EdgePointerEvent = BoardSlotProps & {
   readonly kind: "down" | "drag-enter";
   readonly edge: EdgeId;
   readonly store: AtomStore;
 };
 
-export type BadgePointerEvent = BoardSlotProps & {
+type BadgePointerEvent = BoardSlotProps & {
   readonly tile: Tile;
   readonly badgeId: string;
   readonly store: AtomStore;

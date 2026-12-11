@@ -29,8 +29,6 @@ export type SeedScope = vb.InferOutput<typeof seedScopeSchema>;
 
 export const boardSizes = [3, 4, 5, 6, 7, 8, 9];
 
-export type BoardSize = vb.InferOutput<typeof boardSizeSchema>;
-
 export const randomHexColor = () => {
   const hex = Math.floor(Math.random() * 0x1000000).toString(16);
   return `#${hex.padStart(6, "0")}`;
@@ -72,7 +70,7 @@ export type GameStatus = {
   sections: Record<number, unknown>;
 };
 
-export const DEFAULT_PALETTE = ["#fc5f5f", "#5661fb", "#befeee"];
+const DEFAULT_PALETTE = ["#fc5f5f", "#5661fb", "#befeee"];
 
 export const createDefaultGameStatus = (layoutTag: number): GameStatus => ({
   core: {

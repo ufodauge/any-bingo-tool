@@ -33,7 +33,7 @@ const isHexColor = (value: string) => HEX_COLOR.test(value.trim());
 
 const isIndexOf = (items: readonly unknown[], index: number) => 0 <= index && index < items.length;
 
-export const markerColorsAtom = atom(
+const markerColorsAtom = atom(
   (get) => get(queryParamsAtom).core.palette,
   (get, set, value: string[]) => {
     const status = structuredClone(get(queryParamsAtom));

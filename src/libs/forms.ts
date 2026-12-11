@@ -3,7 +3,7 @@ export type Rect = {
   height: number;
 };
 
-export type Point = {
+type Point = {
   x: number;
   y: number;
 };

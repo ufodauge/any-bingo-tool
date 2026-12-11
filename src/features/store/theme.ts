@@ -19,7 +19,7 @@ export const THEMES = [
 export type ThemeName = (typeof THEMES)[number];
 export type ThemeSetting = ThemeName | "system";
 
-export const THEME_STORAGE_KEY = "theme";
+const THEME_STORAGE_KEY = "theme";
 
 const localOnlyThemeAtom = atomWithStorage<string>(THEME_STORAGE_KEY, "system", undefined, {
   getOnInit: true,

@@ -3,18 +3,15 @@ import { describe, expect, test } from "vite-plus/test";
 import { COLORS_MAX, CUSTOM_POINT_MAX } from "../../core/state/limits";
 import type { GameStatus } from "../../core/state/status";
 import { SplitMix64 } from "../../libs/random";
-import { codecPlugins } from "../codecRegistry";
-import {
-  concealPlugin,
-  customPointsPlugin,
-  fillPlugin,
-  gameStatusCodec,
-  layoutRandomRectsPlugin,
-  outlinePlugin,
-  plugins,
-  scorePlugin,
-  wallsPlugin,
-} from "../registry";
+import { codecPlugins, gameStatusCodec } from "../codecRegistry";
+import { concealPlugin } from "../../plugins/conceal";
+import { customPointsPlugin } from "../../plugins/custom-points";
+import { fillPlugin } from "../../plugins/fill";
+import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
+import { outlinePlugin } from "../../plugins/outline";
+import { scorePlugin } from "../../plugins/score";
+import { wallsPlugin } from "../../plugins/walls";
+import { plugins } from "../registry";
 import { decodeStatus, encodeStatus } from "../statusCodec";
 
 /**

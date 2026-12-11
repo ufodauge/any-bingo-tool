@@ -6,7 +6,7 @@ import * as vb from "valibot";
 import type { PluginDef } from "../../core/plugin/definePlugin.ts";
 import type { StateSpec } from "../../core/state/spec.ts";
 
-export const HIDDEN_BITS_MAX = 0b11;
+const HIDDEN_BITS_MAX = 0b11;
 
 const state: StateSpec<number> = {
   schema: vb.pipe(vb.number(), vb.safeInteger(), vb.minValue(0), vb.maxValue(HIDDEN_BITS_MAX)),

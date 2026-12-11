@@ -15,7 +15,7 @@ const LEADING_CURRENT_DIRECTORY = /^(\.\/)+/;
 const TRAILING_SLASHES = /\/+$/;
 
 /** @example normalizePath(".\\src\\core\\") // => "src/core" */
-export const normalizePath = (path: string): string =>
+const normalizePath = (path: string): string =>
   path.replaceAll("\\", "/").replace(LEADING_CURRENT_DIRECTORY, "").replace(TRAILING_SLASHES, "");
 
 export interface DirectoryMatch {

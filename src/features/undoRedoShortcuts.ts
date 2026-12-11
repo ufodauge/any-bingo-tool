@@ -3,7 +3,7 @@ import { redoAtom, undoAtom } from "./store/queryParams";
 
 const NON_TEXT_INPUT_TYPES = new Set(["checkbox", "radio", "range", "button", "submit", "color"]);
 
-export const isTextEditing = (target: EventTarget | null): boolean =>
+const isTextEditing = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     target instanceof HTMLTextAreaElement ||

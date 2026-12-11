@@ -7,7 +7,7 @@ import { legacyFixtures } from "../../features/store/__tests__/legacyFixtures";
 import legacyGolden from "../../features/store/__tests__/golden/legacyUrls.json";
 import { migrateLegacy } from "../migrateLegacy";
 import { decodeLegacyJsonStatus, decodeStatus } from "../statusCodec";
-import { gameStatusCodec } from "../registry";
+import { gameStatusCodec } from "../codecRegistry";
 
 const golden = legacyGolden as Record<string, LegacyGameStatus>;
 

@@ -28,11 +28,7 @@ const shouldResetOnReseed = (
   }
 };
 
-export const shouldReset = (
-  scope: Scope,
-  event: ResetEvent,
-  keepRoundOnReseed: boolean,
-): boolean => {
+const shouldReset = (scope: Scope, event: ResetEvent, keepRoundOnReseed: boolean): boolean => {
   switch (event.kind) {
     case "reseed":
       return shouldResetOnReseed(scope, event.layoutSeedDependent, keepRoundOnReseed);

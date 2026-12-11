@@ -30,11 +30,11 @@ let transactionDepth = 0;
 let transactionRecorded = false;
 let lastWrite: { time: number; kind: string } | undefined;
 
-export const beginTransaction = (): void => {
+const beginTransaction = (): void => {
   transactionDepth += 1;
 };
 
-export const endTransaction = (): void => {
+const endTransaction = (): void => {
   transactionDepth = Math.max(0, transactionDepth - 1);
   if (transactionDepth === 0) {
     transactionRecorded = false;
