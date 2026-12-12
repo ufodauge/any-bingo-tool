@@ -5,17 +5,20 @@
   gap: var(--space-2);
   min-block-size: var(--control-size);
   padding-inline: var(--space-3);
-  border: var(--border);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-raised);
+  box-shadow: var(--shadow-rest);
   color: var(--color-text);
   font-size: var(--text-sm);
   line-height: var(--leading-tight);
   cursor: pointer;
   user-select: none;
   transition:
-    background-color var(--duration) var(--ease-out),
-    border-color var(--duration) var(--ease-out);
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
 
   &:hover:not(:disabled) {
     background: var(--color-hover);
@@ -23,6 +26,7 @@
 
   &:active:not(:disabled) {
     background: var(--color-pressed);
+    scale: 0.97;
   }
 
   &:disabled {
@@ -31,8 +35,8 @@
   }
 
   &[data-variant="quiet"] {
-    border-color: transparent;
     background: transparent;
+    box-shadow: none;
 
     &:hover:not(:disabled) {
       background: var(--color-hover);
@@ -40,7 +44,6 @@
   }
 
   &[data-variant="danger"] {
-    border-color: var(--color-danger);
     color: var(--color-danger);
 
     &:hover:not(:disabled) {
@@ -49,8 +52,8 @@
   }
 
   &[aria-pressed="true"] {
-    border-color: var(--color-accent);
     background: var(--color-accent-soft);
+    box-shadow: none;
     color: var(--color-accent);
   }
 

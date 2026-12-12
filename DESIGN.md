@@ -2,12 +2,10 @@
 name: any-bingo-tool
 description: 配信向けビンゴ盤の操作画面。盤面が主役で、UI は静かな道具。
 colors:
-  bg: "oklch(98.5% 0.003 250)"
-  surface: "oklch(96% 0.004 250)"
-  raised: "oklch(100% 0 0)"
+  ground: "oklch(100% 0 0)"
+  ground-dark: "oklch(21% 0.01 250)"
   text: "oklch(22% 0.01 250)"
   text-muted: "oklch(45% 0.01 250)"
-  border: "oklch(88% 0.006 250)"
   accent: "oklch(52% 0.17 255)"
   danger: "oklch(52% 0.19 25)"
 typography:
@@ -39,13 +37,17 @@ spacing:
   8: "2rem"
 components:
   button:
-    backgroundColor: "{colors.raised}"
+    backgroundColor: "{colors.ground}"
     textColor: "{colors.text}"
     rounded: "{rounded.md}"
     height: "2rem"
     padding: "0 0.75rem"
   button-pressed:
     textColor: "{colors.accent}"
+motion:
+  fast: "100ms"
+  base: "150ms"
+  slow: "250ms"
 ---
 
 # Design System: any-bingo-tool
@@ -54,14 +56,16 @@ components:
 
 **Creative North Star: "道具箱の工具"**
 
-盤面を扱うための工具が、盤面の外に並んでいる。どの工具も同じ形で、使うときだけ色が付く。UI は配信の観客には見えない前提で、主催者が迷わず触れることを優先する。
+盤面を扱うための工具が、盤面の外に並んでいる。どの工具も同じ形で、使うときだけ色が付く。地は白一色で、面の区切りは枠線ではなく、やわらかい影で作る。UI は配信の観客には見えない前提で、主催者が迷わず触れることを優先する。
 
 システムの色はほぼ中立色だけで、青 (accent) は「選択中・有効・フォーカス」の状態にだけ使う。赤 (danger) は取り返しのつかない操作にだけ使う。盤面の塗りの色はユーザーのデータで、トークンではない。
 
 **Key Characteristics:**
 
 - 中立色 + 状態のための 1 色
-- 影は浮かぶもの (ダイアログ・メニュー・ツールチップ) にだけ
+- 地は 1 色 (ライトは白、ダークは 1 つの暗い色)。区切りは影の段階で作り、色付きの枠線は使わない
+- 操作はアイコンだけで見せ、名前はツールチップに入れる
+- 動きは短く、状態が変わるときだけ
 - 1 つの文字ファミリー、4 段階の大きさ、太字は見出しだけ
 - 部品は少数で、画面ごとの装飾を持たない
 
@@ -71,11 +75,9 @@ components:
 
 ### Neutral
 
-- **bg**: ページの地。盤面の背景。
-- **surface**: ツールバーとサイドパネルの地。
-- **raised**: ボタン・ダイアログ・メニューの面。
-- **field**: 入力欄の面。
-- **border / border-strong**: 区切り線 / 入力の枠。
+- **ground (bg / surface / raised / field)**: すべて同じ地。ライトは白、ダークは 1 つの暗い色。面の違いは地の色ではなく影で見せる。
+- **border-strong**: 入力欄・チェック・スイッチのふち。操作の手がかりなので、地に対して見分けられる強さ (3:1 を目安) を保つ。
+- **border**: 区切り線 (Divider など)。部品を囲うためには使わない。
 - **text / text-muted**: 本文 / 補助。
 
 ### Accent
@@ -84,7 +86,7 @@ components:
 
 ### Danger
 
-- **danger / danger-soft**: 削除などの危険操作の文字と枠。
+- **danger / danger-soft**: 削除などの危険操作の文字。
 
 ### Named Rules
 
@@ -113,38 +115,57 @@ components:
 
 ## Elevation & Depth
 
-平らが基本で、区切りは境界線と地の色の差で作る。影は浮かぶ面だけが持つ。
+地は白一色なので、面の区切りは影で作る。影は 3 段階で、ライトとダークで別の値を持つ。ダークでは影が見えにくいため、地より明るい薄い縁 (`--shadow-edge`) で補う。
 
-**Shadow Vocabulary:** `--shadow-overlay` (オフセットとぼかしのある 2 層)。ダイアログ・メニュー。ツールチップは影なしで境界線だけ。
+**Shadow Vocabulary:**
+
+- `--shadow-rest`: 置かれた面 (ボタン・セグメントの枠)。縁 1px と弱い影。休んでいる面はこれだけ。
+- `--shadow-raised`: 少し浮く面 (ツールチップ)。
+- `--shadow-overlay`: 重なる面 (ダイアログ・メニュー・ポップオーバー)。
+
+**The Quiet Shadow Rule.** 全部に強い影を付けない。休んでいる面は rest、重なるものだけ overlay。選択中の状態は影ではなく accent の色で表す。quiet なボタンは影を持たない。
+
+## Motion
+
+時間は `--duration-fast` (100ms)・`--duration-base` (150ms)・`--duration-slow` (250ms)、イージングは `--ease-out`・`--ease-in-out`・`--ease-spring` だけを使う。`prefers-reduced-motion` では止まる。
+
+- 出入りは `@starting-style` と `transition-behavior: allow-discrete` (`display`・`overlay`)。ダイアログは透明度・拡大・わずかな上昇とスクリムのフェード。popover は `base.css` の `:where([popover])` が既定で同じ動きを与える。
+- ツールチップは `--delay-tooltip` (400ms) 遅れて出て、すぐ消える。
+- `Disclosure` は `::details-content` の高さと透明度、シェブロンの回転で開閉する (`interpolate-size: allow-keywords`)。
+- `Toggle` のつまみ、`Swatch` の選択の輪、`Button` の押下は状態の変化に合わせて動く。
+- 盤面の操作は遅らせない。動きで注目を取らない。
 
 ## Shapes
 
-角丸は `--radius-sm` (部品内の小さな面)、`--radius-md` (ボタン・入力・メニュー)、`--radius-lg` (ダイアログ)、`--radius-full` (スイッチ・色見本)。枠は `--border-width` (1px) の全周。片側だけの枠線で強調しない。
+角丸は `--radius-sm` (部品内の小さな面)、`--radius-md` (ボタン・入力・メニュー)、`--radius-lg` (ダイアログ)、`--radius-full` (スイッチ・色見本)。入力欄・チェック・スイッチだけ `--border-strong` のふちを持つ。それ以外は枠線でなく影で囲む。
 
 ## Components
 
 部品は `src/core/ui/` にあり、画面側は部品だけを使う。
 
-- **Button** (default / quiet / danger): 枠付きの raised 面。quiet は枠なし、danger は赤い文字と枠。`pressed` の間は accent の枠と薄い塗り。
-- **IconButton**: 操作名のツールチップ付きの正方形ボタン。既定は quiet。アイコンは操作ごとに別のものを選ぶ。
-- **Toggle / Checkbox / Slider / TextInput / Select**: ブラウザ標準の振る舞いを `--control-size` と枠で揃えたもの。
-- **SegmentedControl**: 排他の選択 (join / tabs の代わり)。選択中は accent の枠と文字。
-- **Dialog / Menu / MenuItem**: `<dialog>` と popover。外側のクリックで閉じる。
-- **Swatch**: 色データの見本。選択中はフォーカスリングと同じ輪。
+- **Button** (default / quiet / danger): default は rest の影、quiet は影なし、danger は赤い文字。`pressed` の間は accent の文字と薄い塗り。
+- **IconButton / IconToggle**: アイコンだけの正方形ボタン。名前はツールチップと `aria-label`。`IconToggle` は `aria-pressed` を持つ。アイコンは操作ごとに別のものを選ぶ。
+- **IconLabel / IconField**: アイコンだけのラベル (名前はツールチップ) と、それを前に付けた入力欄。
+- **Disclosure**: `<details>` の畳める節。summary はアイコンと短い見出しとシェブロン。既定で閉じる。普段触らない設定を入れる。
+- **Toggle / Checkbox / Slider / TextInput / Select**: ブラウザ標準の振る舞いを `--control-size` で揃えたもの。ふちは `--border-strong`。
+- **SegmentedControl**: 排他の選択。選択肢はアイコンだけでもよい (名前はツールチップ)。選択中は accent の文字と薄い塗り。
+- **Dialog / Menu / MenuItem**: `<dialog>` と popover。overlay の影。外側のクリックで閉じる。
+- **Swatch**: 色データの見本。選択中は accent の輪。
 
-状態は hover (薄い灰)、active (やや濃い灰)、disabled (不透明度 0.45)、focus-visible (accent のリング)、pressed (accent-soft)。
+状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、disabled (不透明度 0.45)、focus-visible (accent のリング)、pressed (accent-soft)。
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** 状態 (選択・有効・フォーカス) にだけ accent を使う。
+- **Do** 普段触らない設定は `Disclosure` で畳む。
 - **Do** アイコンだけのボタンには `IconButton` を使い、操作名をツールチップに入れる。
 - **Do** 余白・文字・角丸・色は `--space-*` / `--text-*` / `--radius-*` / `--color-*` から選ぶ。
 
 ### Don't:
 
 - **Don't** 塗りつぶしの色付きボタンを並べない。
-- **Don't** バッジ・太字・影で強調しない。
+- **Don't** バッジ・太字・強い影で強調しない。色付きの枠線で囲まない。
 - **Don't** 生の `<button>` に装飾を足さない。足りなければ部品に足す。
 - **Don't** 背景のぼかしやグラデーションを使わない。

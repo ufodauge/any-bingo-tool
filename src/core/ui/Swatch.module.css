@@ -9,6 +9,16 @@
   background: var(--swatch, var(--color-field));
   color: var(--color-text-muted);
   cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: 0;
+  transition:
+    outline-color var(--duration-base) var(--ease-out),
+    outline-offset var(--duration-base) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    scale: 1.12;
+  }
 
   &[data-shape="ring"] {
     border: calc(var(--border-width) * 3) solid var(--swatch, var(--color-border-strong));
@@ -31,7 +41,7 @@
   }
 
   &[aria-pressed="true"] {
-    outline: var(--focus-ring);
+    outline-color: var(--color-accent);
     outline-offset: var(--focus-ring-offset);
   }
 

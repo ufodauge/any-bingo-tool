@@ -9,6 +9,10 @@
   margin: 0;
 }
 
+:root {
+  interpolate-size: allow-keywords;
+}
+
 html,
 body {
   height: 100%;
@@ -46,6 +50,30 @@ textarea {
 
 ::selection {
   background: var(--color-accent-soft);
+}
+
+:where([popover]) {
+  opacity: 0;
+  scale: var(--enter-scale);
+  translate: 0 calc(var(--enter-offset) * -1);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      scale: var(--enter-scale);
+      translate: 0 calc(var(--enter-offset) * -1);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

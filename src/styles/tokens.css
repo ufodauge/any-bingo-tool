@@ -1,10 +1,11 @@
 :root {
   color-scheme: light dark;
 
-  --color-bg: light-dark(oklch(98.5% 0.003 250), oklch(18% 0.008 250));
-  --color-surface: light-dark(oklch(96% 0.004 250), oklch(22% 0.01 250));
-  --color-raised: light-dark(oklch(100% 0 0), oklch(26% 0.011 250));
-  --color-field: light-dark(oklch(100% 0 0), oklch(16% 0.008 250));
+  --color-ground: light-dark(oklch(100% 0 0), oklch(21% 0.01 250));
+  --color-bg: var(--color-ground);
+  --color-surface: var(--color-ground);
+  --color-raised: var(--color-ground);
+  --color-field: var(--color-ground);
   --color-border: light-dark(oklch(88% 0.006 250), oklch(34% 0.01 250));
   --color-border-strong: light-dark(oklch(70% 0.01 250), oklch(52% 0.012 250));
   --color-text: light-dark(oklch(22% 0.01 250), oklch(94% 0.005 250));
@@ -55,10 +56,25 @@
   --dialog-width: 32rem;
   --dialog-width-wide: 48rem;
 
-  --shadow-overlay: 0 0.5rem 1.5rem oklch(0% 0 0 / 0.18), 0 0.125rem 0.25rem oklch(0% 0 0 / 0.1);
+  --shadow-edge: light-dark(oklch(22% 0.01 250 / 0.08), oklch(94% 0.005 250 / 0.14));
+  --shadow-cast: light-dark(oklch(22% 0.02 250 / 0.12), oklch(0% 0 0 / 0.45));
+  --shadow-rest: 0 0 0 var(--border-width) var(--shadow-edge), 0 1px 2px var(--shadow-cast);
+  --shadow-raised:
+    0 0 0 var(--border-width) var(--shadow-edge), 0 0.125rem 0.5rem var(--shadow-cast);
+  --shadow-overlay:
+    0 0 0 var(--border-width) var(--shadow-edge), 0 0.5rem 1.5rem var(--shadow-cast),
+    0 0.125rem 0.375rem var(--shadow-cast);
 
-  --duration: 150ms;
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 250ms;
+  --duration: var(--duration-base);
+  --delay-tooltip: 400ms;
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --enter-offset: 0.375rem;
+  --enter-scale: 0.97;
   --opacity-disabled: 0.45;
 }
 
