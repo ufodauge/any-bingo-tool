@@ -3,9 +3,9 @@ export const settingsMessages = {
   groups: {
     board: "盤面",
     seed: "シード",
-    features: "機能",
+    features: "プラグイン",
     externalPlugins: "外部プラグイン",
-    display: "表示",
+    display: "テーマ",
     iconSource: "アイコンの読み込み元",
     colors: "色",
   },

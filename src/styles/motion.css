@@ -30,11 +30,22 @@
   }
 }
 
-::view-transition-old(.board) {
-  animation: none;
-  opacity: 0;
+::view-transition-old(.fade) {
+  animation: fade-out var(--duration-base) var(--ease-out) both;
 }
 
-::view-transition-new(.board) {
-  animation: none;
+::view-transition-new(.fade) {
+  animation: fade-in var(--duration-slow) var(--ease-out) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
