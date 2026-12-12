@@ -18,7 +18,9 @@
     "codec:check": "node --js-base-64 scripts/game-status-binary/measure.ts",
     "preview": "vp preview",
     "prepare": "vp config",
-    "knip": "knip --no-config-hints && knip --production"
+    "knip": "knip --no-config-hints && knip --production",
+    "plugin:build": "moon -C wasm-plugins/example build --target wasm --release && node scripts/wasm-plugin-example/publish.ts",
+    "plugin:test": "moon -C wasm-plugins/example test --target wasm"
   },
   "dependencies": {
     "lucide-react": "catalog:",
