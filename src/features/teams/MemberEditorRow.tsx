@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { ViewTransition } from "react";
 
 import { Checkbox } from "#/core/ui/Checkbox.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
@@ -15,21 +16,23 @@ type Props = {
 };
 
 export const MemberEditorRow = ({ member, setMember, removeMember }: Props) => (
-  <div className={styles.row} style={{ viewTransitionName: `row-${member.id}` }}>
-    <Checkbox
-      aria-label={teamsMessages.participating}
-      checked={member.enabled}
-      onChange={(e) => setMember("enabled", e.currentTarget.checked)}
-    />
-    <TextInput
-      aria-label={teamsMessages.memberName}
-      value={member.name}
-      onChange={(e) => setMember("name", e.currentTarget.value)}
-    />
-    <IconButton
-      Icon={Trash2}
-      label={teamsMessages.removeMember}
-      onClick={() => removeMember(member.id)}
-    />
-  </div>
+  <ViewTransition name={`row-${member.id}`} enter="pop" exit="pop">
+    <div className={styles.row}>
+      <Checkbox
+        aria-label={teamsMessages.participating}
+        checked={member.enabled}
+        onChange={(e) => setMember("enabled", e.currentTarget.checked)}
+      />
+      <TextInput
+        aria-label={teamsMessages.memberName}
+        value={member.name}
+        onChange={(e) => setMember("name", e.currentTarget.value)}
+      />
+      <IconButton
+        Icon={Trash2}
+        label={teamsMessages.removeMember}
+        onClick={() => removeMember(member.id)}
+      />
+    </div>
+  </ViewTransition>
 );

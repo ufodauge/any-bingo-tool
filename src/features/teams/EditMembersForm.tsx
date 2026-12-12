@@ -1,8 +1,8 @@
 import { useAtom } from "jotai";
 import { Plus } from "lucide-react";
+import { startTransition } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
-import { withViewTransition } from "#/features/common/withViewTransition.ts";
 import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
 import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
 import { teamsMessages } from "#/messages/teams.ts";
@@ -23,7 +23,7 @@ export const EditMembersForm = () => {
               setAllMembers((p) => p.map((v) => (v.id === field.id ? { ...v, [key]: value } : v)))
             }
             removeMember={(id) =>
-              withViewTransition(() => setAllMembers((p) => p.filter((v) => v.id !== id)))
+              startTransition(() => setAllMembers((p) => p.filter((v) => v.id !== id)))
             }
           />
         ))}
@@ -32,7 +32,7 @@ export const EditMembersForm = () => {
         Icon={Plus}
         label={teamsMessages.addMember}
         onClick={() =>
-          withViewTransition(() =>
+          startTransition(() =>
             setAllMembers((prev) => [
               ...prev,
               {

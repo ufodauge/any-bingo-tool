@@ -1,5 +1,5 @@
 import { Code, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState, ViewTransition } from "react";
 
 import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
@@ -23,14 +23,18 @@ export const MarkerColorSetters = () => {
     }
   };
   const removeColor = (index: number) => {
-    if (setMarkerColors({ action: "try-remove", index }) === false) {
-      console.error("Failed to remove color.");
-    }
+    startTransition(() => {
+      if (setMarkerColors({ action: "try-remove", index }) === false) {
+        console.error("Failed to remove color.");
+      }
+    });
   };
   const addColor = () => {
-    if (setMarkerColors({ action: "try-add", value: randomHexColor() }) === false) {
-      console.error("failed to add color");
-    }
+    startTransition(() => {
+      if (setMarkerColors({ action: "try-add", value: randomHexColor() }) === false) {
+        console.error("failed to add color");
+      }
+    });
   };
 
   return (
@@ -38,29 +42,31 @@ export const MarkerColorSetters = () => {
       <SettingsPanels group="marker" />
       <div role="group" aria-label={settingsMessages.markers.group} className={styles.colors}>
         {markerColors.map((color, index) => (
-          <div key={index} className={styles.row}>
-            <input
-              type="color"
-              aria-label={settingsMessages.markers.color}
-              className={styles.picker}
-              value={color}
-              onChange={(e) => updateColor(index, e.target.value)}
-            />
-            {showsCodes && (
-              <TextInput
-                aria-label={settingsMessages.markers.code}
-                className={styles.code}
+          <ViewTransition key={index} name={`marker-color-${index}`} enter="pop" exit="pop">
+            <div className={styles.row}>
+              <input
+                type="color"
+                aria-label={settingsMessages.markers.color}
+                className={styles.picker}
                 value={color}
                 onChange={(e) => updateColor(index, e.target.value)}
               />
-            )}
-            <IconButton
-              Icon={Trash2}
-              label={commonMessages.remove}
-              onClick={() => removeColor(index)}
-              disabled={markerColors.length <= 1}
-            />
-          </div>
+              {showsCodes && (
+                <TextInput
+                  aria-label={settingsMessages.markers.code}
+                  className={styles.code}
+                  value={color}
+                  onChange={(e) => updateColor(index, e.target.value)}
+                />
+              )}
+              <IconButton
+                Icon={Trash2}
+                label={commonMessages.remove}
+                onClick={() => removeColor(index)}
+                disabled={markerColors.length <= 1}
+              />
+            </div>
+          </ViewTransition>
         ))}
       </div>
       <div className={styles.actions}>

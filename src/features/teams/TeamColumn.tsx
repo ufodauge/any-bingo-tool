@@ -1,5 +1,5 @@
 import { UserRound } from "lucide-react";
-import type { CSSProperties } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 
 import { TeamColumnPanels } from "#/core/plugin/panels.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
@@ -27,16 +27,14 @@ export const TeamColumn = ({ teamNumber, members, color, onMemberNameChange }: T
       </Tooltip>
     </header>
     {members.map((member) => (
-      <div
-        key={member.id}
-        className={styles.member}
-        style={{ viewTransitionName: `member-${member.id}` }}
-      >
-        <TeamMemberInput
-          value={member.name}
-          onChange={(newName) => onMemberNameChange(member.originalIndex, newName)}
-        />
-      </div>
+      <ViewTransition key={member.id} name={`member-${member.id}`} enter="pop" exit="pop">
+        <div className={styles.member}>
+          <TeamMemberInput
+            value={member.name}
+            onChange={(newName) => onMemberNameChange(member.originalIndex, newName)}
+          />
+        </div>
+      </ViewTransition>
     ))}
     <div className={styles.panels}>
       <TeamColumnPanels teamIndex={teamNumber - 1} />
