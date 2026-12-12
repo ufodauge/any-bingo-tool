@@ -91,9 +91,8 @@ describe("非正方形の盤の描画 (BoardView)", () => {
     expect(countOf(html, "data-absent=")).toBe(2);
     expect(html).toContain('data-absent="6"');
     expect(html).toContain('data-absent="14"');
-    expect(html).toContain("border-dashed");
+    expect(html).toMatch(/class="_absent_\w+"/);
     expect(html).toContain("grid-column:2;grid-row:2");
-    expect(html).toContain("pointer-events:auto");
 
     store.set(activeToolAtom, "fill.paint");
     expect(render(store)).not.toContain("data-absent=");

@@ -1,7 +1,7 @@
 import type { ErasedPlugin, TileAppearance, TileContext } from "#/core/plugin/definePlugin.ts";
 
 export const INITIAL_APPEARANCE: TileAppearance = {
-  background: "var(--color-base-100)",
+  background: "var(--color-raised)",
   content: { kind: "icon" },
 };
 

@@ -92,11 +92,8 @@ describe("壁の描画 (BoardOverlay)", () => {
     expect(bar).toContain(`width:${WALL_LENGTH}`);
     expect(bar).toContain("height:max(4px, calc(var(--cell-size, 0px) * 0.07))");
     expect(bar).toContain("background-color:#00ff00");
-    expect(bar).toContain(
-      "box-shadow:0 0 0 1px color-mix(in oklab, var(--color-base-content) 40%, transparent)",
-    );
     expect(html).toContain("grid-template-columns:8px repeat(3, var(--cell-size) 8px)");
-    expect(html).toContain("pointer-events-none");
+    expect(html).toMatch(/class="_tracks_\w+"/);
   });
 
   test("パレットに無い番号と、壁が無いときは何も描かない", () => {

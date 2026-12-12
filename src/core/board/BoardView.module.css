@@ -1,0 +1,33 @@
+.board {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  container-type: size;
+  aspect-ratio: 100 / var(--board-scale);
+  align-self: stretch;
+
+  @container (orientation: landscape) {
+    aspect-ratio: auto;
+  }
+}
+
+.stack {
+  display: grid;
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.layer {
+  grid-area: 1 / 1;
+}
+
+.overlay {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}

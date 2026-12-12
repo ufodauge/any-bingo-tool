@@ -18,7 +18,7 @@ const ctx = (boardIndex: number, filled: number[][], tileIndex = 7): TileContext
   get: ((plugin: { tag?: number }) =>
     plugin.tag === fillPlugin.tag ? filled : undefined) as TileContext["get"],
 });
-const base = { background: "var(--color-base-100)", content: { kind: "icon" } } as const;
+const base = { background: "var(--color-raised)", content: { kind: "icon" } } as const;
 
 describe("decorateConceal", () => {
   const unpainted = [Array.from({ length: 9 }, () => 0)];
@@ -73,7 +73,7 @@ describe("fill と conceal の合成順", () => {
 
   test("伏せない設定のときは未着色のまま", () => {
     expect(compose([[0, 0, 0, 0, 0, 0]], 0)).toEqual({
-      background: "var(--color-base-100)",
+      background: "var(--color-raised)",
       content: { kind: "icon" },
     });
   });

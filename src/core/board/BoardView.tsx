@@ -6,6 +6,7 @@ import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
 import { resolveTool } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
 import type { Lattice } from "#/core/topology/topology.ts";
+import styles from "#/core/board/BoardView.module.css";
 import { BOARD_GAP_PX as GAP_PX } from "#/core/board/EdgeBar.tsx";
 import { EdgeTargets } from "#/core/board/EdgeTargets.tsx";
 import { TileView } from "#/core/board/TileView.tsx";
@@ -16,8 +17,6 @@ type Props = {
   boardIndex: number;
   scale: number;
 };
-
-const OVERLAY_LAYER: CSSProperties = { gridArea: "1 / 1", pointerEvents: "none" };
 
 const fitCellSize = (container: "cqw" | "cqh", ratio: number, count: number): string =>
   `(100${container} * ${ratio} - ${GAP_PX}px * ${count - 1}) / ${count}`;
@@ -36,7 +35,7 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
   const { topology } = board;
 
   const gridProps: BoardGridProps = {
-    className: "grid gap-2",
+    className: styles.grid,
     style: {
       gridTemplateColumns: `repeat(${topology.lattice.width}, var(--cell-size))`,
       gridAutoRows: "var(--cell-size)",
@@ -53,7 +52,6 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
           tileIndex={i}
           topology={topology}
           url={board.contents[i]?.url}
-          className="place-self-stretch"
         />
       ))}
     </div>
@@ -61,7 +59,7 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
 
   return (
     <div
-      className="board-area grid h-full min-h-0 w-full min-w-0 place-items-center"
+      className={styles.board}
       style={
         {
           containerType: "size",
@@ -73,18 +71,18 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
       {overlays.length === 0 && edgeTool === undefined ? (
         grid
       ) : (
-        <div className="grid">
-          <div style={{ gridArea: "1 / 1" }}>{grid}</div>
+        <div className={styles.stack}>
+          <div className={styles.layer}>{grid}</div>
           {overlays.map((plugin) => {
             const Overlay = plugin.BoardOverlay!;
             return (
-              <div key={plugin.id} style={OVERLAY_LAYER}>
+              <div key={plugin.id} className={styles.overlay}>
                 <Overlay boardIndex={boardIndex} topology={topology} gridProps={gridProps} />
               </div>
             );
           })}
           {edgeTool && (
-            <div style={OVERLAY_LAYER}>
+            <div className={styles.overlay}>
               <EdgeTargets boardIndex={boardIndex} topology={topology} tool={edgeTool} />
             </div>
           )}

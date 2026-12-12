@@ -1,12 +1,18 @@
 import { useAtomValue, useStore } from "jotai";
-import { Search, Undo2 } from "lucide-react";
+import { Replace, Search, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
 import { useIconItemsAtom } from "#/core/plugin/context.tsx";
 import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
 import { setAt, updateKeyedRow } from "#/core/state/keyedWrite.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { Button } from "#/core/ui/Button.tsx";
+import { Icon } from "#/core/ui/Icon.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { TextInput } from "#/core/ui/TextInput.tsx";
+import styles from "#/plugins/replace-content/ReplaceContentMenuSection.module.css";
 import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
 import { iconNameOf, matchingIcons } from "#/plugins/replace-content/filter.ts";
 
@@ -26,56 +32,45 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
     );
 
   return (
-    <div className="grid gap-2">
-      <h3 className="text-sm font-bold">中身</h3>
-      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-        <span className="bg-base-200 grid size-8 place-items-center overflow-hidden rounded-md">
+    <CellMenuSection label="中身" Icon={Replace}>
+      <div className={styles.current}>
+        <span className={styles.preview}>
           {replacement && (
-            <img
-              draggable={false}
-              src={replacement.url}
-              alt={iconNameOf(replacement)}
-              className="size-full object-scale-down"
-            />
+            <img draggable={false} src={replacement.url} alt={iconNameOf(replacement)} />
           )}
         </span>
-        <label className="input input-sm grid w-full grid-cols-[auto_1fr] items-center gap-1">
-          <Search className="size-4 opacity-60" />
-          <input
+        <label className={styles.search}>
+          <Icon Icon={Search} size="sm" />
+          <TextInput
             type="search"
             aria-label="絞り込み"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <span className="tooltip" data-tip="差し替えを外す">
-          <button
-            type="button"
-            aria-label="差し替えを外す"
-            className="btn btn-circle btn-sm"
-            disabled={value === 0}
-            onClick={() => choose(0)}
-          >
-            <Undo2 className="size-5" />
-          </button>
-        </span>
+        <IconButton
+          Icon={Undo2}
+          label="差し替えを外す"
+          variant="default"
+          disabled={value === 0}
+          onClick={() => choose(0)}
+        />
       </div>
-      <div className="grid max-h-40 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto">
+      <div className={styles.choices}>
         {matchingIcons(items, query).map(({ index, item }) => (
-          <button
-            type="button"
+          <Button
             key={item.id}
+            variant="quiet"
+            pressed={index + 1 === value}
             aria-label={iconNameOf(item)}
             title={iconNameOf(item)}
-            className={`grid size-10 cursor-pointer place-items-center rounded-md p-0.5 ${
-              index + 1 === value ? "ring-primary ring-2" : "hover:bg-base-200"
-            }`}
+            className={styles.choice}
             onClick={() => choose(index + 1)}
           >
-            <img draggable={false} src={item.url} alt="" className="size-full object-scale-down" />
-          </button>
+            <img draggable={false} src={item.url} alt="" />
+          </Button>
         ))}
       </div>
-    </div>
+    </CellMenuSection>
   );
 };

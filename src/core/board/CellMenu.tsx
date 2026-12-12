@@ -1,12 +1,16 @@
+import { Ellipsis } from "lucide-react";
 import { Fragment, useId, useState, type ReactNode } from "react";
 
+import styles from "#/core/board/CellMenu.module.css";
 import type { BoardSlotProps } from "#/core/plugin/definePlugin.ts";
 import { usePlugins } from "#/core/plugin/context.tsx";
 import type { Tile } from "#/core/topology/topology.ts";
+import { Divider } from "#/core/ui/Divider.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
 
 type Props = BoardSlotProps & { tile: Tile };
 
-const ANCHOR_NAME = "--cell-menu-button";
+const stopPropagation = (e: { stopPropagation: () => void }): void => e.stopPropagation();
 
 export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
   const popoverId = useId();
@@ -19,37 +23,35 @@ export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
 
   return (
     <>
-      <button
-        type="button"
-        popoverTarget={popoverId}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerEnter={(e) => e.stopPropagation()}
-        className="bg-base-100 border-base-300 text-base-content z-10 m-0.5 grid size-5 self-start justify-self-end cursor-pointer place-items-center rounded-full border text-xs leading-none opacity-0 group-focus-within:opacity-60 group-hover:opacity-60 group-has-[:popover-open]:opacity-100 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-40"
-        style={{ gridArea: "1 / 1", anchorName: ANCHOR_NAME }}
+      <span
+        data-cell-menu-trigger
+        className={styles.trigger}
+        onClick={stopPropagation}
+        onPointerDown={stopPropagation}
+        onPointerEnter={stopPropagation}
       >
-        ⋯
-      </button>
+        <IconButton
+          variant="default"
+          Icon={Ellipsis}
+          label="マスのメニュー"
+          popoverTarget={popoverId}
+        />
+      </span>
       <div
         id={popoverId}
         popover="auto"
-        className="rounded-box bg-base-100 outline-base-300 absolute m-0 w-max max-w-[min(18rem,calc(100vw-1rem))] cursor-auto overflow-y-auto p-3 max-h-full shadow-lg outline-1"
+        className={styles.popover}
         onToggle={(e) => setOpen(e.newState === "open")}
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        style={{
-          positionAnchor: ANCHOR_NAME,
-          positionArea: "bottom span-left",
-          positionTryFallbacks: "flip-block, flip-inline",
-        }}
+        onClick={stopPropagation}
+        onPointerDown={stopPropagation}
       >
         {open && (
-          <div className="flex min-w-60 flex-col gap-2">
+          <div className={styles.sections}>
             {sections.map((plugin, i) => {
               const Section = plugin.CellMenuSection!;
               return (
                 <Fragment key={plugin.id}>
-                  {i > 0 && <div className="divider my-0" />}
+                  {i > 0 && <Divider />}
                   <Section
                     boardIndex={boardIndex}
                     topology={topology}

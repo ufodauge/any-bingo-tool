@@ -1,0 +1,17 @@
+.container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.boards {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-auto-flow: column dense;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  block-size: 100%;
+  min-block-size: 0;
+}
