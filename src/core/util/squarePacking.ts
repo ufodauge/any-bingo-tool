@@ -15,7 +15,7 @@ const logPackingStep = (n: number, occupied: readonly boolean[], index: number, 
   console.log(renderOccupancy(n, occupied));
 };
 
-export function generateRandomRects(
+function generateRandomRects(
   n: number,
   maxSize: number,
   rng: () => number,

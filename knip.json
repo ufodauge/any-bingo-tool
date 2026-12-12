@@ -5,5 +5,6 @@
     "scripts/game-status-binary/measure.ts!",
     "scripts/wasm-plugin-example/publish.ts!"
   ],
-  "project": ["src/**/*.{ts,tsx,css}!", "lint/**/*.ts!", "scripts/**/*.ts!", "!**/__tests__/**!"]
+  "project": ["src/**/*.{ts,tsx,css}!", "lint/**/*.ts!", "scripts/**/*.ts!", "!**/__tests__/**!"],
+  "ignoreBinaries": ["moon"]
 }

@@ -213,12 +213,6 @@ catalogs:
     oxc-transform-react:
       specifier: 0.158.0
       version: 0.158.0
-    oxfmt:
-      specifier: 0.82.0
-      version: 0.82.0
-    oxlint:
-      specifier: 1.97.0
-      version: 1.97.0
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -285,12 +279,6 @@ importers:
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.158.0
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.82.0(vite-plus@1.10.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.1-rc)(yaml@2.9.1))
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.97.0(vite-plus@1.10.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.1-rc)(yaml@2.9.1))
       typescript:
         specifier: 'catalog:'
         version: 7.1.1-rc
