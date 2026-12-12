@@ -5,9 +5,9 @@
 //     それを超える入力は不正として読み込みを失敗させる
 import * as vb from "valibot";
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import { CUSTOM_POINTS_COUNT_MAX, CUSTOM_POINT_MAX } from "../../core/state/limits.ts";
-import type { StateSpec } from "../../core/state/spec.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import { CUSTOM_POINTS_COUNT_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
 
 const withoutTrailingZeros = (points: readonly number[]): readonly number[] =>
   points.slice(0, points.findLastIndex((point) => point !== 0) + 1);

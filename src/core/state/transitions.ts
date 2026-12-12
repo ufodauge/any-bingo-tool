@@ -1,6 +1,6 @@
-import type { ErasedPlugin } from "../plugin/definePlugin.ts";
-import type { StateSpec, Scope } from "./spec.ts";
-import type { GameStatus } from "./status.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import type { StateSpec, Scope } from "#/core/state/spec.ts";
+import type { GameStatus } from "#/core/state/status.ts";
 
 export type ResetEvent =
   | {

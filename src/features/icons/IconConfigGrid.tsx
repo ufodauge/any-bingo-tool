@@ -1,13 +1,13 @@
 import { useState } from "react";
 
-import { useElementProperty } from "../../libs/dom/useElementProperty";
-import type { IconConfig, IconConfigWithResource } from "../store/icons";
+import { useElementProperty } from "#/libs/dom/useElementProperty.ts";
+import type { IconConfig, IconConfigWithResource } from "#/features/store/icons.ts";
 import {
   nonNegativeWeightOf,
   setEnabledWithRequired,
   setRequiredWithEnabled,
   type ConfigSetter,
-} from "./iconConfigEdits";
+} from "#/features/icons/iconConfigEdits.ts";
 
 type Props = {
   iconConfigs: IconConfigWithResource[];

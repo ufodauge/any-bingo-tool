@@ -1,9 +1,9 @@
 import { memo } from "react";
 
-import { BoardView } from "../core/board/BoardView";
-import type { BoardData } from "../core/board/types";
-import { BoardHeaderPanels } from "../core/plugin/panels";
-import type { BoardCount } from "./store/schemas";
+import { BoardView } from "#/core/board/BoardView.tsx";
+import type { BoardData } from "#/core/board/types.ts";
+import { BoardHeaderPanels } from "#/core/plugin/panels.tsx";
+import type { BoardCount } from "#/features/store/schemas.ts";
 
 type Props = {
   board: BoardData;

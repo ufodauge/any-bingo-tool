@@ -1,8 +1,8 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 
-import type { BoardSlotProps } from "../plugin/definePlugin";
-import { usePlugins } from "../plugin/context";
-import type { Tile } from "../topology/topology";
+import type { BoardSlotProps } from "#/core/plugin/definePlugin.ts";
+import { usePlugins } from "#/core/plugin/context.tsx";
+import type { Tile } from "#/core/topology/topology.ts";
 
 type Props = BoardSlotProps & { tile: Tile };
 

@@ -1,4 +1,4 @@
-import { INITIAL_APPEARANCE } from "../../core/plugin/decorate";
+import { INITIAL_APPEARANCE } from "#/core/plugin/decorate.ts";
 
 export const UNPAINTED_COLOR = INITIAL_APPEARANCE.background;
 

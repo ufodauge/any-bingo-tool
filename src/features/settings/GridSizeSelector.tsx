@@ -3,10 +3,10 @@ import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 import * as vb from "valibot";
 
-import { boardSizeAtom } from "../../core/state/coreAtoms";
-import { runInTransaction } from "../../core/state/queryParams";
-import { resetByEventAtom } from "../store/reroll";
-import { boardSizes, boardSizeSchema } from "../store/schemas";
+import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
+import { runInTransaction } from "#/core/state/queryParams.ts";
+import { resetByEventAtom } from "#/features/store/reroll.ts";
+import { boardSizes, boardSizeSchema } from "#/features/store/schemas.ts";
 
 export const GridSizeSelector = () => {
   const gridSize = useAtomValue(boardSizeAtom);

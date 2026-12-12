@@ -1,4 +1,4 @@
-import type { Topology } from "../topology/topology";
+import type { Topology } from "#/core/topology/topology.ts";
 
 type TileContent = {
   readonly pathImage: string;

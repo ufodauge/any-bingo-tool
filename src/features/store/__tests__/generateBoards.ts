@@ -1,9 +1,9 @@
-import type { Placement, Rect } from "../../../libs/forms";
-import { drawContents } from "../../../core/board/contents";
-import { SplitMix64 } from "../../../libs/random";
-import { placeRandomRects } from "../../../libs/placeRects";
-import type { IconConfig } from "../icons";
-import type { CellSizeMode } from "../schemas";
+import type { Placement, Rect } from "#/libs/forms.ts";
+import { drawContents } from "#/core/board/contents.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { placeRandomRects } from "#/libs/placeRects.ts";
+import type { IconConfig } from "#/features/store/icons.ts";
+import type { CellSizeMode } from "#/features/store/schemas.ts";
 
 type Point = Pick<Placement, "x" | "y">;
 

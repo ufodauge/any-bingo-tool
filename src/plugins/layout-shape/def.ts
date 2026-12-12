@@ -7,10 +7,10 @@
 //   状態は盤ごとではなく 1 つで、全ボードが同じ外形を使う
 import * as vb from "valibot";
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "../../core/state/limits.ts";
-import type { StateSpec } from "../../core/state/spec.ts";
-import { countPresent, fullShape, type ShapeState } from "./shape.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import { countPresent, fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 const isShapeSizeInRange = (size: number): boolean =>
   size >= SHAPE_SIZE_MIN && size <= SHAPE_SIZE_MAX;

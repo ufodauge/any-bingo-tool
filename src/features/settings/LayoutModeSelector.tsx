@@ -1,21 +1,21 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 
-import { enabledPluginsAtom } from "../../app/pluginAtoms";
-import { gameStatusAtom } from "../../core/state/gameStatus";
-import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "../../core/state/limits";
+import { enabledPluginsAtom } from "#/app/pluginAtoms.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
 import { Dices, Grid3x3, LayoutDashboard, LayoutGrid, Shapes, type LucideIcon } from "lucide-react";
-import { layoutRandomRectsDef } from "../../plugins/layout-random-rects/def";
-import { layoutShapeDef } from "../../plugins/layout-shape/def";
+import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
 import {
   clampShapeSize,
   fullShape,
   resizeShape,
   type ShapeState,
-} from "../../plugins/layout-shape/shape";
-import { ShapeGrid } from "./ShapeGrid";
-import { layoutModeAtom, setShapeAtom, type LayoutMode } from "../store/layoutMode";
-import { FilledIcon } from "../common/FilledIcon";
+} from "#/plugins/layout-shape/shape.ts";
+import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
+import { layoutModeAtom, setShapeAtom, type LayoutMode } from "#/features/store/layoutMode.ts";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
 
 const MODES: readonly { mode: LayoutMode; label: string; Icon: LucideIcon; pluginId?: string }[] = [
   { mode: "normal", label: "通常", Icon: LayoutGrid },

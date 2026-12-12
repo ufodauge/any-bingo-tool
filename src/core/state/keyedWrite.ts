@@ -1,6 +1,6 @@
-import type { AtomStore, Plugin } from "../plugin/definePlugin.ts";
-import { gameStatusAtom, latticeAtom } from "./gameStatus.ts";
-import { keyCountOf, keySpaceOf, normalizeKeyedRow, type KeyedRows } from "./keyed.ts";
+import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
+import { gameStatusAtom, latticeAtom } from "#/core/state/gameStatus.ts";
+import { keyCountOf, keySpaceOf, normalizeKeyedRow, type KeyedRows } from "#/core/state/keyed.ts";
 
 export const clampValue = (value: number, max: number): number => Math.max(0, Math.min(max, value));
 

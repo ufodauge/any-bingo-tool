@@ -5,17 +5,17 @@ import {
   type ErasedPlugin,
   erasePlugin,
   type TileAppearance,
-} from "../core/plugin/definePlugin";
-import { latticeAtom } from "../core/state/gameStatus";
+} from "#/core/plugin/definePlugin.ts";
+import { latticeAtom } from "#/core/state/gameStatus.ts";
 import {
   EXTERNAL_PLUGIN_LABEL_MAX,
   EXTERNAL_PLUGIN_STATE_MAX,
   EXTERNAL_PLUGIN_TAG_MIN,
   PLUGIN_TAG_MAX,
-} from "../core/state/limits";
-import type { Reader, Scope, StateSpec } from "../core/state/spec";
-import type { Tile } from "../core/topology/topology";
-import { err, ok, type Result } from "../libs/result";
+} from "#/core/state/limits.ts";
+import type { Reader, Scope, StateSpec } from "#/core/state/spec.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { err, ok, type Result } from "#/libs/result.ts";
 
 const WASM_ABI_VERSION = 1;
 

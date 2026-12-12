@@ -1,4 +1,4 @@
-import type { IconConfig } from "../store/icons";
+import type { IconConfig } from "#/features/store/icons.ts";
 
 export type ConfigSetter = <Key extends keyof IconConfig>(
   field: Key,

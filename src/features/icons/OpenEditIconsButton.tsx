@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "../common/ModalDialog";
-import { EditIconsForm } from "./EditIconsForm";
+import { ModalDialog } from "#/features/common/ModalDialog.tsx";
+import { EditIconsForm } from "#/features/icons/EditIconsForm.tsx";
 
 export const OpenEditIconsButton = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);

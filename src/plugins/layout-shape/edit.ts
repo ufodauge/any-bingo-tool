@@ -1,5 +1,5 @@
-import type { AtomStore, Plugin } from "../../core/plugin/definePlugin.ts";
-import { setPresent, type ShapeState } from "./shape.ts";
+import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
+import { setPresent, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 let valueBeingDragged: 0 | 1 = 0;
 

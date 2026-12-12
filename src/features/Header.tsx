@@ -1,18 +1,18 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Fragment, memo } from "react";
 
-import { useActiveToolAtom } from "../core/plugin/context";
-import { primaryTool, resolveTool, toggleableTools } from "../core/tool/tools";
-import { useTools } from "../core/tool/useTools";
+import { useActiveToolAtom } from "#/core/plugin/context.tsx";
+import { primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
+import { useTools } from "#/core/tool/useTools.ts";
 import { Redo2, Undo2, type LucideIcon } from "lucide-react";
-import { OpenSettingsButton } from "./OpenSettingsButton";
-import { SeedInput } from "./settings/SeedInput";
-import { useBoardCount, useSetBoardCount } from "./store/boardCount";
-import { canRedoAtom, canUndoAtom } from "../core/state/queryParams";
-import { redoAtom, undoAtom } from "./store/queryParams";
-import { isBoardCount } from "./store/schemas";
-import { seedScopeAtom } from "./store/seed";
-import { FilledIcon } from "./common/FilledIcon";
+import { OpenSettingsButton } from "#/features/OpenSettingsButton.tsx";
+import { SeedInput } from "#/features/settings/SeedInput.tsx";
+import { useBoardCount, useSetBoardCount } from "#/features/store/boardCount.ts";
+import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
+import { redoAtom, undoAtom } from "#/features/store/queryParams.ts";
+import { isBoardCount } from "#/features/store/schemas.ts";
+import { seedScopeAtom } from "#/features/store/seed.ts";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
 
 const BOARD_LABELS = ["左", "右"];
 

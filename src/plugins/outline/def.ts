@@ -2,9 +2,9 @@
 //   キーはタイルの anchor (左上の単位マス id、W*H の行)、値は 0=縁どりなし, 1.. = パレットの添字 + 1
 //   塗りと同じ形式・同じパレットを共有する (色を消すと remapPalette で番号が詰まる)
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import { defineKeyedState, type KeyedRows } from "../../core/state/keyed.ts";
-import { COLORS_MAX } from "../../core/state/limits.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
+import { COLORS_MAX } from "#/core/state/limits.ts";
 
 export const outlineDef: PluginDef<KeyedRows> = {
   id: "outline",

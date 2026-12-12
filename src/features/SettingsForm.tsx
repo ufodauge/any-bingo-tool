@@ -1,20 +1,20 @@
 import { useAtomValue } from "jotai";
 
-import { SettingsPanels } from "../core/plugin/panels";
-import { SettingsGroup } from "./common/SettingsGroup";
-import { IconResourceUrlInput } from "./icons/IconResourceUrlInput";
-import { OpenEditIconsButton } from "./icons/OpenEditIconsButton";
-import { ExternalPluginEditor } from "./settings/ExternalPluginEditor";
-import { GridSizeSelector } from "./settings/GridSizeSelector";
-import { LayoutModeSelector } from "./settings/LayoutModeSelector";
-import { KeepMarksOnSeedChangeToggle } from "./settings/KeepMarksOnSeedChangeToggle";
-import { MarkerColorSetters } from "./settings/MarkerColorSetters";
-import { PluginToggles } from "./settings/PluginToggles";
-import { SampleRandomizedCopyToggle } from "./settings/SampleRandomizedCopyToggle";
-import { SeedScopeToggle } from "./settings/SeedScopeToggle";
-import { ThemePicker } from "./settings/ThemePicker";
-import { useSetMarkerColors } from "./store/colors/colors";
-import { layoutModeAtom } from "./store/layoutMode";
+import { SettingsPanels } from "#/core/plugin/panels.tsx";
+import { SettingsGroup } from "#/features/common/SettingsGroup.tsx";
+import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
+import { OpenEditIconsButton } from "#/features/icons/OpenEditIconsButton.tsx";
+import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
+import { GridSizeSelector } from "#/features/settings/GridSizeSelector.tsx";
+import { LayoutModeSelector } from "#/features/settings/LayoutModeSelector.tsx";
+import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeedChangeToggle.tsx";
+import { MarkerColorSetters } from "#/features/settings/MarkerColorSetters.tsx";
+import { PluginToggles } from "#/features/settings/PluginToggles.tsx";
+import { SampleRandomizedCopyToggle } from "#/features/settings/SampleRandomizedCopyToggle.tsx";
+import { SeedScopeToggle } from "#/features/settings/SeedScopeToggle.tsx";
+import { ThemePicker } from "#/features/settings/ThemePicker.tsx";
+import { useSetMarkerColors } from "#/features/store/colors/colors.ts";
+import { layoutModeAtom } from "#/features/store/layoutMode.ts";
 
 const randomHexColor = () =>
   `#${Math.floor(Math.random() * 0x1000000)

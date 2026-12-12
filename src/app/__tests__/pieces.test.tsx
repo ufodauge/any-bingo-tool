@@ -1,16 +1,16 @@
 import { atom, createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import type { Piece, PieceRows } from "../../plugins/pieces/def";
-import { activeToolAtom } from "../activeTool";
-import { piecesPlugin } from "../../plugins/pieces";
+import type { Piece, PieceRows } from "#/plugins/pieces/def.ts";
+import { activeToolAtom } from "#/app/activeTool.ts";
+import { piecesPlugin } from "#/plugins/pieces/index.tsx";
 import {
   countOf,
   gridBoard,
   renderBoard,
   stubBrowserLocation,
   withPalette,
-} from "./boardTestSupport";
+} from "#/app/__tests__/boardTestSupport.tsx";
 
 stubBrowserLocation();
 

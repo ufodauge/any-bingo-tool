@@ -1,9 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 
-import { paletteAtom } from "../../core/state/coreAtoms";
-import { wallsPaintColorAtom } from "./paintColor";
-import { WallSwatches } from "./Swatches";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
+import { WallSwatches } from "#/plugins/walls/Swatches.tsx";
 
 export const WallsPaintOptions = (): ReactNode => {
   const palette = useAtomValue(paletteAtom);

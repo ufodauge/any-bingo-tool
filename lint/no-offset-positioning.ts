@@ -1,6 +1,6 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
-import type { AnyNode } from "./ast.ts";
+import type { AnyNode } from "#lint/ast.ts";
 
 /**
  * @example "top-1"

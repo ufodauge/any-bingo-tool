@@ -1,12 +1,12 @@
-import { computeLayouts } from "../core/plugin/layout.ts";
-import type { LegacyGameStatus } from "../core/state/legacy/schema.ts";
-import { deriveBoardSeeds, type BoardCount, type GameStatus } from "../core/state/status.ts";
-import { concealDef } from "../plugins/conceal/def.ts";
-import { customPointsDef } from "../plugins/custom-points/def.ts";
-import { fillDef } from "../plugins/fill/def.ts";
-import { layoutGridDef } from "../plugins/layout-grid/def.ts";
-import { layoutRandomRectsDef } from "../plugins/layout-random-rects/def.ts";
-import { scoreDef } from "../plugins/score/def.ts";
+import { computeLayouts } from "#/core/plugin/layout.ts";
+import type { LegacyGameStatus } from "#/core/state/legacy/schema.ts";
+import { deriveBoardSeeds, type BoardCount, type GameStatus } from "#/core/state/status.ts";
+import { concealDef } from "#/plugins/conceal/def.ts";
+import { customPointsDef } from "#/plugins/custom-points/def.ts";
+import { fillDef } from "#/plugins/fill/def.ts";
+import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
+import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
+import { scoreDef } from "#/plugins/score/def.ts";
 
 const marksMatchBoards = ({ mode, marks }: LegacyGameStatus): boolean =>
   marks.length === mode.boardCount &&

@@ -1,4 +1,4 @@
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 
 export const layoutGridDef: PluginDef = {
   id: "layout-grid",

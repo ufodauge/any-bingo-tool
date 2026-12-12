@@ -2,11 +2,15 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { ConfirmDialog } from "../common/ConfirmDialog";
-import { iconResourceStatusAtom } from "../store/iconResource";
-import { iconConfigsAtom, iconConfigsWithResourceAtom, resetIconConfigsAtom } from "../store/icons";
-import { IconConfigGrid } from "./IconConfigGrid";
-import { IconConfigRow } from "./IconConfigRow";
+import { ConfirmDialog } from "#/features/common/ConfirmDialog.tsx";
+import { iconResourceStatusAtom } from "#/features/store/iconResource.ts";
+import {
+  iconConfigsAtom,
+  iconConfigsWithResourceAtom,
+  resetIconConfigsAtom,
+} from "#/features/store/icons.ts";
+import { IconConfigGrid } from "#/features/icons/IconConfigGrid.tsx";
+import { IconConfigRow } from "#/features/icons/IconConfigRow.tsx";
 
 type ViewMode = "list" | "grid";
 

@@ -1,9 +1,9 @@
 import { createStore } from "jotai";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { collectTools, primaryTool, resolveTool, toggleableTools } from "../../core/tool/tools";
-import { plugins } from "../registry";
-import { fillPlugin, LEGACY_OPERATION_MODE_KEY } from "../../plugins/fill";
+import { collectTools, primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
+import { plugins } from "#/app/registry.ts";
+import { fillPlugin, LEGACY_OPERATION_MODE_KEY } from "#/plugins/fill/index.tsx";
 
 const GRID_TAG = 1;
 
@@ -19,7 +19,7 @@ const toolIdStoredAs = async (legacyValue: string | null): Promise<string | unde
       removeItem: (key: string) => void data.delete(key),
     },
   });
-  const { activeToolAtom } = await import("../activeTool");
+  const { activeToolAtom } = await import("#/app/activeTool.ts");
   return createStore().get(activeToolAtom);
 };
 

@@ -1,13 +1,13 @@
 import { useAtomValue, useStore } from "jotai";
 import type { ReactNode } from "react";
 
-import { useActiveToolAtom } from "../../core/plugin/context";
-import type { BoardOverlayProps, Plugin } from "../../core/plugin/definePlugin";
-import { beginPointerTransaction } from "../../core/state/queryParams";
-import { resolveTool } from "../../core/tool/tools";
-import { useTools } from "../../core/tool/useTools";
-import { editUnit } from "./edit";
-import type { ShapeState } from "./shape";
+import { useActiveToolAtom } from "#/core/plugin/context.tsx";
+import type { BoardOverlayProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import { beginPointerTransaction } from "#/core/state/queryParams.ts";
+import { resolveTool } from "#/core/tool/tools.ts";
+import { useTools } from "#/core/tool/useTools.ts";
+import { editUnit } from "#/plugins/layout-shape/edit.ts";
+import type { ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 export const SHAPE_TOOL_ID = "shape.edit";
 

@@ -1,10 +1,10 @@
 import { useAtom } from "jotai";
 import { memo, type ReactNode } from "react";
 
-import type { Plugin } from "../../core/plugin/definePlugin";
-import { CUSTOM_POINTS_COUNT_MAX } from "../../core/state/limits";
+import type { Plugin } from "#/core/plugin/definePlugin.ts";
+import { CUSTOM_POINTS_COUNT_MAX } from "#/core/state/limits.ts";
 import { Minus, Plus, RefreshCw, type LucideIcon } from "lucide-react";
-import { pointAt, updatePointAt } from "./points";
+import { pointAt, updatePointAt } from "#/plugins/custom-points/points.ts";
 
 type Props = {
   teamIndex: number;

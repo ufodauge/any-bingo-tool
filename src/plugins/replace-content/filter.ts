@@ -1,4 +1,4 @@
-import type { IconItem } from "../../core/plugin/context";
+import type { IconItem } from "#/core/plugin/context.tsx";
 
 export const iconNameOf = (item: IconItem): string => item.label ?? item.id;
 

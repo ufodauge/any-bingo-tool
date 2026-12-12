@@ -1,5 +1,5 @@
-import { createActiveToolAtom } from "../core/tool/activeTool";
-import { LEGACY_OPERATION_MODE_KEY } from "../plugins/fill";
+import { createActiveToolAtom } from "#/core/tool/activeTool.ts";
+import { LEGACY_OPERATION_MODE_KEY } from "#/plugins/fill/index.tsx";
 
 const TOOL_ID_BY_LEGACY_MODE: Readonly<Record<string, string>> = {
   default: "fill.cycle",

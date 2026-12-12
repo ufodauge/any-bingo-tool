@@ -2,7 +2,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { Puzzle } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "../../app/pluginAtoms";
+import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "#/app/pluginAtoms.ts";
 
 export const PluginToggles = (): ReactNode => {
   const plugins = useAtomValue(allPluginsAtom);

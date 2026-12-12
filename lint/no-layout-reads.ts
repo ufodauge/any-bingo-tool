@@ -1,6 +1,6 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
-import { staticMemberName } from "./ast.ts";
+import { staticMemberName } from "#lint/ast.ts";
 
 const LAYOUT_PROPERTIES = new Set([
   "getBoundingClientRect",

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { CUSTOM_POINT_MAX } from "../../../core/state/limits";
-import { pointAt, updatePointAt } from "../points";
+import { CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
+import { pointAt, updatePointAt } from "#/plugins/custom-points/points.ts";
 
 describe("updatePointAt", () => {
   test("指定したチームだけを書き換え、足りない分は 0 で埋める", () => {

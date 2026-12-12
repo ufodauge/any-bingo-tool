@@ -1,7 +1,7 @@
-import type { AtomStore, Plugin } from "../../core/plugin/definePlugin";
-import type { KeyedRows } from "../../core/state/keyed";
-import { updateKeyedRow } from "../../core/state/keyedWrite";
-import { cycleAt } from "./rows";
+import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
+import { updateKeyedRow } from "#/core/state/keyedWrite.ts";
+import { cycleAt } from "#/plugins/fill/rows.ts";
 
 export const cycleTile = (
   store: AtomStore,

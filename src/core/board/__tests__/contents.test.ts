@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { drawContents } from "../contents";
+import { drawContents } from "#/core/board/contents.ts";
 
 type IconWeight = Parameters<typeof drawContents>[0]["iconConfigs"][number];
 

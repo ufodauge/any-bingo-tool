@@ -1,9 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 
-import { paletteAtom } from "../../core/state/coreAtoms";
-import { withUnpainted } from "./colors";
-import { fillPaintColorAtom } from "./paintColor";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { withUnpainted } from "#/plugins/fill/colors.ts";
+import { fillPaintColorAtom } from "#/plugins/fill/paintColor.ts";
 
 export const PaintOptions = (): ReactNode => {
   const palette = withUnpainted(useAtomValue(paletteAtom));

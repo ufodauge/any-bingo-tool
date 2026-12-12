@@ -1,9 +1,16 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import { encodeVarint } from "../../codec/bytes";
-import { createGameStatusCodec } from "../codec";
-import { createReader, createWriter } from "../spec";
-import { TAG_EDGE, TAG_NUM, TAG_TILE, baseStatus, testPlugins, tilePlugin } from "./testPlugins";
+import { encodeVarint } from "#/core/codec/bytes.ts";
+import { createGameStatusCodec } from "#/core/state/codec.ts";
+import { createReader, createWriter } from "#/core/state/spec.ts";
+import {
+  TAG_EDGE,
+  TAG_NUM,
+  TAG_TILE,
+  baseStatus,
+  testPlugins,
+  tilePlugin,
+} from "#/core/state/__tests__/testPlugins.ts";
 
 const codec = createGameStatusCodec(testPlugins);
 
@@ -157,7 +164,7 @@ describe("プラグインの定義", () => {
   });
 
   test("tag は 1..127", async () => {
-    const { definePlugin } = await import("../../plugin/definePlugin");
+    const { definePlugin } = await import("#/core/plugin/definePlugin.ts");
     expect(() => definePlugin({ id: "x", tag: 0, label: "x" })).toThrow();
     expect(() => definePlugin({ id: "x", tag: 128, label: "x" })).toThrow();
   });

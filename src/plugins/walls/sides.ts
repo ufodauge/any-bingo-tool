@@ -1,4 +1,4 @@
-import type { EdgeId, Side, Topology, TileKey } from "../../core/topology/topology";
+import type { EdgeId, Side, Topology, TileKey } from "#/core/topology/topology.ts";
 
 export const sideEdges = (topology: Topology, key: TileKey, side: Side): EdgeId[] =>
   topology

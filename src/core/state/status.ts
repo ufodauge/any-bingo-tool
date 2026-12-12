@@ -1,6 +1,6 @@
 import * as vb from "valibot";
 
-import { BOARD_COUNT_MAX, PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "./limits.ts";
+import { BOARD_COUNT_MAX, PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
 
 const DEFAULT_BOARD_SIZE = 7;
 

@@ -1,10 +1,10 @@
-import type { IconConfigWithResource } from "../store/icons";
+import type { IconConfigWithResource } from "#/features/store/icons.ts";
 import {
   nonNegativeWeightOf,
   setEnabledWithRequired,
   setRequiredWithEnabled,
   type ConfigSetter,
-} from "./iconConfigEdits";
+} from "#/features/icons/iconConfigEdits.ts";
 
 type Props = {
   config: IconConfigWithResource;

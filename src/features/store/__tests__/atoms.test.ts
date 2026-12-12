@@ -1,16 +1,16 @@
 import { createStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { customPointsPlugin } from "../../../plugins/custom-points";
-import { fillPlugin } from "../../../plugins/fill";
-import { scorePlugin } from "../../../plugins/score";
-import { encodeToBase64Url } from "../../../core/state/legacy/gameStatusCodec";
-import type { LegacyGameStatus } from "../../../core/state/legacy/schema";
-import { boardSizeAtom } from "../../../core/state/coreAtoms";
-import { paintTiles } from "../../../plugins/fill";
-import { layoutModeAtom } from "../layoutMode";
-import { queryParamsAtom, undoAtom } from "../queryParams";
-import { resetByEventAtom } from "../reroll";
+import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { scorePlugin } from "#/plugins/score/index.tsx";
+import { encodeToBase64Url } from "#/core/state/legacy/gameStatusCodec.ts";
+import type { LegacyGameStatus } from "#/core/state/legacy/schema.ts";
+import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
+import { paintTiles } from "#/plugins/fill/index.tsx";
+import { layoutModeAtom } from "#/features/store/layoutMode.ts";
+import { queryParamsAtom, undoAtom } from "#/features/store/queryParams.ts";
+import { resetByEventAtom } from "#/features/store/reroll.ts";
 
 const location = { href: "", pathname: "/" };
 

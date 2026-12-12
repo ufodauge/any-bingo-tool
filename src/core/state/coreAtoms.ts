@@ -1,7 +1,7 @@
 import { atom, type Getter, type Setter } from "jotai";
 
-import { gameStatusAtom } from "./gameStatus";
-import type { CoreStatus } from "./status";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import type { CoreStatus } from "#/core/state/status.ts";
 
 const writeCoreField =
   <K extends keyof CoreStatus>(key: K) =>

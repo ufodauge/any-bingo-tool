@@ -1,8 +1,8 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, it } from "vite-plus/test";
 
-import { noLayoutReads } from "../no-layout-reads.ts";
-import { noOffsetPositioning } from "../no-offset-positioning.ts";
+import { noLayoutReads } from "#lint/no-layout-reads.ts";
+import { noOffsetPositioning } from "#lint/no-offset-positioning.ts";
 
 RuleTester.describe = describe;
 RuleTester.it = it;

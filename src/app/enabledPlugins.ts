@@ -1,4 +1,4 @@
-import type { ErasedPlugin } from "../core/plugin/definePlugin.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 
 const FALLBACK_LAYOUT_ID = "layout-grid";
 

@@ -1,12 +1,12 @@
 import { useAtomValue } from "jotai";
 import type { CSSProperties, ReactNode } from "react";
 
-import { BOARD_GAP_PX, EdgeBar } from "../../core/board/EdgeBar";
-import { gapTrackGridProps } from "../../core/board/gapTrackGrid";
-import type { BoardOverlayProps, Plugin } from "../../core/plugin/definePlugin";
-import { paletteAtom } from "../../core/state/coreAtoms";
-import type { KeyedRows } from "../../core/state/keyed";
-import { useKeyedRow } from "../../core/state/useKeyedRow";
+import { BOARD_GAP_PX, EdgeBar } from "#/core/board/EdgeBar.tsx";
+import { gapTrackGridProps } from "#/core/board/gapTrackGrid.ts";
+import type { BoardOverlayProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
+import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 
 const WALL_THICKNESS = "max(4px, calc(var(--cell-size, 0px) * 0.07))";
 

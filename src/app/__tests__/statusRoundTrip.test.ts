@@ -1,18 +1,18 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { COLORS_MAX, CUSTOM_POINT_MAX } from "../../core/state/limits";
-import type { GameStatus } from "../../core/state/status";
-import { SplitMix64 } from "../../libs/random";
-import { codecPlugins, gameStatusCodec } from "../codecRegistry";
-import { concealPlugin } from "../../plugins/conceal";
-import { customPointsPlugin } from "../../plugins/custom-points";
-import { fillPlugin } from "../../plugins/fill";
-import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
-import { outlinePlugin } from "../../plugins/outline";
-import { scorePlugin } from "../../plugins/score";
-import { wallsPlugin } from "../../plugins/walls";
-import { plugins } from "../registry";
-import { decodeStatus, encodeStatus } from "../statusCodec";
+import { COLORS_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
+import type { GameStatus } from "#/core/state/status.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
+import { concealPlugin } from "#/plugins/conceal/index.tsx";
+import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
+import { outlinePlugin } from "#/plugins/outline/index.tsx";
+import { scorePlugin } from "#/plugins/score/index.tsx";
+import { wallsPlugin } from "#/plugins/walls/index.tsx";
+import { plugins } from "#/app/registry.ts";
+import { decodeStatus, encodeStatus } from "#/app/statusCodec.ts";
 
 /**
  * @example "AQIDBA"

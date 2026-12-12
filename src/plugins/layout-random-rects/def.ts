@@ -3,9 +3,9 @@
 //   既定値は 1 (正方形のみ)。既定値のときはセクションごと書かない
 import * as vb from "valibot";
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import type { StateSpec } from "../../core/state/spec.ts";
-import { placeRandomRects } from "../../libs/placeRects.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import { placeRandomRects } from "#/libs/placeRects.ts";
 
 export type RandomRectsOptions = { squareOnly: boolean };
 

@@ -1,7 +1,7 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
-import { staticMemberName, type AnyNode } from "./ast.ts";
-import { matchDirectory } from "./paths.ts";
+import { staticMemberName, type AnyNode } from "#lint/ast.ts";
+import { matchDirectory } from "#lint/paths.ts";
 
 const DEFAULT_HOOKS = ["useEffect", "useLayoutEffect", "useInsertionEffect"];
 const DEFAULT_SOURCES = ["react"];

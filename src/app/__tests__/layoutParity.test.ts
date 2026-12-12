@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeLayouts, topologyOf } from "../../core/plugin/layout";
-import { boardCases, iconSets } from "../../features/store/__tests__/boardsCases";
-import { generateBoards } from "../../features/store/__tests__/generateBoards";
-import { layoutGridPlugin } from "../../plugins/layout-grid";
-import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
+import { boardCases, iconSets } from "#/features/store/__tests__/boardsCases.ts";
+import { generateBoards } from "#/features/store/__tests__/generateBoards.ts";
+import { layoutGridPlugin } from "#/plugins/layout-grid/index.ts";
+import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
 
 describe("レイアウトプラグインと generateBoards の配置が一致する", () => {
   const cases = boardCases.filter((c) => c.iconSet === "default");

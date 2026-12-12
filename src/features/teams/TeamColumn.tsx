@@ -1,5 +1,5 @@
-import { TeamColumnPanels } from "../../core/plugin/panels";
-import { TeamMemberInput } from "./TeamMemberInput";
+import { TeamColumnPanels } from "#/core/plugin/panels.tsx";
+import { TeamMemberInput } from "#/features/teams/TeamMemberInput.tsx";
 
 type TeamColumnProps = {
   teamNumber: number;

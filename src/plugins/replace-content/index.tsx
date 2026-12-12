@@ -1,9 +1,9 @@
 import { Replace } from "lucide-react";
 
-import { definePlugin } from "../../core/plugin/definePlugin";
-import { decorateReplaceContent } from "./decorate";
-import { replaceContentDef } from "./def";
-import { ReplaceContentMenuSection } from "./ReplaceContentMenuSection";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
+import { decorateReplaceContent } from "#/plugins/replace-content/decorate.ts";
+import { replaceContentDef } from "#/plugins/replace-content/def.ts";
+import { ReplaceContentMenuSection } from "#/plugins/replace-content/ReplaceContentMenuSection.tsx";
 
 const BEFORE_CONCEAL_DECORATED = 5;
 

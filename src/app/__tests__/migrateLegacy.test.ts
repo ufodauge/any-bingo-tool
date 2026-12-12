@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { LegacyGameStatus } from "../../core/state/legacy/schema";
-import { placeRandomRects } from "../../libs/placeRects";
-import { SplitMix64 } from "../../libs/random";
-import { legacyFixtures } from "../../features/store/__tests__/legacyFixtures";
-import legacyGolden from "../../features/store/__tests__/golden/legacyUrls.json";
-import { migrateLegacy } from "../migrateLegacy";
-import { decodeLegacyJsonStatus, decodeStatus } from "../statusCodec";
-import { gameStatusCodec } from "../codecRegistry";
+import type { LegacyGameStatus } from "#/core/state/legacy/schema.ts";
+import { placeRandomRects } from "#/libs/placeRects.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { legacyFixtures } from "#/features/store/__tests__/legacyFixtures.ts";
+import legacyGolden from "#/features/store/__tests__/golden/legacyUrls.json";
+import { migrateLegacy } from "#/app/migrateLegacy.ts";
+import { decodeLegacyJsonStatus, decodeStatus } from "#/app/statusCodec.ts";
+import { gameStatusCodec } from "#/app/codecRegistry.ts";
 
 const golden = legacyGolden as Record<string, LegacyGameStatus>;
 

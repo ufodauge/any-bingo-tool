@@ -2,8 +2,8 @@
 //   byte   集計の単位 (0=count: マス数, 1=size: 面積)
 import * as vb from "valibot";
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import type { StateSpec } from "../../core/state/spec.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
 
 const pointsCalculateModeSchema = vb.union([vb.literal("count"), vb.literal("size")]);
 

@@ -2,10 +2,10 @@ import { atom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
-import { codecPluginsAtom } from "../../../app/externalPluginAtoms";
-import { removePaletteColor } from "../../../core/state/transitions";
-import { queryParamsAtom } from "../queryParams";
-import { COLORS_MAX } from "../schemas";
+import { codecPluginsAtom } from "#/app/externalPluginAtoms.ts";
+import { removePaletteColor } from "#/core/state/transitions.ts";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import { COLORS_MAX } from "#/features/store/schemas.ts";
 
 type MarkerColorsAction =
   | {

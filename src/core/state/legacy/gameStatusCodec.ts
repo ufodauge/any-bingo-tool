@@ -42,8 +42,8 @@ import {
   CUSTOM_POINTS_COUNT_MAX,
   CUSTOM_POINT_MAX,
   MARK_CELLS_MAX,
-} from "../limits.ts";
-import type { LegacyGameStatus as GameStatus } from "./schema.ts";
+} from "#/core/state/limits.ts";
+import type { LegacyGameStatus as GameStatus } from "#/core/state/legacy/schema.ts";
 import {
   colorToRgb,
   decodeVarint,
@@ -53,7 +53,7 @@ import {
   unzigzag,
   zigzag,
   type Cursor,
-} from "../../codec/bytes.ts";
+} from "#/core/codec/bytes.ts";
 
 export const LEGACY_FORMAT_VERSION = 3;
 

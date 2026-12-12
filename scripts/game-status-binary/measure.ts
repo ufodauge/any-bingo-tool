@@ -2,23 +2,23 @@ import assert from "node:assert";
 import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync } from "node:zlib";
 
-import { migrateLegacy } from "../../src/app/migrateLegacy.ts";
-import { gameStatusCodec } from "../../src/app/codecRegistry.ts";
-import { layoutShapeDef } from "../../src/plugins/layout-shape/def.ts";
-import { fullShape } from "../../src/plugins/layout-shape/shape.ts";
-import { outlineDef } from "../../src/plugins/outline/def.ts";
-import { piecesDef } from "../../src/plugins/pieces/def.ts";
-import { wallsDef } from "../../src/plugins/walls/def.ts";
-import { normalizeColor } from "../../src/core/codec/bytes.ts";
-import { createWriter } from "../../src/core/state/spec.ts";
+import { migrateLegacy } from "#/app/migrateLegacy.ts";
+import { gameStatusCodec } from "#/app/codecRegistry.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
+import { fullShape } from "#/plugins/layout-shape/shape.ts";
+import { outlineDef } from "#/plugins/outline/def.ts";
+import { piecesDef } from "#/plugins/pieces/def.ts";
+import { wallsDef } from "#/plugins/walls/def.ts";
+import { normalizeColor } from "#/core/codec/bytes.ts";
+import { createWriter } from "#/core/state/spec.ts";
 import {
   LEGACY_FORMAT_VERSION as FORMAT_VERSION,
   decode,
   decodeFromBase64Url,
   encode,
   encodeToBase64Url,
-} from "../../src/core/state/legacy/gameStatusCodec.ts";
-import type { LegacyGameStatus as GameStatus } from "../../src/core/state/legacy/schema.ts";
+} from "#/core/state/legacy/gameStatusCodec.ts";
+import type { LegacyGameStatus as GameStatus } from "#/core/state/legacy/schema.ts";
 
 const textEncoder = new TextEncoder();
 

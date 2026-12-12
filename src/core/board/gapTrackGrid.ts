@@ -1,6 +1,6 @@
-import type { Lattice } from "../topology/topology";
-import type { BoardGridProps } from "../plugin/definePlugin";
-import { BOARD_GAP_PX } from "./EdgeBar";
+import type { Lattice } from "#/core/topology/topology.ts";
+import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
+import { BOARD_GAP_PX } from "#/core/board/EdgeBar.tsx";
 
 const tracks = (count: number): string =>
   `${BOARD_GAP_PX}px repeat(${count}, var(--cell-size) ${BOARD_GAP_PX}px)`;

@@ -1,17 +1,17 @@
 import { atom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
-import { findLayoutPlugin, resolveLayout } from "../../app/codecRegistry";
-import { drawContents } from "../../core/board/contents";
-import type { BoardData } from "../../core/board/types";
-import { computeLayouts, topologyOf } from "../../core/plugin/layout";
-import { allowSameElementOccurrenceAtom } from "../../core/state/coreAtoms";
-import { deriveBoardSeeds } from "../../core/state/status";
-import { boardCountAtom } from "./boardCount";
-import { iconConfigsAtom } from "./icons";
-import { iconResourceItemsAtom } from "./iconResource";
-import { queryParamsAtom } from "./queryParams";
-import { boardSeedsAtom, seedNumberAtom } from "./seed";
+import { findLayoutPlugin, resolveLayout } from "#/app/codecRegistry.ts";
+import { drawContents } from "#/core/board/contents.ts";
+import type { BoardData } from "#/core/board/types.ts";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
+import { allowSameElementOccurrenceAtom } from "#/core/state/coreAtoms.ts";
+import { deriveBoardSeeds } from "#/core/state/status.ts";
+import { boardCountAtom } from "#/features/store/boardCount.ts";
+import { iconConfigsAtom } from "#/features/store/icons.ts";
+import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import { boardSeedsAtom, seedNumberAtom } from "#/features/store/seed.ts";
 
 const isSameByJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 

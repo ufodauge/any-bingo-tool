@@ -1,8 +1,8 @@
 import { EyeOff } from "lucide-react";
-import { definePlugin } from "../../core/plugin/definePlugin";
-import { decorateConceal } from "./decorate";
-import { concealDef } from "./def";
-import { ConcealSettings } from "./Settings";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
+import { decorateConceal } from "#/plugins/conceal/decorate.ts";
+import { concealDef } from "#/plugins/conceal/def.ts";
+import { ConcealSettings } from "#/plugins/conceal/Settings.tsx";
 
 const AFTER_FILL_DECORATED = 10;
 

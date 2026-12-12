@@ -1,11 +1,11 @@
-import { definePlugin } from "../../core/plugin/definePlugin";
-import { setKeyedValues } from "../../core/state/keyedWrite";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
+import { setKeyedValues } from "#/core/state/keyedWrite.ts";
 import { BrickWall, Fence } from "lucide-react";
-import { wallsDef } from "./def";
-import { wallsPaintColorAtom } from "./paintColor";
-import { WallsPaintOptions } from "./PaintOptions";
-import { WallsMenuSection } from "./WallsMenuSection";
-import { WallsOverlay } from "./WallsOverlay";
+import { wallsDef } from "#/plugins/walls/def.ts";
+import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
+import { WallsPaintOptions } from "#/plugins/walls/PaintOptions.tsx";
+import { WallsMenuSection } from "#/plugins/walls/WallsMenuSection.tsx";
+import { WallsOverlay } from "#/plugins/walls/WallsOverlay.tsx";
 
 export const wallsPlugin = definePlugin(() => {
   let valueBeingDragged = 0;

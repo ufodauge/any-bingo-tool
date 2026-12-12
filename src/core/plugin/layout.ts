@@ -1,6 +1,6 @@
-import { SplitMix64 } from "../../libs/random.ts";
-import { buildTopology, type Topology } from "../topology/topology.ts";
-import type { LayoutProvider, LayoutResult } from "./definePlugin.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { buildTopology, type Topology } from "#/core/topology/topology.ts";
+import type { LayoutProvider, LayoutResult } from "#/core/plugin/definePlugin.ts";
 
 export type ComputeLayoutsInput<O> = {
   layout: LayoutProvider<O>;

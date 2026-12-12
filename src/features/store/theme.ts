@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import type { Store } from "./startReloadOnChange";
+import type { Store } from "#/features/store/startReloadOnChange.ts";
 
 export const THEMES = [
   "pastel",

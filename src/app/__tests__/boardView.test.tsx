@@ -1,16 +1,16 @@
 import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import { concealPlugin } from "../../plugins/conceal";
-import { fillPlugin } from "../../plugins/fill";
-import { outlinePlugin } from "../../plugins/outline";
+import { concealPlugin } from "#/plugins/conceal/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { outlinePlugin } from "#/plugins/outline/index.tsx";
 import {
   countOf,
   gridBoard,
   renderBoard,
   stubBrowserLocation,
   withPalette,
-} from "./boardTestSupport";
+} from "#/app/__tests__/boardTestSupport.tsx";
 
 stubBrowserLocation();
 

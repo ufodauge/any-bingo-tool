@@ -42,10 +42,15 @@ import {
   readByte,
   rgbToColor,
   type Cursor,
-} from "../codec/bytes.ts";
-import { assertUniquePlugins, type ErasedPlugin } from "../plugin/definePlugin.ts";
-import { createReader, createWriter, type StateSpec } from "./spec.ts";
-import { coreStatusSchema, type BoardCount, type CoreStatus, type GameStatus } from "./status.ts";
+} from "#/core/codec/bytes.ts";
+import { assertUniquePlugins, type ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { createReader, createWriter, type StateSpec } from "#/core/state/spec.ts";
+import {
+  coreStatusSchema,
+  type BoardCount,
+  type CoreStatus,
+  type GameStatus,
+} from "#/core/state/status.ts";
 
 export const FORMAT_VERSION = 4;
 

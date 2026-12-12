@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { edgeTrack } from "../edgeGeometry";
-import { buildTopology } from "../topology";
+import { edgeTrack } from "#/core/topology/edgeGeometry.ts";
+import { buildTopology } from "#/core/topology/topology.ts";
 
 const lattice = { width: 3, height: 2 };
 const topology = buildTopology(

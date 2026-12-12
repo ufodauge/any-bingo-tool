@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { codecPlugins, gameStatusCodec, latticeOf } from "../../../app/codecRegistry";
-import { computeLayouts, topologyOf } from "../../../core/plugin/layout";
-import { createReader, createWriter } from "../../../core/state/spec";
-import { createDefaultGameStatus } from "../../../core/state/status";
-import { resetSections } from "../../../core/state/transitions";
-import { SplitMix64 } from "../../../libs/random";
-import { targetCandidates } from "../../fill-actions/cellActions";
-import { layoutGridDef } from "../../layout-grid/def";
-import { layoutShapeDef } from "../def";
+import { codecPlugins, gameStatusCodec, latticeOf } from "#/app/codecRegistry.ts";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
+import { createReader, createWriter } from "#/core/state/spec.ts";
+import { createDefaultGameStatus } from "#/core/state/status.ts";
+import { resetSections } from "#/core/state/transitions.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { targetCandidates } from "#/plugins/fill-actions/cellActions.ts";
+import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
 import {
   clampShapeSize,
   countPresent,
@@ -16,7 +16,7 @@ import {
   resizeShape,
   setPresent,
   type ShapeState,
-} from "../shape";
+} from "#/plugins/layout-shape/shape.ts";
 
 const spec = layoutShapeDef.state!;
 const tag = layoutShapeDef.tag!;

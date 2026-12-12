@@ -3,13 +3,13 @@ import { useAtomCallback } from "jotai/utils";
 import { useMemo, useCallback } from "react";
 
 import { Minus, Plus, Users } from "lucide-react";
-import { shuffleArray } from "../libs/random";
-import { useMarkerColorsValue } from "./store/colors/colors";
-import { teamMembersAtom, teamsCountAtom } from "./store/teamMembers";
-import { OpenEditMembersButton } from "./teams/OpenEditMembersButton";
-import { ShuffleButton } from "./teams/ShuffleButton";
-import { TeamColumn } from "./teams/TeamColumn";
-import { FilledIcon } from "./common/FilledIcon";
+import { shuffleArray } from "#/libs/random.ts";
+import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
+import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
+import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
+import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
 
 const RANDOM_SEED_MULTIPLIER = 1000000;
 const MIN_TEAMS_COUNT = 2;

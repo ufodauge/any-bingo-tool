@@ -1,5 +1,5 @@
-import { encodeToBase64Url } from "../../../core/state/legacy/gameStatusCodec";
-import type { LegacyGameStatus as GameStatus } from "../../../core/state/legacy/schema";
+import { encodeToBase64Url } from "#/core/state/legacy/gameStatusCodec.ts";
+import type { LegacyGameStatus as GameStatus } from "#/core/state/legacy/schema.ts";
 
 export type LegacyFixture = {
   name: string;

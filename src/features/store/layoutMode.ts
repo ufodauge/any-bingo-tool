@@ -1,16 +1,16 @@
 import { atom } from "jotai";
 
-import { codecPlugins, latticeOf } from "../../app/codecRegistry";
-import { codecPluginsAtom } from "../../app/externalPluginAtoms";
-import { gameStatusAtom } from "../../core/state/gameStatus";
-import { runInTransaction } from "../../core/state/queryParams";
-import { resetSections } from "../../core/state/transitions";
-import type { GameStatus } from "../../core/state/status";
-import type { ErasedPlugin } from "../../core/plugin/definePlugin";
-import { layoutShapeDef } from "../../plugins/layout-shape/def";
-import { cellSizeModeOf, withCellSizeMode } from "../../plugins/layout-random-rects/cellSizeMode";
-import type { CellSizeMode } from "./schemas";
-import { fullShape, type ShapeState } from "../../plugins/layout-shape/shape";
+import { codecPlugins, latticeOf } from "#/app/codecRegistry.ts";
+import { codecPluginsAtom } from "#/app/externalPluginAtoms.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import { runInTransaction } from "#/core/state/queryParams.ts";
+import { resetSections } from "#/core/state/transitions.ts";
+import type { GameStatus } from "#/core/state/status.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
+import { cellSizeModeOf, withCellSizeMode } from "#/plugins/layout-random-rects/cellSizeMode.ts";
+import type { CellSizeMode } from "#/features/store/schemas.ts";
+import { fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 export type LayoutMode = CellSizeMode | "shape";
 

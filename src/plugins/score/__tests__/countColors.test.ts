@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { Tile } from "../../../core/topology/topology";
-import { countColors } from "../countColors";
+import type { Tile } from "#/core/topology/topology.ts";
+import { countColors } from "#/plugins/score/countColors.ts";
 
 const tiles: Tile[] = [
   { key: 0, x: 0, y: 0, width: 1, height: 1 },

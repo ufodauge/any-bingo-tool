@@ -1,5 +1,5 @@
-import type { Store } from "./store/startReloadOnChange";
-import { redoAtom, undoAtom } from "./store/queryParams";
+import type { Store } from "#/features/store/startReloadOnChange.ts";
+import { redoAtom, undoAtom } from "#/features/store/queryParams.ts";
 
 const NON_TEXT_INPUT_TYPES = new Set(["checkbox", "radio", "range", "button", "submit", "color"]);
 

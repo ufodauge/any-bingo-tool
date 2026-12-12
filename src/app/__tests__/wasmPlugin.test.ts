@@ -1,17 +1,13 @@
 import { atom, createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import { buildExampleWasm } from "../../../scripts/wasm-plugin-example/module";
-import {
-  INITIAL_APPEARANCE,
-  composeAppearance,
-  selectDecorators,
-} from "../../core/plugin/decorate";
-import type { ErasedPlugin, ToolDef } from "../../core/plugin/definePlugin";
-import { bindGameStatusAtom } from "../../core/state/gameStatus";
-import { createDefaultGameStatus } from "../../core/state/status";
-import type { Tile } from "../../core/topology/topology";
-import { createWasmPlugin, type WasmPluginErrorCode } from "../wasmPlugin";
+import { buildExampleWasm } from "#scripts/wasm-plugin-example/module.ts";
+import { INITIAL_APPEARANCE, composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
+import type { ErasedPlugin, ToolDef } from "#/core/plugin/definePlugin.ts";
+import { bindGameStatusAtom } from "#/core/state/gameStatus.ts";
+import { createDefaultGameStatus } from "#/core/state/status.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { createWasmPlugin, type WasmPluginErrorCode } from "#/app/wasmPlugin.ts";
 
 const PALETTE = ["#fc5f5f", "#5661fb"];
 

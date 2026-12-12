@@ -1,6 +1,9 @@
-import type { GameStatus } from "../../core/state/status";
-import { layoutGridDef } from "../layout-grid/def";
-import { layoutRandomRectsDef, type RandomRectsOptions } from "./def";
+import type { GameStatus } from "#/core/state/status.ts";
+import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
+import {
+  layoutRandomRectsDef,
+  type RandomRectsOptions,
+} from "#/plugins/layout-random-rects/def.ts";
 
 export type CellSizeMode = "normal" | "random-square" | "random";
 

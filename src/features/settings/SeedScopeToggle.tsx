@@ -1,8 +1,8 @@
 import { useAtomValue } from "jotai";
 
-import { ToggleSetting } from "../common/ToggleSetting";
-import { useSetSeedScope } from "../store/reroll";
-import { seedScopeAtom } from "../store/seed";
+import { ToggleSetting } from "#/features/common/ToggleSetting.tsx";
+import { useSetSeedScope } from "#/features/store/reroll.ts";
+import { seedScopeAtom } from "#/features/store/seed.ts";
 
 export const SeedScopeToggle = () => {
   const seedScope = useAtomValue(seedScopeAtom);

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { ErasedPlugin } from "../../core/plugin/definePlugin";
-import { deriveEnabledPlugins, pluginAvailabilities } from "../enabledPlugins";
-import { codecPlugins } from "../codecRegistry";
-import { fillActionsPlugin } from "../../plugins/fill-actions";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { deriveEnabledPlugins, pluginAvailabilities } from "#/app/enabledPlugins.ts";
+import { codecPlugins } from "#/app/codecRegistry.ts";
+import { fillActionsPlugin } from "#/plugins/fill-actions/index.tsx";
 
 const GRID_TAG = 1;
 const RANDOM_TAG = 2;

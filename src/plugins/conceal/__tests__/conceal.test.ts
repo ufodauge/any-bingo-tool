@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { composeAppearance, selectDecorators } from "../../../core/plugin/decorate";
-import { erasePlugin, type TileContext } from "../../../core/plugin/definePlugin";
-import type { Tile } from "../../../core/topology/topology";
-import { fillPlugin } from "../../fill";
-import { CONCEALED_COLOR, decorateConceal } from "../decorate";
-import { concealPlugin } from "../index";
+import { composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
+import { erasePlugin, type TileContext } from "#/core/plugin/definePlugin.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { CONCEALED_COLOR, decorateConceal } from "#/plugins/conceal/decorate.ts";
+import { concealPlugin } from "#/plugins/conceal/index.tsx";
 
 const tile: Tile = { key: 5, x: 1, y: 1, width: 1, height: 1 };
 

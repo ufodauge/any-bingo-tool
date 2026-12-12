@@ -1,15 +1,15 @@
 import { useAtomValue, useStore } from "jotai";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 
-import { useActiveToolAtom, useIconItemsAtom, usePlugins } from "../plugin/context";
-import { composeAppearance, selectDecorators } from "../plugin/decorate";
-import type { StateOwner, TileBadge, TileContext } from "../plugin/definePlugin";
-import { gameStatusAtom } from "../state/gameStatus";
-import { beginPointerTransaction } from "../state/queryParams";
-import { resolveTool } from "../tool/tools";
-import { useTools } from "../tool/useTools";
-import type { Tile, Topology } from "../topology/topology";
-import { CellMenu } from "./CellMenu";
+import { useActiveToolAtom, useIconItemsAtom, usePlugins } from "#/core/plugin/context.tsx";
+import { composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
+import type { StateOwner, TileBadge, TileContext } from "#/core/plugin/definePlugin.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import { beginPointerTransaction } from "#/core/state/queryParams.ts";
+import { resolveTool } from "#/core/tool/tools.ts";
+import { useTools } from "#/core/tool/useTools.ts";
+import type { Tile, Topology } from "#/core/topology/topology.ts";
+import { CellMenu } from "#/core/board/CellMenu.tsx";
 
 const RING_WIDTH = "max(4px, calc(var(--cell-size, 0px) * 0.08))";
 

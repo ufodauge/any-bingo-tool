@@ -2,7 +2,7 @@ import type { Atom, WritableAtom } from "jotai";
 import { useAtomValue } from "jotai";
 import { createContext, useContext, type ReactNode } from "react";
 
-import type { ErasedPlugin } from "./definePlugin";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 
 export type ActiveToolAtom = WritableAtom<string | undefined, [string | undefined], void>;
 

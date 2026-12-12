@@ -3,21 +3,21 @@ import {
   assertUniquePlugins,
   eraseDef,
   type ErasedPlugin,
-} from "../core/plugin/definePlugin.ts";
-import { createGameStatusCodec } from "../core/state/codec.ts";
-import { createDefaultGameStatus, type GameStatus } from "../core/state/status.ts";
-import type { Lattice } from "../core/topology/topology.ts";
-import { concealDef } from "../plugins/conceal/def.ts";
-import { customPointsDef } from "../plugins/custom-points/def.ts";
-import { fillDef } from "../plugins/fill/def.ts";
-import { layoutGridDef } from "../plugins/layout-grid/def.ts";
-import { layoutRandomRectsDef } from "../plugins/layout-random-rects/def.ts";
-import { layoutShapeDef } from "../plugins/layout-shape/def.ts";
-import { outlineDef } from "../plugins/outline/def.ts";
-import { piecesDef } from "../plugins/pieces/def.ts";
-import { replaceContentDef } from "../plugins/replace-content/def.ts";
-import { scoreDef } from "../plugins/score/def.ts";
-import { wallsDef } from "../plugins/walls/def.ts";
+} from "#/core/plugin/definePlugin.ts";
+import { createGameStatusCodec } from "#/core/state/codec.ts";
+import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
+import type { Lattice } from "#/core/topology/topology.ts";
+import { concealDef } from "#/plugins/conceal/def.ts";
+import { customPointsDef } from "#/plugins/custom-points/def.ts";
+import { fillDef } from "#/plugins/fill/def.ts";
+import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
+import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
+import { outlineDef } from "#/plugins/outline/def.ts";
+import { piecesDef } from "#/plugins/pieces/def.ts";
+import { replaceContentDef } from "#/plugins/replace-content/def.ts";
+import { scoreDef } from "#/plugins/score/def.ts";
+import { wallsDef } from "#/plugins/walls/def.ts";
 
 export const codecPlugins: readonly ErasedPlugin[] = [
   eraseDef(layoutGridDef),

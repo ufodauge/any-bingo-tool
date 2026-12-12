@@ -1,4 +1,4 @@
-import type { ErasedPlugin, ToolDef } from "../plugin/definePlugin";
+import type { ErasedPlugin, ToolDef } from "#/core/plugin/definePlugin.ts";
 
 const assertUniqueToolIds = (tools: readonly ToolDef[]): void => {
   const duplicated = tools.find(({ id }, i) => tools.findIndex((tool) => tool.id === id) !== i);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { decodeEdge, edgeCountOf } from "../edgeId";
+import { decodeEdge, edgeCountOf } from "#/core/topology/edgeId.ts";
 
 const lattice = { width: 3, height: 2 };
 

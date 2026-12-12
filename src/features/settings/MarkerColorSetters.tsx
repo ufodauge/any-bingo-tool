@@ -1,6 +1,6 @@
-import { SettingsPanels } from "../../core/plugin/panels";
+import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { Trash2 } from "lucide-react";
-import { useSetMarkerColors, useMarkerColorsValue } from "../store/colors/colors";
+import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 
 export const MarkerColorSetters = () => {
   const setMarkerColors = useSetMarkerColors();

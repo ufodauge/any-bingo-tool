@@ -1,5 +1,5 @@
-import type { TileDecorator } from "../../core/plugin/definePlugin";
-import type { KeyedRows } from "../../core/state/keyed";
+import type { TileDecorator } from "#/core/plugin/definePlugin.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
 
 export const decorateReplaceContent: TileDecorator<KeyedRows> = (
   app,

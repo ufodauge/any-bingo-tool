@@ -1,10 +1,10 @@
-import type { AtomStore, Plugin } from "../../core/plugin/definePlugin";
-import { gameStatusAtom } from "../../core/state/gameStatus";
-import { PIECE_ICON_MAX } from "../../core/state/limits";
-import { clampValue } from "../../core/state/keyedWrite";
-import type { PieceRows } from "./def";
-import { placePiece } from "./rows";
-import { pieceColorAtom, pieceIconAtom } from "./selection";
+import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import { PIECE_ICON_MAX } from "#/core/state/limits.ts";
+import { clampValue } from "#/core/state/keyedWrite.ts";
+import type { PieceRows } from "#/plugins/pieces/def.ts";
+import { placePiece } from "#/plugins/pieces/rows.ts";
+import { pieceColorAtom, pieceIconAtom } from "#/plugins/pieces/selection.ts";
 
 export const placeSelectedPiece = (
   store: AtomStore,

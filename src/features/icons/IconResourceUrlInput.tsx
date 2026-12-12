@@ -5,7 +5,7 @@ import {
   DEFAULT_ICON_RESOURCE_URL,
   iconResourceStatusAtom,
   iconResourceUrlAtom,
-} from "../store/iconResource";
+} from "#/features/store/iconResource.ts";
 
 export const IconResourceUrlInput = () => {
   const [resourceUrl, setResourceUrl] = useAtom(iconResourceUrlAtom);

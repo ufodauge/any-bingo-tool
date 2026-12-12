@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeTargets, targetCandidates } from "../cellActions";
+import { computeTargets, targetCandidates } from "#/plugins/fill-actions/cellActions.ts";
 
 const allKeys = [0, 3, 5, 8];
 const row = [1, 0, 0, 0, 0, 2, 0, 0, 0];

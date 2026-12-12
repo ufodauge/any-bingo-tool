@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { buildTopology } from "../topology";
+import { buildTopology } from "#/core/topology/topology.ts";
 
 const full = (w: number, h: number) => new Uint8Array(w * h).fill(1);
 const unitRects = (w: number, h: number) =>

@@ -1,9 +1,9 @@
 import { useAtom } from "jotai";
 
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
-import { useRerollSeed } from "../store/reroll";
-import { useSeedValue, useSetSeed } from "../store/seed";
-import { seedVisibleAtom } from "../store/seedVisibility";
+import { useRerollSeed } from "#/features/store/reroll.ts";
+import { useSeedValue, useSetSeed } from "#/features/store/seed.ts";
+import { seedVisibleAtom } from "#/features/store/seedVisibility.ts";
 
 type Props = {
   boardIndex?: number;

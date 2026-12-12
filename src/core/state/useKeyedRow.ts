@@ -1,9 +1,9 @@
 import { useAtomValue } from "jotai";
 import { useMemo } from "react";
 
-import type { Plugin } from "../plugin/definePlugin.ts";
-import { latticeAtom } from "./gameStatus.ts";
-import { keyCountOf, keySpaceOf, normalizeKeyedRow, type KeyedRows } from "./keyed.ts";
+import type { Plugin } from "#/core/plugin/definePlugin.ts";
+import { latticeAtom } from "#/core/state/gameStatus.ts";
+import { keyCountOf, keySpaceOf, normalizeKeyedRow, type KeyedRows } from "#/core/state/keyed.ts";
 
 export const useKeyedRow = (plugin: Plugin<KeyedRows>, boardIndex: number): readonly number[] => {
   const rows = useAtomValue(plugin.stateAtom);

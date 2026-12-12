@@ -1,11 +1,11 @@
 import { createStore } from "jotai";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import type { TileContext } from "../../../core/plugin/definePlugin";
-import type { Tile } from "../../../core/topology/topology";
-import { decorateFill } from "../decorate";
-import { clampValue, setAt } from "../../../core/state/keyedWrite";
-import { cycleAt } from "../rows";
+import type { TileContext } from "#/core/plugin/definePlugin.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { decorateFill } from "#/plugins/fill/decorate.ts";
+import { clampValue, setAt } from "#/core/state/keyedWrite.ts";
+import { cycleAt } from "#/plugins/fill/rows.ts";
 
 const tile = (key: number): Tile => ({ key, x: key, y: 0, width: 1, height: 1 });
 const ctx = (boardIndex: number, key: number): TileContext => ({
@@ -78,7 +78,7 @@ const memoryStorage = (initial: Record<string, string>) => {
 const paintColorStoreOn = async (storage: ReturnType<typeof memoryStorage>["storage"]) => {
   vi.resetModules();
   vi.stubGlobal("window", { localStorage: storage });
-  const { fillPaintColorAtom } = await import("../paintColor");
+  const { fillPaintColorAtom } = await import("#/plugins/fill/paintColor.ts");
   const store = createStore();
   return { store, atom: fillPaintColorAtom };
 };

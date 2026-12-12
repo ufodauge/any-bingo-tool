@@ -1,5 +1,5 @@
 import { Shuffle } from "lucide-react";
-import { FilledIcon } from "../common/FilledIcon";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
 
 type Props = {
   onClick: () => void;

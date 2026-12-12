@@ -62,3 +62,21 @@ export const isRelativeImportInside = (source: string, pathInDirectory: string):
   const resolved = posix.join(posix.dirname(pathInDirectory), source);
   return resolved !== ".." && !resolved.startsWith("../");
 };
+
+/**
+ * @example isAliasedImportInside("#/core/effects/x.ts", { "#/": "src/" }, "src/core/effects") // => true
+ * @example isAliasedImportInside("#/core/state/x.ts", { "#/": "src/" }, "src/core/effects") // => false
+ * @example isAliasedImportInside("jotai", { "#/": "src/" }, "src/core/effects") // => false
+ */
+export const isAliasedImportInside = (
+  source: string,
+  aliases: Readonly<Record<string, string>>,
+  directory: string,
+): boolean =>
+  Object.entries(aliases).some(
+    ([alias, target]) =>
+      source.startsWith(alias) &&
+      posix
+        .normalize(`${normalizePath(target)}/${source.slice(alias.length)}`)
+        .startsWith(`${normalizePath(directory)}/`),
+  );

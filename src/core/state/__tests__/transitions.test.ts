@@ -1,11 +1,11 @@
 import * as vb from "valibot";
 import { describe, expect, test } from "vite-plus/test";
 
-import { definePlugin, erasePlugin } from "../../plugin/definePlugin";
-import { defineKeyedState } from "../keyed";
-import { removePaletteColor, resetSections, type ResetEvent } from "../transitions";
-import type { Scope } from "../spec";
-import { baseStatus } from "./testPlugins";
+import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
+import { defineKeyedState } from "#/core/state/keyed.ts";
+import { removePaletteColor, resetSections, type ResetEvent } from "#/core/state/transitions.ts";
+import type { Scope } from "#/core/state/spec.ts";
+import { baseStatus } from "#/core/state/__tests__/testPlugins.ts";
 
 const scopes: Scope[] = ["round", "tiles", "lattice", "persistent"];
 const plugins = scopes.map((scope, i) =>

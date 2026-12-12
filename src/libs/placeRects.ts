@@ -1,6 +1,6 @@
-import type { Placement } from "./forms.ts";
-import type { SplitMix64 } from "./random.ts";
-import { generateRandomRects } from "./squarePacking.ts";
+import type { Placement } from "#/libs/forms.ts";
+import type { SplitMix64 } from "#/libs/random.ts";
+import { generateRandomRects } from "#/libs/squarePacking.ts";
 
 const SQUARE_ONLY_TILE_SIDE_LIMIT = 3;
 

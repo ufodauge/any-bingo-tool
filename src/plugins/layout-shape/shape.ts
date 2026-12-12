@@ -1,4 +1,4 @@
-import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "../../core/state/limits.ts";
+import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
 
 export type ShapeState = {
   width: number;

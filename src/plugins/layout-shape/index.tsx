@@ -1,8 +1,8 @@
-import { definePlugin } from "../../core/plugin/definePlugin";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { Hexagon, Shapes } from "lucide-react";
-import { editUnit } from "./edit";
-import { layoutShapeDef } from "./def";
-import { SHAPE_TOOL_ID, ShapeOverlay } from "./ShapeOverlay";
+import { editUnit } from "#/plugins/layout-shape/edit.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
+import { SHAPE_TOOL_ID, ShapeOverlay } from "#/plugins/layout-shape/ShapeOverlay.tsx";
 
 export const layoutShapePlugin = definePlugin({
   ...layoutShapeDef,

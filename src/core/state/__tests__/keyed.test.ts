@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
 import * as vb from "valibot";
 
-import { defineKeyedState, keyCountOf, normalizeKeyedRow } from "../keyed";
-import { createReader, createWriter, type StateSpec } from "../spec";
-import type { KeyedRows } from "../keyed";
+import { defineKeyedState, keyCountOf, normalizeKeyedRow } from "#/core/state/keyed.ts";
+import { createReader, createWriter, type StateSpec } from "#/core/state/spec.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
 
 const spec = (valueMax: number) =>
   defineKeyedState({ keySpace: "tile", scope: "round", valueMax, palette: true });

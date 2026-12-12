@@ -1,8 +1,8 @@
 import { atom, type WritableAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
-import type { Lattice } from "../topology/topology.ts";
-import type { GameStatus } from "./status.ts";
+import type { Lattice } from "#/core/topology/topology.ts";
+import type { GameStatus } from "#/core/state/status.ts";
 
 type GameStatusSource = WritableAtom<GameStatus, [GameStatus], void>;
 

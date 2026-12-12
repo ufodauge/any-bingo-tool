@@ -1,10 +1,10 @@
 import { useAtomValue } from "jotai";
 
-import { BoardScaleSlider } from "./BoardScaleSlider";
-import { MainBoard } from "./MainBoard";
-import { boardScaleAtom } from "./store/boardSize";
-import { boardsAtom } from "./store/layout";
-import { isBoardCount } from "./store/schemas";
+import { BoardScaleSlider } from "#/features/BoardScaleSlider.tsx";
+import { MainBoard } from "#/features/MainBoard.tsx";
+import { boardScaleAtom } from "#/features/store/boardSize.ts";
+import { boardsAtom } from "#/features/store/layout.ts";
+import { isBoardCount } from "#/features/store/schemas.ts";
 
 export const MainBoardContainer = () => {
   const boards = useAtomValue(boardsAtom);

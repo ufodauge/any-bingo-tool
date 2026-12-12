@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 
-import { ToggleSetting } from "../common/ToggleSetting";
-import { keepRoundOnReseedAtom } from "../store/seed";
+import { ToggleSetting } from "#/features/common/ToggleSetting.tsx";
+import { keepRoundOnReseedAtom } from "#/features/store/seed.ts";
 
 export const KeepMarksOnSeedChangeToggle = () => {
   const [keepMarks, setKeepMarks] = useAtom(keepRoundOnReseedAtom);

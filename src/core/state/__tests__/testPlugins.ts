@@ -1,9 +1,9 @@
 import * as vb from "valibot";
 
-import { definePlugin, erasePlugin } from "../../plugin/definePlugin";
-import { defineKeyedState } from "../keyed";
-import type { StateSpec } from "../spec";
-import { createDefaultGameStatus, type GameStatus } from "../status";
+import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
+import { defineKeyedState } from "#/core/state/keyed.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 
 export const TAG_TILE = 5;
 export const TAG_EDGE = 6;

@@ -2,7 +2,7 @@
 // 標準の base64 は `+` が URL でスペースに壊されて届くことがあるので、スペースを `+` に戻す方式も試す
 import * as vb from "valibot";
 
-import { legacyGameStatusSchema, type LegacyGameStatus } from "./schema.ts";
+import { legacyGameStatusSchema, type LegacyGameStatus } from "#/core/state/legacy/schema.ts";
 
 const decoder = new TextDecoder();
 

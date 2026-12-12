@@ -1,4 +1,4 @@
-import type { Placement, Rect } from "./forms";
+import type { Placement, Rect } from "#/libs/forms.ts";
 
 const isDevelopmentBuild = () => (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
 

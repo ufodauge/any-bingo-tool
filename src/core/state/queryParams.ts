@@ -1,7 +1,7 @@
 import { atom, type Getter, type Setter } from "jotai";
 
-import { getCurrentQueryParams } from "../../libs/getCurrentQueryParams";
-import { CHANGE_KIND_SEPARATOR } from "./codec";
+import { getCurrentQueryParams } from "#/libs/getCurrentQueryParams.ts";
+import { CHANGE_KIND_SEPARATOR } from "#/core/state/codec.ts";
 
 const PARAM_NAME = "s";
 const LEGACY_PARAM_NAME = "game-status";

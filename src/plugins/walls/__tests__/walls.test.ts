@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { codecPlugins, gameStatusCodec } from "../../../app/codecRegistry";
-import { COLORS_MAX } from "../../../core/state/limits";
-import { keyCountOf } from "../../../core/state/keyed";
-import { createDefaultGameStatus } from "../../../core/state/status";
-import { removePaletteColor, resetSections } from "../../../core/state/transitions";
-import { buildTopology } from "../../../core/topology/topology";
-import { SplitMix64 } from "../../../libs/random";
-import { wallsDef } from "../def";
-import { isSideOn, menuColor, sideEdges, toggledSideValue } from "../sides";
+import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
+import { COLORS_MAX } from "#/core/state/limits.ts";
+import { keyCountOf } from "#/core/state/keyed.ts";
+import { createDefaultGameStatus } from "#/core/state/status.ts";
+import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
+import { buildTopology } from "#/core/topology/topology.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { wallsDef } from "#/plugins/walls/def.ts";
+import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
 
 const spec = wallsDef.state!;
 const tag = wallsDef.tag!;

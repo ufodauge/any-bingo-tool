@@ -1,14 +1,14 @@
 import { useAtomValue, useStore } from "jotai";
 import type { ReactNode } from "react";
 
-import { useIconItemsAtom } from "../../core/plugin/context";
-import type { CellMenuProps, Plugin } from "../../core/plugin/definePlugin";
-import { paletteAtom } from "../../core/state/coreAtoms";
+import { useIconItemsAtom } from "#/core/plugin/context.tsx";
+import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { Plus, X } from "lucide-react";
-import type { PieceRows } from "./def";
-import { PieceImage } from "./PieceImage";
-import { placeSelectedPiece } from "./place";
-import { canPlace, removePiece } from "./rows";
+import type { PieceRows } from "#/plugins/pieces/def.ts";
+import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
+import { placeSelectedPiece } from "#/plugins/pieces/place.ts";
+import { canPlace, removePiece } from "#/plugins/pieces/rows.ts";
 
 type Props = CellMenuProps & { plugin: Plugin<PieceRows> };
 

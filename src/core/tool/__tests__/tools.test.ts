@@ -1,9 +1,9 @@
 import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import type { ErasedPlugin } from "../../plugin/definePlugin";
-import { createActiveToolAtom } from "../activeTool";
-import { collectTools, resolveTool } from "../tools";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { createActiveToolAtom } from "#/core/tool/activeTool.ts";
+import { collectTools, resolveTool } from "#/core/tool/tools.ts";
 
 const withTools = (id: string, ...toolIds: string[]): ErasedPlugin => ({
   id,

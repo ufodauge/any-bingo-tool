@@ -8,7 +8,7 @@ import {
   externalPluginUrlsAtom,
   removeExternalPluginUrlAtom,
   type ExternalPluginStatus,
-} from "../store/externalPlugins";
+} from "#/features/store/externalPlugins.ts";
 
 const STATUS_VIEWS = {
   loading: { Icon: LoaderCircle, className: "size-5 animate-spin", tip: () => "読み込み中" },

@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 
-import { THEMES, themeAtom, type ThemeSetting } from "../store/theme";
+import { THEMES, themeAtom, type ThemeSetting } from "#/features/store/theme.ts";
 
 const ITEM_CLASS =
   "tooltip border-base-content/30 grid h-9 w-14 cursor-pointer place-items-center rounded-lg border-2 p-0";

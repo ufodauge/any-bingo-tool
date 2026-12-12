@@ -1,15 +1,15 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import { codecPlugins, gameStatusCodec } from "../../../app/codecRegistry";
-import type { TileContext } from "../../../core/plugin/definePlugin";
-import { COLORS_MAX, PIECES_PER_BOARD_MAX } from "../../../core/state/limits";
-import { createDefaultGameStatus } from "../../../core/state/status";
-import { removePaletteColor, resetSections } from "../../../core/state/transitions";
-import type { Tile } from "../../../core/topology/topology";
-import { SplitMix64 } from "../../../libs/random";
-import { decoratePieces } from "../decorate";
-import { piecesDef, type Piece, type PieceRows } from "../def";
-import { canPlace, placePiece, removePiece } from "../rows";
+import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
+import type { TileContext } from "#/core/plugin/definePlugin.ts";
+import { COLORS_MAX, PIECES_PER_BOARD_MAX } from "#/core/state/limits.ts";
+import { createDefaultGameStatus } from "#/core/state/status.ts";
+import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { decoratePieces } from "#/plugins/pieces/decorate.ts";
+import { piecesDef, type Piece, type PieceRows } from "#/plugins/pieces/def.ts";
+import { canPlace, placePiece, removePiece } from "#/plugins/pieces/rows.ts";
 
 const spec = piecesDef.state!;
 const tag = piecesDef.tag!;

@@ -1,14 +1,14 @@
-import { definePlugin, type AtomStore } from "../../core/plugin/definePlugin";
-import { setKeyedValues } from "../../core/state/keyedWrite";
+import { definePlugin, type AtomStore } from "#/core/plugin/definePlugin.ts";
+import { setKeyedValues } from "#/core/state/keyedWrite.ts";
 import { PaintBucket, PaintRoller } from "lucide-react";
-import { cycleTile } from "./actions";
-import { decorateFill } from "./decorate";
-import { fillDef } from "./def";
-import { fillPaintColorAtom } from "./paintColor";
-import { PaintOptions } from "./PaintOptions";
+import { cycleTile } from "#/plugins/fill/actions.ts";
+import { decorateFill } from "#/plugins/fill/decorate.ts";
+import { fillDef } from "#/plugins/fill/def.ts";
+import { fillPaintColorAtom } from "#/plugins/fill/paintColor.ts";
+import { PaintOptions } from "#/plugins/fill/PaintOptions.tsx";
 
-export { UNPAINTED_COLOR, withUnpainted } from "./colors";
-export { LEGACY_OPERATION_MODE_KEY } from "./paintColor";
+export { UNPAINTED_COLOR, withUnpainted } from "#/plugins/fill/colors.ts";
+export { LEGACY_OPERATION_MODE_KEY } from "#/plugins/fill/paintColor.ts";
 
 export const fillPlugin = definePlugin({
   ...fillDef,

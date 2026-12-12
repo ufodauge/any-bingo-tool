@@ -1,5 +1,5 @@
-import type { Placement } from "../../libs/forms";
-import { decodeEdge, edgeCountOf, horizontalEdgeCountOf } from "./edgeId.ts";
+import type { Placement } from "#/libs/forms.ts";
+import { decodeEdge, edgeCountOf, horizontalEdgeCountOf } from "#/core/topology/edgeId.ts";
 
 type UnitId = number;
 export type EdgeId = number;

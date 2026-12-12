@@ -1,15 +1,15 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { codecPlugins, gameStatusCodec } from "../../../app/codecRegistry";
-import type { TileAppearance, TileContext } from "../../../core/plugin/definePlugin";
-import { createDefaultGameStatus } from "../../../core/state/status";
-import { resetSections } from "../../../core/state/transitions";
-import type { Tile } from "../../../core/topology/topology";
-import { SplitMix64 } from "../../../libs/random";
-import { decorateConceal } from "../../conceal/decorate";
-import { decorateReplaceContent } from "../decorate";
-import { REPLACE_CONTENT_VALUE_MAX, replaceContentDef } from "../def";
-import { matchingIcons } from "../filter";
+import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
+import type { TileAppearance, TileContext } from "#/core/plugin/definePlugin.ts";
+import { createDefaultGameStatus } from "#/core/state/status.ts";
+import { resetSections } from "#/core/state/transitions.ts";
+import type { Tile } from "#/core/topology/topology.ts";
+import { SplitMix64 } from "#/libs/random.ts";
+import { decorateConceal } from "#/plugins/conceal/decorate.ts";
+import { decorateReplaceContent } from "#/plugins/replace-content/decorate.ts";
+import { REPLACE_CONTENT_VALUE_MAX, replaceContentDef } from "#/plugins/replace-content/def.ts";
+import { matchingIcons } from "#/plugins/replace-content/filter.ts";
 
 const spec = replaceContentDef.state!;
 const tag = replaceContentDef.tag!;

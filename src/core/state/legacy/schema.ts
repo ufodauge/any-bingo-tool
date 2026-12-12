@@ -10,14 +10,14 @@ import {
   CUSTOM_POINTS_COUNT_MAX,
   CUSTOM_POINT_MAX,
   MARK_CELLS_MAX,
-} from "../limits.ts";
+} from "#/core/state/limits.ts";
 import {
   allowSameElementOccurrenceSchema,
   boardCountSchema,
   boardSizeSchema,
   randomHexColor,
   seedScopeSchema,
-} from "../status.ts";
+} from "#/core/state/status.ts";
 
 const pointsCalculateModeSchema = vb.fallback(
   vb.union([vb.literal("count"), vb.literal("size")]),

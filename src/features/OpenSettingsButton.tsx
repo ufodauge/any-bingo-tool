@@ -1,9 +1,9 @@
 import { useRef } from "react";
 
 import { Settings } from "lucide-react";
-import { FilledIcon } from "./common/FilledIcon";
-import { ModalDialog } from "./common/ModalDialog";
-import { SettingsForm } from "./SettingsForm";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
+import { ModalDialog } from "#/features/common/ModalDialog.tsx";
+import { SettingsForm } from "#/features/SettingsForm.tsx";
 
 export const OpenSettingsButton = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);

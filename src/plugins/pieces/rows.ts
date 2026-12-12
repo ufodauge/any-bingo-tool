@@ -1,5 +1,5 @@
-import { PIECES_PER_BOARD_MAX } from "../../core/state/limits.ts";
-import type { Piece, PieceRows } from "./def.ts";
+import { PIECES_PER_BOARD_MAX } from "#/core/state/limits.ts";
+import type { Piece, PieceRows } from "#/plugins/pieces/def.ts";
 
 export const canPlace = (rows: PieceRows, boardIndex: number): boolean =>
   (rows[boardIndex]?.length ?? 0) < PIECES_PER_BOARD_MAX;

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
-import { usePlugins } from "./context";
-import type { BoardSlotProps, SettingsGroup } from "./definePlugin";
+import { usePlugins } from "#/core/plugin/context.tsx";
+import type { BoardSlotProps, SettingsGroup } from "#/core/plugin/definePlugin.ts";
 
 export const BoardHeaderPanels = (props: BoardSlotProps): ReactNode => {
   const plugins = usePlugins();

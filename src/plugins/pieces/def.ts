@@ -12,16 +12,16 @@
 
 import * as vb from "valibot";
 
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import {
   BOARD_COUNT_MAX,
   COLORS_MAX,
   MARK_CELLS_MAX,
   PIECES_PER_BOARD_MAX,
   PIECE_ICON_MAX,
-} from "../../core/state/limits.ts";
-import type { StateSpec } from "../../core/state/spec.ts";
-import type { TileKey } from "../../core/topology/topology.ts";
+} from "#/core/state/limits.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import type { TileKey } from "#/core/topology/topology.ts";
 
 export type Piece = {
   key: TileKey;

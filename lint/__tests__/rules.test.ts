@@ -1,9 +1,9 @@
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, it } from "vite-plus/test";
 
-import { restrictEffectHooks } from "../restrict-effect-hooks.ts";
-import { restrictEffectsDirectory } from "../restrict-effects-directory.ts";
-import { restrictRefCallbacks } from "../restrict-ref-callbacks.ts";
+import { restrictEffectHooks } from "#lint/restrict-effect-hooks.ts";
+import { restrictEffectsDirectory } from "#lint/restrict-effects-directory.ts";
+import { restrictRefCallbacks } from "#lint/restrict-ref-callbacks.ts";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -185,6 +185,12 @@ tester.run("restrict-effects-directory", restrictEffectsDirectory as never, {
       options: [{ directories: ["src/core/effects"], allowedImports: ["react", "lodash-es"] }],
     },
     {
+      name: "別名の import がディレクトリ内を指す",
+      code: 'import { x } from "#/core/effects/sub/other.ts"; export const useX = x;',
+      filename: inEffects,
+      options: [{ directories: ["src/core/effects"], aliases: { "#/": "src/" } }],
+    },
+    {
       name: "ディレクトリを変えたケース",
       code: 'import { x } from "./a"; export const useX = x;',
       filename: "/repo/src/hooks/useX.ts",
@@ -192,6 +198,13 @@ tester.run("restrict-effects-directory", restrictEffectsDirectory as never, {
     },
   ],
   invalid: [
+    {
+      name: "別名の import がディレクトリ外を指す",
+      code: 'import { x } from "#/core/effects/../state/x.ts";',
+      filename: inEffects,
+      options: [{ directories: ["src/core/effects"], aliases: { "#/": "src/" } }],
+      errors: [{ messageId: "forbiddenImport" }],
+    },
     {
       code: 'import { atom } from "jotai";',
       filename: inEffects,

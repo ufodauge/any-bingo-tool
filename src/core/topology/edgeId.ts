@@ -1,4 +1,4 @@
-import type { EdgeId, Lattice } from "./topology.ts";
+import type { EdgeId, Lattice } from "#/core/topology/topology.ts";
 
 export type EdgeOrientation = "horizontal" | "vertical";
 

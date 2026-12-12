@@ -1,12 +1,12 @@
 import * as vb from "valibot";
 
-import { FORMAT_VERSION } from "../core/state/codec.ts";
-import { decode as decodeLegacyBinary } from "../core/state/legacy/gameStatusCodec.ts";
-import { parseLegacyJson } from "../core/state/legacy/json.ts";
-import { legacyGameStatusSchema } from "../core/state/legacy/schema.ts";
-import type { GameStatus } from "../core/state/status.ts";
-import { migrateLegacy } from "./migrateLegacy.ts";
-import { gameStatusCodec } from "./codecRegistry.ts";
+import { FORMAT_VERSION } from "#/core/state/codec.ts";
+import { decode as decodeLegacyBinary } from "#/core/state/legacy/gameStatusCodec.ts";
+import { parseLegacyJson } from "#/core/state/legacy/json.ts";
+import { legacyGameStatusSchema } from "#/core/state/legacy/schema.ts";
+import type { GameStatus } from "#/core/state/status.ts";
+import { migrateLegacy } from "#/app/migrateLegacy.ts";
+import { gameStatusCodec } from "#/app/codecRegistry.ts";
 
 const decodeStatusBytes = (bytes: Uint8Array): GameStatus =>
   bytes[0] === FORMAT_VERSION

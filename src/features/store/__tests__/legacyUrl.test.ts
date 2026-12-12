@@ -1,13 +1,13 @@
 import * as vb from "valibot";
 import { describe, expect, test } from "vite-plus/test";
 
-import { decodeFromBase64Url } from "../../../core/state/legacy/gameStatusCodec";
+import { decodeFromBase64Url } from "#/core/state/legacy/gameStatusCodec.ts";
 import {
   legacyGameStatusSchema as gameStatusSchema,
   type LegacyGameStatus as GameStatus,
-} from "../../../core/state/legacy/schema";
-import expected from "./golden/legacyUrls.json";
-import { legacyFixtures } from "./legacyFixtures";
+} from "#/core/state/legacy/schema.ts";
+import expected from "#/features/store/__tests__/golden/legacyUrls.json";
+import { legacyFixtures } from "#/features/store/__tests__/legacyFixtures.ts";
 
 const loadAsLegacyStatus = (kind: "binary" | "json", raw: string): GameStatus =>
   kind === "binary"

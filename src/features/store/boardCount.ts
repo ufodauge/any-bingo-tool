@@ -1,7 +1,7 @@
 import { atom, useAtomValue, useSetAtom } from "jotai";
 
-import { queryParamsAtom } from "./queryParams";
-import type { BoardCount } from "./schemas";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import type { BoardCount } from "#/features/store/schemas.ts";
 
 export const boardCountAtom = atom(
   (get) => get(queryParamsAtom).core.boardCount,

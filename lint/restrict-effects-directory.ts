@@ -1,11 +1,12 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
-import type { AnyNode } from "./ast.ts";
-import { isRelativeImportInside, matchDirectory } from "./paths.ts";
+import type { AnyNode } from "#lint/ast.ts";
+import { isAliasedImportInside, isRelativeImportInside, matchDirectory } from "#lint/paths.ts";
 
 interface Options {
   directories?: string[];
   allowedImports?: string[];
+  aliases?: Record<string, string>;
 }
 
 /**
@@ -66,7 +67,7 @@ export const restrictEffectsDirectory = defineRule({
   meta: {
     messages: {
       forbiddenImport:
-        "このディレクトリには useEffect を抽象化した汎用フックだけを置く。ドメイン知識を持つフックは呼び出し側に置く ({{source}} の import は不可。許可: {{allowed}} と同ディレクトリ内の相対 import)。",
+        "このディレクトリには useEffect を抽象化した汎用フックだけを置く。ドメイン知識を持つフックは呼び出し側に置く ({{source}} の import は不可。許可: {{allowed}} と同ディレクトリ内の import)。",
       forbiddenExport:
         "このディレクトリには useEffect を抽象化した汎用フックだけを置く。ドメイン知識を持つフックは呼び出し側に置く (値の export は use で始まるフックのみ。型は可)。",
     },
@@ -76,6 +77,7 @@ export const restrictEffectsDirectory = defineRule({
         properties: {
           directories: { type: "array", items: { type: "string" } },
           allowedImports: { type: "array", items: { type: "string" } },
+          aliases: { type: "object", additionalProperties: { type: "string" } },
         },
         additionalProperties: false,
       },
@@ -92,7 +94,8 @@ export const restrictEffectsDirectory = defineRule({
     const isAllowedSource = (source: string): boolean =>
       source.startsWith(".")
         ? isRelativeImportInside(source, match.pathInDirectory)
-        : allowedImports.some((name) => source === name || source.startsWith(`${name}/`));
+        : isAliasedImportInside(source, options.aliases ?? {}, match.directory) ||
+          allowedImports.some((name) => source === name || source.startsWith(`${name}/`));
 
     const checkSource = (node: unknown, source: string) => {
       if (isAllowedSource(source)) return;

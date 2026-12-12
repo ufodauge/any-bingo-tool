@@ -2,13 +2,13 @@ import { useAtomValue, useStore } from "jotai";
 import { Search, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { useIconItemsAtom } from "../../core/plugin/context";
-import type { CellMenuProps, Plugin } from "../../core/plugin/definePlugin";
-import type { KeyedRows } from "../../core/state/keyed";
-import { setAt, updateKeyedRow } from "../../core/state/keyedWrite";
-import { useKeyedRow } from "../../core/state/useKeyedRow";
-import { REPLACE_CONTENT_VALUE_MAX } from "./def";
-import { iconNameOf, matchingIcons } from "./filter";
+import { useIconItemsAtom } from "#/core/plugin/context.tsx";
+import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
+import { setAt, updateKeyedRow } from "#/core/state/keyedWrite.ts";
+import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
+import { iconNameOf, matchingIcons } from "#/plugins/replace-content/filter.ts";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 

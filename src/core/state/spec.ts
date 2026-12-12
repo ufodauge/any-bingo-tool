@@ -7,7 +7,7 @@ import {
   unzigzag,
   zigzag,
   type Cursor,
-} from "../codec/bytes.ts";
+} from "#/core/codec/bytes.ts";
 
 export type Scope = "round" | "tiles" | "lattice" | "persistent";
 

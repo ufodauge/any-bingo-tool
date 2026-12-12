@@ -1,7 +1,7 @@
 import { Trophy } from "lucide-react";
-import { definePlugin } from "../../core/plugin/definePlugin";
-import { scoreDef } from "./def";
-import { ScoreHeader } from "./ScoreHeader";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
+import { scoreDef } from "#/plugins/score/def.ts";
+import { ScoreHeader } from "#/plugins/score/ScoreHeader.tsx";
 
 export const scorePlugin = definePlugin({
   ...scoreDef,

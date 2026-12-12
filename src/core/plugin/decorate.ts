@@ -1,4 +1,4 @@
-import type { ErasedPlugin, TileAppearance, TileContext } from "./definePlugin";
+import type { ErasedPlugin, TileAppearance, TileContext } from "#/core/plugin/definePlugin.ts";
 
 export const INITIAL_APPEARANCE: TileAppearance = {
   background: "var(--color-base-100)",

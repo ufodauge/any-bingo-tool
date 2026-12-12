@@ -2,14 +2,14 @@ import { atom } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
-import { resolveLayout } from "../../app/codecRegistry";
-import { codecPluginsAtom } from "../../app/externalPluginAtoms";
-import { runInTransaction } from "../../core/state/queryParams";
-import { resetSections, type ResetEvent } from "../../core/state/transitions";
-import { boardCountAtom } from "./boardCount";
-import { queryParamsAtom } from "./queryParams";
-import type { SeedScope } from "./schemas";
-import { getRandomSeedNumber, seedScopeAtom, setBoardSeedAtom } from "./seed";
+import { resolveLayout } from "#/app/codecRegistry.ts";
+import { codecPluginsAtom } from "#/app/externalPluginAtoms.ts";
+import { runInTransaction } from "#/core/state/queryParams.ts";
+import { resetSections, type ResetEvent } from "#/core/state/transitions.ts";
+import { boardCountAtom } from "#/features/store/boardCount.ts";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import type { SeedScope } from "#/features/store/schemas.ts";
+import { getRandomSeedNumber, seedScopeAtom, setBoardSeedAtom } from "#/features/store/seed.ts";
 
 export const resetByEventAtom = atom(null, (get, set, event: ResetEvent) => {
   set(queryParamsAtom, resetSections(get(queryParamsAtom), event, get(codecPluginsAtom)));

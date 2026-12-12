@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { defaultGameStatus } from "../../../app/codecRegistry";
-import { cellSizeModeOf, withCellSizeMode } from "../cellSizeMode";
+import { defaultGameStatus } from "#/app/codecRegistry.ts";
+import { cellSizeModeOf, withCellSizeMode } from "#/plugins/layout-random-rects/cellSizeMode.ts";
 
 describe("マスの大きさの 3 択", () => {
   test("既定は通常。layoutTag と squareOnly の組み合わせで表す", () => {

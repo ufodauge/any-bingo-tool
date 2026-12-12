@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 
-import { DEFAULT_NAMES, teamMembersAtom } from "../store/teamMembers";
-import { MemberEditorRow } from "./MemberEditorRow";
+import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
+import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
 
 export const EditMembersForm = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);

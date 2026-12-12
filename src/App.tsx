@@ -1,6 +1,6 @@
-import { Header } from "./features/Header";
-import { MainBoardContainer } from "./features/MainBoardContainer";
-import { TeamMembersContainer } from "./features/TeamMembersContainer";
+import { Header } from "#/features/Header.tsx";
+import { MainBoardContainer } from "#/features/MainBoardContainer.tsx";
+import { TeamMembersContainer } from "#/features/TeamMembersContainer.tsx";
 
 export const App = () => {
   return (

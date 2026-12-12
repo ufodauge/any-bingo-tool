@@ -6,8 +6,8 @@ export {
   isBoardCount,
   type BoardCount,
   type SeedScope,
-} from "../../core/state/status";
-export { BOARD_COUNT_MAX, COLORS_MAX } from "../../core/state/limits";
+} from "#/core/state/status.ts";
+export { BOARD_COUNT_MAX, COLORS_MAX } from "#/core/state/limits.ts";
 
 const cellSizeModeSchema = vb.fallback(
   vb.union([vb.literal("normal"), vb.literal("random-square"), vb.literal("random")]),

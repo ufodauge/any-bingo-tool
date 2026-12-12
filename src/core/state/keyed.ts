@@ -20,12 +20,12 @@
 //   (core がそのセクションだけ empty にして続ける)
 import * as vb from "valibot";
 
-import { encodeVarint } from "../codec/bytes.ts";
-import type { Plugin } from "../plugin/definePlugin.ts";
-import { edgeCountOf } from "../topology/edgeId.ts";
-import type { Lattice } from "../topology/topology.ts";
-import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "./limits.ts";
-import type { Reader, Scope, StateSpec, Writer } from "./spec.ts";
+import { encodeVarint } from "#/core/codec/bytes.ts";
+import type { Plugin } from "#/core/plugin/definePlugin.ts";
+import { edgeCountOf } from "#/core/topology/edgeId.ts";
+import type { Lattice } from "#/core/topology/topology.ts";
+import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "#/core/state/limits.ts";
+import type { Reader, Scope, StateSpec, Writer } from "#/core/state/spec.ts";
 
 export type KeyedRows = number[][];
 

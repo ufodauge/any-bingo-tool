@@ -1,9 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 
-import { paletteAtom } from "../../core/state/coreAtoms";
-import { outlinePaintColorAtom } from "./paintColor";
-import { OutlineSwatches } from "./Swatches";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { outlinePaintColorAtom } from "#/plugins/outline/paintColor.ts";
+import { OutlineSwatches } from "#/plugins/outline/Swatches.tsx";
 
 export const OutlinePaintOptions = (): ReactNode => {
   const palette = useAtomValue(paletteAtom);

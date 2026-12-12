@@ -1,9 +1,9 @@
 import { useAtom } from "jotai";
 import type { ReactNode } from "react";
 
-import type { Plugin } from "../../core/plugin/definePlugin";
-import { UNPAINTED_COLOR } from "../fill";
-import { CONCEALED_COLOR } from "./decorate";
+import type { Plugin } from "#/core/plugin/definePlugin.ts";
+import { UNPAINTED_COLOR } from "#/plugins/fill/index.tsx";
+import { CONCEALED_COLOR } from "#/plugins/conceal/decorate.ts";
 
 const LEFT_BOARD_BIT = 0b01;
 const RIGHT_BOARD_BIT = 0b10;

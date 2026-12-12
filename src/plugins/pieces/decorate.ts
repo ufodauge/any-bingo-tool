@@ -1,5 +1,5 @@
-import type { TileBadge, TileDecorator } from "../../core/plugin/definePlugin";
-import type { PieceRows } from "./def";
+import type { TileBadge, TileDecorator } from "#/core/plugin/definePlugin.ts";
+import type { PieceRows } from "#/plugins/pieces/def.ts";
 
 const badgeIdOf = (index: number): string => `piece:${index}`;
 

@@ -1,15 +1,15 @@
 import { useAtomValue, useStore } from "jotai";
 import type { ReactNode } from "react";
 
-import type { CellMenuProps, Plugin } from "../../core/plugin/definePlugin";
-import { paletteAtom } from "../../core/state/coreAtoms";
-import type { KeyedRows } from "../../core/state/keyed";
-import { setKeyedValues } from "../../core/state/keyedWrite";
-import { useKeyedRow } from "../../core/state/useKeyedRow";
-import type { Side } from "../../core/topology/topology";
+import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
+import { setKeyedValues } from "#/core/state/keyedWrite.ts";
+import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import type { Side } from "#/core/topology/topology.ts";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, type LucideIcon } from "lucide-react";
-import { wallsPaintColorAtom } from "./paintColor";
-import { isSideOn, menuColor, sideEdges, toggledSideValue } from "./sides";
+import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
+import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 

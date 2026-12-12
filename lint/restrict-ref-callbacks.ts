@@ -1,7 +1,7 @@
 import { defineRule } from "vite-plus/lint/plugins";
 
-import type { AnyNode } from "./ast.ts";
-import { matchDirectory } from "./paths.ts";
+import type { AnyNode } from "#lint/ast.ts";
+import { matchDirectory } from "#lint/paths.ts";
 
 interface Options {
   directories?: string[];

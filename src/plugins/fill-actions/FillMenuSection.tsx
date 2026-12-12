@@ -1,11 +1,15 @@
 import { atom, useAtom, useAtomValue, useStore } from "jotai";
 import { useId, type ReactNode } from "react";
 
-import type { CellMenuProps } from "../../core/plugin/definePlugin";
-import { paletteAtom } from "../../core/state/coreAtoms";
-import { useKeyedRow } from "../../core/state/useKeyedRow";
-import { fillPlugin, paintTiles, withUnpainted } from "../fill";
-import { computeTargets, targetCandidates, type CellTarget } from "./cellActions";
+import type { CellMenuProps } from "#/core/plugin/definePlugin.ts";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { fillPlugin, paintTiles, withUnpainted } from "#/plugins/fill/index.tsx";
+import {
+  computeTargets,
+  targetCandidates,
+  type CellTarget,
+} from "#/plugins/fill-actions/cellActions.ts";
 
 type MenuPrefs = { target: CellTarget; overwrite: boolean; color: number; count: number };
 

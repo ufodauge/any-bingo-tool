@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
-import type { Member } from "../store/teamMembers";
-import { FilledIcon } from "../common/FilledIcon";
+import type { Member } from "#/features/store/teamMembers.ts";
+import { FilledIcon } from "#/features/common/FilledIcon.tsx";
 
 type Props = {
   member: Member;

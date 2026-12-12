@@ -1,12 +1,12 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { externalPluginsAtom } from "../../app/externalPluginAtoms";
-import { createWasmPlugin } from "../../app/wasmPlugin";
-import type { ErasedPlugin } from "../../core/plugin/definePlugin";
-import { codecPlugins } from "../../app/codecRegistry";
-import { err, ok, type Result } from "../../libs/result";
-import { startReloadOnChange, type Store } from "./startReloadOnChange";
+import { externalPluginsAtom } from "#/app/externalPluginAtoms.ts";
+import { createWasmPlugin } from "#/app/wasmPlugin.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { codecPlugins } from "#/app/codecRegistry.ts";
+import { err, ok, type Result } from "#/libs/result.ts";
+import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
 
 export type ExternalPluginStatus =
   | { status: "loading" }

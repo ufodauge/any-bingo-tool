@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { iconResourceItemsAtom } from "./iconResource";
+import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
 
 export type IconConfig = {
   pathImage: string;

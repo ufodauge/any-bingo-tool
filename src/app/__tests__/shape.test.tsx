@@ -2,22 +2,28 @@ import { createStore, Provider } from "jotai";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeLayouts, topologyOf } from "../../core/plugin/layout";
-import { runInTransaction } from "../../core/state/queryParams";
-import { ShapeGrid } from "../../features/settings/ShapeGrid";
-import { boardsAtom } from "../../features/store/layout";
-import { layoutModeAtom, setShapeAtom } from "../../features/store/layoutMode";
-import { queryParamsAtom, undoAtom } from "../../features/store/queryParams";
-import { layoutRandomRectsPlugin } from "../../plugins/layout-random-rects";
-import { layoutShapePlugin } from "../../plugins/layout-shape";
-import { editUnit } from "../../plugins/layout-shape/edit";
-import { fullShape, type ShapeState } from "../../plugins/layout-shape/shape";
-import { activeToolAtom } from "../activeTool";
-import type { GameStatus } from "../../core/state/status";
-import { defaultGameStatus } from "../codecRegistry";
-import { fillPlugin } from "../../plugins/fill";
-import { wallsPlugin } from "../../plugins/walls";
-import { boardOf, countOf, renderBoard, stubBrowserLocation, type Store } from "./boardTestSupport";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
+import { runInTransaction } from "#/core/state/queryParams.ts";
+import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
+import { boardsAtom } from "#/features/store/layout.ts";
+import { layoutModeAtom, setShapeAtom } from "#/features/store/layoutMode.ts";
+import { queryParamsAtom, undoAtom } from "#/features/store/queryParams.ts";
+import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
+import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
+import { editUnit } from "#/plugins/layout-shape/edit.ts";
+import { fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
+import { activeToolAtom } from "#/app/activeTool.ts";
+import type { GameStatus } from "#/core/state/status.ts";
+import { defaultGameStatus } from "#/app/codecRegistry.ts";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { wallsPlugin } from "#/plugins/walls/index.tsx";
+import {
+  boardOf,
+  countOf,
+  renderBoard,
+  stubBrowserLocation,
+  type Store,
+} from "#/app/__tests__/boardTestSupport.tsx";
 
 stubBrowserLocation();
 

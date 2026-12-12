@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 
-import { boardScaleAtom, MAX_BOARD_SCALE, MIN_BOARD_SCALE } from "./store/boardSize";
+import { boardScaleAtom, MAX_BOARD_SCALE, MIN_BOARD_SCALE } from "#/features/store/boardSize.ts";
 
 export const BoardScaleSlider = () => {
   const [boardScale, setBoardScale] = useAtom(boardScaleAtom);

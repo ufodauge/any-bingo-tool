@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
-import { edgeTrack } from "../topology/edgeGeometry";
-import type { EdgeId, Lattice } from "../topology/topology";
+import { edgeTrack } from "#/core/topology/edgeGeometry.ts";
+import type { EdgeId, Lattice } from "#/core/topology/topology.ts";
 
 export const BOARD_GAP_PX = 8;
 

@@ -3,9 +3,9 @@
 //   行の長さは edgeCount = 2 * W * H + W + H、9x9 で 180)、
 //   値は 0=壁なし, 1.. = パレットの添字 + 1。塗り・縁どりと同じ形式・同じパレットを共有する
 //   (色を消すと remapPalette で番号が詰まる)。タイルの内部に入った辺のデータも残し、描かないだけにする
-import type { PluginDef } from "../../core/plugin/definePlugin.ts";
-import { defineKeyedState, type KeyedRows } from "../../core/state/keyed.ts";
-import { COLORS_MAX } from "../../core/state/limits.ts";
+import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
+import { COLORS_MAX } from "#/core/state/limits.ts";
 
 export const wallsDef: PluginDef<KeyedRows> = {
   id: "walls",

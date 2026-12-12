@@ -1,11 +1,11 @@
-import { definePlugin } from "../../core/plugin/definePlugin";
+import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { User, Users } from "lucide-react";
-import { decoratePieces, pieceIndexOf } from "./decorate";
-import { piecesDef } from "./def";
-import { PiecePlaceOptions } from "./PlaceOptions";
-import { placeSelectedPiece } from "./place";
-import { PiecesMenuSection } from "./PiecesMenuSection";
-import { removePiece } from "./rows";
+import { decoratePieces, pieceIndexOf } from "#/plugins/pieces/decorate.ts";
+import { piecesDef } from "#/plugins/pieces/def.ts";
+import { PiecePlaceOptions } from "#/plugins/pieces/PlaceOptions.tsx";
+import { placeSelectedPiece } from "#/plugins/pieces/place.ts";
+import { PiecesMenuSection } from "#/plugins/pieces/PiecesMenuSection.tsx";
+import { removePiece } from "#/plugins/pieces/rows.ts";
 
 export const piecesPlugin = definePlugin({
   ...piecesDef,
