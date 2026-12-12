@@ -21,8 +21,9 @@ export default defineConfig(({ command }) => {
     staged: {
       "*": "vp check --fix",
     },
-    fmt: {},
+    fmt: { ignorePatterns: [".claude/**"] },
     lint: {
+      ignorePatterns: [".claude/**"],
       jsPlugins: [
         { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
         "./lint/effects-plugin.ts",
