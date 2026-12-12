@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { readExampleWasm } from "#scripts/wasm-plugin-example/exampleWasm.ts";
+import { readExampleWasm } from "#/app/__tests__/exampleWasmSupport.ts";
 
 const exportedNames = (kind: WebAssembly.ImportExportKind) =>
   WebAssembly.Module.exports(new WebAssembly.Module(readExampleWasm() as BufferSource))

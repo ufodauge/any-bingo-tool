@@ -3,7 +3,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const publishedPath = fileURLToPath(new URL("../../public/plugins/example.wasm", import.meta.url));
+const publishedPath = fileURLToPath(
+  new URL("../../../public/plugins/example.wasm", import.meta.url),
+);
 
 export const readExampleWasm = (): Uint8Array => new Uint8Array(readFileSync(publishedPath));
 

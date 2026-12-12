@@ -49,10 +49,9 @@ import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
 //     - 長さが残りの byte 数を超えるときは、以降を読めないので URL 全体を不正とする
 //   個数は COUNT_MAX (255) までで、それを超える入力は不正として読み込みを失敗させる
 //   書き込みで範囲外の値に出会ったら throw する (URL は更新されない)
-//
-// node から直接読み込まれる (scripts/game-status-binary) ので import には拡張子を付ける
 import { elementsEqual, jsonEqual } from "#/core/util/equal.ts";
 
+/** @public */
 export const FORMAT_VERSION = 5;
 
 const COUNT_MAX = 255;
