@@ -4,11 +4,12 @@
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
 import { COLORS_MAX } from "#/core/state/limits.ts";
+import { fillMessages } from "#/messages/plugins/fill.ts";
 
 export const fillDef: PluginDef<KeyedRows> = {
   id: "fill",
   tag: 10,
-  label: "塗り",
+  label: fillMessages.label,
   enabledByDefault: true,
   state: defineKeyedState({
     keySpace: "tile",

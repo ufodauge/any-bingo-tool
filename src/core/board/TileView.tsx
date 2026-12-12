@@ -10,6 +10,7 @@ import { beginPointerTransaction } from "#/core/state/queryParams.ts";
 import { resolveTool } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
 import type { Tile, Topology } from "#/core/topology/topology.ts";
+import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/core/board/TileView.module.css";
 
@@ -74,7 +75,7 @@ const Badges = ({ badges, onBadge }: BadgesProps): ReactNode => {
             fontSize: "15cqw",
           }}
         >
-          +{rest}
+          {boardMessages.hiddenTileCount(rest)}
         </span>
       )}
     </div>
@@ -150,7 +151,7 @@ export const TileView = ({ boardIndex, tile, tileIndex, topology, url }: Props):
           <span className={styles.concealed}>{appearance.content.label}</span>
         ) : (
           imageUrl !== undefined && (
-            <img draggable={false} src={imageUrl} alt={`cell-${tileIndex}`} />
+            <img draggable={false} src={imageUrl} alt={boardMessages.cellImageAlt(tileIndex)} />
           )
         )}
       </div>

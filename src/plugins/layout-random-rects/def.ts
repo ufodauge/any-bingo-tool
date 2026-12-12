@@ -1,6 +1,7 @@
 import { bool, struct } from "#/core/codec/codec.ts";
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { placeRandomRects } from "#/core/util/squarePacking.ts";
+import { layoutRandomRectsMessages } from "#/messages/plugins/layout-random-rects.ts";
 
 export type RandomRectsOptions = { squareOnly: boolean };
 
@@ -22,7 +23,7 @@ const presentMaskOf = (rects: readonly Rect[], size: number): Uint8Array => {
 export const layoutRandomRectsDef: PluginDef<RandomRectsOptions> = {
   id: "layout-random-rects",
   tag: 2,
-  label: "可変サイズのマス",
+  label: layoutRandomRectsMessages.label,
   state: {
     codec: struct({ squareOnly: bool }),
     empty: () => emptyOptions,
@@ -30,7 +31,7 @@ export const layoutRandomRectsDef: PluginDef<RandomRectsOptions> = {
   },
   layout: {
     id: "layout-random-rects",
-    label: "大きさがランダム",
+    label: layoutRandomRectsMessages.layout,
     seedDependent: true,
     lattice: ({ size }) => ({ width: size, height: size }),
     compute: ({ options, size, rng }) => {

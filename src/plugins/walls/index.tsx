@@ -2,6 +2,7 @@ import { BrickWall, Fence } from "lucide-react";
 
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
+import { wallsMessages } from "#/messages/plugins/walls.ts";
 import { wallsDef } from "#/plugins/walls/def.ts";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
 import { WallsPaintOptions } from "#/plugins/walls/PaintOptions.tsx";
@@ -18,7 +19,7 @@ export const wallsPlugin = definePlugin(() => {
     tools: [
       {
         id: "walls.draw",
-        label: "壁",
+        label: wallsMessages.drawTool,
         Icon: BrickWall,
         Options: WallsPaintOptions,
         edgeTargets: true,

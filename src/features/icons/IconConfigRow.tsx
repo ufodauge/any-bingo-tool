@@ -7,6 +7,7 @@ import {
   type ConfigSetter,
 } from "#/features/icons/iconConfigEdits.ts";
 import type { IconConfigWithResource } from "#/features/store/icons.ts";
+import { iconsMessages } from "#/messages/icons.ts";
 
 import styles from "#/features/icons/IconConfigRow.module.css";
 
@@ -20,19 +21,19 @@ export const IconConfigRow = ({ config, setConfig }: Props) => (
     <img src={config.url} alt={config.label} className={styles.image} draggable={false} />
     <span className={styles.label}>{config.label}</span>
     <Checkbox
-      aria-label="候補"
+      aria-label={iconsMessages.columns.enabled}
       checked={config.enabled}
       onChange={(e) => setEnabledWithRequired(setConfig, e.currentTarget.checked)}
     />
     <Checkbox
-      aria-label="必須"
+      aria-label={iconsMessages.columns.required}
       checked={config.required}
       disabled={!config.enabled}
       onChange={(e) => setRequiredWithEnabled(setConfig, e.currentTarget.checked)}
     />
     <TextInput
       type="number"
-      aria-label="出現率"
+      aria-label={iconsMessages.columns.weight}
       className={styles.weight}
       value={config.weight}
       min={0}

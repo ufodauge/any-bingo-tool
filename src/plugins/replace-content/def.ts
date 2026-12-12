@@ -4,13 +4,14 @@
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
 import { PIECE_ICON_MAX } from "#/core/state/limits.ts";
+import { replaceContentMessages } from "#/messages/plugins/replace-content.ts";
 
 export const REPLACE_CONTENT_VALUE_MAX = PIECE_ICON_MAX + 1;
 
 export const replaceContentDef: PluginDef<KeyedRows> = {
   id: "replace-content",
   tag: 23,
-  label: "中身",
+  label: replaceContentMessages.label,
   state: defineKeyedState({
     keySpace: "tile",
     scope: "round",

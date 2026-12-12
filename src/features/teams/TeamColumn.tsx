@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { TeamColumnPanels } from "#/core/plugin/panels.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { TeamMemberInput } from "#/features/teams/TeamMemberInput.tsx";
+import { teamsMessages } from "#/messages/teams.ts";
 
 import styles from "#/features/teams/TeamColumn.module.css";
 
@@ -17,8 +18,8 @@ type TeamColumnProps = {
 export const TeamColumn = ({ teamNumber, members, color, onMemberNameChange }: TeamColumnProps) => (
   <section className={styles.column} style={{ "--team": color } as CSSProperties}>
     <header className={styles.header}>
-      <span className={styles.name}>チーム {teamNumber}</span>
-      <Tooltip label="人数">
+      <span className={styles.name}>{teamsMessages.teamName(teamNumber)}</span>
+      <Tooltip label={teamsMessages.memberCount}>
         <span className={styles.count}>
           <Users />
           {members.length}

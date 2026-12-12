@@ -2,6 +2,7 @@ import { PaintBucket, PaintRoller } from "lucide-react";
 
 import { definePlugin, type AtomStore } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
+import { fillMessages } from "#/messages/plugins/fill.ts";
 import { cycleTile } from "#/plugins/fill/actions.ts";
 import { decorateFill } from "#/plugins/fill/decorate.ts";
 import { fillDef } from "#/plugins/fill/def.ts";
@@ -17,7 +18,7 @@ export const fillPlugin = definePlugin({
   tools: [
     {
       id: "fill.cycle",
-      label: "色送り",
+      label: fillMessages.cycleTool,
       primary: true,
       onTile: ({ kind, store, boardIndex, tile }) => {
         if (kind === "click") {
@@ -27,7 +28,7 @@ export const fillPlugin = definePlugin({
     },
     {
       id: "fill.paint",
-      label: "ペイント",
+      label: fillMessages.paintTool,
       Icon: PaintRoller,
       Options: PaintOptions,
       onTile: ({ store, boardIndex, tile }) =>

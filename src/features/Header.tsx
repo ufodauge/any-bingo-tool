@@ -15,10 +15,9 @@ import { useBoardCount, useSetBoardCount } from "#/features/store/boardCount.ts"
 import { redoAtom, undoAtom } from "#/features/store/queryParams.ts";
 import { isBoardCount } from "#/features/store/schemas.ts";
 import { seedScopeAtom } from "#/features/store/seed.ts";
+import { headerMessages } from "#/messages/header.ts";
 
 import styles from "#/features/Header.module.css";
-
-const BOARD_LABELS = ["左", "右"];
 
 const BOARD_COUNT_OPTIONS = [
   { value: 1, label: "1" },
@@ -45,14 +44,14 @@ export const Header = memo(function Header() {
         <div className={styles.history}>
           <IconButton
             Icon={Undo2}
-            label="元に戻す"
+            label={headerMessages.undo}
             shortcut="Ctrl+Z"
             disabled={!canUndo}
             onClick={undo}
           />
           <IconButton
             Icon={Redo2}
-            label="やり直す"
+            label={headerMessages.redo}
             shortcut="Ctrl+Shift+Z"
             disabled={!canRedo}
             onClick={redo}
@@ -70,7 +69,7 @@ export const Header = memo(function Header() {
           );
         })}
         <SegmentedControl
-          label="盤面の数"
+          label={headerMessages.boardCount}
           options={BOARD_COUNT_OPTIONS}
           value={boardCount}
           onChange={(value) => isBoardCount(value) && setBoardCount(value)}
@@ -79,7 +78,7 @@ export const Header = memo(function Header() {
       <div className={styles.seeds}>
         {seedScope === "per-board" ? (
           Array.from({ length: boardCount }, (_, i) => {
-            const label = boardCount > 1 ? BOARD_LABELS[i] : undefined;
+            const label = boardCount > 1 ? headerMessages.boardNames[i] : undefined;
             return (
               <Fragment key={i}>
                 {label && <span className={styles.boardLabel}>{label}</span>}

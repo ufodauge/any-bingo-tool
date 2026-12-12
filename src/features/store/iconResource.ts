@@ -3,6 +3,7 @@ import { atomWithStorage } from "jotai/utils";
 
 import { err, ok, type Result } from "#/core/util/result.ts";
 import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
+import { iconsMessages } from "#/messages/icons.ts";
 
 export type IconResourceItem = {
   id: string;
@@ -50,14 +51,14 @@ const parseIconResource = (
   resourceUrl: string,
 ): Result<IconResourceItem[], Error> => {
   if (!Array.isArray(json.icons)) {
-    return err('形式が不正です（"icons" が配列ではありません）');
+    return err(iconsMessages.resource.invalidFormat);
   }
   const missingUrlIndex = json.icons.findIndex((icon) => !icon.url);
   if (missingUrlIndex !== -1) {
-    return err(`${missingUrlIndex}番目の要素に "url" がありません`);
+    return err(iconsMessages.resource.missingUrl(missingUrlIndex));
   }
   if (json.icons.length === 0) {
-    return err("アイコンが1件もありません");
+    return err(iconsMessages.resource.noIcons);
   }
   return ok(
     json.icons.map((icon) => ({
@@ -80,7 +81,7 @@ const loadIconResourceAtom = atom(null, async (_get, set, url: string, signal?: 
     const resourceUrl = new URL(url, location.href).href;
     const res = await fetch(resourceUrl, { signal });
     if (!res.ok) {
-      return reportError(`リソースの取得に失敗しました（HTTP ${res.status}）`);
+      return reportError(iconsMessages.resource.fetchFailed(res.status));
     }
     const json = (await res.json()) as IconResourceJson;
     if (signal?.aborted) return;

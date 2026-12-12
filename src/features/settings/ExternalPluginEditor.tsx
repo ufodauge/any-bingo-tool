@@ -12,10 +12,15 @@ import {
   removeExternalPluginUrlAtom,
   type ExternalPluginStatus,
 } from "#/features/store/externalPlugins.ts";
+import { commonMessages } from "#/messages/common.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/ExternalPluginEditor.module.css";
 
-const STATUS_LABELS = { loading: "読み込み中", ready: "読み込み済み" } as const;
+const STATUS_LABELS = {
+  loading: commonMessages.loading,
+  ready: settingsMessages.externalPlugin.ready,
+} as const;
 
 const statusLabelOf = (status: ExternalPluginStatus): string =>
   status.status === "error" ? status.message : STATUS_LABELS[status.status];
@@ -37,14 +42,14 @@ export const ExternalPluginEditor = (): ReactNode => {
     <div className={styles.editor}>
       <form className={styles.form} onSubmit={submit}>
         <TextInput
-          aria-label="外部プラグインの URL"
-          placeholder=".wasm"
+          aria-label={settingsMessages.externalPlugin.url}
+          placeholder={settingsMessages.externalPlugin.urlPlaceholder}
           value={draft}
           onChange={(e) => setDraft(e.currentTarget.value)}
         />
         <IconButton
           Icon={Plus}
-          label="追加"
+          label={commonMessages.add}
           variant="default"
           type="submit"
           disabled={draft.trim() === ""}
@@ -61,7 +66,11 @@ export const ExternalPluginEditor = (): ReactNode => {
                 <span className={styles.url} title={url}>
                   {url}
                 </span>
-                <IconButton Icon={Trash2} label="削除" onClick={() => remove(url)} />
+                <IconButton
+                  Icon={Trash2}
+                  label={commonMessages.remove}
+                  onClick={() => remove(url)}
+                />
               </li>
             );
           })}

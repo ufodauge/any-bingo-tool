@@ -9,6 +9,7 @@ import { Field } from "#/core/ui/Field.tsx";
 import { Select } from "#/core/ui/Select.tsx";
 import { resetByEventAtom } from "#/features/store/reroll.ts";
 import { boardSizes, boardSizeSchema } from "#/features/store/schemas.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 export const GridSizeSelector = () => {
   const gridSize = useAtomValue(boardSizeAtom);
@@ -25,7 +26,7 @@ export const GridSizeSelector = () => {
   );
 
   return (
-    <Field label="マス目の数">
+    <Field label={settingsMessages.gridSize.label}>
       <Select
         value={gridSize}
         onChange={(e) => {
@@ -38,7 +39,9 @@ export const GridSizeSelector = () => {
         }}
       >
         {boardSizes.map((v) => (
-          <option key={v} value={v}>{`${v} x ${v}`}</option>
+          <option key={v} value={v}>
+            {settingsMessages.gridSize.option(v)}
+          </option>
         ))}
       </Select>
     </Field>

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
 import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
+import { teamsMessages } from "#/messages/teams.ts";
 
 import styles from "#/features/teams/EditMembersForm.module.css";
 
@@ -26,7 +27,7 @@ export const EditMembersForm = () => {
       </div>
       <IconButton
         Icon={Plus}
-        label="メンバーを追加"
+        label={teamsMessages.addMember}
         onClick={() =>
           setAllMembers((prev) => [
             ...prev,

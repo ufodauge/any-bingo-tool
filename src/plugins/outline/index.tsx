@@ -2,6 +2,7 @@ import { Square, SquareDashed } from "lucide-react";
 
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
+import { outlineMessages } from "#/messages/plugins/outline.ts";
 import { decorateOutline } from "#/plugins/outline/decorate.ts";
 import { outlineDef } from "#/plugins/outline/def.ts";
 import { OutlineMenuSection } from "#/plugins/outline/OutlineMenuSection.tsx";
@@ -15,7 +16,7 @@ export const outlinePlugin = definePlugin({
   tools: [
     {
       id: "outline.paint",
-      label: "縁どり",
+      label: outlineMessages.paintTool,
       Icon: Square,
       Options: OutlinePaintOptions,
       onTile: ({ store, boardIndex, tile }) =>

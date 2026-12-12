@@ -12,6 +12,7 @@ import { Button } from "#/core/ui/Button.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
+import { replaceContentMessages } from "#/messages/plugins/replace-content.ts";
 import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
 import { iconNameOf, matchingIcons } from "#/plugins/replace-content/filter.ts";
 
@@ -33,7 +34,7 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
     );
 
   return (
-    <CellMenuSection label="中身" Icon={Replace}>
+    <CellMenuSection label={replaceContentMessages.section} Icon={Replace}>
       <div className={styles.current}>
         <span className={styles.preview}>
           {replacement && (
@@ -44,14 +45,14 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
           <Icon Icon={Search} size="sm" />
           <TextInput
             type="search"
-            aria-label="絞り込み"
+            aria-label={replaceContentMessages.filter}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         <IconButton
           Icon={Undo2}
-          label="差し替えを外す"
+          label={replaceContentMessages.clear}
           variant="default"
           disabled={value === 0}
           onClick={() => choose(0)}

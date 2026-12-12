@@ -1,0 +1,38 @@
+export const iconsMessages = {
+  open: "出現要素を編集",
+  title: "出現する要素",
+  loadFailedShowingPrevious: (reason: string) =>
+    `読み込みに失敗したため、前回の内容を表示しています (${reason})`,
+  empty: "アイコンがありません",
+  view: { label: "表示", list: "リスト表示", grid: "グリッド表示" },
+  enableAll: "すべて候補にする",
+  disableAll: "すべて候補から外す",
+  clearRequired: "必須をすべて解除",
+  reset: "初期設定に戻す",
+  columns: {
+    element: "要素",
+    enabled: "候補",
+    required: "必須",
+    weight: "出現率",
+    enabledHint: "外すと盤面に出現しない",
+    requiredHint: "付けると盤面に必ず 1 つ出現する",
+    weightHint: "候補の中での選ばれやすさの比率",
+  },
+  mixedWeight: "複数",
+  clearSelection: "選択を解除",
+  resetDialog: {
+    confirm: "戻す",
+    cancel: "キャンセル",
+    body: "すべての要素の設定（候補・必須・出現率）を初期状態に戻します。よろしいですか？",
+  },
+  resource: {
+    source: "読み込み元",
+    urlPlaceholder: "アイコンセットの JSON URL",
+    resetUrl: "既定に戻す",
+    count: (count: number) => `${count}件`,
+    invalidFormat: '形式が不正です（"icons" が配列ではありません）',
+    missingUrl: (index: number) => `${index}番目の要素に "url" がありません`,
+    noIcons: "アイコンが1件もありません",
+    fetchFailed: (status: number) => `リソースの取得に失敗しました（HTTP ${status}）`,
+  },
+} as const;

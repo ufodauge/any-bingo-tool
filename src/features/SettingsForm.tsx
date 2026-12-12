@@ -15,6 +15,7 @@ import { SampleRandomizedCopyToggle } from "#/features/settings/SampleRandomized
 import { SeedScopeToggle } from "#/features/settings/SeedScopeToggle.tsx";
 import { ThemePicker } from "#/features/settings/ThemePicker.tsx";
 import { layoutModeAtom } from "#/features/store/layoutMode.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/SettingsForm.module.css";
 
@@ -24,38 +25,38 @@ export const SettingsForm = () => {
 
   return (
     <div className={styles.form}>
-      <DialogTitle>設定</DialogTitle>
+      <DialogTitle>{settingsMessages.title}</DialogTitle>
 
-      <Group legend="盤面">
+      <Group legend={settingsMessages.groups.board}>
         <LayoutModeSelector />
         {showsSquareSizeSelector && <GridSizeSelector />}
         <SettingsPanels group="grid" />
         <SampleRandomizedCopyToggle />
       </Group>
 
-      <Group legend="シード">
+      <Group legend={settingsMessages.groups.seed}>
         <SeedScopeToggle />
         <KeepMarksOnSeedChangeToggle />
       </Group>
 
-      <Group legend="機能">
+      <Group legend={settingsMessages.groups.features}>
         <PluginToggles />
       </Group>
 
-      <Group legend="外部プラグイン">
+      <Group legend={settingsMessages.groups.externalPlugins}>
         <ExternalPluginEditor />
       </Group>
 
-      <Group legend="表示">
+      <Group legend={settingsMessages.groups.display}>
         <ThemePicker />
       </Group>
 
-      <Group legend="アイコン">
+      <Group legend={settingsMessages.groups.icons}>
         <IconResourceUrlInput />
         <OpenEditIconsButton />
       </Group>
 
-      <Group legend="色">
+      <Group legend={settingsMessages.groups.colors}>
         <MarkerColorSetters />
       </Group>
     </div>

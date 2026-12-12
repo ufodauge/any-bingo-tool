@@ -1,6 +1,7 @@
 import { User, Users } from "lucide-react";
 
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
+import { piecesMessages } from "#/messages/plugins/pieces.ts";
 import { decoratePieces, pieceIndexOf } from "#/plugins/pieces/decorate.ts";
 import { piecesDef } from "#/plugins/pieces/def.ts";
 import { PiecesMenuSection } from "#/plugins/pieces/PiecesMenuSection.tsx";
@@ -15,7 +16,7 @@ export const piecesPlugin = definePlugin({
   tools: [
     {
       id: "pieces.place",
-      label: "キャラ",
+      label: piecesMessages.placeTool,
       Icon: User,
       Options: PiecePlaceOptions,
       onTile: ({ kind, store, boardIndex, tile }) => {

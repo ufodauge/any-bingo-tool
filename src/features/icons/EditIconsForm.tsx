@@ -25,14 +25,16 @@ import {
   iconConfigsWithResourceAtom,
   resetIconConfigsAtom,
 } from "#/features/store/icons.ts";
+import { commonMessages } from "#/messages/common.ts";
+import { iconsMessages } from "#/messages/icons.ts";
 
 import styles from "#/features/icons/EditIconsForm.module.css";
 
 type ViewMode = "list" | "grid";
 
 const VIEW_OPTIONS = [
-  { value: "list", label: "リスト表示", Icon: List },
-  { value: "grid", label: "グリッド表示", Icon: LayoutGrid },
+  { value: "list", label: iconsMessages.view.list, Icon: List },
+  { value: "grid", label: iconsMessages.view.grid, Icon: LayoutGrid },
 ] as const;
 
 export const EditIconsForm = () => {
@@ -46,11 +48,9 @@ export const EditIconsForm = () => {
   return (
     <div className={styles.form}>
       <DialogTitle>
-        出現する要素
+        {iconsMessages.title}
         {resourceStatus.status === "error" && (
-          <Tooltip
-            label={`読み込みに失敗したため、前回の内容を表示しています (${resourceStatus.message})`}
-          >
+          <Tooltip label={iconsMessages.loadFailedShowingPrevious(resourceStatus.message)}>
             <span className={styles.warning}>
               <Icon Icon={CircleAlert} />
             </span>
@@ -60,15 +60,15 @@ export const EditIconsForm = () => {
 
       {iconConfigs.length === 0 ? (
         resourceStatus.status === "loading" ? (
-          <StatusIcon status="loading" label="読み込み中" />
+          <StatusIcon status="loading" label={commonMessages.loading} />
         ) : (
-          <p className={styles.empty}>アイコンがありません</p>
+          <p className={styles.empty}>{iconsMessages.empty}</p>
         )
       ) : (
         <>
           <div className={styles.toolbar}>
             <SegmentedControl
-              label="表示"
+              label={iconsMessages.view.label}
               options={VIEW_OPTIONS}
               value={viewMode}
               onChange={setViewMode}
@@ -76,12 +76,12 @@ export const EditIconsForm = () => {
             <div className={styles.actions}>
               <IconButton
                 Icon={SquareCheckBig}
-                label="すべて候補にする"
+                label={iconsMessages.enableAll}
                 onClick={() => setIconConfigs((prev) => prev.map((c) => ({ ...c, enabled: true })))}
               />
               <IconButton
                 Icon={SquareX}
-                label="すべて候補から外す"
+                label={iconsMessages.disableAll}
                 onClick={() =>
                   setIconConfigs((prev) =>
                     prev.map((c) => ({ ...c, enabled: false, required: false })),
@@ -90,14 +90,14 @@ export const EditIconsForm = () => {
               />
               <IconButton
                 Icon={StarOff}
-                label="必須をすべて解除"
+                label={iconsMessages.clearRequired}
                 onClick={() =>
                   setIconConfigs((prev) => prev.map((c) => ({ ...c, required: false })))
                 }
               />
               <IconButton
                 Icon={RotateCcw}
-                label="初期設定に戻す"
+                label={iconsMessages.reset}
                 variant="danger"
                 onClick={() => resetDialogRef.current?.showModal()}
               />
@@ -108,15 +108,15 @@ export const EditIconsForm = () => {
             <div className={styles.list}>
               <div className={styles.head}>
                 <span />
-                <span>要素</span>
-                <Tooltip label="外すと盤面に出現しない">
-                  <span>候補</span>
+                <span>{iconsMessages.columns.element}</span>
+                <Tooltip label={iconsMessages.columns.enabledHint}>
+                  <span>{iconsMessages.columns.enabled}</span>
                 </Tooltip>
-                <Tooltip label="付けると盤面に必ず 1 つ出現する">
-                  <span>必須</span>
+                <Tooltip label={iconsMessages.columns.requiredHint}>
+                  <span>{iconsMessages.columns.required}</span>
                 </Tooltip>
-                <Tooltip label="候補の中での選ばれやすさの比率">
-                  <span>出現率</span>
+                <Tooltip label={iconsMessages.columns.weightHint}>
+                  <span>{iconsMessages.columns.weight}</span>
                 </Tooltip>
               </div>
               {iconConfigs.map((config) => (
@@ -150,8 +150,8 @@ export const EditIconsForm = () => {
       <ConfirmDialog
         ref={resetDialogRef}
         selectees={[
-          ["戻す", "reset"],
-          ["キャンセル", "cancel"],
+          [iconsMessages.resetDialog.confirm, "reset"],
+          [iconsMessages.resetDialog.cancel, "cancel"],
         ]}
         onConfirmed={(result) => {
           if (result === "reset") {
@@ -159,7 +159,7 @@ export const EditIconsForm = () => {
           }
         }}
       >
-        <p>すべての要素の設定（候補・必須・出現率）を初期状態に戻します。よろしいですか？</p>
+        <p>{iconsMessages.resetDialog.body}</p>
       </ConfirmDialog>
     </div>
   );

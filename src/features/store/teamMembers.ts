@@ -1,5 +1,7 @@
 import { atomWithStorage } from "jotai/utils";
 
+import { teamsMessages } from "#/messages/teams.ts";
+
 export type Member = {
   name: string;
   index: number;
@@ -7,16 +9,7 @@ export type Member = {
   id: string;
 };
 
-export const DEFAULT_NAMES: readonly string[] = [
-  "アネモネ",
-  "ヘリオトロープ",
-  "ネモフィラ",
-  "カラーリリィ",
-  "マーガレット ソル",
-  "マーガレット ルナ",
-  "エーデルワイス",
-  "サンフラワー",
-];
+export const DEFAULT_NAMES: readonly string[] = teamsMessages.defaultMemberNames;
 
 const memberInit: Member[] = DEFAULT_NAMES.map((v, i) => ({
   name: v,

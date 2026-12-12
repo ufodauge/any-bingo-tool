@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Dialog } from "#/core/ui/Dialog.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { EditMembersForm } from "#/features/teams/EditMembersForm.tsx";
+import { teamsMessages } from "#/messages/teams.ts";
 
 export const OpenEditMembersButton = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -13,7 +14,7 @@ export const OpenEditMembersButton = () => {
     <>
       <IconButton
         Icon={Pencil}
-        label="メンバーを編集"
+        label={teamsMessages.editMembers}
         onClick={() => {
           dialogRef.current?.showModal();
           setKey(crypto.randomUUID());

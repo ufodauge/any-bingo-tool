@@ -7,6 +7,7 @@ import { useIconItemsAtom } from "#/core/plugin/context.ts";
 import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { piecesMessages } from "#/messages/plugins/pieces.ts";
 import type { PieceRows } from "#/plugins/pieces/def.ts";
 import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
 import { placeSelectedPiece } from "#/plugins/pieces/place.ts";
@@ -27,7 +28,7 @@ export const PiecesMenuSection = ({ plugin, boardIndex, tile }: Props): ReactNod
   );
 
   return (
-    <CellMenuSection label="キャラ" Icon={UserRound}>
+    <CellMenuSection label={piecesMessages.section} Icon={UserRound}>
       <div className={styles.pieces}>
         {here.map(({ piece, index }) => (
           <span key={index} className={styles.piece}>
@@ -35,7 +36,7 @@ export const PiecesMenuSection = ({ plugin, boardIndex, tile }: Props): ReactNod
             <span className={styles.remove}>
               <IconButton
                 Icon={X}
-                label="外す"
+                label={piecesMessages.remove}
                 variant="default"
                 onClick={() =>
                   store.set(
@@ -49,7 +50,7 @@ export const PiecesMenuSection = ({ plugin, boardIndex, tile }: Props): ReactNod
         ))}
         <IconButton
           Icon={Plus}
-          label="キャラを置く"
+          label={piecesMessages.place}
           variant="default"
           disabled={!canPlace(rows, boardIndex)}
           onClick={() => placeSelectedPiece(store, plugin, boardIndex, tile.key)}

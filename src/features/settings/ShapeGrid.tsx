@@ -2,6 +2,7 @@ import { useStore } from "jotai";
 import type { CSSProperties, ReactNode } from "react";
 
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 import { editUnit } from "#/plugins/layout-shape/edit.ts";
 import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
 import type { ShapeState } from "#/plugins/layout-shape/shape.ts";
@@ -24,7 +25,7 @@ export const ShapeGrid = ({ shape }: Props): ReactNode => {
   return (
     <div
       role="group"
-      aria-label="外形"
+      aria-label={settingsMessages.layoutMode.outline}
       className={styles.grid}
       style={{ "--columns": width, "--rows": height } as CSSProperties}
     >

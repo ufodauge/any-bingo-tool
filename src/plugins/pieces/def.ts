@@ -9,6 +9,7 @@ import {
   PIECES_PER_BOARD_MAX,
   PIECE_ICON_MAX,
 } from "#/core/state/limits.ts";
+import { piecesMessages } from "#/messages/plugins/pieces.ts";
 
 const pieceCodec = struct({
   key: uint({ max: MARK_CELLS_MAX - 1 }),
@@ -28,7 +29,7 @@ export type PieceRows = Infer<typeof piecesCodec>;
 export const piecesDef: PluginDef<PieceRows> = {
   id: "pieces",
   tag: 22,
-  label: "キャラ",
+  label: piecesMessages.label,
   state: {
     codec: piecesCodec,
     empty: () => [],

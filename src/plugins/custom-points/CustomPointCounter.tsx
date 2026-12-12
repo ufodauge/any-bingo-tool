@@ -5,6 +5,7 @@ import { memo } from "react";
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
 import { CUSTOM_POINTS_COUNT_MAX } from "#/core/state/limits.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { customPointsMessages } from "#/messages/plugins/custom-points.ts";
 import { pointAt, updatePointAt } from "#/plugins/custom-points/points.ts";
 
 import styles from "#/plugins/custom-points/CustomPointCounter.module.css";
@@ -24,11 +25,23 @@ export const CustomPointCounter = memo(function CustomPointCounter({ teamIndex, 
   };
 
   return (
-    <div className={styles.counter} role="group" aria-label="得点">
-      <IconButton Icon={Minus} label="得点を1減らす" onClick={() => update((v) => v - 1)} />
+    <div className={styles.counter} role="group" aria-label={customPointsMessages.group}>
+      <IconButton
+        Icon={Minus}
+        label={customPointsMessages.decrease}
+        onClick={() => update((v) => v - 1)}
+      />
       <output className={styles.point}>{point}</output>
-      <IconButton Icon={Plus} label="得点を1増やす" onClick={() => update((v) => v + 1)} />
-      <IconButton Icon={RefreshCw} label="得点をリセットする" onClick={() => update(() => 0)} />
+      <IconButton
+        Icon={Plus}
+        label={customPointsMessages.increase}
+        onClick={() => update((v) => v + 1)}
+      />
+      <IconButton
+        Icon={RefreshCw}
+        label={customPointsMessages.reset}
+        onClick={() => update(() => 0)}
+      />
     </div>
   );
 });

@@ -13,6 +13,7 @@ import { Swatch } from "#/core/ui/Swatch.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { Toggle } from "#/core/ui/Toggle.tsx";
 import { clamp } from "#/core/util/number.ts";
+import { fillActionsMessages } from "#/messages/plugins/fill-actions.ts";
 import {
   computeTargets,
   targetCandidates,
@@ -32,9 +33,9 @@ const lastUsedMenuPrefsAtom = atom<MenuPrefs>({
 });
 
 const TARGETS: { value: CellTarget; label: string; Icon: IconComponent }[] = [
-  { value: "self", label: "このマスのみ", Icon: Square },
-  { value: "neighbors", label: "上下左右のマス", Icon: Move },
-  { value: "random", label: "ランダムに選んだマス", Icon: Shuffle },
+  { value: "self", label: fillActionsMessages.targets.self, Icon: Square },
+  { value: "neighbors", label: fillActionsMessages.targets.neighbors, Icon: Move },
+  { value: "random", label: fillActionsMessages.targets.random, Icon: Shuffle },
 ];
 
 export const FillMenuSection = ({
@@ -68,26 +69,26 @@ export const FillMenuSection = ({
   };
 
   return (
-    <CellMenuSection label="塗る" Icon={PaintBucket}>
+    <CellMenuSection label={fillActionsMessages.section} Icon={PaintBucket}>
       <div className={styles.palette}>
         {palette.map((c, i) => (
           <Swatch
             key={`color-${i}`}
             color={c}
-            label={i === 0 ? "未塗り" : `${i}`}
+            label={i === 0 ? fillActionsMessages.unpainted : fillActionsMessages.swatch(i)}
             selected={color === i}
             onSelect={() => update({ color: i })}
           />
         ))}
       </div>
       <SegmentedControl
-        label="塗るマス"
+        label={fillActionsMessages.targets.label}
         options={TARGETS}
         value={prefs.target}
         onChange={(target) => update({ target })}
       />
       <Toggle
-        label="塗り済みも塗り替える"
+        label={fillActionsMessages.overwrite}
         checked={prefs.overwrite}
         onChange={(overwrite) => update({ overwrite })}
       />
@@ -96,7 +97,7 @@ export const FillMenuSection = ({
           <TextInput
             type="number"
             inputMode="numeric"
-            aria-label="マスの数"
+            aria-label={fillActionsMessages.count}
             className={styles.count}
             min={1}
             max={Math.max(candidateCount, 1)}
@@ -108,7 +109,7 @@ export const FillMenuSection = ({
           />
         )}
         <Button disabled={candidateCount === 0} onClick={run}>
-          塗る
+          {fillActionsMessages.run}
         </Button>
       </div>
     </CellMenuSection>

@@ -1,12 +1,13 @@
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
+import { layoutGridMessages } from "#/messages/plugins/layout-grid.ts";
 
 export const layoutGridDef: PluginDef = {
   id: "layout-grid",
   tag: 1,
-  label: "通常のマス配置",
+  label: layoutGridMessages.label,
   layout: {
     id: "layout-grid",
-    label: "通常",
+    label: layoutGridMessages.layout,
     seedDependent: false,
     lattice: ({ size }) => ({ width: size, height: size }),
     compute: ({ size }) => ({
