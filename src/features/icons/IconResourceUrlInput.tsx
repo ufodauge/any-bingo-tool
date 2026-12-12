@@ -1,16 +1,35 @@
 import { useAtom, useAtomValue } from "jotai";
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { Field } from "#/core/ui/Field.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { TextInput } from "#/core/ui/TextInput.tsx";
+import styles from "#/features/icons/IconResourceUrlInput.module.css";
+import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
 import {
   DEFAULT_ICON_RESOURCE_URL,
   iconResourceStatusAtom,
   iconResourceUrlAtom,
+  type IconResourceStatus,
 } from "#/features/store/iconResource.ts";
+
+const statusLabelOf = (status: IconResourceStatus): string => {
+  switch (status.status) {
+    case "loading":
+      return "読み込み中";
+    case "ready":
+      return `${status.count}件`;
+    case "error":
+      return status.message;
+  }
+};
 
 export const IconResourceUrlInput = () => {
   const [resourceUrl, setResourceUrl] = useAtom(iconResourceUrlAtom);
   const status = useAtomValue(iconResourceStatusAtom);
   const [draft, setDraft] = useState(resourceUrl);
+  const kind: LoadStatus = status.status;
 
   const commit = () => {
     const value = draft.trim();
@@ -22,12 +41,11 @@ export const IconResourceUrlInput = () => {
   };
 
   return (
-    <div className="grid gap-1.5">
-      <div className="join">
-        <input
-          type="text"
-          className="input input-sm join-item min-w-0 flex-1"
-          placeholder="アイコンセットのJSON URL"
+    <Field label="読み込み元" group>
+      <div className={styles.source}>
+        <TextInput
+          className={styles.url}
+          placeholder="アイコンセットの JSON URL"
           value={draft}
           onChange={(e) => setDraft(e.currentTarget.value)}
           onBlur={commit}
@@ -37,24 +55,16 @@ export const IconResourceUrlInput = () => {
             }
           }}
         />
-        <button
-          type="button"
-          className="btn join-item btn-sm btn-soft"
+        <StatusIcon status={kind} label={statusLabelOf(status)} />
+        <IconButton
+          Icon={RotateCcw}
+          label="既定に戻す"
           onClick={() => {
             setDraft(DEFAULT_ICON_RESOURCE_URL);
             setResourceUrl(DEFAULT_ICON_RESOURCE_URL);
           }}
-        >
-          既定に戻す
-        </button>
+        />
       </div>
-      <p
-        className={`px-1 text-xs ${status.status === "error" ? "text-error" : "text-base-content/60"}`}
-      >
-        {status.status === "loading" && "読み込み中…"}
-        {status.status === "ready" && `${status.count}件のアイコンを読み込みました`}
-        {status.status === "error" && `読み込みエラー: ${status.message}`}
-      </p>
-    </div>
+    </Field>
   );
 };

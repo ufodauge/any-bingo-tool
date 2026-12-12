@@ -1,6 +1,12 @@
+import { Plus, Trash2 } from "lucide-react";
+
 import { SettingsPanels } from "#/core/plugin/panels.tsx";
-import { Trash2 } from "lucide-react";
+import { Button } from "#/core/ui/Button.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { TextInput } from "#/core/ui/TextInput.tsx";
+import styles from "#/features/settings/MarkerColorSetters.module.css";
 import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+import { randomHexColor } from "#/core/util/random.ts";
 
 export const MarkerColorSetters = () => {
   const setMarkerColors = useSetMarkerColors();
@@ -16,38 +22,43 @@ export const MarkerColorSetters = () => {
       console.error("Failed to remove color.");
     }
   };
+  const addColor = () => {
+    if (setMarkerColors({ action: "try-add", value: randomHexColor() }) === false) {
+      console.error("failed to add color");
+    }
+  };
 
   return (
     <>
       <SettingsPanels group="marker" />
-      <fieldset className="grid max-h-48 gap-2 overflow-y-scroll">
-        <legend className="fieldset-legend">その他の色</legend>
+      <div role="group" aria-label="マーカーの色" className={styles.colors}>
         {markerColors.map((color, index) => (
-          <div key={index} className="grid grid-cols-[auto_1fr] items-center gap-2">
+          <div key={index} className={styles.row}>
             <input
               type="color"
-              className="reset-input-color border-base-content/20 size-10 rounded-full border-2"
+              aria-label="色"
+              className={styles.picker}
               value={color}
               onChange={(e) => updateColor(index, e.target.value)}
             />
-            <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-              <input
-                type="text"
-                className="input"
-                value={color}
-                onChange={(e) => updateColor(index, e.target.value)}
-              />
-              <button
-                className="btn btn-sm btn-error btn-circle fill-current p-1"
-                onClick={() => removeColor(index)}
-                disabled={markerColors.length <= 1}
-              >
-                <Trash2 className="size-full" />
-              </button>
-            </div>
+            <TextInput
+              aria-label="色コード"
+              value={color}
+              onChange={(e) => updateColor(index, e.target.value)}
+            />
+            <IconButton
+              Icon={Trash2}
+              label="削除"
+              onClick={() => removeColor(index)}
+              disabled={markerColors.length <= 1}
+            />
           </div>
         ))}
-      </fieldset>
+      </div>
+      <Button onClick={addColor}>
+        <Plus />
+        色を追加
+      </Button>
     </>
   );
 };

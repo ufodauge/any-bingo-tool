@@ -1,0 +1,20 @@
+.seed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.input {
+  inline-size: calc(var(--control-size) * 4);
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+  }
+
+  &[data-concealed="true"] {
+    color: transparent;
+    caret-color: var(--color-text);
+  }
+}

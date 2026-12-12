@@ -1,7 +1,10 @@
 import { useAtom } from "jotai";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
+import { Toggle } from "#/core/ui/Toggle.tsx";
+import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import styles from "#/plugins/conceal/Settings.module.css";
 import { UNPAINTED_COLOR } from "#/plugins/fill/index.tsx";
 import { CONCEALED_COLOR } from "#/plugins/conceal/decorate.ts";
 
@@ -18,43 +21,40 @@ type BoardToggleProps = {
 };
 
 const BoardToggle = ({ label, bit, bits, onChange }: BoardToggleProps): ReactNode => (
-  <label className="label">
-    {label}
-    <input
-      type="checkbox"
-      className="checkbox"
-      checked={(bits & bit) > 0}
-      onChange={(e) => onChange(withBit(bits, bit, e.currentTarget.checked))}
-    />
-  </label>
+  <Toggle
+    label={label}
+    checked={(bits & bit) > 0}
+    onChange={(checked) => onChange(withBit(bits, bit, checked))}
+  />
 );
 
 export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNode => {
   const [hiddenBoardBits, setHiddenBoardBits] = useAtom(plugin.stateAtom);
 
   return (
-    <fieldset className="fieldset grid grid-cols-[1fr_auto] items-start gap-2">
-      <legend className="fieldset-legend">デフォルト色</legend>
-      <span
-        className="border-base-content/20 size-10 rounded-full border-2"
-        style={{
-          backgroundColor: hiddenBoardBits > 0 ? CONCEALED_COLOR : UNPAINTED_COLOR,
-        }}
+    <div role="group" aria-label="デフォルト色" className={styles.settings}>
+      <Tooltip label="デフォルト色">
+        <span
+          className={styles.swatch}
+          style={
+            {
+              "--swatch": hiddenBoardBits > 0 ? CONCEALED_COLOR : UNPAINTED_COLOR,
+            } as CSSProperties
+          }
+        />
+      </Tooltip>
+      <BoardToggle
+        label="アイコンを隠す (左)"
+        bit={LEFT_BOARD_BIT}
+        bits={hiddenBoardBits}
+        onChange={setHiddenBoardBits}
       />
-      <div className="grid grid-cols-2 gap-2">
-        <BoardToggle
-          label="アイコンを隠す (左)"
-          bit={LEFT_BOARD_BIT}
-          bits={hiddenBoardBits}
-          onChange={setHiddenBoardBits}
-        />
-        <BoardToggle
-          label="アイコンを隠す (右)"
-          bit={RIGHT_BOARD_BIT}
-          bits={hiddenBoardBits}
-          onChange={setHiddenBoardBits}
-        />
-      </div>
-    </fieldset>
+      <BoardToggle
+        label="アイコンを隠す (右)"
+        bit={RIGHT_BOARD_BIT}
+        bits={hiddenBoardBits}
+        onChange={setHiddenBoardBits}
+      />
+    </div>
   );
 };

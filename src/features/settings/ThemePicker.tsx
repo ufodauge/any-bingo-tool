@@ -1,6 +1,7 @@
 import { useAtom } from "jotai";
 import { Monitor, Moon, Sun } from "lucide-react";
 
+import { Field } from "#/core/ui/Field.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { themeAtom, type ThemeSetting } from "#/features/store/theme.ts";
 
@@ -12,5 +13,9 @@ const OPTIONS = [
 
 export const ThemePicker = () => {
   const [theme, setTheme] = useAtom(themeAtom);
-  return <SegmentedControl label="テーマ" options={OPTIONS} value={theme} onChange={setTheme} />;
+  return (
+    <Field label="テーマ" group>
+      <SegmentedControl label="テーマ" options={OPTIONS} value={theme} onChange={setTheme} />
+    </Field>
+  );
 };

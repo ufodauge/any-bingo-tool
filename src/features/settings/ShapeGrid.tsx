@@ -1,14 +1,13 @@
 import { useStore } from "jotai";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
 import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
 import { editUnit } from "#/plugins/layout-shape/edit.ts";
 import type { ShapeState } from "#/plugins/layout-shape/shape.ts";
+import styles from "#/features/settings/ShapeGrid.module.css";
 
 type Props = { shape: ShapeState };
-
-const DISABLE_BROWSER_TOUCH_GESTURES = { touchAction: "none" } as const;
 
 const releasePointerCaptureIfHeld = (element: Element, pointerId: number) => {
   if (element.hasPointerCapture(pointerId)) {
@@ -25,12 +24,8 @@ export const ShapeGrid = ({ shape }: Props): ReactNode => {
     <div
       role="group"
       aria-label="外形"
-      className="grid w-fit gap-1 select-none"
-      style={{
-        gridTemplateColumns: `repeat(${width}, 1.5rem)`,
-        gridTemplateRows: `repeat(${height}, 1.5rem)`,
-        ...DISABLE_BROWSER_TOUCH_GESTURES,
-      }}
+      className={styles.grid}
+      style={{ "--columns": width, "--rows": height } as CSSProperties}
     >
       {present.map((on, u) => (
         <button
@@ -39,11 +34,7 @@ export const ShapeGrid = ({ shape }: Props): ReactNode => {
           data-cell={u}
           aria-pressed={on === 1}
           aria-label={`${(u % width) + 1}, ${Math.floor(u / width) + 1}`}
-          className={`cursor-pointer rounded-sm border-2 ${
-            on
-              ? "bg-primary border-primary"
-              : "border-base-content/30 hover:bg-base-content/10 border-dashed bg-transparent"
-          }`}
+          className={styles.cell}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);

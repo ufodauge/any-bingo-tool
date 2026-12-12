@@ -1,7 +1,8 @@
 import { useAtomValue } from "jotai";
 
 import { SettingsPanels } from "#/core/plugin/panels.tsx";
-import { SettingsGroup } from "#/features/common/SettingsGroup.tsx";
+import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
+import { Group } from "#/core/ui/Group.tsx";
 import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
 import { OpenEditIconsButton } from "#/features/icons/OpenEditIconsButton.tsx";
 import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
@@ -9,65 +10,53 @@ import { GridSizeSelector } from "#/features/settings/GridSizeSelector.tsx";
 import { LayoutModeSelector } from "#/features/settings/LayoutModeSelector.tsx";
 import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeedChangeToggle.tsx";
 import { MarkerColorSetters } from "#/features/settings/MarkerColorSetters.tsx";
-import { randomHexColor } from "#/core/util/random.ts";
 import { PluginToggles } from "#/features/settings/PluginToggles.tsx";
 import { SampleRandomizedCopyToggle } from "#/features/settings/SampleRandomizedCopyToggle.tsx";
 import { SeedScopeToggle } from "#/features/settings/SeedScopeToggle.tsx";
 import { ThemePicker } from "#/features/settings/ThemePicker.tsx";
-import { useSetMarkerColors } from "#/features/store/colors/colors.ts";
+import styles from "#/features/SettingsForm.module.css";
 import { layoutModeAtom } from "#/features/store/layoutMode.ts";
 
 export const SettingsForm = () => {
-  const setMarkerColors = useSetMarkerColors();
   const layoutMode = useAtomValue(layoutModeAtom);
   const showsSquareSizeSelector = layoutMode !== "shape";
 
-  const addColor = () => {
-    if (setMarkerColors({ action: "try-add", value: randomHexColor() }) === false) {
-      console.error("failed to add color");
-    }
-  };
-
   return (
-    <div className="grid gap-2">
-      <h3 className="text-2xl font-bold">設定</h3>
-      <div className="grid gap-2 px-4">
-        <SettingsGroup legend="機能">
-          <PluginToggles />
-          <ExternalPluginEditor />
-        </SettingsGroup>
+    <div className={styles.form}>
+      <DialogTitle>設定</DialogTitle>
 
-        <SettingsGroup legend="テーマ">
-          <ThemePicker />
-        </SettingsGroup>
+      <Group legend="盤面">
+        <LayoutModeSelector />
+        {showsSquareSizeSelector && <GridSizeSelector />}
+        <SettingsPanels group="grid" />
+        <SampleRandomizedCopyToggle />
+      </Group>
 
-        <SettingsGroup legend="マス目の数">
-          {showsSquareSizeSelector && <GridSizeSelector />}
-          <LayoutModeSelector />
-          <SettingsPanels group="grid" />
-          <SampleRandomizedCopyToggle />
-        </SettingsGroup>
+      <Group legend="シード">
+        <SeedScopeToggle />
+        <KeepMarksOnSeedChangeToggle />
+      </Group>
 
-        <SettingsGroup legend="シード">
-          <SeedScopeToggle />
-          <KeepMarksOnSeedChangeToggle />
-        </SettingsGroup>
+      <Group legend="機能">
+        <PluginToggles />
+      </Group>
 
-        <SettingsGroup legend="アイコンセットの読み込み元">
-          <IconResourceUrlInput />
-        </SettingsGroup>
+      <Group legend="外部プラグイン">
+        <ExternalPluginEditor />
+      </Group>
 
-        <SettingsGroup legend="出現する要素">
-          <OpenEditIconsButton />
-        </SettingsGroup>
+      <Group legend="表示">
+        <ThemePicker />
+      </Group>
 
-        <SettingsGroup legend="マーカーの色設定">
-          <MarkerColorSetters />
-          <button className="btn btn-primary" onClick={addColor}>
-            色を追加
-          </button>
-        </SettingsGroup>
-      </div>
+      <Group legend="アイコン">
+        <IconResourceUrlInput />
+        <OpenEditIconsButton />
+      </Group>
+
+      <Group legend="色">
+        <MarkerColorSetters />
+      </Group>
     </div>
   );
 };
