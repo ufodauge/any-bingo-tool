@@ -1,5 +1,6 @@
 import * as vb from "valibot";
 
+import { randomHexColor, randomSeedNumber } from "#/core/util/random.ts";
 import { BOARD_COUNT_MAX, PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
 
 const DEFAULT_BOARD_SIZE = 7;
@@ -29,15 +30,8 @@ export type SeedScope = vb.InferOutput<typeof seedScopeSchema>;
 
 export const boardSizes = [3, 4, 5, 6, 7, 8, 9];
 
-export const randomHexColor = () => {
-  const hex = Math.floor(Math.random() * 0x1000000).toString(16);
-  return `#${hex.padStart(6, "0")}`;
-};
-
-const randomSeed = (): number => Math.trunc(Math.random() * 1000000);
-
 export const coreStatusSchema = vb.object({
-  seed: vb.fallback(vb.number(), randomSeed),
+  seed: vb.fallback(vb.number(), randomSeedNumber),
   extraBoardSeeds: vb.fallback(vb.array(vb.number()), () => []),
   boardSize: boardSizeSchema,
   boardCount: vb.fallback(vb.union([vb.literal(1), vb.literal(2)]), 1),
@@ -74,7 +68,7 @@ const DEFAULT_PALETTE = ["#fc5f5f", "#5661fb", "#befeee"];
 
 export const createDefaultGameStatus = (layoutTag: number): GameStatus => ({
   core: {
-    seed: randomSeed(),
+    seed: randomSeedNumber(),
     extraBoardSeeds: [],
     boardSize: DEFAULT_BOARD_SIZE,
     boardCount: 1,

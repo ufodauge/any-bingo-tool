@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useElementProperty } from "#/libs/dom/useElementProperty.ts";
+import { useElementProperty } from "#/core/dom/useElementProperty.ts";
 import type { IconConfig, IconConfigWithResource } from "#/features/store/icons.ts";
 import {
   nonNegativeWeightOf,

@@ -8,7 +8,6 @@ import { fillPaintColorAtom } from "#/plugins/fill/paintColor.ts";
 import { PaintOptions } from "#/plugins/fill/PaintOptions.tsx";
 
 export { UNPAINTED_COLOR, withUnpainted } from "#/plugins/fill/colors.ts";
-export { LEGACY_OPERATION_MODE_KEY } from "#/plugins/fill/paintColor.ts";
 
 export const fillPlugin = definePlugin({
   ...fillDef,

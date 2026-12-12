@@ -1,7 +1,7 @@
-import type { Placement, Rect } from "#/libs/forms.ts";
+import type { Placement, Rect } from "#/core/util/geometry.ts";
 import { drawContents } from "#/core/board/contents.ts";
-import { SplitMix64 } from "#/libs/random.ts";
-import { placeRandomRects } from "#/libs/placeRects.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
+import { placeRandomRects } from "#/core/util/squarePacking.ts";
 import type { IconConfig } from "#/features/store/icons.ts";
 import type { CellSizeMode } from "#/features/store/schemas.ts";
 

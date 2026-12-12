@@ -4,7 +4,7 @@ import {
   weightedSampleWithoutReplacementWith,
   weightedSampleWithReplacementWith,
   type Weighted,
-} from "#/libs/random.ts";
+} from "#/core/util/random.ts";
 import { rngForBoard } from "#/core/plugin/layout.ts";
 
 type IconWeight = {

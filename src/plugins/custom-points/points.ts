@@ -1,7 +1,8 @@
+import { clamp } from "#/core/util/number.ts";
 import { CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 
 const clampPoint = (value: number): number =>
-  Math.max(-CUSTOM_POINT_MAX, Math.min(CUSTOM_POINT_MAX, value));
+  clamp(value, { min: -CUSTOM_POINT_MAX, max: CUSTOM_POINT_MAX });
 
 export const pointAt = (points: readonly number[], teamIndex: number): number =>
   points[teamIndex] ?? 0;

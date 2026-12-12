@@ -9,17 +9,13 @@ import { GridSizeSelector } from "#/features/settings/GridSizeSelector.tsx";
 import { LayoutModeSelector } from "#/features/settings/LayoutModeSelector.tsx";
 import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeedChangeToggle.tsx";
 import { MarkerColorSetters } from "#/features/settings/MarkerColorSetters.tsx";
+import { randomHexColor } from "#/core/util/random.ts";
 import { PluginToggles } from "#/features/settings/PluginToggles.tsx";
 import { SampleRandomizedCopyToggle } from "#/features/settings/SampleRandomizedCopyToggle.tsx";
 import { SeedScopeToggle } from "#/features/settings/SeedScopeToggle.tsx";
 import { ThemePicker } from "#/features/settings/ThemePicker.tsx";
 import { useSetMarkerColors } from "#/features/store/colors/colors.ts";
 import { layoutModeAtom } from "#/features/store/layoutMode.ts";
-
-const randomHexColor = () =>
-  `#${Math.floor(Math.random() * 0x1000000)
-    .toString(16)
-    .padStart(6, "0")}`;
 
 export const SettingsForm = () => {
   const setMarkerColors = useSetMarkerColors();

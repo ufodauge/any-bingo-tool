@@ -5,7 +5,7 @@ import { externalPluginsAtom } from "#/app/externalPluginAtoms.ts";
 import { createWasmPlugin } from "#/app/wasmPlugin.ts";
 import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 import { codecPlugins } from "#/app/codecRegistry.ts";
-import { err, ok, type Result } from "#/libs/result.ts";
+import { err, ok, type Result } from "#/core/util/result.ts";
 import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
 
 export type ExternalPluginStatus =

@@ -1,3 +1,5 @@
+import { clamp } from "#/core/util/number.ts";
+
 const filterUnpainted = (row: readonly number[], candidates: readonly number[]): number[] =>
   candidates.filter((key) => row[key] === 0);
 
@@ -7,7 +9,7 @@ const pickRandom = (
   random: () => number = Math.random,
 ): number[] => {
   const pool = [...candidates];
-  const pickCount = Math.max(0, Math.min(Math.floor(count), pool.length));
+  const pickCount = clamp(Math.floor(count), { min: 0, max: pool.length });
   for (let i = 0; i < pickCount; i++) {
     const j = i + Math.floor(random() * (pool.length - i));
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];

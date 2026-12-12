@@ -80,17 +80,6 @@ describe("createActiveToolAtom", () => {
     expect(data.has("k")).toBe(false);
   });
 
-  test("新しいキーが無ければ旧キーの読み替えを使い、新しいキーがあればそちらが優先", () => {
-    const { backend } = memoryBackend({ old: "legacy-value" });
-    const tool = activeToolOn({
-      backend,
-      readLegacy: (read) => (read("old") === null ? undefined : "from-legacy"),
-    });
-    expect(tool.read()).toBe("from-legacy");
-    tool.write("chosen");
-    expect(tool.read()).toBe("chosen");
-  });
-
   test("壊れた値・文字列でない値は未選択として扱う", () => {
     expect(activeToolOn({ backend: memoryBackend({ k: "{" }).backend }).read()).toBeUndefined();
     expect(activeToolOn({ backend: memoryBackend({ k: "5" }).backend }).read()).toBeUndefined();

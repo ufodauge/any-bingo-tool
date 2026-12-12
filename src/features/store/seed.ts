@@ -2,12 +2,13 @@ import { atom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import { randomSeedNumber } from "#/core/util/random.ts";
 import { deriveBoardSeeds } from "#/core/state/status.ts";
 import { BOARD_COUNT_MAX, type SeedScope } from "#/features/store/schemas.ts";
 
 const boundSeedNumber = (value: number) => Math.max(value, 0);
 
-export const getRandomSeedNumber = () => boundSeedNumber(Math.trunc(Math.random() * 1000000));
+export const getRandomSeedNumber = () => boundSeedNumber(randomSeedNumber());
 
 export const seedNumberAtom = atom((get) => get(queryParamsAtom).core.seed);
 

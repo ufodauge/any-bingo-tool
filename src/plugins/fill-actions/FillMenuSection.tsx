@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import type { CellMenuProps } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { clamp } from "#/core/util/number.ts";
 import { fillPlugin, paintTiles, withUnpainted } from "#/plugins/fill/index.tsx";
 import {
   computeTargets,
@@ -101,7 +102,7 @@ export const FillMenuSection = ({
     color,
   };
   const candidateCount = targetCandidates(params).length;
-  const count = Math.min(Math.max(prefs.count, 1), Math.max(candidateCount, 1));
+  const count = clamp(prefs.count, { min: 1, max: Math.max(candidateCount, 1) });
 
   const run = () => {
     paintTiles(store, boardIndex, computeTargets({ ...params, count }), color);

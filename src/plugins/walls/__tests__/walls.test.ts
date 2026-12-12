@@ -6,7 +6,7 @@ import { keyCountOf } from "#/core/state/keyed.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
 import { buildTopology } from "#/core/topology/topology.ts";
-import { SplitMix64 } from "#/libs/random.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { wallsDef } from "#/plugins/walls/def.ts";
 import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
 

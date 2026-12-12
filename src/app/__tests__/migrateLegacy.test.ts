@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import type { LegacyGameStatus } from "#/core/state/legacy/schema.ts";
-import { placeRandomRects } from "#/libs/placeRects.ts";
-import { SplitMix64 } from "#/libs/random.ts";
+import { placeRandomRects } from "#/core/util/squarePacking.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { legacyFixtures } from "#/features/store/__tests__/legacyFixtures.ts";
 import legacyGolden from "#/features/store/__tests__/golden/legacyUrls.json";
 import { migrateLegacy } from "#/app/migrateLegacy.ts";

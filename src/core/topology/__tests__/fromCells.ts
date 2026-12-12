@@ -1,4 +1,4 @@
-import type { Placement, Rect } from "#/libs/forms.ts";
+import type { Placement, Rect } from "#/core/util/geometry.ts";
 import { buildTopology, type Topology } from "#/core/topology/topology.ts";
 
 type Point = Pick<Placement, "x" | "y">;

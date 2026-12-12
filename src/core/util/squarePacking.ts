@@ -1,4 +1,5 @@
-import type { Placement, Rect } from "#/libs/forms.ts";
+import type { Placement, Rect } from "#/core/util/geometry.ts";
+import type { SplitMix64 } from "#/core/util/random.ts";
 
 const isDevelopmentBuild = () => (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
 
@@ -134,3 +135,13 @@ export function generateRandomRects(
 
   return results;
 }
+
+const SQUARE_ONLY_TILE_SIDE_LIMIT = 3;
+
+export const placeRandomRects = (size: number, squareOnly: boolean, rng: SplitMix64): Placement[] =>
+  generateRandomRects(
+    size,
+    squareOnly ? Math.min(Math.floor(size / 2), SQUARE_ONLY_TILE_SIDE_LIMIT) : size,
+    () => rng.nextInt(0, 100000) / 100000,
+    { generateRect: !squareOnly },
+  );

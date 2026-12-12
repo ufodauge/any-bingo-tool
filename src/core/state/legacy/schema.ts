@@ -15,9 +15,9 @@ import {
   allowSameElementOccurrenceSchema,
   boardCountSchema,
   boardSizeSchema,
-  randomHexColor,
   seedScopeSchema,
 } from "#/core/state/status.ts";
+import { randomHexColor } from "#/core/util/random.ts";
 
 const pointsCalculateModeSchema = vb.fallback(
   vb.union([vb.literal("count"), vb.literal("size")]),

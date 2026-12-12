@@ -5,7 +5,7 @@ import * as vb from "valibot";
 
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import type { StateSpec } from "#/core/state/spec.ts";
-import { placeRandomRects } from "#/libs/placeRects.ts";
+import { placeRandomRects } from "#/core/util/squarePacking.ts";
 
 export type RandomRectsOptions = { squareOnly: boolean };
 

@@ -6,7 +6,7 @@ import { COLORS_MAX, PIECES_PER_BOARD_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
 import type { Tile } from "#/core/topology/topology.ts";
-import { SplitMix64 } from "#/libs/random.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { decoratePieces } from "#/plugins/pieces/decorate.ts";
 import { piecesDef, type Piece, type PieceRows } from "#/plugins/pieces/def.ts";
 import { canPlace, placePiece, removePiece } from "#/plugins/pieces/rows.ts";

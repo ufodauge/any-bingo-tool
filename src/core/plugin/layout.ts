@@ -1,4 +1,4 @@
-import { SplitMix64 } from "#/libs/random.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { buildTopology, type Topology } from "#/core/topology/topology.ts";
 import type { LayoutProvider, LayoutResult } from "#/core/plugin/definePlugin.ts";
 

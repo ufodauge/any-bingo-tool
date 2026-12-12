@@ -15,7 +15,7 @@ import {
 } from "#/core/state/limits.ts";
 import type { Reader, Scope, StateSpec } from "#/core/state/spec.ts";
 import type { Tile } from "#/core/topology/topology.ts";
-import { err, ok, type Result } from "#/libs/result.ts";
+import { err, ok, type Result } from "#/core/util/result.ts";
 
 const WASM_ABI_VERSION = 1;
 

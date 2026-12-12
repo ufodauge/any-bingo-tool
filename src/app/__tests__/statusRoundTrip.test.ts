@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { COLORS_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 import type { GameStatus } from "#/core/state/status.ts";
-import { SplitMix64 } from "#/libs/random.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import { concealPlugin } from "#/plugins/conceal/index.tsx";
 import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";

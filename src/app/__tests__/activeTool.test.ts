@@ -3,14 +3,12 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { collectTools, primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
 import { plugins } from "#/app/registry.ts";
-import { fillPlugin, LEGACY_OPERATION_MODE_KEY } from "#/plugins/fill/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.tsx";
 
 const GRID_TAG = 1;
 
-const toolIdStoredAs = async (legacyValue: string | null): Promise<string | undefined> => {
-  const data = new Map<string, string>(
-    legacyValue === null ? [] : [[LEGACY_OPERATION_MODE_KEY, legacyValue]],
-  );
+const toolIdStoredAs = async (stored: string | null): Promise<string | undefined> => {
+  const data = new Map<string, string>(stored === null ? [] : [["board:active-tool", stored]]);
   vi.resetModules();
   vi.stubGlobal("window", {
     localStorage: {
@@ -27,16 +25,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("旧キー board:board-operation-mode の読み替え", () => {
-  test("default -> fill.cycle、paint -> fill.paint", async () => {
-    expect(await toolIdStoredAs('{"mode":"default"}')).toBe("fill.cycle");
-    expect(await toolIdStoredAs('{"mode":"paint","currentColorIndex":2}')).toBe("fill.paint");
+describe("保存されたツール", () => {
+  test("文字列の id をそのまま使う", async () => {
+    expect(await toolIdStoredAs('"fill.paint"')).toBe("fill.paint");
   });
 
-  test("無い・壊れた・知らない mode は読み替えない (既定のツールになる)", async () => {
+  test("無い・壊れた・文字列でない値は未選択", async () => {
     expect(await toolIdStoredAs(null)).toBeUndefined();
     expect(await toolIdStoredAs("{")).toBeUndefined();
-    expect(await toolIdStoredAs('{"mode":"wall"}')).toBeUndefined();
     expect(await toolIdStoredAs("3")).toBeUndefined();
   });
 });
@@ -53,9 +49,7 @@ describe("registry のツール", () => {
       "pieces.place",
     ]);
     expect(resolveTool(tools, undefined)?.id).toBe("fill.cycle");
-    expect(
-      resolveTool(tools, await toolIdStoredAs('{"mode":"paint","currentColorIndex":1}'))?.id,
-    ).toBe("fill.paint");
+    expect(resolveTool(tools, await toolIdStoredAs('"fill.paint"'))?.id).toBe("fill.paint");
   });
 
   test("ペイント・縁どり・壁・キャラだけが付属 UI (色・キャラの選択) を持つ", () => {

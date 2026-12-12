@@ -3,7 +3,7 @@ import { useAtomCallback } from "jotai/utils";
 import { useMemo, useCallback } from "react";
 
 import { Minus, Plus, Users } from "lucide-react";
-import { shuffleArray } from "#/libs/random.ts";
+import { shuffleArray } from "#/core/util/random.ts";
 import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";

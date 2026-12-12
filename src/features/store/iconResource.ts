@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { err, ok, type Result } from "#/libs/result.ts";
+import { err, ok, type Result } from "#/core/util/result.ts";
 import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
 
 export type IconResourceItem = {

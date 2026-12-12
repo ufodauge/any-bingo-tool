@@ -1,3 +1,4 @@
+import { clamp } from "#/core/util/number.ts";
 import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
 
 export type ShapeState = {
@@ -7,7 +8,7 @@ export type ShapeState = {
 };
 
 export const clampShapeSize = (n: number): number =>
-  Math.max(SHAPE_SIZE_MIN, Math.min(SHAPE_SIZE_MAX, Math.trunc(n)));
+  clamp(Math.trunc(n), { min: SHAPE_SIZE_MIN, max: SHAPE_SIZE_MAX });
 
 export const fullShape = (width: number, height: number): ShapeState => ({
   width,

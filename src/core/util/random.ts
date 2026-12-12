@@ -81,3 +81,10 @@ export const weightedSampleWithReplacementWith = <T>(
     pickByCumulativeWeight(positive, rand.next() * totalWeight),
   );
 };
+
+export const randomHexColor = (): string =>
+  `#${Math.floor(Math.random() * 0x1000000)
+    .toString(16)
+    .padStart(6, "0")}`;
+
+export const randomSeedNumber = (): number => Math.trunc(Math.random() * 1000000);
