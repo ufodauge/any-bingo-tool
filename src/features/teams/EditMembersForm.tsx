@@ -2,6 +2,7 @@ import { useAtom } from "jotai";
 import { Plus } from "lucide-react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { withViewTransition } from "#/features/common/withViewTransition.ts";
 import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
 import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
 import { teamsMessages } from "#/messages/teams.ts";
@@ -21,7 +22,9 @@ export const EditMembersForm = () => {
             setMember={(key, value) =>
               setAllMembers((p) => p.map((v) => (v.id === field.id ? { ...v, [key]: value } : v)))
             }
-            removeMember={(id) => setAllMembers((p) => p.filter((v) => v.id !== id))}
+            removeMember={(id) =>
+              withViewTransition(() => setAllMembers((p) => p.filter((v) => v.id !== id)))
+            }
           />
         ))}
       </div>
@@ -29,15 +32,18 @@ export const EditMembersForm = () => {
         Icon={Plus}
         label={teamsMessages.addMember}
         onClick={() =>
-          setAllMembers((prev) => [
-            ...prev,
-            {
-              enabled: true,
-              id: crypto.randomUUID(),
-              index: 0,
-              name: DEFAULT_NAMES.at(Math.floor(Math.random() * DEFAULT_NAMES.length)) ?? "(name)",
-            },
-          ])
+          withViewTransition(() =>
+            setAllMembers((prev) => [
+              ...prev,
+              {
+                enabled: true,
+                id: crypto.randomUUID(),
+                index: 0,
+                name:
+                  DEFAULT_NAMES.at(Math.floor(Math.random() * DEFAULT_NAMES.length)) ?? "(name)",
+              },
+            ]),
+          )
         }
       />
     </div>

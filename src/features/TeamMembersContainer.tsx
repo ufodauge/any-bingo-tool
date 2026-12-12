@@ -1,13 +1,16 @@
 import { useAtom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
-import { Minus, Plus, Users } from "lucide-react";
+import { Columns3, Minus, Plus, Users } from "lucide-react";
 import { useMemo, useCallback } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { shuffleArray } from "#/core/util/random.ts";
+import { withViewTransition } from "#/features/common/withViewTransition.ts";
 import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
+import { teamPanelOpenAtom } from "#/features/store/teamPanel.ts";
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
 import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
 import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
@@ -26,6 +29,7 @@ export const TeamMembersContainer = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);
   const teamsCount = useAtomValue(teamsCountAtom);
   const colors = useMarkerColorsValue();
+  const [panelOpen, setPanelOpen] = useAtom(teamPanelOpenAtom);
 
   const teams = useMemo(() => {
     const enabledMembers = allMembers
@@ -38,22 +42,24 @@ export const TeamMembersContainer = () => {
 
   const shuffleTeamMembers = useAtomCallback(
     useCallback((_, set, teamsCount: number) => {
-      set(teamMembersAtom, (prev) => {
-        const grouped = Object.groupBy(prev, (v) => (v.enabled ? "enabled" : "disabled"));
+      withViewTransition(() =>
+        set(teamMembersAtom, (prev) => {
+          const grouped = Object.groupBy(prev, (v) => (v.enabled ? "enabled" : "disabled"));
 
-        const enables = grouped.enabled ?? [];
-        const disables = grouped.disabled ?? [];
+          const enables = grouped.enabled ?? [];
+          const disables = grouped.disabled ?? [];
 
-        const balancedIndices = Array.from({ length: enables.length }, (_, i) => i % teamsCount);
-        const shuffled = shuffleArray(balancedIndices, Math.random() * RANDOM_SEED_MULTIPLIER);
-        return [
-          ...shuffled.map((newTeamIndex, i) => ({
-            ...enables[i],
-            index: newTeamIndex,
-          })),
-          ...disables,
-        ];
-      });
+          const balancedIndices = Array.from({ length: enables.length }, (_, i) => i % teamsCount);
+          const shuffled = shuffleArray(balancedIndices, Math.random() * RANDOM_SEED_MULTIPLIER);
+          return [
+            ...shuffled.map((newTeamIndex, i) => ({
+              ...enables[i],
+              index: newTeamIndex,
+            })),
+            ...disables,
+          ];
+        }),
+      );
     }, []),
   );
 
@@ -89,42 +95,52 @@ export const TeamMembersContainer = () => {
   );
 
   return (
-    <div className={styles.container}>
-      <div className={styles.toolbar}>
-        <IconButton
-          Icon={Minus}
-          label={teamsMessages.fewer}
-          disabled={teamsCount <= MIN_TEAMS_COUNT}
-          onClick={() => changeTeamsCount("-")}
+    <div className={styles.panel}>
+      <div className={styles.rail}>
+        <IconToggle
+          Icon={Users}
+          label={teamsMessages.panel}
+          pressed={panelOpen}
+          onPressedChange={setPanelOpen}
         />
-        <Tooltip label={teamsMessages.teamCount}>
-          <span className={styles.count}>
-            <Users />
-            {teamsCount}
-          </span>
-        </Tooltip>
-        <IconButton
-          Icon={Plus}
-          label={teamsMessages.more}
-          disabled={teamsCount >= MAX_TEAMS_COUNT}
-          onClick={() => changeTeamsCount("+")}
-        />
-        <div className={styles.actions}>
-          <ShuffleButton onClick={onShuffleButtonClicked} />
-          <OpenEditMembersButton />
-        </div>
       </div>
-
-      <div className={styles.teams}>
-        {teams.map(([teamId, members]) => (
-          <TeamColumn
-            key={`team-${teamId}`}
-            teamNumber={teamId + 1}
-            color={colors.at(teamId)}
-            members={members}
-            onMemberNameChange={handleNameChange}
+      <div className={styles.content} inert={!panelOpen}>
+        <div className={styles.toolbar}>
+          <IconButton
+            Icon={Minus}
+            label={teamsMessages.fewer}
+            disabled={teamsCount <= MIN_TEAMS_COUNT}
+            onClick={() => changeTeamsCount("-")}
           />
-        ))}
+          <Tooltip label={teamsMessages.teamCount}>
+            <span className={styles.count}>
+              <Columns3 />
+              {teamsCount}
+            </span>
+          </Tooltip>
+          <IconButton
+            Icon={Plus}
+            label={teamsMessages.more}
+            disabled={teamsCount >= MAX_TEAMS_COUNT}
+            onClick={() => changeTeamsCount("+")}
+          />
+          <div className={styles.actions}>
+            <ShuffleButton onClick={onShuffleButtonClicked} />
+            <OpenEditMembersButton />
+          </div>
+        </div>
+
+        <div className={styles.teams}>
+          {teams.map(([teamId, members]) => (
+            <TeamColumn
+              key={`team-${teamId}`}
+              teamNumber={teamId + 1}
+              color={colors.at(teamId)}
+              members={members}
+              onMemberNameChange={handleNameChange}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

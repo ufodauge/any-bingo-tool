@@ -15,7 +15,7 @@ type Props = {
 };
 
 export const MemberEditorRow = ({ member, setMember, removeMember }: Props) => (
-  <div className={styles.row}>
+  <div className={styles.row} style={{ viewTransitionName: `row-${member.id}` }}>
     <Checkbox
       aria-label={teamsMessages.participating}
       checked={member.enabled}
