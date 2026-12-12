@@ -11,6 +11,7 @@ import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Select } from "#/core/ui/Select.tsx";
 import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
 import { layoutModeAtom, setShapeAtom, type LayoutMode } from "#/features/store/layoutMode.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
 import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
 import {
@@ -23,20 +24,25 @@ import {
 import styles from "#/features/settings/LayoutModeSelector.module.css";
 
 const MODES: readonly { mode: LayoutMode; label: string; Icon: LucideIcon; pluginId?: string }[] = [
-  { mode: "normal", label: "通常", Icon: LayoutGrid },
+  { mode: "normal", label: settingsMessages.layoutMode.normal, Icon: LayoutGrid },
   {
     mode: "random-square",
-    label: "大きさがランダム (正方形のみ)",
+    label: settingsMessages.layoutMode.randomSquare,
     Icon: Dices,
     pluginId: layoutRandomRectsDef.id,
   },
   {
     mode: "random",
-    label: "大きさがランダム (形も自由)",
+    label: settingsMessages.layoutMode.random,
     Icon: LayoutDashboard,
     pluginId: layoutRandomRectsDef.id,
   },
-  { mode: "shape", label: "自由な形", Icon: Shapes, pluginId: layoutShapeDef.id },
+  {
+    mode: "shape",
+    label: settingsMessages.layoutMode.shape,
+    Icon: Shapes,
+    pluginId: layoutShapeDef.id,
+  },
 ];
 
 const sizes = Array.from(
@@ -73,18 +79,18 @@ const ShapeSettings = (): ReactNode => {
     <div className={styles.shape}>
       <div className={styles.size}>
         <ShapeSizeSelect
-          label="幅"
+          label={settingsMessages.layoutMode.width}
           value={shape.width}
           onChange={(width) => setShape(resizeShape(shape, width, shape.height))}
         />
         <ShapeSizeSelect
-          label="高さ"
+          label={settingsMessages.layoutMode.height}
           value={shape.height}
           onChange={(height) => setShape(resizeShape(shape, shape.width, height))}
         />
         <IconButton
           Icon={Grid3x3}
-          label="全マスを有効に戻す"
+          label={settingsMessages.layoutMode.resetShape}
           onClick={() => setShape(fullShape(shape.width, shape.height))}
         />
       </div>
@@ -100,8 +106,13 @@ export const LayoutModeSelector = (): ReactNode => {
   const options = modes.map(({ mode: value, label, Icon }) => ({ value, label, Icon }));
   return (
     <>
-      <Field label="マスの配置" group>
-        <SegmentedControl label="マスの配置" options={options} value={mode} onChange={setMode} />
+      <Field label={settingsMessages.layoutMode.label} group>
+        <SegmentedControl
+          label={settingsMessages.layoutMode.label}
+          options={options}
+          value={mode}
+          onChange={setMode}
+        />
       </Field>
       {mode === "shape" && <ShapeSettings />}
     </>

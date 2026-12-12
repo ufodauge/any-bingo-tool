@@ -17,6 +17,7 @@ import { setKeyedValues } from "#/core/state/keyedWrite.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 import type { Side } from "#/core/topology/topology.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { wallsMessages } from "#/messages/plugins/walls.ts";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
 import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
 
@@ -25,10 +26,10 @@ import styles from "#/plugins/walls/WallsMenuSection.module.css";
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 
 const SIDES: { side: Side; Icon: LucideIcon; label: string }[] = [
-  { side: "top", Icon: ArrowUp, label: "上" },
-  { side: "left", Icon: ArrowLeft, label: "左" },
-  { side: "right", Icon: ArrowRight, label: "右" },
-  { side: "bottom", Icon: ArrowDown, label: "下" },
+  { side: "top", Icon: ArrowUp, label: wallsMessages.sides.top },
+  { side: "left", Icon: ArrowLeft, label: wallsMessages.sides.left },
+  { side: "right", Icon: ArrowRight, label: wallsMessages.sides.right },
+  { side: "bottom", Icon: ArrowDown, label: wallsMessages.sides.bottom },
 ];
 
 export const WallsMenuSection = ({ plugin, boardIndex, topology, tile }: Props): ReactNode => {
@@ -39,7 +40,7 @@ export const WallsMenuSection = ({ plugin, boardIndex, topology, tile }: Props):
   const color = menuColor(toolColor, palette.length);
 
   return (
-    <CellMenuSection label="壁" Icon={BrickWall}>
+    <CellMenuSection label={wallsMessages.section} Icon={BrickWall}>
       <div className={styles.sides}>
         {SIDES.map(({ side, Icon, label }) => {
           const edges = sideEdges(topology, tile.key, side);

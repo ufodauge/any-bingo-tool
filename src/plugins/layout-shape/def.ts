@@ -2,6 +2,7 @@
 import { bitArray, bitStruct, bitUint, refine, struct, withTail } from "#/core/codec/codec.ts";
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
+import { layoutShapeMessages } from "#/messages/plugins/layout-shape.ts";
 import { countPresent, fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 const emptyShape: ShapeState = fullShape(7, 7);
@@ -19,11 +20,11 @@ const shapeCodec = refine(
 export const layoutShapeDef: PluginDef<ShapeState> = {
   id: "layout-shape",
   tag: 3,
-  label: "自由な形",
+  label: layoutShapeMessages.label,
   state: { codec: shapeCodec, empty: () => emptyShape, scope: "persistent" },
   layout: {
     id: "layout-shape",
-    label: "自由な形",
+    label: layoutShapeMessages.layout,
     seedDependent: false,
     lattice: ({ options }) => ({ width: options.width, height: options.height }),
     compute: ({ options }) => {

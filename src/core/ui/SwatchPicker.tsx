@@ -1,6 +1,7 @@
 import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { Swatch, type SwatchShape } from "#/core/ui/Swatch.tsx";
+import { commonMessages } from "#/messages/common.ts";
 
 import styles from "#/core/ui/SwatchPicker.module.css";
 
@@ -18,7 +19,7 @@ type Props = {
   labelOf?: (value: number) => string;
 };
 
-const defaultLabelOf = (value: number) => `色 ${value}`;
+const defaultLabelOf = commonMessages.colorNumber;
 
 export const SwatchPicker = ({
   value,

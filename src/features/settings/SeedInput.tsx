@@ -6,6 +6,7 @@ import { TextInput } from "#/core/ui/TextInput.tsx";
 import { useRerollSeed } from "#/features/store/reroll.ts";
 import { useSeedValue, useSetSeed } from "#/features/store/seed.ts";
 import { seedVisibleAtom } from "#/features/store/seedVisibility.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/SeedInput.module.css";
 
@@ -26,21 +27,21 @@ export const SeedInput = ({ boardIndex, label }: Props) => {
         type="number"
         className={styles.input}
         data-concealed={!seedVisible}
-        placeholder="seed"
+        placeholder={settingsMessages.seed.placeholder}
         value={seed}
-        aria-label={label ? `${label}のボードのシード` : "シード"}
+        aria-label={label ? settingsMessages.seed.labelOfBoard(label) : settingsMessages.seed.label}
         onChange={(e) =>
           setSeed({ boardIndex: boardIndex ?? 0, seed: e.currentTarget.valueAsNumber })
         }
       />
       <IconButton
         Icon={seedVisible ? Eye : EyeOff}
-        label={seedVisible ? "シードを隠す" : "シードを表示"}
+        label={seedVisible ? settingsMessages.seed.hide : settingsMessages.seed.show}
         onClick={() => setSeedVisible(!seedVisible)}
       />
       <IconButton
         Icon={RefreshCw}
-        label={label ? `${label}のボードのシードを変える` : "シードを変える"}
+        label={label ? settingsMessages.seed.rerollOfBoard(label) : settingsMessages.seed.reroll}
         onClick={() => reroll(boardIndex)}
       />
     </div>

@@ -6,6 +6,7 @@ import type { BoardSlotProps } from "#/core/plugin/definePlugin.ts";
 import type { Tile } from "#/core/topology/topology.ts";
 import { Divider } from "#/core/ui/Divider.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/core/board/CellMenu.module.css";
 
@@ -34,7 +35,7 @@ export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
         <IconButton
           variant="default"
           Icon={Ellipsis}
-          label="マスのメニュー"
+          label={boardMessages.cellMenu}
           popoverTarget={popoverId}
         />
       </span>

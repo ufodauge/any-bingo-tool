@@ -7,6 +7,7 @@ import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { scoreMessages } from "#/messages/plugins/score.ts";
 import { fillPlugin, withUnpainted } from "#/plugins/fill/index.ts";
 import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
 import { countColors } from "#/plugins/score/countColors.ts";
@@ -26,7 +27,7 @@ const PointsCalculateModeToggle = ({ plugin }: { plugin: Plugin<PointsCalculateM
   return (
     <IconButton
       Icon={bySize ? Weight : SquarePlus}
-      label={bySize ? "面積で数える" : "マス数で数える"}
+      label={bySize ? scoreMessages.countByArea : scoreMessages.countByTiles}
       onClick={() => setMode(bySize ? "count" : "size")}
     />
   );

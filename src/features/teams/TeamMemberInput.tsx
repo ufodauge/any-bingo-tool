@@ -1,4 +1,5 @@
 import { TextInput } from "#/core/ui/TextInput.tsx";
+import { teamsMessages } from "#/messages/teams.ts";
 
 type TeamMemberInputProps = {
   value: string;
@@ -7,8 +8,8 @@ type TeamMemberInputProps = {
 
 export const TeamMemberInput = ({ value, onChange }: TeamMemberInputProps) => (
   <TextInput
-    placeholder="member?"
-    aria-label="メンバー名"
+    placeholder={teamsMessages.memberPlaceholder}
+    aria-label={teamsMessages.memberName}
     value={value}
     onChange={(e) => onChange(e.currentTarget.value)}
   />

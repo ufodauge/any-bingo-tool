@@ -5,6 +5,7 @@ import { useIconItemsAtom } from "#/core/plugin/context.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import { piecesMessages } from "#/messages/plugins/pieces.ts";
 import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
 import { pieceColorAtom, pieceIconAtom } from "#/plugins/pieces/selection.ts";
 import { PieceSwatches } from "#/plugins/pieces/Swatches.tsx";
@@ -22,10 +23,10 @@ export const PiecePlaceOptions = (): ReactNode => {
 
   return (
     <div className={styles.options}>
-      <Tooltip label="キャラ">
+      <Tooltip label={piecesMessages.options}>
         <Button
           variant="quiet"
-          aria-label="キャラ"
+          aria-label={piecesMessages.options}
           popoverTarget={popoverId}
           className={styles.trigger}
           style={{ anchorName: ANCHOR_NAME }}

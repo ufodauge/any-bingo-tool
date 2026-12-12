@@ -6,6 +6,8 @@ import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { randomHexColor } from "#/core/util/random.ts";
 import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+import { commonMessages } from "#/messages/common.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/MarkerColorSetters.module.css";
 
@@ -32,24 +34,24 @@ export const MarkerColorSetters = () => {
   return (
     <>
       <SettingsPanels group="marker" />
-      <div role="group" aria-label="マーカーの色" className={styles.colors}>
+      <div role="group" aria-label={settingsMessages.markers.group} className={styles.colors}>
         {markerColors.map((color, index) => (
           <div key={index} className={styles.row}>
             <input
               type="color"
-              aria-label="色"
+              aria-label={settingsMessages.markers.color}
               className={styles.picker}
               value={color}
               onChange={(e) => updateColor(index, e.target.value)}
             />
             <TextInput
-              aria-label="色コード"
+              aria-label={settingsMessages.markers.code}
               value={color}
               onChange={(e) => updateColor(index, e.target.value)}
             />
             <IconButton
               Icon={Trash2}
-              label="削除"
+              label={commonMessages.remove}
               onClick={() => removeColor(index)}
               disabled={markerColors.length <= 1}
             />
@@ -58,7 +60,7 @@ export const MarkerColorSetters = () => {
       </div>
       <Button onClick={addColor}>
         <Plus />
-        色を追加
+        {settingsMessages.markers.add}
       </Button>
     </>
   );

@@ -5,11 +5,12 @@
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
 import { COLORS_MAX } from "#/core/state/limits.ts";
+import { outlineMessages } from "#/messages/plugins/outline.ts";
 
 export const outlineDef: PluginDef<KeyedRows> = {
   id: "outline",
   tag: 20,
-  label: "縁どり",
+  label: outlineMessages.label,
   state: defineKeyedState({
     keySpace: "tile",
     scope: "tiles",

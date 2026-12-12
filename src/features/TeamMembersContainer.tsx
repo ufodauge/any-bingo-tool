@@ -11,6 +11,7 @@ import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
 import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
 import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
+import { teamsMessages } from "#/messages/teams.ts";
 
 import styles from "#/features/TeamMembersContainer.module.css";
 
@@ -92,11 +93,11 @@ export const TeamMembersContainer = () => {
       <div className={styles.toolbar}>
         <IconButton
           Icon={Minus}
-          label="チームを減らす"
+          label={teamsMessages.fewer}
           disabled={teamsCount <= MIN_TEAMS_COUNT}
           onClick={() => changeTeamsCount("-")}
         />
-        <Tooltip label="チーム数">
+        <Tooltip label={teamsMessages.teamCount}>
           <span className={styles.count}>
             <Users />
             {teamsCount}
@@ -104,7 +105,7 @@ export const TeamMembersContainer = () => {
         </Tooltip>
         <IconButton
           Icon={Plus}
-          label="チームを増やす"
+          label={teamsMessages.more}
           disabled={teamsCount >= MAX_TEAMS_COUNT}
           onClick={() => changeTeamsCount("+")}
         />

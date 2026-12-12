@@ -8,6 +8,7 @@ import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { outlineMessages } from "#/messages/plugins/outline.ts";
 import { OutlineSwatches } from "#/plugins/outline/Swatches.tsx";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
@@ -18,7 +19,7 @@ export const OutlineMenuSection = ({ plugin, boardIndex, tile, close }: Props): 
   const row = useKeyedRow(plugin, boardIndex);
 
   return (
-    <CellMenuSection label="縁どり" Icon={Frame}>
+    <CellMenuSection label={outlineMessages.section} Icon={Frame}>
       <OutlineSwatches
         value={row[tile.key] ?? 0}
         palette={palette}

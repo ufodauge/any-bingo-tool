@@ -14,6 +14,7 @@ import {
   type ConfigSetter,
 } from "#/features/icons/iconConfigEdits.ts";
 import type { IconConfig, IconConfigWithResource } from "#/features/store/icons.ts";
+import { iconsMessages } from "#/messages/icons.ts";
 
 import styles from "#/features/icons/IconConfigGrid.module.css";
 
@@ -78,7 +79,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
 
       <div className={styles.panel}>
         <span className={styles.count}>{selectedConfigs.length}</span>
-        <Field label="候補">
+        <Field label={iconsMessages.columns.enabled}>
           <Checkbox
             checked={hasSelection && allEnabled}
             disabled={!hasSelection}
@@ -86,7 +87,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
             onChange={(e) => setEnabledWithRequired(setSelectionConfig, e.currentTarget.checked)}
           />
         </Field>
-        <Field label="必須">
+        <Field label={iconsMessages.columns.required}>
           <Checkbox
             checked={hasSelection && allRequired}
             disabled={!hasSelection}
@@ -94,13 +95,13 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
             onChange={(e) => setRequiredWithEnabled(setSelectionConfig, e.currentTarget.checked)}
           />
         </Field>
-        <Field label="出現率">
+        <Field label={iconsMessages.columns.weight}>
           <TextInput
             type="number"
             className={styles.weight}
             disabled={!hasSelection}
             value={weightMixed ? "" : (selectedConfigs[0]?.weight ?? "")}
-            placeholder={weightMixed ? "複数" : undefined}
+            placeholder={weightMixed ? iconsMessages.mixedWeight : undefined}
             min={0}
             step={0.1}
             onChange={(e) =>
@@ -110,7 +111,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
         </Field>
         <IconButton
           Icon={X}
-          label="選択を解除"
+          label={iconsMessages.clearSelection}
           disabled={!hasSelection}
           onClick={() => setSelectedPaths([])}
         />

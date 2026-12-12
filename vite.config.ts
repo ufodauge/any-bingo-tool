@@ -53,6 +53,7 @@ export default defineConfig(({ command }) => {
         { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
         "./lint/effects-plugin.ts",
         "./lint/layout-plugin.ts",
+        "./lint/text-plugin.ts",
       ],
       rules: {
         "typescript/no-explicit-any": "error",
@@ -72,6 +73,19 @@ export default defineConfig(({ command }) => {
       },
       options: { typeAware: true, typeCheck: true },
       overrides: [
+        {
+          files: ["src/**"],
+          rules: { "text/no-hardcoded-text": "error" },
+        },
+        {
+          files: [
+            "src/messages/**",
+            "src/**/*.test.ts",
+            "src/**/*.test.tsx",
+            "src/**/__tests__/**",
+          ],
+          rules: { "text/no-hardcoded-text": "off" },
+        },
         {
           files: ["src/core/effects/**"],
           rules: {

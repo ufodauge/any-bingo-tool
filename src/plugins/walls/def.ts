@@ -6,11 +6,12 @@
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState, type KeyedRows } from "#/core/state/keyed.ts";
 import { COLORS_MAX } from "#/core/state/limits.ts";
+import { wallsMessages } from "#/messages/plugins/walls.ts";
 
 export const wallsDef: PluginDef<KeyedRows> = {
   id: "walls",
   tag: 21,
-  label: "壁",
+  label: wallsMessages.label,
   state: defineKeyedState({
     keySpace: "edge",
     scope: "lattice",

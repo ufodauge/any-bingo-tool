@@ -12,15 +12,17 @@ import {
   iconResourceUrlAtom,
   type IconResourceStatus,
 } from "#/features/store/iconResource.ts";
+import { commonMessages } from "#/messages/common.ts";
+import { iconsMessages } from "#/messages/icons.ts";
 
 import styles from "#/features/icons/IconResourceUrlInput.module.css";
 
 const statusLabelOf = (status: IconResourceStatus): string => {
   switch (status.status) {
     case "loading":
-      return "読み込み中";
+      return commonMessages.loading;
     case "ready":
-      return `${status.count}件`;
+      return iconsMessages.resource.count(status.count);
     case "error":
       return status.message;
   }
@@ -42,11 +44,11 @@ export const IconResourceUrlInput = () => {
   };
 
   return (
-    <Field label="読み込み元" group>
+    <Field label={iconsMessages.resource.source} group>
       <div className={styles.source}>
         <TextInput
           className={styles.url}
-          placeholder="アイコンセットの JSON URL"
+          placeholder={iconsMessages.resource.urlPlaceholder}
           value={draft}
           onChange={(e) => setDraft(e.currentTarget.value)}
           onBlur={commit}
@@ -59,7 +61,7 @@ export const IconResourceUrlInput = () => {
         <StatusIcon status={kind} label={statusLabelOf(status)} />
         <IconButton
           Icon={RotateCcw}
-          label="既定に戻す"
+          label={iconsMessages.resource.resetUrl}
           onClick={() => {
             setDraft(DEFAULT_ICON_RESOURCE_URL);
             setResourceUrl(DEFAULT_ICON_RESOURCE_URL);

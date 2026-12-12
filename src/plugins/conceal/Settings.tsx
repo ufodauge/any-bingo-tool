@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
 import { Toggle } from "#/core/ui/Toggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import { concealMessages } from "#/messages/plugins/conceal.ts";
 import { CONCEALED_COLOR } from "#/plugins/conceal/decorate.ts";
 import { UNPAINTED_COLOR } from "#/plugins/fill/index.ts";
 
@@ -33,8 +34,8 @@ export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNo
   const [hiddenBoardBits, setHiddenBoardBits] = useAtom(plugin.stateAtom);
 
   return (
-    <div role="group" aria-label="デフォルト色" className={styles.settings}>
-      <Tooltip label="デフォルト色">
+    <div role="group" aria-label={concealMessages.defaultColor} className={styles.settings}>
+      <Tooltip label={concealMessages.defaultColor}>
         <span
           className={styles.swatch}
           style={
@@ -45,13 +46,13 @@ export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNo
         />
       </Tooltip>
       <BoardToggle
-        label="アイコンを隠す (左)"
+        label={concealMessages.hideIconsLeft}
         bit={LEFT_BOARD_BIT}
         bits={hiddenBoardBits}
         onChange={setHiddenBoardBits}
       />
       <BoardToggle
-        label="アイコンを隠す (右)"
+        label={concealMessages.hideIconsRight}
         bit={RIGHT_BOARD_BIT}
         bits={hiddenBoardBits}
         onChange={setHiddenBoardBits}
