@@ -7,28 +7,30 @@ import { WallsPaintOptions } from "./PaintOptions";
 import { WallsMenuSection } from "./WallsMenuSection";
 import { WallsOverlay } from "./WallsOverlay";
 
-let valueBeingDragged = 0;
+export const wallsPlugin = definePlugin(() => {
+  let valueBeingDragged = 0;
 
-export const wallsPlugin = definePlugin({
-  ...wallsDef,
-  Icon: Fence,
-  BoardOverlay: (props) => <WallsOverlay plugin={wallsPlugin} {...props} />,
-  tools: [
-    {
-      id: "walls.draw",
-      label: "壁",
-      Icon: BrickWall,
-      Options: WallsPaintOptions,
-      edgeTargets: true,
-      onEdge: ({ kind, store, boardIndex, edge }) => {
-        if (kind === "down") {
-          const color = store.get(wallsPaintColorAtom);
-          const current = store.get(wallsPlugin.stateAtom)[boardIndex]?.[edge] ?? 0;
-          valueBeingDragged = current === color ? 0 : color;
-        }
-        setKeyedValues(store, wallsPlugin, boardIndex, [edge], valueBeingDragged);
+  return {
+    ...wallsDef,
+    Icon: Fence,
+    BoardOverlay: (props) => <WallsOverlay plugin={wallsPlugin} {...props} />,
+    tools: [
+      {
+        id: "walls.draw",
+        label: "壁",
+        Icon: BrickWall,
+        Options: WallsPaintOptions,
+        edgeTargets: true,
+        onEdge: ({ kind, store, boardIndex, edge }) => {
+          if (kind === "down") {
+            const color = store.get(wallsPaintColorAtom);
+            const current = store.get(wallsPlugin.stateAtom)[boardIndex]?.[edge] ?? 0;
+            valueBeingDragged = current === color ? 0 : color;
+          }
+          setKeyedValues(store, wallsPlugin, boardIndex, [edge], valueBeingDragged);
+        },
       },
-    },
-  ],
-  CellMenuSection: (props) => <WallsMenuSection plugin={wallsPlugin} {...props} />,
+    ],
+    CellMenuSection: (props) => <WallsMenuSection plugin={wallsPlugin} {...props} />,
+  };
 });

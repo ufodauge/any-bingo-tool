@@ -25,7 +25,10 @@ const legacyModeOf = (value: unknown): string | undefined =>
  * @example toolIdFromLegacy('{"mode":"wall"}') // => undefined
  */
 const toolIdFromLegacy = (raw: string | null): string | undefined => {
-  if (raw === null) return undefined;
+  if (raw === null) {
+    return undefined;
+  }
+
   const mode = legacyModeOf(parseJsonOrUndefined(raw));
   return mode === undefined || !Object.hasOwn(TOOL_ID_BY_LEGACY_MODE, mode)
     ? undefined

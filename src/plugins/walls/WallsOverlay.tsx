@@ -37,7 +37,7 @@ export const WallsOverlay = ({ plugin, boardIndex, topology }: Props): ReactNode
         thickness={WALL_THICKNESS}
         inset={WALL_INSET}
         data-wall={edge}
-        className="rounded-[2px]"
+        className="rounded-xs"
         style={wallStyle(color)}
       />
     );

@@ -23,7 +23,13 @@ export const RegistryProvider = ({
   iconItemsAtom,
   children,
 }: RegistryValue & { children: ReactNode }): ReactNode => (
-  <RegistryContext value={{ pluginsAtom, activeToolAtom, iconItemsAtom }}>
+  <RegistryContext
+    value={{
+      pluginsAtom,
+      activeToolAtom,
+      iconItemsAtom,
+    }}
+  >
     {children}
   </RegistryContext>
 );
@@ -31,7 +37,7 @@ export const RegistryProvider = ({
 const useRegistry = (): RegistryValue => {
   const value = useContext(RegistryContext);
   if (value === undefined) {
-    throw new Error("RegistryProvider is missing");
+    throw Error("RegistryProvider is missing");
   }
   return value;
 };

@@ -154,13 +154,17 @@ const hasValidTag = ({
   layout?: unknown;
 }): boolean => (tag === undefined ? state === undefined && layout === undefined : isValidTag(tag));
 
-export const definePlugin = <S = undefined>(def: PluginDef<S>): Plugin<S> => {
+export const definePlugin = <S = undefined>(
+  plugin: PluginDef<S> | (() => PluginDef<S>),
+): Plugin<S> => {
+  const def = plugin instanceof Function ? plugin() : plugin;
   const { tag } = def;
+
   if (!hasValidTag(def)) {
-    throw new Error(`Plugin "${def.id}": tag must be ${PLUGIN_TAG_MIN}..${PLUGIN_TAG_MAX}`);
+    throw Error(`Plugin "${def.id}": tag must be ${PLUGIN_TAG_MIN}..${PLUGIN_TAG_MAX}`);
   }
   if (def.panels?.Settings !== undefined && def.panels.settingsGroup === undefined) {
-    throw new Error(`Plugin "${def.id}": panels.Settings needs settingsGroup`);
+    throw Error(`Plugin "${def.id}": panels.Settings needs settingsGroup`);
   }
 
   const state = def.state && { ...def.state, empty: memoizeEmpty(def.state.empty) };
