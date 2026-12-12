@@ -1,0 +1,20 @@
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.count {
+  inline-size: calc(var(--control-size) * 2);
+  text-align: center;
+}
+
+.run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  & > button {
+    flex: 1;
+  }
+}

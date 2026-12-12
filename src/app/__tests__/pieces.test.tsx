@@ -37,7 +37,7 @@ describe("キャラのバッジ描画 (TileView)", () => {
     const html = render([[{ key: 4, icon: 1, color: 2 }]]);
     expect(countOf(html, BADGE)).toBe(1);
     expect(html).toContain('src="/r/b.png"');
-    expect(html).toContain("3px solid #00ff00");
+    expect(html).toContain("--badge-ring:#00ff00");
   });
 
   test("4 体までは全部出し、超えたら +n にまとめる", () => {
@@ -56,9 +56,9 @@ describe("キャラのバッジ描画 (TileView)", () => {
     expect(html).not.toContain("/r/");
   });
 
-  test("キャラ配置ツールの間だけバッジは押せる (pointer-events-auto)", () => {
+  test("キャラ配置ツールの間だけバッジは押せる (data-interactive)", () => {
     const rows = [at(4, 1)];
-    expect(render(rows)).not.toContain("pointer-events-auto");
-    expect(render(rows, "pieces.place")).toContain("pointer-events-auto");
+    expect(render(rows)).not.toContain("data-interactive");
+    expect(render(rows, "pieces.place")).toContain("data-interactive");
   });
 });

@@ -1,0 +1,11 @@
+.absent {
+  border: calc(var(--border-width) * 2) dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+}

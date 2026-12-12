@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { cx } from "#/core/ui/cx.ts";
 import styles from "#/plugins/pieces/PieceImage.module.css";
+import { cx } from "#/core/ui/cx.ts";
 
 type Props = {
   url?: string;
@@ -12,9 +12,8 @@ type Props = {
 export const PieceImage = ({ url, ringColor, className }: Props): ReactNode => (
   <span
     className={cx(styles.piece, className)}
-    data-ringed={ringColor !== undefined}
-    style={ringColor ? ({ "--ring": ringColor } as CSSProperties) : undefined}
+    style={ringColor ? ({ "--piece-ring": ringColor } as CSSProperties) : undefined}
   >
-    {url === undefined ? "?" : <img draggable={false} src={url} alt="" className={styles.image} />}
+    {url === undefined ? "?" : <img draggable={false} src={url} alt="" />}
   </span>
 );

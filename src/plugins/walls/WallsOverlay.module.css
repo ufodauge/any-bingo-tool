@@ -1,0 +1,4 @@
+.wall {
+  border-radius: var(--radius-sm);
+  outline: var(--border-strong);
+}

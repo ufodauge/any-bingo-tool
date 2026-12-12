@@ -1,0 +1,9 @@
+.target {
+  border-radius: var(--radius-full);
+  pointer-events: auto;
+  touch-action: none;
+
+  &:hover {
+    background: var(--color-pressed);
+  }
+}

@@ -1,0 +1,4 @@
+.tracks {
+  display: grid;
+  pointer-events: none;
+}

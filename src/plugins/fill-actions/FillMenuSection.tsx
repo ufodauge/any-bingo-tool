@@ -1,10 +1,19 @@
 import { atom, useAtom, useAtomValue, useStore } from "jotai";
-import { useId, type ReactNode } from "react";
+import { Move, PaintBucket, Shuffle, Square } from "lucide-react";
+import type { ReactNode } from "react";
 
+import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
 import type { CellMenuProps } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 import { clamp } from "#/core/util/number.ts";
+import { Button } from "#/core/ui/Button.tsx";
+import type { IconComponent } from "#/core/ui/Icon.tsx";
+import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
+import { Swatch } from "#/core/ui/Swatch.tsx";
+import { TextInput } from "#/core/ui/TextInput.tsx";
+import { Toggle } from "#/core/ui/Toggle.tsx";
+import styles from "#/plugins/fill-actions/FillMenuSection.module.css";
 import { fillPlugin, paintTiles, withUnpainted } from "#/plugins/fill/index.tsx";
 import {
   computeTargets,
@@ -21,62 +30,11 @@ const lastUsedMenuPrefsAtom = atom<MenuPrefs>({
   count: 1,
 });
 
-const TARGETS: { value: CellTarget; label: string; tip?: string }[] = [
-  { value: "self", label: "このマスのみ" },
-  { value: "neighbors", label: "上下左右のマス" },
-  { value: "random", label: "ランダムに選んだマス" },
+const TARGETS: { value: CellTarget; label: string; Icon: IconComponent }[] = [
+  { value: "self", label: "このマスのみ", Icon: Square },
+  { value: "neighbors", label: "上下左右のマス", Icon: Move },
+  { value: "random", label: "ランダムに選んだマス", Icon: Shuffle },
 ];
-
-const PROPERTIES: { value: boolean; label: string; tip?: string }[] = [
-  { value: false, label: "未変更マスのみ塗る" },
-  { value: true, label: "変更済みのマスも塗り替える" },
-];
-
-const swatchClass = (selected: boolean) =>
-  `size-8 shrink-0 cursor-pointer rounded-full border-2 border-base-content/20 ${
-    selected ? "ring-primary ring-2 ring-offset-1" : ""
-  }`;
-
-type ChoiceProps<T> = {
-  name: string;
-  options: { value: T; label: string; tip?: string }[];
-  value: T;
-  onChange: (value: T) => void;
-};
-
-const Choice = <T,>({ name, options, value, onChange }: ChoiceProps<T>): ReactNode =>
-  options.length === 2 ? (
-    <>
-      <label className="label">
-        <input
-          type="checkbox"
-          className="toggle"
-          defaultChecked={value === options[1].value}
-          onChange={(e) => onChange(options[e.currentTarget.checked ? 1 : 0].value)}
-        />
-        {options[1].label}
-      </label>
-    </>
-  ) : (
-    <div className="grid gap-1">
-      {options.map((o) => (
-        <label
-          key={o.label}
-          className="tooltip has-checked:btn-primary grid cursor-pointer grid-cols-[auto_1fr] gap-2"
-          data-tip={o.tip}
-        >
-          <input
-            type="radio"
-            name={name}
-            className="radio"
-            checked={o.value === value}
-            onChange={() => onChange(o.value)}
-          />
-          {o.label}
-        </label>
-      ))}
-    </div>
-  );
 
 export const FillMenuSection = ({
   boardIndex,
@@ -84,7 +42,6 @@ export const FillMenuSection = ({
   tile,
   close,
 }: CellMenuProps): ReactNode => {
-  const popoverId = useId();
   const store = useStore();
   const row = useKeyedRow(fillPlugin, boardIndex);
   const palette = withUnpainted(useAtomValue(paletteAtom));
@@ -110,44 +67,36 @@ export const FillMenuSection = ({
   };
 
   return (
-    <>
-      <div className="grid grid-flow-col-dense gap-1">
+    <CellMenuSection label="塗る" Icon={PaintBucket}>
+      <div className={styles.palette}>
         {palette.map((c, i) => (
-          <button
-            type="button"
+          <Swatch
             key={`color-${i}`}
-            className={swatchClass(color === i)}
-            style={{ backgroundColor: c }}
-            onClick={() => update({ color: i })}
+            color={c}
+            label={i === 0 ? "未塗り" : `${i}`}
+            selected={color === i}
+            onSelect={() => update({ color: i })}
           />
         ))}
       </div>
-      <div className="divider my-0" />
-      <div className="grid gap-2">
-        <h3 className="text-sm font-bold">塗るマス</h3>
-        <Choice
-          name={`${popoverId}-target`}
-          options={TARGETS}
-          value={prefs.target}
-          onChange={(target) => update({ target })}
-        />
-      </div>
-      <div className="divider my-0" />
-      <div className="grid gap-2">
-        <h3 className="text-sm font-bold"></h3>
-        <Choice
-          name={`${popoverId}-property`}
-          options={PROPERTIES}
-          value={prefs.overwrite}
-          onChange={(overwrite) => update({ overwrite })}
-        />
-      </div>
-      <div className="flex items-center gap-2">
+      <SegmentedControl
+        label="塗るマス"
+        options={TARGETS}
+        value={prefs.target}
+        onChange={(target) => update({ target })}
+      />
+      <Toggle
+        label="塗り済みも塗り替える"
+        checked={prefs.overwrite}
+        onChange={(overwrite) => update({ overwrite })}
+      />
+      <div className={styles.run}>
         {prefs.target === "random" && (
-          <input
+          <TextInput
             type="number"
             inputMode="numeric"
-            className="input input-sm w-16 text-center"
+            aria-label="マスの数"
+            className={styles.count}
             min={1}
             max={Math.max(candidateCount, 1)}
             value={count}
@@ -157,15 +106,10 @@ export const FillMenuSection = ({
             }}
           />
         )}
-        <button
-          type="button"
-          className="btn btn-sm btn-primary flex-1"
-          disabled={candidateCount === 0}
-          onClick={run}
-        >
+        <Button disabled={candidateCount === 0} onClick={run}>
           塗る
-        </button>
+        </Button>
       </div>
-    </>
+    </CellMenuSection>
   );
 };

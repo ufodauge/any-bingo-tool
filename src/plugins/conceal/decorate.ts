@@ -1,7 +1,7 @@
 import type { TileDecorator } from "#/core/plugin/definePlugin.ts";
 import { fillPlugin } from "#/plugins/fill/index.tsx";
 
-export const CONCEALED_COLOR = "var(--color-base-300)";
+export const CONCEALED_COLOR = "var(--color-border-strong)";
 
 const isBoardHidden = (hiddenBoardBits: number, boardIndex: number): boolean =>
   (hiddenBoardBits & (1 << boardIndex)) !== 0;

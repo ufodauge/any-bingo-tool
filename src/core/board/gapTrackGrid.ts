@@ -1,4 +1,5 @@
 import type { Lattice } from "#/core/topology/topology.ts";
+import styles from "#/core/board/gapTrackGrid.module.css";
 import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
 import { BOARD_GAP_PX } from "#/core/board/EdgeBar.tsx";
 
@@ -6,7 +7,7 @@ const tracks = (count: number): string =>
   `${BOARD_GAP_PX}px repeat(${count}, var(--cell-size) ${BOARD_GAP_PX}px)`;
 
 export const gapTrackGridProps = (lattice: Lattice): BoardGridProps => ({
-  className: "grid pointer-events-none",
+  className: styles.tracks,
   style: {
     gridTemplateColumns: tracks(lattice.width),
     gridTemplateRows: tracks(lattice.height),

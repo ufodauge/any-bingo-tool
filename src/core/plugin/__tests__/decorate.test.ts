@@ -43,7 +43,7 @@ describe("selectDecorators", () => {
 describe("composeAppearance", () => {
   test("decorator が無ければ初期の見た目 (未着色・中身はアイコン)", () => {
     expect(composeAppearance([], ctx())).toEqual(INITIAL_APPEARANCE);
-    expect(INITIAL_APPEARANCE.background).toBe("var(--color-base-100)");
+    expect(INITIAL_APPEARANCE.background).toBe("var(--color-raised)");
   });
 
   test("前の decorator の結果を次が受け取る (順序が結果に出る)", () => {

@@ -1,6 +1,8 @@
 import { useAtomValue, useStore } from "jotai";
+import { Frame } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
 import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
@@ -16,8 +18,7 @@ export const OutlineMenuSection = ({ plugin, boardIndex, tile, close }: Props): 
   const row = useKeyedRow(plugin, boardIndex);
 
   return (
-    <div className="grid gap-2">
-      <h3 className="text-sm font-bold">縁どり</h3>
+    <CellMenuSection label="縁どり" Icon={Frame}>
       <OutlineSwatches
         value={row[tile.key] ?? 0}
         palette={palette}
@@ -26,6 +27,6 @@ export const OutlineMenuSection = ({ plugin, boardIndex, tile, close }: Props): 
           close();
         }}
       />
-    </div>
+    </CellMenuSection>
   );
 };
