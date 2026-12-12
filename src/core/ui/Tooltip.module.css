@@ -10,12 +10,19 @@
   position-try-fallbacks: flip-block;
   margin: var(--space-1);
   padding: var(--space-1) var(--space-2);
-  border: var(--border);
+  border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-raised);
+  box-shadow: var(--shadow-raised);
   color: var(--color-text);
   font-size: var(--text-xs);
   line-height: var(--leading-tight);
   white-space: nowrap;
   pointer-events: none;
+  transition-duration: var(--duration-fast);
+  transition-delay: 0s;
+
+  &:popover-open {
+    transition-delay: var(--delay-tooltip);
+  }
 }

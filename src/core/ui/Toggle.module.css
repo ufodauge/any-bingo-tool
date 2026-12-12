@@ -29,7 +29,9 @@
   border-radius: var(--radius-full);
   background: var(--color-field);
   cursor: inherit;
-  transition: background-color var(--duration) var(--ease-out);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 
   &::before {
     content: "";
@@ -38,12 +40,11 @@
     border-radius: var(--radius-full);
     background: var(--color-border-strong);
     transition:
-      translate var(--duration) var(--ease-out),
-      background-color var(--duration) var(--ease-out);
+      translate var(--duration-base) var(--ease-spring),
+      background-color var(--duration-base) var(--ease-out);
   }
 
   &:checked {
-    border-color: var(--color-accent);
     background: var(--color-accent-soft);
 
     &::before {

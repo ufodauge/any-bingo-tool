@@ -1,9 +1,9 @@
 .group {
   display: inline-flex;
   padding: var(--space-0);
-  border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
 }
 
 .segment {
@@ -14,15 +14,16 @@
   font-size: var(--text-sm);
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--duration) var(--ease-out);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 
   &:hover:not(:has(:checked)) {
     background: var(--color-hover);
   }
 
   &:has(:checked) {
-    background: var(--color-raised);
-    box-shadow: 0 0 0 var(--border-width) var(--color-accent);
+    background: var(--color-accent-soft);
     color: var(--color-accent);
   }
 
