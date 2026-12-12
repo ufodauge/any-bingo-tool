@@ -55,7 +55,7 @@ export const boardsAtom = atom((get): BoardData[] => {
     topology,
     contents: topology.tiles.map((_, i) => {
       const pathImage = icons[boardIndex]?.[i] ?? "";
-      return { pathImage, url: urls.get(pathImage) ?? "" };
+      return { pathImage, url: urls.get(pathImage) };
     }),
   }));
 });

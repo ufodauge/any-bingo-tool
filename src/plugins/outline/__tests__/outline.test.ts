@@ -21,7 +21,7 @@ const ctx = (boardIndex: number, key: number): TileContext => ({
   palette: ["#ff0000", "#00ff00"],
   get: () => undefined as never,
 });
-const base = { background: "var(--color-base-100)", content: { kind: "icon" } } as const;
+const base = { background: "var(--color-raised)", content: { kind: "icon" } } as const;
 
 describe("decorateOutline", () => {
   const rows = [[0, 1, 2, 3], [2]];

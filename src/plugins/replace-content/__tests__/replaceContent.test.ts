@@ -22,7 +22,7 @@ const ctx = (boardIndex: number, key: number): TileContext => ({
   iconUrls: ["/a", "/b"],
   get: () => undefined as never,
 });
-const base: TileAppearance = { background: "var(--color-base-100)", content: { kind: "icon" } };
+const base: TileAppearance = { background: "var(--color-raised)", content: { kind: "icon" } };
 
 describe("decorateReplaceContent", () => {
   const rows = [[0, 2, 1, 9], [1]];

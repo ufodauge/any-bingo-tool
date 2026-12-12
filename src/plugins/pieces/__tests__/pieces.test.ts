@@ -25,7 +25,7 @@ const ctx = (boardIndex: number, key: number, iconUrls: string[] = ["/a", "/b"])
   iconUrls,
   get: () => undefined as never,
 });
-const base = { background: "var(--color-base-100)", content: { kind: "icon" } } as const;
+const base = { background: "var(--color-raised)", content: { kind: "icon" } } as const;
 
 describe("decoratePieces", () => {
   const rows: PieceRows = [[piece(1, 0, 2), piece(2, 1), piece(1, 1, 1)], [piece(1, 0)]];

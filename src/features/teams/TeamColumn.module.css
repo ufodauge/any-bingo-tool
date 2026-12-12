@@ -5,7 +5,6 @@
   gap: var(--space-1);
   padding: var(--space-2);
   border: var(--border);
-  border-inline-start: var(--space-1) solid var(--team, var(--color-border));
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
@@ -20,6 +19,9 @@
 }
 
 .name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -48,4 +50,13 @@
   &:empty {
     display: none;
   }
+}
+
+.name::before {
+  content: "";
+  flex: none;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--team, var(--color-border-strong));
 }
