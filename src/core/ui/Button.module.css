@@ -7,7 +7,8 @@
   padding-inline: var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-raised);
+  background: var(--pressed-fill);
+  background-color: var(--color-raised);
   box-shadow: var(--shadow-rest);
   color: var(--color-text);
   font-size: var(--text-sm);
@@ -17,15 +18,16 @@
   transition:
     background-color var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
+    background-size var(--duration-base) var(--ease-out),
     color var(--duration-base) var(--ease-out),
     scale var(--duration-fast) var(--ease-out);
 
   &:hover:not(:disabled) {
-    background: var(--color-hover);
+    background-color: var(--color-hover);
   }
 
   &:active:not(:disabled) {
-    background: var(--color-pressed);
+    background-color: var(--color-pressed);
     scale: 0.97;
   }
 
@@ -35,11 +37,11 @@
   }
 
   &[data-variant="quiet"] {
-    background: transparent;
+    background-color: transparent;
     box-shadow: none;
 
     &:hover:not(:disabled) {
-      background: var(--color-hover);
+      background-color: var(--color-hover);
     }
   }
 
@@ -47,12 +49,12 @@
     color: var(--color-danger);
 
     &:hover:not(:disabled) {
-      background: var(--color-danger-soft);
+      background-color: var(--color-danger-soft);
     }
   }
 
   &[aria-pressed="true"] {
-    background: var(--color-accent-soft);
+    background-size: var(--pressed-fill-size);
     box-shadow: none;
     color: var(--color-accent);
   }

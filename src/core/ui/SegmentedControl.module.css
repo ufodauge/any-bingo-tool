@@ -14,16 +14,18 @@
   font-size: var(--text-sm);
   cursor: pointer;
   user-select: none;
+  background: var(--pressed-fill);
   transition:
     background-color var(--duration-base) var(--ease-out),
+    background-size var(--duration-base) var(--ease-out),
     color var(--duration-base) var(--ease-out);
 
   &:hover:not(:has(:checked)) {
-    background: var(--color-hover);
+    background-color: var(--color-hover);
   }
 
   &:has(:checked) {
-    background: var(--color-accent-soft);
+    background-size: var(--pressed-fill-size);
     color: var(--color-accent);
   }
 

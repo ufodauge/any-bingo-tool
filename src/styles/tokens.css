@@ -75,6 +75,10 @@
   --enter-offset: 0.375rem;
   --enter-scale: 0.97;
   --opacity-disabled: 0.45;
+
+  --pressed-fill: radial-gradient(circle, var(--color-accent-soft) 0 70%, transparent 71%) center /
+    0% 0% no-repeat;
+  --pressed-fill-size: 150% 150%;
 }
 
 :root[data-theme="light"] {

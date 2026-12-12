@@ -20,16 +20,18 @@
   padding: var(--space-1);
   border: 0;
   border-radius: var(--radius-md);
-  background: transparent;
+  background: var(--pressed-fill);
   cursor: pointer;
-  transition: background-color var(--duration-base) var(--ease-out);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    background-size var(--duration-base) var(--ease-out);
 
   &:hover {
-    background: var(--color-hover);
+    background-color: var(--color-hover);
   }
 
   &[aria-pressed="true"] {
-    background: var(--color-accent-soft);
+    background-size: var(--pressed-fill-size);
   }
 
   &[data-enabled="false"] {
