@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
@@ -59,7 +58,7 @@ export default defineConfig(({ command }) => {
         },
       ],
     },
-    plugins: lazyPlugins(() => [react({ compiler: true }), tailwindcss()]),
+    plugins: lazyPlugins(() => [react({ compiler: true })]),
     base: command === "serve" ? "/" : "/any-bingo-tool",
   };
 });

@@ -1,17 +1,10 @@
-import type { ComponentType } from "react";
-
-const SIZE_CLASS = {
-  4: "size-4 fill-current",
-  5: "size-5 fill-current",
-} as const;
+import { Icon, type IconComponent } from "#/core/ui/Icon.tsx";
 
 type Props = {
-  Icon: ComponentType<{ className?: string }>;
-  size: keyof typeof SIZE_CLASS;
+  Icon: IconComponent;
+  size: 4 | 5;
 };
 
-export const FilledIcon = ({ Icon, size }: Props) => (
-  <span className={SIZE_CLASS[size]}>
-    <Icon className="size-full" />
-  </span>
+export const FilledIcon = ({ Icon: Glyph, size }: Props) => (
+  <Icon Icon={Glyph} size={size === 4 ? "sm" : "md"} />
 );

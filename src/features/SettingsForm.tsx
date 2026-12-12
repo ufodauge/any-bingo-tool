@@ -41,14 +41,14 @@ export const SettingsForm = () => {
           <ThemePicker />
         </SettingsGroup>
 
-        <SettingsGroup legend="マス目の数" centered>
+        <SettingsGroup legend="マス目の数">
           {showsSquareSizeSelector && <GridSizeSelector />}
           <LayoutModeSelector />
           <SettingsPanels group="grid" />
           <SampleRandomizedCopyToggle />
         </SettingsGroup>
 
-        <SettingsGroup legend="シード" centered>
+        <SettingsGroup legend="シード">
           <SeedScopeToggle />
           <KeepMarksOnSeedChangeToggle />
         </SettingsGroup>

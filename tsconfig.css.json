@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.css.tsbuildinfo"
+  },
+  "contentMappers": [
+    { "package": "css-modules-content-mapper", "options": { "localsConvention": "camelCaseOnly" } }
+  ],
+  "include": ["src"]
+}

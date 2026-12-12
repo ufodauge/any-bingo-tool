@@ -1,0 +1,53 @@
+.root {
+  container-type: size;
+  inline-size: 100%;
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.layout {
+  display: grid;
+  inline-size: 100%;
+  block-size: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(clamp(8rem, 30cqh, 18rem), 1fr);
+  grid-template-areas:
+    "header"
+    "board"
+    "team";
+}
+
+@container (orientation: landscape) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(14rem, 25cqw, 22rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "board team";
+  }
+
+  .team {
+    border-block-start: 0;
+    border-inline-start: var(--border);
+  }
+}
+
+.header {
+  grid-area: header;
+  min-inline-size: 0;
+}
+
+.board {
+  grid-area: board;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.team {
+  grid-area: team;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-block-start: var(--border);
+  background: var(--color-surface);
+}

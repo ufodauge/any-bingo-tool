@@ -1,0 +1,21 @@
+.anchor {
+  display: inline-grid;
+  anchor-scope: --tip;
+  anchor-name: --tip;
+}
+
+.tip {
+  position-anchor: --tip;
+  position-area: block-end;
+  position-try-fallbacks: flip-block;
+  margin: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  pointer-events: none;
+}

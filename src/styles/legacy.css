@@ -1,0 +1,18 @@
+.board-area {
+  aspect-ratio: 100 / var(--board-scale);
+  align-self: stretch;
+}
+
+@container (orientation: landscape) {
+  .board-area {
+    aspect-ratio: auto;
+  }
+}
+
+.reset-input-color {
+  &::-webkit-color-swatch,
+  &::-webkit-color-swatch-wrapper {
+    border: none;
+    padding: 0;
+  }
+}

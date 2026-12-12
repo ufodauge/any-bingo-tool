@@ -1,5 +1,9 @@
 import type { PropsWithChildren, ReactNode, Ref } from "react";
 
+import { Button } from "#/core/ui/Button.tsx";
+import { Dialog } from "#/core/ui/Dialog.tsx";
+import styles from "#/features/common/ConfirmDialog.module.css";
+
 type Props<T extends string> = {
   ref?: Ref<HTMLDialogElement>;
   selectees: [ReactNode, T][];
@@ -11,30 +15,17 @@ export const ConfirmDialog = <T extends string = "ok" | "cancel">({
   onConfirmed,
   ref,
   selectees,
-}: PropsWithChildren<Props<T>>) => {
-  return (
-    <dialog ref={ref} className="modal">
-      <div className="modal-box">
-        {children}
-        <div className="modal-action">
-          {selectees.map(([node, value]) => (
-            <form method="dialog" key={value}>
-              <button
-                type="submit"
-                className="btn"
-                onClick={() => {
-                  onConfirmed(value);
-                }}
-              >
-                {node}
-              </button>
-            </form>
-          ))}
-        </div>
-      </div>
-      <form method="dialog" className="modal-backdrop">
-        <button>close</button>
-      </form>
-    </dialog>
-  );
-};
+}: PropsWithChildren<Props<T>>) => (
+  <Dialog dialogRef={ref}>
+    {children}
+    <div className={styles.actions}>
+      {selectees.map(([node, value]) => (
+        <form method="dialog" key={value}>
+          <Button type="submit" onClick={() => onConfirmed(value)}>
+            {node}
+          </Button>
+        </form>
+      ))}
+    </div>
+  </Dialog>
+);

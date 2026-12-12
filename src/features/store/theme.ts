@@ -3,21 +3,9 @@ import { atomWithStorage } from "jotai/utils";
 
 import type { Store } from "#/features/store/startReloadOnChange.ts";
 
-export const THEMES = [
-  "pastel",
-  "light",
-  "cupcake",
-  "retro",
-  "nord",
-  "dracula",
-  "dark",
-  "night",
-  "synthwave",
-  "forest",
-] as const;
+const THEME_SETTINGS = ["system", "light", "dark"] as const;
 
-export type ThemeName = (typeof THEMES)[number];
-export type ThemeSetting = ThemeName | "system";
+export type ThemeSetting = (typeof THEME_SETTINGS)[number];
 
 const THEME_STORAGE_KEY = "theme";
 
@@ -25,13 +13,13 @@ const localOnlyThemeAtom = atomWithStorage<string>(THEME_STORAGE_KEY, "system", 
   getOnInit: true,
 });
 
-const isThemeName = (value: unknown): value is ThemeName =>
-  (THEMES as readonly string[]).includes(value as string);
+const isThemeSetting = (value: unknown): value is ThemeSetting =>
+  (THEME_SETTINGS as readonly unknown[]).includes(value);
 
 export const themeAtom = atom(
   (get): ThemeSetting => {
     const value = get(localOnlyThemeAtom);
-    return isThemeName(value) ? value : "system";
+    return isThemeSetting(value) ? value : "system";
   },
   (_get, set, value: ThemeSetting) => {
     set(localOnlyThemeAtom, value);

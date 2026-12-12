@@ -1,0 +1,4 @@
+.icon-button {
+  inline-size: var(--control-size);
+  padding: 0;
+}

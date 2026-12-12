@@ -1,8 +1,8 @@
+import { Settings } from "lucide-react";
 import { useRef } from "react";
 
-import { Settings } from "lucide-react";
-import { FilledIcon } from "#/features/common/FilledIcon.tsx";
-import { ModalDialog } from "#/features/common/ModalDialog.tsx";
+import { Dialog } from "#/core/ui/Dialog.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
 import { SettingsForm } from "#/features/SettingsForm.tsx";
 
 export const OpenSettingsButton = () => {
@@ -10,15 +10,10 @@ export const OpenSettingsButton = () => {
 
   return (
     <>
-      <button
-        onClick={() => dialogRef.current?.showModal()}
-        className="btn btn-primary btn-sm btn-circle"
-      >
-        <FilledIcon size={4} Icon={Settings} />
-      </button>
-      <ModalDialog dialogRef={dialogRef}>
+      <IconButton Icon={Settings} label="設定" onClick={() => dialogRef.current?.showModal()} />
+      <Dialog dialogRef={dialogRef}>
         <SettingsForm />
-      </ModalDialog>
+      </Dialog>
     </>
   );
 };

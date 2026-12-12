@@ -1,6 +1,6 @@
 import { useAtomValue } from "jotai";
 
-import { ToggleSetting } from "#/features/common/ToggleSetting.tsx";
+import { Toggle } from "#/core/ui/Toggle.tsx";
 import { useSetSeedScope } from "#/features/store/reroll.ts";
 import { seedScopeAtom } from "#/features/store/seed.ts";
 
@@ -9,7 +9,7 @@ export const SeedScopeToggle = () => {
   const setSeedScope = useSetSeedScope();
 
   return (
-    <ToggleSetting
+    <Toggle
       label="ボードごとにシードを持つ"
       checked={seedScope === "per-board"}
       onChange={(perBoard) => setSeedScope(perBoard ? "per-board" : "shared")}

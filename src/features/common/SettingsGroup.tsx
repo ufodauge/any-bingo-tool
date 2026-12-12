@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Group } from "#/core/ui/Group.tsx";
+
 type Props = {
   legend: string;
-  centered?: boolean;
   children: ReactNode;
 };
 
-export const SettingsGroup = ({ legend, centered = false, children }: Props) => (
-  <fieldset className="fieldset">
-    <legend className="fieldset-legend">{legend}</legend>
-    <div className={`grid ${centered ? "items-center " : ""}gap-2 px-2`}>{children}</div>
-  </fieldset>
+export const SettingsGroup = ({ legend, children }: Props) => (
+  <Group legend={legend}>{children}</Group>
 );
