@@ -1,0 +1,13 @@
+.counter {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.point {
+  min-inline-size: var(--space-6);
+  text-align: center;
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}

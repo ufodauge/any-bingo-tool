@@ -1,13 +1,14 @@
+import { TextInput } from "#/core/ui/TextInput.tsx";
+
 type TeamMemberInputProps = {
   value: string;
   onChange: (value: string) => void;
 };
 
 export const TeamMemberInput = ({ value, onChange }: TeamMemberInputProps) => (
-  <input
-    type="text"
+  <TextInput
     placeholder="member?"
-    className="input input-sm bg-base-100 w-full"
+    aria-label="メンバー名"
     value={value}
     onChange={(e) => onChange(e.currentTarget.value)}
   />

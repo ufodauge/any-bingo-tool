@@ -9,7 +9,9 @@ import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
 import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
 import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
-import { FilledIcon } from "#/features/common/FilledIcon.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import styles from "#/features/TeamMembersContainer.module.css";
 
 const RANDOM_SEED_MULTIPLIER = 1000000;
 const MIN_TEAMS_COUNT = 2;
@@ -85,44 +87,33 @@ export const TeamMembersContainer = () => {
   );
 
   return (
-    <div className="@container flex flex-col gap-2 p-2">
-      <div className="rounded-box bg-base-200 flex items-center gap-2 p-1">
-        <div className="tooltip tooltip-bottom" data-tip="チーム数">
-          <div className="flex items-center">
-            <button
-              className="btn btn-ghost btn-xs btn-square"
-              aria-label="チームを減らす"
-              disabled={teamsCount <= MIN_TEAMS_COUNT}
-              onClick={() => changeTeamsCount("-")}
-            >
-              <FilledIcon size={4} Icon={Minus} />
-            </button>
-            <span className="flex items-center gap-1 px-1 text-sm font-bold">
-              <span className="size-4 fill-current opacity-70">
-                <Users className="size-full" />
-              </span>
-              {teamsCount}
-            </span>
-            <button
-              className="btn btn-ghost btn-xs btn-square"
-              aria-label="チームを増やす"
-              disabled={teamsCount >= MAX_TEAMS_COUNT}
-              onClick={() => changeTeamsCount("+")}
-            >
-              <FilledIcon size={4} Icon={Plus} />
-            </button>
-          </div>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
+    <div className={styles.container}>
+      <div className={styles.toolbar}>
+        <IconButton
+          Icon={Minus}
+          label="チームを減らす"
+          disabled={teamsCount <= MIN_TEAMS_COUNT}
+          onClick={() => changeTeamsCount("-")}
+        />
+        <Tooltip label="チーム数">
+          <span className={styles.count}>
+            <Users />
+            {teamsCount}
+          </span>
+        </Tooltip>
+        <IconButton
+          Icon={Plus}
+          label="チームを増やす"
+          disabled={teamsCount >= MAX_TEAMS_COUNT}
+          onClick={() => changeTeamsCount("+")}
+        />
+        <div className={styles.actions}>
           <ShuffleButton onClick={onShuffleButtonClicked} />
           <OpenEditMembersButton />
         </div>
       </div>
 
-      <div
-        className="grid items-start gap-2"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 9rem), 1fr))" }}
-      >
+      <div className={styles.teams}>
         {teams.map(([teamId, members]) => (
           <TeamColumn
             key={`team-${teamId}`}

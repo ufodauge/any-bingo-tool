@@ -1,6 +1,10 @@
 import { Trash2 } from "lucide-react";
+
+import { Checkbox } from "#/core/ui/Checkbox.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { TextInput } from "#/core/ui/TextInput.tsx";
 import type { Member } from "#/features/store/teamMembers.ts";
-import { FilledIcon } from "#/features/common/FilledIcon.tsx";
+import styles from "#/features/teams/MemberEditorRow.module.css";
 
 type Props = {
   member: Member;
@@ -8,29 +12,18 @@ type Props = {
   removeMember: (id: string) => void;
 };
 
-export const MemberEditorRow = ({ member, setMember, removeMember }: Props) => {
-  return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-      <input
-        type="checkbox"
-        className="checkbox"
-        checked={member.enabled}
-        onChange={(e) => setMember("enabled", e.currentTarget.checked)}
-      />
-      <input
-        type="text"
-        className="input bg-transparent"
-        value={member.name}
-        onChange={(e) => setMember("name", e.currentTarget.value)}
-      />
-
-      <button
-        className="btn btn-error btn-ghost btn-sm btn-circle"
-        type="button"
-        onClick={() => removeMember(member.id)}
-      >
-        <FilledIcon size={4} Icon={Trash2} />
-      </button>
-    </div>
-  );
-};
+export const MemberEditorRow = ({ member, setMember, removeMember }: Props) => (
+  <div className={styles.row}>
+    <Checkbox
+      aria-label="参加"
+      checked={member.enabled}
+      onChange={(e) => setMember("enabled", e.currentTarget.checked)}
+    />
+    <TextInput
+      aria-label="メンバー名"
+      value={member.name}
+      onChange={(e) => setMember("name", e.currentTarget.value)}
+    />
+    <IconButton Icon={Trash2} label="メンバーを削除" onClick={() => removeMember(member.id)} />
+  </div>
+);

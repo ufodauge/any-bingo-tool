@@ -1,0 +1,24 @@
+.piece {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-full);
+  background: var(--color-field);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+
+  &[data-ringed="true"] {
+    border: var(--space-1) solid var(--ring);
+  }
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
