@@ -1,5 +1,5 @@
 import { useAtomValue, useStore } from "jotai";
-import { Replace, Search, Undo2 } from "lucide-react";
+import { Dice5, Replace, Search, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
@@ -14,7 +14,11 @@ import { IconField } from "#/core/ui/IconField.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { replaceContentMessages } from "#/messages/plugins/replace-content.ts";
 import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
-import { iconNameOf, matchingIcons } from "#/plugins/replace-content/filter.ts";
+import {
+  iconNameOf,
+  matchingIcons,
+  pickRandomReplacement,
+} from "#/plugins/replace-content/filter.ts";
 
 import styles from "#/plugins/replace-content/ReplaceContentMenuSection.module.css";
 
@@ -33,6 +37,12 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
       setAt(current, [tile.key], next, REPLACE_CONTENT_VALUE_MAX),
     );
 
+  const matches = matchingIcons(items, query);
+  const pickRandom = (): void => {
+    const next = pickRandomReplacement(matches, value);
+    if (next !== undefined) choose(next);
+  };
+
   return (
     <CellMenuSection label={replaceContentMessages.section} Icon={Replace}>
       <div className={styles.current}>
@@ -50,6 +60,13 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
           />
         </IconField>
         <IconButton
+          Icon={Dice5}
+          label={replaceContentMessages.random}
+          variant="default"
+          disabled={matches.length === 0}
+          onClick={pickRandom}
+        />
+        <IconButton
           Icon={Undo2}
           label={replaceContentMessages.clear}
           variant="default"
@@ -58,7 +75,7 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
         />
       </div>
       <div className={styles.choices}>
-        {matchingIcons(items, query).map(({ index, item }) => (
+        {matches.map(({ index, item }) => (
           <Button
             key={item.id}
             variant="quiet"

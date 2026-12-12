@@ -12,3 +12,15 @@ export const matchingIcons = (
     .map((item, index) => ({ index, item }))
     .filter(({ item }) => iconNameOf(item).toLowerCase().includes(needle));
 };
+
+/** @example pickRandomReplacement([{ index: 0 }, { index: 2 }], 1, () => 0.9) // => 3 */
+export const pickRandomReplacement = (
+  matches: readonly { index: number }[],
+  currentValue: number,
+  random: () => number = Math.random,
+): number | undefined => {
+  const others = matches.filter(({ index }) => index + 1 !== currentValue);
+  const pool = others.length > 0 ? others : matches;
+  const picked = pool[Math.floor(random() * pool.length)];
+  return picked === undefined ? undefined : picked.index + 1;
+};

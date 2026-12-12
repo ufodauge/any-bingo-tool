@@ -9,7 +9,7 @@ import { SplitMix64 } from "#/core/util/random.ts";
 import { decorateConceal } from "#/plugins/conceal/decorate.ts";
 import { decorateReplaceContent } from "#/plugins/replace-content/decorate.ts";
 import { REPLACE_CONTENT_VALUE_MAX, replaceContentDef } from "#/plugins/replace-content/def.ts";
-import { matchingIcons } from "#/plugins/replace-content/filter.ts";
+import { matchingIcons, pickRandomReplacement } from "#/plugins/replace-content/filter.ts";
 
 const spec = replaceContentDef.state!;
 const tag = replaceContentDef.tag!;
@@ -126,5 +126,32 @@ describe("matchingIcons", () => {
   test("空の入力は全て残す。前後の空白は無視する", () => {
     expect(matchingIcons(items, "")).toHaveLength(3);
     expect(matchingIcons(items, "  cattle ").map(({ index }) => index)).toEqual([2]);
+  });
+});
+
+describe("pickRandomReplacement", () => {
+  const matches = [{ index: 0 }, { index: 1 }, { index: 2 }];
+
+  test("現在の差し替え以外に候補があるときは、現在のものを選ばない", () => {
+    expect(pickRandomReplacement(matches, 2, () => 0)).toBe(1);
+    expect(pickRandomReplacement(matches, 2, () => 0.5)).toBe(3);
+    expect(pickRandomReplacement(matches, 2, () => 0.99)).toBe(3);
+  });
+
+  test("候補が現在のものだけなら、その値を返す", () => {
+    expect(pickRandomReplacement([{ index: 1 }], 2, () => 0)).toBe(2);
+  });
+
+  test("候補が無ければ undefined を返す", () => {
+    expect(pickRandomReplacement([], 0, () => 0)).toBeUndefined();
+  });
+
+  test("未設定のときは、絞り込まれた候補全てから選ぶ", () => {
+    expect(pickRandomReplacement(matches, 0, () => 0)).toBe(1);
+    expect(pickRandomReplacement(matches, 0, () => 0.99)).toBe(3);
+  });
+
+  test("選ぶ値は候補の番号に 1 を足したものになる", () => {
+    expect(pickRandomReplacement([{ index: 4 }, { index: 7 }], 0, () => 0.6)).toBe(8);
   });
 });
