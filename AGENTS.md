@@ -36,7 +36,11 @@ useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effec
 
 # 配置
 
-要素の位置は CSS の関係で宣言する: 重ねるのは grid の同じ領域 (`grid-area: 1 / 1`)、寄せるのは `place-self`、並べるのは grid / flex と `gap`、ずらすのは `translate`、追従するのは anchor positioning、比率はコンテナクエリ単位 (`cqw`)。`absolute` / `fixed` と `top` / `left` / `right` / `bottom` のオフセットで置かない (lint: `layout/no-offset-positioning`。`popover` の要素と `sticky` は対象外)。JS で寸法を読まない (`getBoundingClientRect`・`offsetWidth` など。lint: `layout/no-layout-reads`)。
+要素の位置は CSS の関係で宣言する: 重ねるのは grid の同じ領域 (`grid-area: 1 / 1`)、寄せるのは `place-self`、並べるのは grid / flex と `gap`、ずらすのは `translate`、追従するのは anchor positioning、比率はコンテナクエリ単位 (`cqw`)。`absolute` / `fixed` と `top` / `left` / `right` / `bottom` のオフセットで置かない (lint: `layout/no-offset-positioning`。`popover` の要素と `sticky` は対象外)。JS で寸法を読まない (`getBoundingClientRect`・`offsetWidth` など。lint: `layout/no-layout-reads`)。grid のトラックを遷移させるときは、両側の値の個数と種類を揃える (`minmax()` を含むトラックは補間されない)。
+
+# イベント
+
+React は `toggle` のように DOM では泡立たないイベントも、親の `onToggle` などに届ける。子孫に同じ種類のイベントを出す要素 (popover を含むツールチップなど) を持つ要素で自分の状態を扱うときは、`e.target === e.currentTarget` を確かめる。
 
 # コメント
 
@@ -58,6 +62,7 @@ useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effec
 - 型は `vp run typecheck` (`tsc --runExternalCode`) が検査し、未定義のクラスの参照を型エラーにする。`vp check` の型検査 (tsgolint) は `contentMappers` を読めないので、`tsconfig.app.json` (`vp check` 用) に `contentMappers` を書かない。厳密な検査は `tsconfig.css.json`。
 - 色・文字の大きさ・余白・角丸・枠・影・フォーカスは `src/styles/tokens.css` のカスタムプロパティだけを使う。生の色 (`#fff`・`oklch()`・`rgb()`) と生の px・rem を `tokens.css` の外に書かない (例外: 表示するデータそのものの色、レイアウトのコンテナクエリの境界)。
 - 操作部品は `src/core/ui/` から使う。生の `<button>`・`<input>`・`<select>` に装飾しない。足りない見た目は画面側で上書きせず、部品に足す。
+- ブラウザの既定の見た目を持つ要素 (`[popover]`・`<dialog>`・`<details>` など) の既定の枠・余白は、`src/styles/base.css` で 1 か所にまとめて消す。部品ごとに打ち消さない。
 - クラス名の連結は `cx` だけ。状態は `aria-*` と `data-*` 属性で表し、CSS のセレクタで見分ける。
 - 強調の予算: 1 画面に目立つものは 1 つまで。色は意味 (選択中・有効の状態、塗りのパレット、取り返しのつかない操作) を運ぶときだけ使い、装飾には使わない。影・ぼかし・太さ・バッジも同じ予算で数える。同じ役割の要素は全画面で同じ部品・同じ見た目にする。
 - 迷ったら、足すより減らす。盤面より弱く、静かな方を選ぶ。

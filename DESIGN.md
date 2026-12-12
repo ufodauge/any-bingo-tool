@@ -109,7 +109,7 @@ motion:
 
 ## Layout
 
-盤面 (左または上) とチーム一覧 (右または下) の 2 領域を、コンテナクエリの向きで切り替える。上にツールバーが 1 本。余白は `--space-*` の段階 (4px 基準の 0.25 / 0.5 / 0.75 / 1 / 1.5 / 2rem) だけ。関連するものは詰め (`--space-1`〜`--space-2`)、区画の間は広く (`--space-4` 以上)。
+盤面 (左または上) とチーム一覧 (右または下) の 2 領域を、コンテナクエリの向きで切り替える。上にツールバーが 1 本。ツールバーとチーム一覧は、地から `--space-2` 離した角丸 (`--radius-lg`) の島にする。盤面は地に直接置く。余白は `--space-*` の段階 (4px 基準の 0.25 / 0.5 / 0.75 / 1 / 1.5 / 2rem) だけ。関連するものは詰め (`--space-1`〜`--space-2`)、区画の間は広く (`--space-4` 以上)。
 
 配置は CSS の関係で宣言する (grid の同じ領域・`place-self`・`gap`・`translate`・anchor positioning)。
 
@@ -123,6 +123,8 @@ motion:
 - `--shadow-raised`: 少し浮く面 (ツールチップ)。
 - `--shadow-overlay`: 重なる面 (ダイアログ・メニュー・ポップオーバー)。
 
+**The Island Rule.** 浮いて見せたいときは、影を強めず、隣との間を空けて島にする。
+
 **The Quiet Shadow Rule.** 全部に強い影を付けない。休んでいる面は rest、重なるものだけ overlay。選択中の状態は影ではなく accent の色で表す。quiet なボタンは影を持たない。
 
 ## Motion
@@ -130,7 +132,7 @@ motion:
 時間は `--duration-fast` (100ms)・`--duration-base` (150ms)・`--duration-slow` (250ms)、イージングは `--ease-out`・`--ease-in-out`・`--ease-spring` だけを使う。`prefers-reduced-motion` では止まる。
 
 - 出入りは `@starting-style` と `transition-behavior: allow-discrete` (`display`・`overlay`)。ダイアログは透明度・拡大・わずかな上昇とスクリムのフェード。popover は `base.css` の `:where([popover])` が既定で同じ動きを与える。
-- ツールチップは `--delay-tooltip` (400ms) 遅れて出て、すぐ消える。
+- ツールチップは要素の上に出す (下はポインタで隠れるため。上に余地がなければ下)。`--delay-tooltip` (400ms) 遅れて出て、すぐ消える。
 - `Disclosure` は `::details-content` の高さと透明度、シェブロンの回転で開閉する (`interpolate-size: allow-keywords`)。
 - `Swatch` の選択の輪、`Button` の押下は状態の変化に合わせて動く。
 - 盤面の操作は遅らせない。動きで注目を取らない。
@@ -160,7 +162,7 @@ motion:
 ### Do:
 
 - **Do** 状態 (選択・有効・フォーカス) にだけ accent を使う。
-- **Do** 普段触らない設定は `Disclosure` で畳む。
+- **Do** 配信の本番中に主催者が触らない設定は `Disclosure` で畳む。本番中に触るものだけを開いて置く。
 - **Do** アイコンだけのボタンには `IconButton` を使い、操作名をツールチップに入れる。
 - **Do** 余白・文字・角丸・色は `--space-*` / `--text-*` / `--radius-*` / `--color-*` から選ぶ。
 
