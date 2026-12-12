@@ -110,7 +110,7 @@ export type PluginDef<S = undefined> = {
   readonly label: string;
   readonly Icon?: ComponentType<{ className?: string }>;
   readonly requires?: readonly string[];
-  readonly disabledByDefault?: true;
+  readonly enabledByDefault?: true;
   readonly state?: StateSpec<S>;
   readonly layout?: LayoutProvider<S>;
   readonly decorateTile?: TileDecorator<S>;

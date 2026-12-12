@@ -2,8 +2,6 @@ minimumReleaseAge: 4320
 
 verifyDepsBeforeRun: install
 
-cleanupUnusedCatalogs: true
-
 autoDedupe: true
 
 trustPolicy: no-downgrade

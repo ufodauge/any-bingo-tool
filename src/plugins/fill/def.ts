@@ -9,6 +9,7 @@ export const fillDef: PluginDef<KeyedRows> = {
   id: "fill",
   tag: 10,
   label: "塗り",
+  enabledByDefault: true,
   state: defineKeyedState({
     keySpace: "tile",
     scope: "round",

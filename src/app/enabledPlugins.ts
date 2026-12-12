@@ -7,7 +7,7 @@ export type PluginAvailability = "on" | "off" | "locked" | "blocked";
 export type PluginOverrides = Readonly<Record<string, boolean>>;
 
 export const isChosenOn = (plugin: ErasedPlugin, overrides: PluginOverrides): boolean =>
-  overrides[plugin.id] ?? plugin.disabledByDefault !== true;
+  overrides[plugin.id] ?? plugin.enabledByDefault === true;
 
 type DeriveInput = {
   readonly plugins: readonly ErasedPlugin[];

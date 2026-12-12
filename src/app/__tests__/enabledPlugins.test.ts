@@ -11,19 +11,23 @@ const SHAPE_TAG = 3;
 
 const all: readonly ErasedPlugin[] = [
   ...codecPlugins,
-  { id: fillActionsPlugin.id, label: "fill-actions", requires: ["fill"] },
+  { id: fillActionsPlugin.id, label: "fill-actions", requires: ["fill"], enabledByDefault: true },
   { id: "chain", label: "chain", requires: ["fill-actions"] },
 ];
 
-const offOf = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, false]));
+const ALL_ON = Object.fromEntries(all.map((p) => [p.id, true]));
+
+const offOf = (...ids: string[]) => ({
+  ...ALL_ON,
+  ...Object.fromEntries(ids.map((id) => [id, false])),
+});
 
 const idsOf = (overrides: Record<string, boolean>, layoutTag = GRID_TAG) =>
   deriveEnabledPlugins({ plugins: all, overrides, layoutTag }).map((p) => p.id);
 
 describe("enabledPlugins", () => {
-  test("何も切り替えていなければ、既定でオフと宣言したもの以外が有効", () => {
-    expect(idsOf({})).toEqual(all.filter((p) => !p.disabledByDefault).map((p) => p.id));
-    expect(idsOf({})).not.toContain("pieces");
+  test("何も切り替えていなければ、既定でオンと宣言したものとレイアウトだけが有効", () => {
+    expect(idsOf({})).toEqual(["layout-grid", "fill", "fill-actions"]);
   });
 
   test("既定でオフのものは、オンに切り替えると有効になり、オフに戻すと外れる", () => {
@@ -32,7 +36,7 @@ describe("enabledPlugins", () => {
   });
 
   test("既定でオンのものを切り替えなければ、保存した値が無くても有効", () => {
-    expect(idsOf({ pieces: true })).toContain("walls");
+    expect(idsOf({ pieces: true })).toContain("fill");
   });
 
   test("オフにしたプラグインだけが外れる", () => {
@@ -69,7 +73,7 @@ describe("enabledPlugins", () => {
   test("availability: on / off / locked / blocked", () => {
     const states = pluginAvailabilities({
       plugins: all,
-      overrides: offOf("fill", "walls"),
+      overrides: offOf("fill", "walls", "pieces"),
       layoutTag: SHAPE_TAG,
     });
     expect(states.get("fill")).toBe("off");

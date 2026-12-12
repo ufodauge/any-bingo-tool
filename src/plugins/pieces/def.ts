@@ -109,6 +109,5 @@ export const piecesDef: PluginDef<PieceRows> = {
   id: "pieces",
   tag: 22,
   label: "キャラ",
-  disabledByDefault: true,
   state,
 };
