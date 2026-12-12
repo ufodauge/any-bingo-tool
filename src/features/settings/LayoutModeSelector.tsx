@@ -1,10 +1,16 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { Dices, Grid3x3, LayoutDashboard, LayoutGrid, Shapes, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { enabledPluginsAtom } from "#/app/pluginAtoms.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
-import { Dices, Grid3x3, LayoutDashboard, LayoutGrid, Shapes, type LucideIcon } from "lucide-react";
+import { Field } from "#/core/ui/Field.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
+import { Select } from "#/core/ui/Select.tsx";
+import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
+import { layoutModeAtom, setShapeAtom, type LayoutMode } from "#/features/store/layoutMode.ts";
 import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
 import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
 import {
@@ -13,13 +19,8 @@ import {
   resizeShape,
   type ShapeState,
 } from "#/plugins/layout-shape/shape.ts";
-import { Field } from "#/core/ui/Field.tsx";
-import { IconButton } from "#/core/ui/IconButton.tsx";
-import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
-import { Select } from "#/core/ui/Select.tsx";
+
 import styles from "#/features/settings/LayoutModeSelector.module.css";
-import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
-import { layoutModeAtom, setShapeAtom, type LayoutMode } from "#/features/store/layoutMode.ts";
 
 const MODES: readonly { mode: LayoutMode; label: string; Icon: LucideIcon; pluginId?: string }[] = [
   { mode: "normal", label: "通常", Icon: LayoutGrid },

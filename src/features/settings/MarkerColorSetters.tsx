@@ -4,9 +4,10 @@ import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { Button } from "#/core/ui/Button.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import styles from "#/features/settings/MarkerColorSetters.module.css";
-import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { randomHexColor } from "#/core/util/random.ts";
+import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+
+import styles from "#/features/settings/MarkerColorSetters.module.css";
 
 export const MarkerColorSetters = () => {
   const setMarkerColors = useSetMarkerColors();

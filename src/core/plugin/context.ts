@@ -1,6 +1,6 @@
 import type { Atom, WritableAtom } from "jotai";
 import { useAtomValue } from "jotai";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext } from "react";
 
 import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 
@@ -9,30 +9,13 @@ export type ActiveToolAtom = WritableAtom<string | undefined, [string | undefine
 export type IconItem = { readonly id: string; readonly url: string; readonly label?: string };
 export type IconItemsAtom = Atom<readonly IconItem[]>;
 
-type RegistryValue = {
+export type RegistryValue = {
   readonly pluginsAtom: Atom<readonly ErasedPlugin[]>;
   readonly activeToolAtom: ActiveToolAtom;
   readonly iconItemsAtom: IconItemsAtom;
 };
 
-const RegistryContext = createContext<RegistryValue | undefined>(undefined);
-
-export const RegistryProvider = ({
-  pluginsAtom,
-  activeToolAtom,
-  iconItemsAtom,
-  children,
-}: RegistryValue & { children: ReactNode }): ReactNode => (
-  <RegistryContext
-    value={{
-      pluginsAtom,
-      activeToolAtom,
-      iconItemsAtom,
-    }}
-  >
-    {children}
-  </RegistryContext>
-);
+export const RegistryContext = createContext<RegistryValue | undefined>(undefined);
 
 const useRegistry = (): RegistryValue => {
   const value = useContext(RegistryContext);

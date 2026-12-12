@@ -1,13 +1,14 @@
 import { Checkbox } from "#/core/ui/Checkbox.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import type { IconConfigWithResource } from "#/features/store/icons.ts";
-import styles from "#/features/icons/IconConfigRow.module.css";
 import {
   nonNegativeWeightOf,
   setEnabledWithRequired,
   setRequiredWithEnabled,
   type ConfigSetter,
 } from "#/features/icons/iconConfigEdits.ts";
+import type { IconConfigWithResource } from "#/features/store/icons.ts";
+
+import styles from "#/features/icons/IconConfigRow.module.css";
 
 type Props = {
   config: IconConfigWithResource;

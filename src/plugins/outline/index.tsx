@@ -1,10 +1,11 @@
+import { Square, SquareDashed } from "lucide-react";
+
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
-import { Square, SquareDashed } from "lucide-react";
 import { decorateOutline } from "#/plugins/outline/decorate.ts";
 import { outlineDef } from "#/plugins/outline/def.ts";
-import { outlinePaintColorAtom } from "#/plugins/outline/paintColor.ts";
 import { OutlineMenuSection } from "#/plugins/outline/OutlineMenuSection.tsx";
+import { outlinePaintColorAtom } from "#/plugins/outline/paintColor.ts";
 import { OutlinePaintOptions } from "#/plugins/outline/PaintOptions.tsx";
 
 export const outlinePlugin = definePlugin({

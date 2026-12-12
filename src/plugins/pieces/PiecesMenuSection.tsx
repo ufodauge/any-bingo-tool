@@ -3,15 +3,16 @@ import { Plus, UserRound, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
-import { useIconItemsAtom } from "#/core/plugin/context.tsx";
+import { useIconItemsAtom } from "#/core/plugin/context.ts";
 import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import type { PieceRows } from "#/plugins/pieces/def.ts";
 import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
-import styles from "#/plugins/pieces/PiecesMenuSection.module.css";
 import { placeSelectedPiece } from "#/plugins/pieces/place.ts";
 import { canPlace, removePiece } from "#/plugins/pieces/rows.ts";
+
+import styles from "#/plugins/pieces/PiecesMenuSection.module.css";
 
 type Props = CellMenuProps & { plugin: Plugin<PieceRows> };
 

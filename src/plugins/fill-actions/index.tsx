@@ -1,4 +1,5 @@
 import { MousePointerClick } from "lucide-react";
+
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { FillMenuSection } from "#/plugins/fill-actions/FillMenuSection.tsx";
 

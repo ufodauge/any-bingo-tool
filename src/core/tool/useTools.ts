@@ -1,7 +1,7 @@
 import { atom, useAtomValue } from "jotai";
 import { useMemo } from "react";
 
-import { usePlugins } from "#/core/plugin/context.tsx";
+import { usePlugins } from "#/core/plugin/context.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { collectTools } from "#/core/tool/tools.ts";
 

@@ -6,7 +6,7 @@ import "#/styles/index.css";
 import { App } from "#/App.tsx";
 import { activeToolAtom } from "#/app/activeTool.ts";
 import { enabledPluginsAtom } from "#/app/pluginAtoms.ts";
-import { RegistryProvider } from "#/core/plugin/context.tsx";
+import { RegistryContext } from "#/core/plugin/context.ts";
 import { startExternalPluginLoading } from "#/features/store/externalPlugins.ts";
 import {
   iconResourceItemsAtom as iconItemsAtom,
@@ -26,12 +26,8 @@ import.meta.hot?.dispose(() => appWideProcessStops.forEach((stop) => stop()));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RegistryProvider
-      pluginsAtom={enabledPluginsAtom}
-      activeToolAtom={activeToolAtom}
-      iconItemsAtom={iconItemsAtom}
-    >
+    <RegistryContext value={{ pluginsAtom: enabledPluginsAtom, activeToolAtom, iconItemsAtom }}>
       <App />
-    </RegistryProvider>
+    </RegistryContext>
   </StrictMode>,
 );

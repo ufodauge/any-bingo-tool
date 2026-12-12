@@ -1,10 +1,11 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 
-import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "#/app/pluginAtoms.ts";
 import type { PluginAvailability } from "#/app/enabledPlugins.ts";
+import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "#/app/pluginAtoms.ts";
 import { Toggle } from "#/core/ui/Toggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
 import styles from "#/features/settings/PluginToggles.module.css";
 
 const REASONS: Partial<Record<PluginAvailability, string>> = {

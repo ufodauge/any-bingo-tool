@@ -3,8 +3,9 @@ import { Plus } from "lucide-react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
-import styles from "#/features/teams/EditMembersForm.module.css";
 import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
+
+import styles from "#/features/teams/EditMembersForm.module.css";
 
 export const EditMembersForm = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);

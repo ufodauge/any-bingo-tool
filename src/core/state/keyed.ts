@@ -1,3 +1,4 @@
+import { assertInRange, encodeToBytes, list, uint, type Codec } from "#/core/codec/codec.ts";
 // タイル・辺に付く状態の共通 codec (defineKeyedState)
 //
 // 塗り・縁どり・壁などの「ボード × キー、0 = なし」の状態が使う。キーはタイルなら
@@ -17,12 +18,11 @@
 //   範囲を超える個数・昇順でないキー・valueMax を超える値は不正として読み込みを失敗させる
 //   (core がそのセクションだけ empty にして続ける)
 import { bitLength } from "#/core/codec/io.ts";
-import { assertInRange, encodeToBytes, list, uint, type Codec } from "#/core/codec/codec.ts";
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
-import { edgeCountOf } from "#/core/topology/edgeId.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
 import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "#/core/state/limits.ts";
 import type { Scope, StateSpec } from "#/core/state/spec.ts";
+import { edgeCountOf } from "#/core/topology/edgeId.ts";
+import type { Lattice } from "#/core/topology/topology.ts";
 
 export type KeyedRows = number[][];
 

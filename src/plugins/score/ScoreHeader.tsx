@@ -1,17 +1,18 @@
 import { useAtom, useAtomValue } from "jotai";
+import { SquarePlus, Weight } from "lucide-react";
 import { memo, type CSSProperties, type ReactNode } from "react";
 
 import type { BoardSlotProps, Plugin } from "#/core/plugin/definePlugin.ts";
-import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
-import styles from "#/plugins/score/ScoreHeader.module.css";
-import { SquarePlus, Weight } from "lucide-react";
-import { fillPlugin, withUnpainted } from "#/plugins/fill/index.tsx";
+import { fillPlugin, withUnpainted } from "#/plugins/fill/index.ts";
 import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
 import { countColors } from "#/plugins/score/countColors.ts";
 import type { PointsCalculateMode } from "#/plugins/score/def.ts";
+
+import styles from "#/plugins/score/ScoreHeader.module.css";
 
 type Props = BoardSlotProps & { plugin: Plugin<PointsCalculateMode> };
 

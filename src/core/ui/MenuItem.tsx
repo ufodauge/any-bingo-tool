@@ -1,9 +1,10 @@
-import type { IconComponent } from "#/core/ui/Icon.tsx";
 import type { ComponentProps } from "react";
 
 import { Button } from "#/core/ui/Button.tsx";
-import styles from "#/core/ui/MenuItem.module.css";
 import { cx } from "#/core/ui/cx.ts";
+import type { IconComponent } from "#/core/ui/Icon.tsx";
+
+import styles from "#/core/ui/MenuItem.module.css";
 
 type Props = Omit<ComponentProps<typeof Button>, "variant" | "role"> & {
   Icon?: IconComponent;

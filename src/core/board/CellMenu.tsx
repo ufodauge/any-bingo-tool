@@ -1,12 +1,13 @@
 import { Ellipsis } from "lucide-react";
 import { Fragment, useId, useState, type ReactNode } from "react";
 
-import styles from "#/core/board/CellMenu.module.css";
+import { usePlugins } from "#/core/plugin/context.ts";
 import type { BoardSlotProps } from "#/core/plugin/definePlugin.ts";
-import { usePlugins } from "#/core/plugin/context.tsx";
 import type { Tile } from "#/core/topology/topology.ts";
 import { Divider } from "#/core/ui/Divider.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+
+import styles from "#/core/board/CellMenu.module.css";
 
 type Props = BoardSlotProps & { tile: Tile };
 

@@ -1,14 +1,15 @@
 import { useAtom, useAtomValue } from "jotai";
 import { useId, type ReactNode } from "react";
 
-import { useIconItemsAtom } from "#/core/plugin/context.tsx";
+import { useIconItemsAtom } from "#/core/plugin/context.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
-import styles from "#/plugins/pieces/PlaceOptions.module.css";
 import { pieceColorAtom, pieceIconAtom } from "#/plugins/pieces/selection.ts";
 import { PieceSwatches } from "#/plugins/pieces/Swatches.tsx";
+
+import styles from "#/plugins/pieces/PlaceOptions.module.css";
 
 const ANCHOR_NAME = "--piece-picker-button";
 

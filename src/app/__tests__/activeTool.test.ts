@@ -1,9 +1,9 @@
 import { createStore } from "jotai";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { collectTools, primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
 import { plugins } from "#/app/registry.ts";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { collectTools, primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
+import { fillPlugin } from "#/plugins/fill/index.ts";
 
 const GRID_TAG = 1;
 

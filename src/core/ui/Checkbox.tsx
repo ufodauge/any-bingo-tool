@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 
-import styles from "#/core/ui/Checkbox.module.css";
 import { cx } from "#/core/ui/cx.ts";
+
+import styles from "#/core/ui/Checkbox.module.css";
 
 type Props = Omit<ComponentProps<"input">, "type">;
 

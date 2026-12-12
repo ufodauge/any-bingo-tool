@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 
-import styles from "#/core/ui/Slider.module.css";
 import { cx } from "#/core/ui/cx.ts";
+
+import styles from "#/core/ui/Slider.module.css";
 
 type Props = Omit<ComponentProps<"input">, "type" | "value" | "onChange"> & {
   label: string;

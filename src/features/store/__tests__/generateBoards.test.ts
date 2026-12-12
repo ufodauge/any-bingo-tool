@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import goldenJson from "#/features/store/__tests__/golden/boards.json";
-import { generateBoards } from "#/features/store/__tests__/generateBoards.ts";
 import { boardCases, iconSets, serializeBoards } from "#/features/store/__tests__/boardsCases.ts";
+import { generateBoards } from "#/features/store/__tests__/generateBoards.ts";
+import goldenJson from "#/features/store/__tests__/golden/boards.json";
 
 const golden: Record<string, string[]> = goldenJson;
 

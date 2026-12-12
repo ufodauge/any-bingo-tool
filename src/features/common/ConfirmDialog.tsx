@@ -2,6 +2,7 @@ import type { PropsWithChildren, ReactNode, Ref } from "react";
 
 import { Button } from "#/core/ui/Button.tsx";
 import { Dialog } from "#/core/ui/Dialog.tsx";
+
 import styles from "#/features/common/ConfirmDialog.module.css";
 
 type Props<T extends string> = {

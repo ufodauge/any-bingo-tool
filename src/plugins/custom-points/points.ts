@@ -1,5 +1,5 @@
-import { clamp } from "#/core/util/number.ts";
 import { CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
+import { clamp } from "#/core/util/number.ts";
 
 const clampPoint = (value: number): number =>
   clamp(value, { min: -CUSTOM_POINT_MAX, max: CUSTOM_POINT_MAX });

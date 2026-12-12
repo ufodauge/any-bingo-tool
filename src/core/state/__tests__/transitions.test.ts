@@ -2,10 +2,10 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { uint } from "#/core/codec/codec.ts";
 import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
-import { defineKeyedState } from "#/core/state/keyed.ts";
-import { removePaletteColor, resetSections, type ResetEvent } from "#/core/state/transitions.ts";
-import type { Scope } from "#/core/state/spec.ts";
 import { baseStatus } from "#/core/state/__tests__/testPlugins.ts";
+import { defineKeyedState } from "#/core/state/keyed.ts";
+import type { Scope } from "#/core/state/spec.ts";
+import { removePaletteColor, resetSections, type ResetEvent } from "#/core/state/transitions.ts";
 
 const scopes: Scope[] = ["round", "tiles", "lattice", "persistent"];
 const plugins = scopes.map((scope, i) =>

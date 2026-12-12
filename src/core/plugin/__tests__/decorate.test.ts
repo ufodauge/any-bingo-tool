@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { Tile } from "#/core/topology/topology.ts";
 import { composeAppearance, INITIAL_APPEARANCE, selectDecorators } from "#/core/plugin/decorate.ts";
 import type { ErasedPlugin, TileContext } from "#/core/plugin/definePlugin.ts";
+import type { Tile } from "#/core/topology/topology.ts";
 
 const tile: Tile = { key: 0, x: 0, y: 0, width: 1, height: 1 };
 

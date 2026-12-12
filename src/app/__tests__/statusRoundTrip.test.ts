@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
+import { plugins } from "#/app/registry.ts";
+import { decodeStatus, encodeStatus } from "#/app/statusCodec.ts";
 import { FORMAT_VERSION } from "#/core/state/codec.ts";
 import { COLORS_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 import type { GameStatus } from "#/core/state/status.ts";
 import { SplitMix64 } from "#/core/util/random.ts";
-import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import { concealPlugin } from "#/plugins/conceal/index.tsx";
 import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.ts";
 import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
 import { outlinePlugin } from "#/plugins/outline/index.tsx";
 import { scorePlugin } from "#/plugins/score/index.tsx";
 import { wallsPlugin } from "#/plugins/walls/index.tsx";
-import { plugins } from "#/app/registry.ts";
-import { decodeStatus, encodeStatus } from "#/app/statusCodec.ts";
 
 /**
  * @example "AQIDBA"

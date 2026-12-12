@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import styles from "#/core/ui/Swatch.module.css";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
+import styles from "#/core/ui/Swatch.module.css";
 
 export type SwatchShape = "dot" | "ring" | "bar";
 

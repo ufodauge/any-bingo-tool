@@ -3,7 +3,7 @@ import { Replace, Search, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
-import { useIconItemsAtom } from "#/core/plugin/context.tsx";
+import { useIconItemsAtom } from "#/core/plugin/context.ts";
 import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
 import { setAt, updateKeyedRow } from "#/core/state/keyedWrite.ts";
@@ -12,9 +12,10 @@ import { Button } from "#/core/ui/Button.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import styles from "#/plugins/replace-content/ReplaceContentMenuSection.module.css";
 import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
 import { iconNameOf, matchingIcons } from "#/plugins/replace-content/filter.ts";
+
+import styles from "#/plugins/replace-content/ReplaceContentMenuSection.module.css";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 

@@ -1,6 +1,7 @@
+import { BrickWall, Fence } from "lucide-react";
+
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
-import { BrickWall, Fence } from "lucide-react";
 import { wallsDef } from "#/plugins/walls/def.ts";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
 import { WallsPaintOptions } from "#/plugins/walls/PaintOptions.tsx";

@@ -7,14 +7,15 @@ import { Field } from "#/core/ui/Field.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import type { IconConfig, IconConfigWithResource } from "#/features/store/icons.ts";
-import styles from "#/features/icons/IconConfigGrid.module.css";
 import {
   nonNegativeWeightOf,
   setEnabledWithRequired,
   setRequiredWithEnabled,
   type ConfigSetter,
 } from "#/features/icons/iconConfigEdits.ts";
+import type { IconConfig, IconConfigWithResource } from "#/features/store/icons.ts";
+
+import styles from "#/features/icons/IconConfigGrid.module.css";
 
 type Props = {
   iconConfigs: IconConfigWithResource[];

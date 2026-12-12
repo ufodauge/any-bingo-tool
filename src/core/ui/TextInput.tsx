@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 
-import styles from "#/core/ui/TextInput.module.css";
 import { cx } from "#/core/ui/cx.ts";
+
+import styles from "#/core/ui/TextInput.module.css";
 
 type Props = ComponentProps<"input">;
 

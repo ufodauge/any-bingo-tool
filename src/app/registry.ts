@@ -6,8 +6,8 @@ import {
 } from "#/core/plugin/definePlugin.ts";
 import { concealPlugin } from "#/plugins/conceal/index.tsx";
 import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
 import { fillActionsPlugin } from "#/plugins/fill-actions/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.ts";
 import { layoutGridPlugin } from "#/plugins/layout-grid/index.ts";
 import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
 import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";

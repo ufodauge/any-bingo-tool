@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec, latticeOf } from "#/app/codecRegistry.ts";
-import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import { decodeFromBytes, encodeToBytes } from "#/core/codec/codec.ts";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { resetSections } from "#/core/state/transitions.ts";
 import { SplitMix64 } from "#/core/util/random.ts";

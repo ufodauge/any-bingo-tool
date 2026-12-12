@@ -1,16 +1,17 @@
 import { useAtomValue } from "jotai";
 import { memo, type CSSProperties, type ReactNode } from "react";
 
-import { useActiveToolAtom, usePlugins } from "#/core/plugin/context.tsx";
-import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
-import { resolveTool } from "#/core/tool/tools.ts";
-import { useTools } from "#/core/tool/useTools.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
-import styles from "#/core/board/BoardView.module.css";
 import { BOARD_GAP_PX as GAP_PX } from "#/core/board/EdgeBar.tsx";
 import { EdgeTargets } from "#/core/board/EdgeTargets.tsx";
 import { TileView } from "#/core/board/TileView.tsx";
 import type { BoardData } from "#/core/board/types.ts";
+import { useActiveToolAtom, usePlugins } from "#/core/plugin/context.ts";
+import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
+import { resolveTool } from "#/core/tool/tools.ts";
+import { useTools } from "#/core/tool/useTools.ts";
+import type { Lattice } from "#/core/topology/topology.ts";
+
+import styles from "#/core/board/BoardView.module.css";
 
 type Props = {
   board: BoardData;

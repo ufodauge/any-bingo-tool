@@ -2,11 +2,11 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import type { TileContext } from "#/core/plugin/definePlugin.ts";
+import { COLORS_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import type { Tile } from "#/core/topology/topology.ts";
-import { COLORS_MAX } from "#/core/state/limits.ts";
+import { SplitMix64 } from "#/core/util/random.ts";
 import { decorateOutline } from "#/plugins/outline/decorate.ts";
 import { outlineDef } from "#/plugins/outline/def.ts";
 

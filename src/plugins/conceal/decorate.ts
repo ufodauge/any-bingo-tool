@@ -1,5 +1,5 @@
 import type { TileDecorator } from "#/core/plugin/definePlugin.ts";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.ts";
 
 export const CONCEALED_COLOR = "var(--color-border-strong)";
 

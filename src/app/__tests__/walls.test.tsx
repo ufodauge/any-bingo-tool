@@ -1,13 +1,6 @@
 import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import { collectTools } from "#/core/tool/tools.ts";
-import { buildTopology } from "#/core/topology/topology.ts";
-import { queryParamsAtom } from "#/features/store/queryParams.ts";
-import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
-import { activeToolAtom } from "#/app/activeTool.ts";
-import { wallsPlugin } from "#/plugins/walls/index.tsx";
-import { plugins } from "#/app/registry.ts";
 import {
   boardOf,
   countOf,
@@ -15,6 +8,13 @@ import {
   stubBrowserLocation,
   type Store,
 } from "#/app/__tests__/boardTestSupport.tsx";
+import { activeToolAtom } from "#/app/activeTool.ts";
+import { plugins } from "#/app/registry.ts";
+import { collectTools } from "#/core/tool/tools.ts";
+import { buildTopology } from "#/core/topology/topology.ts";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
+import { wallsPlugin } from "#/plugins/walls/index.tsx";
+import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
 
 stubBrowserLocation();
 

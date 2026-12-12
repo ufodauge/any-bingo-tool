@@ -1,15 +1,15 @@
 import assert from "node:assert";
 
 import { gameStatusCodec } from "#/app/codecRegistry.ts";
-import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 import { COLORS_MAX } from "#/core/state/limits.ts";
+import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 import { customPointsDef } from "#/plugins/custom-points/def.ts";
 import { fillDef } from "#/plugins/fill/def.ts";
 import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
 import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
+import { fullShape } from "#/plugins/layout-shape/shape.ts";
 import { outlineDef } from "#/plugins/outline/def.ts";
 import { piecesDef } from "#/plugins/pieces/def.ts";
-import { fullShape } from "#/plugins/layout-shape/shape.ts";
 import { wallsDef } from "#/plugins/walls/def.ts";
 
 const PALETTE = [

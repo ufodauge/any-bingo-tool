@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
-import { COLORS_MAX } from "#/core/state/limits.ts";
 import { keyCountOf } from "#/core/state/keyed.ts";
+import { COLORS_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
 import { buildTopology } from "#/core/topology/topology.ts";

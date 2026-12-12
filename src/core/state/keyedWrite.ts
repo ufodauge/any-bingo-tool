@@ -1,7 +1,7 @@
-import { clamp } from "#/core/util/number.ts";
 import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
 import { gameStatusAtom, latticeAtom } from "#/core/state/gameStatus.ts";
 import { keyCountOf, keySpaceOf, normalizeKeyedRow, type KeyedRows } from "#/core/state/keyed.ts";
+import { clamp } from "#/core/util/number.ts";
 
 export const setAt = (
   row: readonly number[],

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Field } from "#/core/ui/Field.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import styles from "#/features/icons/IconResourceUrlInput.module.css";
 import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
 import {
   DEFAULT_ICON_RESOURCE_URL,
@@ -13,6 +12,8 @@ import {
   iconResourceUrlAtom,
   type IconResourceStatus,
 } from "#/features/store/iconResource.ts";
+
+import styles from "#/features/icons/IconResourceUrlInput.module.css";
 
 const statusLabelOf = (status: IconResourceStatus): string => {
   switch (status.status) {

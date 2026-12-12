@@ -4,7 +4,6 @@ import { useState, type ReactNode, type SubmitEventHandler } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import styles from "#/features/settings/ExternalPluginEditor.module.css";
 import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
 import {
   addExternalPluginUrlAtom,
@@ -13,6 +12,8 @@ import {
   removeExternalPluginUrlAtom,
   type ExternalPluginStatus,
 } from "#/features/store/externalPlugins.ts";
+
+import styles from "#/features/settings/ExternalPluginEditor.module.css";
 
 const STATUS_LABELS = { loading: "読み込み中", ready: "読み込み済み" } as const;
 

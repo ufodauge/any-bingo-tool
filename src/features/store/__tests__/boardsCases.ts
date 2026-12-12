@@ -1,6 +1,6 @@
-import iconsJson from "#public/icons.json";
 import type { IconConfig } from "#/features/store/icons.ts";
 import type { CellSizeMode } from "#/features/store/schemas.ts";
+import iconsJson from "#public/icons.json";
 
 const iconIds = iconsJson.icons.map((icon) => icon.id);
 

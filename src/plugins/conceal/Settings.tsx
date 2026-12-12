@@ -4,9 +4,10 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
 import { Toggle } from "#/core/ui/Toggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
-import styles from "#/plugins/conceal/Settings.module.css";
-import { UNPAINTED_COLOR } from "#/plugins/fill/index.tsx";
 import { CONCEALED_COLOR } from "#/plugins/conceal/decorate.ts";
+import { UNPAINTED_COLOR } from "#/plugins/fill/index.ts";
+
+import styles from "#/plugins/conceal/Settings.module.css";
 
 const LEFT_BOARD_BIT = 0b01;
 const RIGHT_BOARD_BIT = 0b10;

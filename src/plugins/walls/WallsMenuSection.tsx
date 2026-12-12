@@ -1,15 +1,4 @@
 import { useAtomValue, useStore } from "jotai";
-import type { ReactNode } from "react";
-
-import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
-import { IconButton } from "#/core/ui/IconButton.tsx";
-import styles from "#/plugins/walls/WallsMenuSection.module.css";
-import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
-import { paletteAtom } from "#/core/state/coreAtoms.ts";
-import type { KeyedRows } from "#/core/state/keyed.ts";
-import { setKeyedValues } from "#/core/state/keyedWrite.ts";
-import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
-import type { Side } from "#/core/topology/topology.ts";
 import {
   ArrowDown,
   ArrowLeft,
@@ -18,8 +7,20 @@ import {
   BrickWall,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
+import type { CellMenuProps, Plugin } from "#/core/plugin/definePlugin.ts";
+import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import type { KeyedRows } from "#/core/state/keyed.ts";
+import { setKeyedValues } from "#/core/state/keyedWrite.ts";
+import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import type { Side } from "#/core/topology/topology.ts";
+import { IconButton } from "#/core/ui/IconButton.tsx";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";
 import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
+
+import styles from "#/plugins/walls/WallsMenuSection.module.css";
 
 type Props = CellMenuProps & { plugin: Plugin<KeyedRows> };
 

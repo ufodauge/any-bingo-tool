@@ -2,21 +2,6 @@ import { createStore, Provider } from "jotai";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
-import { runInTransaction } from "#/core/state/queryParams.ts";
-import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
-import { boardsAtom } from "#/features/store/layout.ts";
-import { layoutModeAtom, setShapeAtom } from "#/features/store/layoutMode.ts";
-import { queryParamsAtom, undoAtom } from "#/features/store/queryParams.ts";
-import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
-import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
-import { editUnit } from "#/plugins/layout-shape/edit.ts";
-import { fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
-import { activeToolAtom } from "#/app/activeTool.ts";
-import type { GameStatus } from "#/core/state/status.ts";
-import { defaultGameStatus } from "#/app/codecRegistry.ts";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
-import { wallsPlugin } from "#/plugins/walls/index.tsx";
 import {
   boardOf,
   countOf,
@@ -24,6 +9,21 @@ import {
   stubBrowserLocation,
   type Store,
 } from "#/app/__tests__/boardTestSupport.tsx";
+import { activeToolAtom } from "#/app/activeTool.ts";
+import { defaultGameStatus } from "#/app/codecRegistry.ts";
+import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
+import { runInTransaction } from "#/core/state/queryParams.ts";
+import type { GameStatus } from "#/core/state/status.ts";
+import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
+import { boardsAtom } from "#/features/store/layout.ts";
+import { layoutModeAtom, setShapeAtom } from "#/features/store/layoutMode.ts";
+import { queryParamsAtom, undoAtom } from "#/features/store/queryParams.ts";
+import { fillPlugin } from "#/plugins/fill/index.ts";
+import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
+import { editUnit } from "#/plugins/layout-shape/edit.ts";
+import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
+import { fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
+import { wallsPlugin } from "#/plugins/walls/index.tsx";
 
 stubBrowserLocation();
 

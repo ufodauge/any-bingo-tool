@@ -2,14 +2,14 @@ import { atom } from "jotai";
 
 import { codecPlugins, latticeOf } from "#/app/codecRegistry.ts";
 import { codecPluginsAtom } from "#/app/externalPluginAtoms.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { runInTransaction } from "#/core/state/queryParams.ts";
-import { resetSections } from "#/core/state/transitions.ts";
 import type { GameStatus } from "#/core/state/status.ts";
-import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
-import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
-import { cellSizeModeOf, withCellSizeMode } from "#/plugins/layout-random-rects/cellSizeMode.ts";
+import { resetSections } from "#/core/state/transitions.ts";
 import type { CellSizeMode } from "#/features/store/schemas.ts";
+import { cellSizeModeOf, withCellSizeMode } from "#/plugins/layout-random-rects/cellSizeMode.ts";
+import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";
 import { fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 
 export type LayoutMode = CellSizeMode | "shape";

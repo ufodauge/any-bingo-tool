@@ -1,4 +1,5 @@
 import { EyeOff } from "lucide-react";
+
 import { definePlugin } from "#/core/plugin/definePlugin.ts";
 import { decorateConceal } from "#/plugins/conceal/decorate.ts";
 import { concealDef } from "#/plugins/conceal/def.ts";

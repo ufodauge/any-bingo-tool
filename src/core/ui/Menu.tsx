@@ -1,7 +1,8 @@
-import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { useId, type ReactNode } from "react";
 
+import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+
 import styles from "#/core/ui/Menu.module.css";
 
 type Props = {

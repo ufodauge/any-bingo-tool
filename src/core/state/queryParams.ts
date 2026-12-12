@@ -1,7 +1,7 @@
 import { atom, type Getter, type Setter } from "jotai";
 
-import { getCurrentQueryParams } from "#/core/util/location.ts";
 import { CHANGE_KIND_SEPARATOR } from "#/core/state/codec.ts";
+import { getCurrentQueryParams } from "#/core/util/location.ts";
 
 const PARAM_NAME = "s";
 

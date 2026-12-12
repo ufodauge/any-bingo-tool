@@ -1,8 +1,9 @@
-import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { Button, type ButtonProps } from "#/core/ui/Button.tsx";
-import styles from "#/core/ui/IconButton.module.css";
 import { cx } from "#/core/ui/cx.ts";
+import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
+import styles from "#/core/ui/IconButton.module.css";
 
 type Props = Omit<ButtonProps, "children" | "aria-label"> & {
   Icon: IconComponent;

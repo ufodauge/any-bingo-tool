@@ -16,16 +16,17 @@ import { IconButton } from "#/core/ui/IconButton.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { ConfirmDialog } from "#/features/common/ConfirmDialog.tsx";
+import { IconConfigGrid } from "#/features/icons/IconConfigGrid.tsx";
+import { IconConfigRow } from "#/features/icons/IconConfigRow.tsx";
+import { StatusIcon } from "#/features/settings/StatusIcon.tsx";
 import { iconResourceStatusAtom } from "#/features/store/iconResource.ts";
 import {
   iconConfigsAtom,
   iconConfigsWithResourceAtom,
   resetIconConfigsAtom,
 } from "#/features/store/icons.ts";
-import { IconConfigGrid } from "#/features/icons/IconConfigGrid.tsx";
-import { IconConfigRow } from "#/features/icons/IconConfigRow.tsx";
+
 import styles from "#/features/icons/EditIconsForm.module.css";
-import { StatusIcon } from "#/features/settings/StatusIcon.tsx";
 
 type ViewMode = "list" | "grid";
 

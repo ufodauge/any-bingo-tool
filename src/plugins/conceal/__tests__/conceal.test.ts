@@ -3,9 +3,9 @@ import { describe, expect, test } from "vite-plus/test";
 import { composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
 import { erasePlugin, type TileContext } from "#/core/plugin/definePlugin.ts";
 import type { Tile } from "#/core/topology/topology.ts";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
 import { CONCEALED_COLOR, decorateConceal } from "#/plugins/conceal/decorate.ts";
 import { concealPlugin } from "#/plugins/conceal/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.ts";
 
 const tile: Tile = { key: 5, x: 1, y: 1, width: 1, height: 1 };
 

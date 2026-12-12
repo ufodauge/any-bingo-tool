@@ -1,12 +1,12 @@
 import { atom, type createStore, type WritableAtom } from "jotai";
 import type { ComponentType, CSSProperties, FC } from "react";
 
-import type { Placement } from "#/core/util/geometry.ts";
-import type { SplitMix64 } from "#/core/util/random.ts";
-import { EXTERNAL_PLUGIN_TAG_MIN, PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
+import { EXTERNAL_PLUGIN_TAG_MIN, PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
 import type { StateSpec } from "#/core/state/spec.ts";
 import type { EdgeId, Lattice, Tile, Topology } from "#/core/topology/topology.ts";
+import type { Placement } from "#/core/util/geometry.ts";
+import type { SplitMix64 } from "#/core/util/random.ts";
 
 type LayoutInput<O> = {
   readonly options: O;

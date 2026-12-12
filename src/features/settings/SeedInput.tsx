@@ -3,10 +3,11 @@ import { Eye, EyeOff, RefreshCw } from "lucide-react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import styles from "#/features/settings/SeedInput.module.css";
 import { useRerollSeed } from "#/features/store/reroll.ts";
 import { useSeedValue, useSetSeed } from "#/features/store/seed.ts";
 import { seedVisibleAtom } from "#/features/store/seedVisibility.ts";
+
+import styles from "#/features/settings/SeedInput.module.css";
 
 type Props = {
   boardIndex?: number;

@@ -1,6 +1,7 @@
 import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { Swatch, type SwatchShape } from "#/core/ui/Swatch.tsx";
+
 import styles from "#/core/ui/SwatchPicker.module.css";
 
 type None = {

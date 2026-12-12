@@ -2,16 +2,16 @@ import { atom, createStore, Provider } from "jotai";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 
+import { activeToolAtom } from "#/app/activeTool.ts";
+import { plugins } from "#/app/registry.ts";
 import { BoardView } from "#/core/board/BoardView.tsx";
 import type { BoardData } from "#/core/board/types.ts";
-import { RegistryProvider, type IconItemsAtom } from "#/core/plugin/context.tsx";
+import { RegistryContext, type IconItemsAtom } from "#/core/plugin/context.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import type { Topology } from "#/core/topology/topology.ts";
 import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { layoutGridPlugin } from "#/plugins/layout-grid/index.ts";
-import { activeToolAtom } from "#/app/activeTool.ts";
-import { plugins } from "#/app/registry.ts";
 
 export type Store = ReturnType<typeof createStore>;
 
@@ -57,13 +57,9 @@ export const renderBoard = (
 ): string =>
   renderToStaticMarkup(
     <Provider store={store}>
-      <RegistryProvider
-        pluginsAtom={atom(plugins)}
-        activeToolAtom={activeToolAtom}
-        iconItemsAtom={iconItemsAtom}
-      >
+      <RegistryContext value={{ pluginsAtom: atom(plugins), activeToolAtom, iconItemsAtom }}>
         <BoardView board={board} boardIndex={0} scale={100} />
-      </RegistryProvider>
+      </RegistryContext>
     </Provider>,
   );
 

@@ -1,8 +1,6 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
-import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import {
   deriveEnabledPlugins,
   isChosenOn,
@@ -11,6 +9,8 @@ import {
 } from "#/app/enabledPlugins.ts";
 import { externalPluginsAtom } from "#/app/externalPluginAtoms.ts";
 import { plugins as builtinPlugins } from "#/app/registry.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 
 export const allPluginsAtom = atom<readonly ErasedPlugin[]>((get) => [
   ...builtinPlugins,

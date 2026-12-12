@@ -6,20 +6,21 @@ import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
 import type { CellMenuProps } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
-import { clamp } from "#/core/util/number.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Swatch } from "#/core/ui/Swatch.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { Toggle } from "#/core/ui/Toggle.tsx";
-import styles from "#/plugins/fill-actions/FillMenuSection.module.css";
-import { fillPlugin, paintTiles, withUnpainted } from "#/plugins/fill/index.tsx";
+import { clamp } from "#/core/util/number.ts";
 import {
   computeTargets,
   targetCandidates,
   type CellTarget,
 } from "#/plugins/fill-actions/cellActions.ts";
+import { fillPlugin, paintTiles, withUnpainted } from "#/plugins/fill/index.ts";
+
+import styles from "#/plugins/fill-actions/FillMenuSection.module.css";
 
 type MenuPrefs = { target: CellTarget; overwrite: boolean; color: number; count: number };
 

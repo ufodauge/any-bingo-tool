@@ -1,3 +1,4 @@
+import { restBytes } from "#/core/codec/codec.ts";
 import {
   definePlugin,
   type ErasedPlugin,
@@ -11,7 +12,6 @@ import {
   EXTERNAL_PLUGIN_TAG_MIN,
   PLUGIN_TAG_MAX,
 } from "#/core/state/limits.ts";
-import { restBytes } from "#/core/codec/codec.ts";
 import type { Scope, StateSpec } from "#/core/state/spec.ts";
 import type { Tile } from "#/core/topology/topology.ts";
 import { err, ok, type Result } from "#/core/util/result.ts";

@@ -1,9 +1,6 @@
 import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import { concealPlugin } from "#/plugins/conceal/index.tsx";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
-import { outlinePlugin } from "#/plugins/outline/index.tsx";
 import {
   countOf,
   gridBoard,
@@ -11,6 +8,9 @@ import {
   stubBrowserLocation,
   withPalette,
 } from "#/app/__tests__/boardTestSupport.tsx";
+import { concealPlugin } from "#/plugins/conceal/index.tsx";
+import { fillPlugin } from "#/plugins/fill/index.ts";
+import { outlinePlugin } from "#/plugins/outline/index.tsx";
 
 stubBrowserLocation();
 

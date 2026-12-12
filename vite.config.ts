@@ -10,6 +10,24 @@ const RELATIVE_IMPORT = {
   message: "package.json の imports で定義した絶対パス (#/ など) で import する",
 };
 
+const REACT_COMPILER_RULES = [
+  "static-components",
+  "use-memo",
+  "void-use-memo",
+  "preserve-manual-memoization",
+  "incompatible-library",
+  "immutability",
+  "globals",
+  "refs",
+  "set-state-in-effect",
+  "error-boundaries",
+  "purity",
+  "set-state-in-render",
+  "unsupported-syntax",
+  "config",
+  "gating",
+];
+
 const CORE_MUST_NOT_IMPORT_PLUGINS_OR_APP = {
   regex: "(^|/)(plugins|app)(/|$)",
   message: "core から plugins / app への import は禁止",
@@ -20,15 +38,31 @@ export default defineConfig(({ command }) => {
     staged: {
       "*": "vp check --fix",
     },
-    fmt: { ignorePatterns: [".claude/**"] },
-    lint: {
+    fmt: {
       ignorePatterns: [".claude/**"],
+      sortImports: true,
+      sortPackageJson: true,
+    },
+    lint: {
+      ignorePatterns: [".claude/**", "dist"],
+      plugins: ["eslint", "typescript", "react"],
+      categories: { correctness: "error" },
+      env: { browser: true, es2020: true },
       jsPlugins: [
         { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+        { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
         "./lint/effects-plugin.ts",
         "./lint/layout-plugin.ts",
       ],
       rules: {
+        "typescript/no-explicit-any": "error",
+        "typescript/ban-ts-comment": "error",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/only-export-components": ["error", { allowConstantExport: true }],
+        ...Object.fromEntries(
+          REACT_COMPILER_RULES.map((rule) => [`react-hooks-js/${rule}`, "error"]),
+        ),
         "vite-plus/prefer-vite-plus-imports": "error",
         "effects/restrict-effect-hooks": ["error", EFFECT_DIRECTORIES],
         "effects/restrict-ref-callbacks": ["error", EFFECT_DIRECTORIES],

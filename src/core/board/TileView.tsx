@@ -1,7 +1,8 @@
 import { useAtomValue, useStore } from "jotai";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 
-import { useActiveToolAtom, useIconItemsAtom, usePlugins } from "#/core/plugin/context.tsx";
+import { CellMenu } from "#/core/board/CellMenu.tsx";
+import { useActiveToolAtom, useIconItemsAtom, usePlugins } from "#/core/plugin/context.ts";
 import { composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
 import type { StateOwner, TileBadge, TileContext } from "#/core/plugin/definePlugin.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
@@ -9,8 +10,8 @@ import { beginPointerTransaction } from "#/core/state/queryParams.ts";
 import { resolveTool } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
 import type { Tile, Topology } from "#/core/topology/topology.ts";
+
 import styles from "#/core/board/TileView.module.css";
-import { CellMenu } from "#/core/board/CellMenu.tsx";
 
 const BADGES_VISIBLE_MAX = 4;
 

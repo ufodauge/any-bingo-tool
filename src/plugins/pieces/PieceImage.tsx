@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import styles from "#/plugins/pieces/PieceImage.module.css";
 import { cx } from "#/core/ui/cx.ts";
+
+import styles from "#/plugins/pieces/PieceImage.module.css";
 
 type Props = {
   url?: string;

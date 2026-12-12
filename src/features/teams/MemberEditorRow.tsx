@@ -4,6 +4,7 @@ import { Checkbox } from "#/core/ui/Checkbox.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import type { Member } from "#/features/store/teamMembers.ts";
+
 import styles from "#/features/teams/MemberEditorRow.module.css";
 
 type Props = {

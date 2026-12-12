@@ -1,11 +1,12 @@
 import { useStore } from "jotai";
 import type { ReactNode } from "react";
 
+import { BOARD_GAP_PX, EdgeBar } from "#/core/board/EdgeBar.tsx";
+import { gapTrackGridProps } from "#/core/board/gapTrackGrid.ts";
 import type { BoardSlotProps, ToolDef } from "#/core/plugin/definePlugin.ts";
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
-import { BOARD_GAP_PX, EdgeBar } from "#/core/board/EdgeBar.tsx";
+
 import styles from "#/core/board/EdgeTargets.module.css";
-import { gapTrackGridProps } from "#/core/board/gapTrackGrid.ts";
 
 const TARGET_THICKNESS = `max(${BOARD_GAP_PX + 12}px, 16px)`;
 const TARGET_INSET = "15%";

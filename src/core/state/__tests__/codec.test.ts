@@ -1,7 +1,6 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { createByteWriter } from "#/core/codec/io.ts";
-import { createGameStatusCodec } from "#/core/state/codec.ts";
 import {
   TAG_EDGE,
   TAG_NUM,
@@ -10,6 +9,7 @@ import {
   testPlugins,
   tilePlugin,
 } from "#/core/state/__tests__/testPlugins.ts";
+import { createGameStatusCodec } from "#/core/state/codec.ts";
 
 const codec = createGameStatusCodec(testPlugins);
 

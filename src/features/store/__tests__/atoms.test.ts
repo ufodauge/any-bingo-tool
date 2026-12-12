@@ -1,21 +1,21 @@
 import { createStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
-import { fillPlugin } from "#/plugins/fill/index.tsx";
-import { scorePlugin } from "#/plugins/score/index.tsx";
-import { FORMAT_VERSION } from "#/core/state/codec.ts";
-import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 import { encodeStatus } from "#/app/statusCodec.ts";
-import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
-import { fillDef } from "#/plugins/fill/def.ts";
-import { customPointsDef } from "#/plugins/custom-points/def.ts";
-import { scoreDef } from "#/plugins/score/def.ts";
+import { FORMAT_VERSION } from "#/core/state/codec.ts";
 import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
-import { paintTiles } from "#/plugins/fill/index.tsx";
+import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 import { layoutModeAtom } from "#/features/store/layoutMode.ts";
 import { queryParamsAtom, undoAtom } from "#/features/store/queryParams.ts";
 import { resetByEventAtom } from "#/features/store/reroll.ts";
+import { customPointsDef } from "#/plugins/custom-points/def.ts";
+import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
+import { fillDef } from "#/plugins/fill/def.ts";
+import { fillPlugin } from "#/plugins/fill/index.ts";
+import { paintTiles } from "#/plugins/fill/index.ts";
+import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
+import { scoreDef } from "#/plugins/score/def.ts";
+import { scorePlugin } from "#/plugins/score/index.tsx";
 
 const location = { href: "", pathname: "/" };
 

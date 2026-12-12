@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import styles from "#/core/board/CellMenuSection.module.css";
 import { Icon, type IconComponent } from "#/core/ui/Icon.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
+import styles from "#/core/board/CellMenuSection.module.css";
 
 type Props = {
   label: string;

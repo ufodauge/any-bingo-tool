@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 
 import { BOARD_GAP_PX, EdgeBar } from "#/core/board/EdgeBar.tsx";
 import { gapTrackGridProps } from "#/core/board/gapTrackGrid.ts";
-import styles from "#/plugins/walls/WallsOverlay.module.css";
 import type { BoardOverlayProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+
+import styles from "#/plugins/walls/WallsOverlay.module.css";
 
 const WALL_THICKNESS = "max(4px, calc(var(--cell-size, 0px) * 0.07))";
 

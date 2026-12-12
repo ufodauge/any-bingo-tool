@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
-import { deriveEnabledPlugins, pluginAvailabilities } from "#/app/enabledPlugins.ts";
 import { codecPlugins } from "#/app/codecRegistry.ts";
+import { deriveEnabledPlugins, pluginAvailabilities } from "#/app/enabledPlugins.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 import { fillActionsPlugin } from "#/plugins/fill-actions/index.tsx";
 
 const GRID_TAG = 1;

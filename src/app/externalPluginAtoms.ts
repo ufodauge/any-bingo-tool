@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 
-import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 import { codecPlugins } from "#/app/codecRegistry.ts";
+import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
 
 export const externalPluginsAtom = atom<readonly ErasedPlugin[]>([]);
 

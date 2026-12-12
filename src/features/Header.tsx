@@ -1,21 +1,22 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { Redo2, Undo2 } from "lucide-react";
 import { Fragment, memo } from "react";
 
+import { useActiveToolAtom } from "#/core/plugin/context.ts";
+import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
+import { primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
+import { useTools } from "#/core/tool/useTools.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
-import styles from "#/features/Header.module.css";
-import { useActiveToolAtom } from "#/core/plugin/context.tsx";
-import { primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
-import { useTools } from "#/core/tool/useTools.ts";
-import { Redo2, Undo2 } from "lucide-react";
 import { OpenSettingsButton } from "#/features/OpenSettingsButton.tsx";
 import { SeedInput } from "#/features/settings/SeedInput.tsx";
 import { useBoardCount, useSetBoardCount } from "#/features/store/boardCount.ts";
-import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
 import { redoAtom, undoAtom } from "#/features/store/queryParams.ts";
 import { isBoardCount } from "#/features/store/schemas.ts";
 import { seedScopeAtom } from "#/features/store/seed.ts";
+
+import styles from "#/features/Header.module.css";
 
 const BOARD_LABELS = ["左", "右"];
 

@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 
-import styles from "#/core/ui/Icon.module.css";
 import { cx } from "#/core/ui/cx.ts";
+
+import styles from "#/core/ui/Icon.module.css";
 
 export type IconComponent = ComponentType<{ className?: string }>;
 

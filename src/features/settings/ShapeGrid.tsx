@@ -2,9 +2,10 @@ import { useStore } from "jotai";
 import type { CSSProperties, ReactNode } from "react";
 
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
-import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
 import { editUnit } from "#/plugins/layout-shape/edit.ts";
+import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
 import type { ShapeState } from "#/plugins/layout-shape/shape.ts";
+
 import styles from "#/features/settings/ShapeGrid.module.css";
 
 type Props = { shape: ShapeState };

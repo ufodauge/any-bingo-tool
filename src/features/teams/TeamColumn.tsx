@@ -1,10 +1,11 @@
-import type { CSSProperties } from "react";
 import { Users } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import { TeamColumnPanels } from "#/core/plugin/panels.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
-import styles from "#/features/teams/TeamColumn.module.css";
 import { TeamMemberInput } from "#/features/teams/TeamMemberInput.tsx";
+
+import styles from "#/features/teams/TeamColumn.module.css";
 
 type TeamColumnProps = {
   teamNumber: number;

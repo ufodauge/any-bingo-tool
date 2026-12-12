@@ -1,7 +1,8 @@
-import styles from "#/App.module.css";
 import { Header } from "#/features/Header.tsx";
 import { MainBoardContainer } from "#/features/MainBoardContainer.tsx";
 import { TeamMembersContainer } from "#/features/TeamMembersContainer.tsx";
+
+import styles from "#/App.module.css";
 
 export const App = () => (
   <div className={styles.root}>

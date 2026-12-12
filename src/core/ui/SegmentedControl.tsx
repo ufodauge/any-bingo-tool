@@ -1,8 +1,9 @@
-import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { useId } from "react";
 
-import styles from "#/core/ui/SegmentedControl.module.css";
+import type { IconComponent } from "#/core/ui/Icon.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
+import styles from "#/core/ui/SegmentedControl.module.css";
 
 type Option<T extends string | number> = {
   value: T;

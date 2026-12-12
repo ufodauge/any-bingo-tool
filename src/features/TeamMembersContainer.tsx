@@ -1,16 +1,17 @@
 import { useAtom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
+import { Minus, Plus, Users } from "lucide-react";
 import { useMemo, useCallback } from "react";
 
-import { Minus, Plus, Users } from "lucide-react";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { shuffleArray } from "#/core/util/random.ts";
 import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
 import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
 import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
-import { IconButton } from "#/core/ui/IconButton.tsx";
-import { Tooltip } from "#/core/ui/Tooltip.tsx";
+
 import styles from "#/features/TeamMembersContainer.module.css";
 
 const RANDOM_SEED_MULTIPLIER = 1000000;
