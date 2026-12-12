@@ -6,35 +6,46 @@
 }
 
 .layout {
+  --team-rail: calc(var(--control-size) + var(--space-2) * 2);
+  --team-open-size: clamp(8rem, 30cqh, 18rem);
+  --team-size: var(--team-open-size);
+
   display: grid;
   inline-size: 100%;
   block-size: 100%;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(clamp(8rem, 30cqh, 18rem), 1fr);
+  grid-template-rows: auto minmax(0, 1fr) var(--team-size);
   grid-template-areas:
     "header"
     "board"
     "team";
+  transition: grid-template-rows var(--duration-slow) var(--ease-in-out);
+
+  &[data-team-open="false"] {
+    --team-size: var(--team-rail);
+  }
 }
 
 @container (orientation: landscape) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) clamp(14rem, 25cqw, 22rem);
+    --team-open-size: clamp(14rem, 25cqw, 22rem);
+
+    grid-template-columns: minmax(0, 1fr) var(--team-size);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "header header"
       "board team";
-  }
-
-  .team {
-    border-block-start: 0;
-    border-inline-start: var(--border);
+    transition: grid-template-columns var(--duration-slow) var(--ease-in-out);
   }
 }
 
 .header {
   grid-area: header;
   min-inline-size: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-rest);
+  background: var(--color-surface);
 }
 
 .board {
@@ -48,6 +59,8 @@
   min-block-size: 0;
   min-inline-size: 0;
   overflow: hidden;
-  border-block-start: var(--border);
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-rest);
   background: var(--color-surface);
 }

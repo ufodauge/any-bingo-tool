@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { Redo2, Undo2 } from "lucide-react";
+import { Columns2, PanelLeft, PanelRight, Redo2, Square, Undo2 } from "lucide-react";
 import { Fragment, memo } from "react";
 
 import { useActiveToolAtom } from "#/core/plugin/context.ts";
@@ -8,6 +8,7 @@ import { primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts"
 import { useTools } from "#/core/tool/useTools.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconLabel } from "#/core/ui/IconLabel.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { OpenSettingsButton } from "#/features/OpenSettingsButton.tsx";
 import { SeedInput } from "#/features/settings/SeedInput.tsx";
@@ -19,9 +20,11 @@ import { headerMessages } from "#/messages/header.ts";
 
 import styles from "#/features/Header.module.css";
 
+const BOARD_ICONS = [PanelLeft, PanelRight] as const;
+
 const BOARD_COUNT_OPTIONS = [
-  { value: 1, label: "1" },
-  { value: 2, label: "2" },
+  { value: 1, label: headerMessages.oneBoard, Icon: Square },
+  { value: 2, label: headerMessages.twoBoards, Icon: Columns2 },
 ] as const;
 
 export const Header = memo(function Header() {
@@ -81,7 +84,7 @@ export const Header = memo(function Header() {
             const label = boardCount > 1 ? headerMessages.boardNames[i] : undefined;
             return (
               <Fragment key={i}>
-                {label && <span className={styles.boardLabel}>{label}</span>}
+                {label && <IconLabel Icon={BOARD_ICONS[i]} label={label} />}
                 <SeedInput boardIndex={i} label={label} />
               </Fragment>
             );
