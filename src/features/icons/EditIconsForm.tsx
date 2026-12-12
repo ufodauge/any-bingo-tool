@@ -4,8 +4,11 @@ import {
   LayoutGrid,
   List,
   RotateCcw,
+  Scale,
+  Shapes,
   SquareCheckBig,
   SquareX,
+  Star,
   StarOff,
 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -13,6 +16,7 @@ import { useRef, useState } from "react";
 import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconLabel } from "#/core/ui/IconLabel.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { ConfirmDialog } from "#/features/common/ConfirmDialog.tsx";
@@ -108,16 +112,19 @@ export const EditIconsForm = () => {
             <div className={styles.list}>
               <div className={styles.head}>
                 <span />
-                <span>{iconsMessages.columns.element}</span>
-                <Tooltip label={iconsMessages.columns.enabledHint}>
-                  <span>{iconsMessages.columns.enabled}</span>
-                </Tooltip>
-                <Tooltip label={iconsMessages.columns.requiredHint}>
-                  <span>{iconsMessages.columns.required}</span>
-                </Tooltip>
-                <Tooltip label={iconsMessages.columns.weightHint}>
-                  <span>{iconsMessages.columns.weight}</span>
-                </Tooltip>
+                <IconLabel Icon={Shapes} label={iconsMessages.columns.element} />
+                <IconLabel
+                  Icon={SquareCheckBig}
+                  label={`${iconsMessages.columns.enabled}: ${iconsMessages.columns.enabledHint}`}
+                />
+                <IconLabel
+                  Icon={Star}
+                  label={`${iconsMessages.columns.required}: ${iconsMessages.columns.requiredHint}`}
+                />
+                <IconLabel
+                  Icon={Scale}
+                  label={`${iconsMessages.columns.weight}: ${iconsMessages.columns.weightHint}`}
+                />
               </div>
               {iconConfigs.map((config) => (
                 <IconConfigRow

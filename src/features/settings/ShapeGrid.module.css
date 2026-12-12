@@ -10,20 +10,22 @@
 
 .cell {
   padding: 0;
-  border: var(--border-strong);
-  border-style: dashed;
+  border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
+  box-shadow: var(--shadow-rest);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 
   &:hover {
     background: var(--color-hover);
   }
 
   &[aria-pressed="true"] {
-    border-style: solid;
-    border-color: var(--color-accent);
     background: var(--color-accent-soft);
+    box-shadow: none;
   }
 
   &:focus-visible {

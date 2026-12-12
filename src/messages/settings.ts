@@ -6,7 +6,7 @@ export const settingsMessages = {
     features: "機能",
     externalPlugins: "外部プラグイン",
     display: "表示",
-    icons: "アイコン",
+    iconSource: "アイコンの読み込み元",
     colors: "色",
   },
   theme: { label: "テーマ", system: "システム", light: "ライト", dark: "ダーク" },
@@ -34,7 +34,13 @@ export const settingsMessages = {
   seedScope: "ボードごとにシードを持つ",
   keepMarksOnSeedChange: "シード変更時にリセットしない",
   sampleRandomizedCopy: "同じ要素の出現を許す",
-  markers: { group: "マーカーの色", color: "色", code: "色コード", add: "色を追加" },
+  markers: {
+    group: "マーカーの色",
+    color: "色",
+    code: "色コード",
+    add: "色を追加",
+    showCodes: "色コードを入力する",
+  },
   features: {
     group: "機能",
     locked: "選んでいる配置が使うため、切り替えられない",
@@ -44,5 +50,6 @@ export const settingsMessages = {
     url: "外部プラグインの URL",
     urlPlaceholder: ".wasm",
     ready: "読み込み済み",
+    guide: "プラグインの作り方 (新しいタブで開く)",
   },
 } as const;

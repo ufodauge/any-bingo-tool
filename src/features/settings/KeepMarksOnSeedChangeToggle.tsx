@@ -1,6 +1,7 @@
 import { useAtom } from "jotai";
+import { Pin } from "lucide-react";
 
-import { Toggle } from "#/core/ui/Toggle.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { keepRoundOnReseedAtom } from "#/features/store/seed.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -8,10 +9,11 @@ export const KeepMarksOnSeedChangeToggle = () => {
   const [keepMarks, setKeepMarks] = useAtom(keepRoundOnReseedAtom);
 
   return (
-    <Toggle
+    <IconToggle
+      Icon={Pin}
       label={settingsMessages.keepMarksOnSeedChange}
-      checked={keepMarks}
-      onChange={setKeepMarks}
+      pressed={keepMarks}
+      onPressedChange={setKeepMarks}
     />
   );
 };

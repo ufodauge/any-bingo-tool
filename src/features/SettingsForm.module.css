@@ -1,4 +1,22 @@
 .form {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
+}
+
+.board {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.folds {
+  display: grid;
+  gap: var(--space-1);
 }

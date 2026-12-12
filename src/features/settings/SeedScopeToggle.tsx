@@ -1,6 +1,7 @@
 import { useAtomValue } from "jotai";
+import { Layers } from "lucide-react";
 
-import { Toggle } from "#/core/ui/Toggle.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { useSetSeedScope } from "#/features/store/reroll.ts";
 import { seedScopeAtom } from "#/features/store/seed.ts";
 import { settingsMessages } from "#/messages/settings.ts";
@@ -10,10 +11,11 @@ export const SeedScopeToggle = () => {
   const setSeedScope = useSetSeedScope();
 
   return (
-    <Toggle
+    <IconToggle
+      Icon={Layers}
       label={settingsMessages.seedScope}
-      checked={seedScope === "per-board"}
-      onChange={(perBoard) => setSeedScope(perBoard ? "per-board" : "shared")}
+      pressed={seedScope === "per-board"}
+      onPressedChange={(perBoard) => setSeedScope(perBoard ? "per-board" : "shared")}
     />
   );
 };

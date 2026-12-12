@@ -1,8 +1,9 @@
 import { useAtomValue } from "jotai";
+import { CloudDownload, Palette, Plug, Puzzle, SunMoon, Sprout } from "lucide-react";
 
 import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
-import { Group } from "#/core/ui/Group.tsx";
+import { Disclosure } from "#/core/ui/Disclosure.tsx";
 import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
 import { OpenEditIconsButton } from "#/features/icons/OpenEditIconsButton.tsx";
 import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
@@ -27,38 +28,44 @@ export const SettingsForm = () => {
     <div className={styles.form}>
       <DialogTitle>{settingsMessages.title}</DialogTitle>
 
-      <Group legend={settingsMessages.groups.board}>
+      <section className={styles.board}>
         <LayoutModeSelector />
         {showsSquareSizeSelector && <GridSizeSelector />}
         <SettingsPanels group="grid" />
-        <SampleRandomizedCopyToggle />
-      </Group>
+        <div className={styles.toggles}>
+          <SampleRandomizedCopyToggle />
+          <OpenEditIconsButton />
+        </div>
+      </section>
 
-      <Group legend={settingsMessages.groups.seed}>
-        <SeedScopeToggle />
-        <KeepMarksOnSeedChangeToggle />
-      </Group>
+      <div className={styles.folds}>
+        <Disclosure Icon={Sprout} label={settingsMessages.groups.seed}>
+          <div className={styles.toggles}>
+            <SeedScopeToggle />
+            <KeepMarksOnSeedChangeToggle />
+          </div>
+        </Disclosure>
 
-      <Group legend={settingsMessages.groups.features}>
-        <PluginToggles />
-      </Group>
+        <Disclosure Icon={Puzzle} label={settingsMessages.groups.features}>
+          <PluginToggles />
+        </Disclosure>
 
-      <Group legend={settingsMessages.groups.externalPlugins}>
-        <ExternalPluginEditor />
-      </Group>
+        <Disclosure Icon={Plug} label={settingsMessages.groups.externalPlugins}>
+          <ExternalPluginEditor />
+        </Disclosure>
 
-      <Group legend={settingsMessages.groups.display}>
-        <ThemePicker />
-      </Group>
+        <Disclosure Icon={SunMoon} label={settingsMessages.groups.display}>
+          <ThemePicker />
+        </Disclosure>
 
-      <Group legend={settingsMessages.groups.icons}>
-        <IconResourceUrlInput />
-        <OpenEditIconsButton />
-      </Group>
+        <Disclosure Icon={CloudDownload} label={settingsMessages.groups.iconSource}>
+          <IconResourceUrlInput />
+        </Disclosure>
 
-      <Group legend={settingsMessages.groups.colors}>
-        <MarkerColorSetters />
-      </Group>
+        <Disclosure Icon={Palette} label={settingsMessages.groups.colors}>
+          <MarkerColorSetters />
+        </Disclosure>
+      </div>
     </div>
   );
 };

@@ -1,8 +1,9 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Code, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { SettingsPanels } from "#/core/plugin/panels.tsx";
-import { Button } from "#/core/ui/Button.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { randomHexColor } from "#/core/util/random.ts";
 import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
@@ -14,6 +15,7 @@ import styles from "#/features/settings/MarkerColorSetters.module.css";
 export const MarkerColorSetters = () => {
   const setMarkerColors = useSetMarkerColors();
   const markerColors = useMarkerColorsValue();
+  const [showsCodes, setShowsCodes] = useState(false);
 
   const updateColor = (index: number, value: string) => {
     if (setMarkerColors({ action: "try-update", index, value }) === false) {
@@ -44,11 +46,14 @@ export const MarkerColorSetters = () => {
               value={color}
               onChange={(e) => updateColor(index, e.target.value)}
             />
-            <TextInput
-              aria-label={settingsMessages.markers.code}
-              value={color}
-              onChange={(e) => updateColor(index, e.target.value)}
-            />
+            {showsCodes && (
+              <TextInput
+                aria-label={settingsMessages.markers.code}
+                className={styles.code}
+                value={color}
+                onChange={(e) => updateColor(index, e.target.value)}
+              />
+            )}
             <IconButton
               Icon={Trash2}
               label={commonMessages.remove}
@@ -58,10 +63,15 @@ export const MarkerColorSetters = () => {
           </div>
         ))}
       </div>
-      <Button onClick={addColor}>
-        <Plus />
-        {settingsMessages.markers.add}
-      </Button>
+      <div className={styles.actions}>
+        <IconButton Icon={Plus} label={settingsMessages.markers.add} onClick={addColor} />
+        <IconToggle
+          Icon={Code}
+          label={settingsMessages.markers.showCodes}
+          pressed={showsCodes}
+          onPressedChange={setShowsCodes}
+        />
+      </div>
     </>
   );
 };
