@@ -15,7 +15,7 @@
   margin: 0;
   padding: var(--space-2);
   overflow-y: auto;
-  border: var(--border);
+  border: 0;
   border-radius: var(--radius-lg);
   background: var(--color-raised);
   color: var(--color-text);

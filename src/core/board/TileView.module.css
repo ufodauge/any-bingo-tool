@@ -7,8 +7,12 @@
   place-self: stretch;
   block-size: 100%;
   border-radius: var(--radius-sm);
-  outline: var(--border-strong);
-  outline-offset: calc(var(--border-width) * -1);
+  box-shadow: var(--shadow-rest);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
   anchor-scope: all;
   cursor: pointer;
   user-select: none;
@@ -17,7 +21,13 @@
     box-shadow:
       inset 0 0 0 var(--ring-width) var(--tile-ring),
       inset 0 0 0 calc(var(--ring-width) + var(--border-width))
-        color-mix(in oklab, var(--color-text) 40%, transparent);
+        color-mix(in oklab, var(--color-text) 40%, transparent),
+      var(--shadow-rest);
+  }
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.92;
   }
 
   &:is(:hover, :focus-within) > [data-cell-menu-trigger] {
@@ -74,8 +84,16 @@
   border-radius: var(--radius-full);
   background: var(--color-raised);
   color: var(--color-text-muted);
+  box-shadow: var(--shadow-rest);
   line-height: 1;
-  outline: var(--border-strong);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-spring);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.5;
+  }
 
   &[data-interactive] {
     pointer-events: auto;
@@ -99,4 +117,12 @@
   background: var(--color-text);
   color: var(--color-bg);
   line-height: 1;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-spring);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.5;
+  }
 }

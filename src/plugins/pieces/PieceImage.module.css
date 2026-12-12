@@ -6,11 +6,18 @@
   inline-size: var(--control-size);
   block-size: var(--control-size);
   overflow: hidden;
-  border: calc(var(--border-width) * 3) solid var(--piece-ring, var(--color-border-strong));
+  border: calc(var(--border-width) * 3) solid var(--piece-ring, transparent);
+  box-shadow: var(--shadow-rest);
   border-radius: var(--radius-full);
   background: var(--color-raised);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  transition: border-color var(--duration-base) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.6;
+  }
 
   & > img {
     inline-size: 100%;

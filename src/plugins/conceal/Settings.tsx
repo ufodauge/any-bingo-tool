@@ -1,8 +1,10 @@
 import { useAtom } from "jotai";
+import { PanelLeftClose, PanelRightClose } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
-import { Toggle } from "#/core/ui/Toggle.tsx";
+import type { IconComponent } from "#/core/ui/Icon.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { concealMessages } from "#/messages/plugins/conceal.ts";
 import { CONCEALED_COLOR } from "#/plugins/conceal/decorate.ts";
@@ -16,17 +18,19 @@ const RIGHT_BOARD_BIT = 0b10;
 const withBit = (bits: number, bit: number, on: boolean): number => (on ? bits | bit : bits & ~bit);
 
 type BoardToggleProps = {
+  Icon: IconComponent;
   label: string;
   bit: number;
   bits: number;
   onChange: (bits: number) => void;
 };
 
-const BoardToggle = ({ label, bit, bits, onChange }: BoardToggleProps): ReactNode => (
-  <Toggle
+const BoardToggle = ({ Icon, label, bit, bits, onChange }: BoardToggleProps): ReactNode => (
+  <IconToggle
+    Icon={Icon}
     label={label}
-    checked={(bits & bit) > 0}
-    onChange={(checked) => onChange(withBit(bits, bit, checked))}
+    pressed={(bits & bit) > 0}
+    onPressedChange={(on) => onChange(withBit(bits, bit, on))}
   />
 );
 
@@ -46,12 +50,14 @@ export const ConcealSettings = ({ plugin }: { plugin: Plugin<number> }): ReactNo
         />
       </Tooltip>
       <BoardToggle
+        Icon={PanelLeftClose}
         label={concealMessages.hideIconsLeft}
         bit={LEFT_BOARD_BIT}
         bits={hiddenBoardBits}
         onChange={setHiddenBoardBits}
       />
       <BoardToggle
+        Icon={PanelRightClose}
         label={concealMessages.hideIconsRight}
         bit={RIGHT_BOARD_BIT}
         bits={hiddenBoardBits}
