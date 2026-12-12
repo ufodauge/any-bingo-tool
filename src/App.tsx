@@ -1,21 +1,20 @@
+import styles from "#/App.module.css";
 import { Header } from "#/features/Header.tsx";
 import { MainBoardContainer } from "#/features/MainBoardContainer.tsx";
 import { TeamMembersContainer } from "#/features/TeamMembersContainer.tsx";
 
-export const App = () => {
-  return (
-    <div className="app-root">
-      <div className="app-layout">
-        <div className="app-header min-w-0 p-2">
-          <Header />
-        </div>
-        <div className="app-board min-h-0 min-w-0">
-          <MainBoardContainer />
-        </div>
-        <div className="app-team min-h-0 min-w-0 overflow-hidden">
-          <TeamMembersContainer />
-        </div>
+export const App = () => (
+  <div className={styles.root}>
+    <div className={styles.layout}>
+      <div className={styles.header}>
+        <Header />
+      </div>
+      <div className={styles.board}>
+        <MainBoardContainer />
+      </div>
+      <div className={styles.team}>
+        <TeamMembersContainer />
       </div>
     </div>
-  );
-};
+  </div>
+);

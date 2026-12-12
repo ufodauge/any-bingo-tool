@@ -1,0 +1,6 @@
+.actions {
+  display: flex;
+  justify-content: end;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}

@@ -41,3 +41,15 @@ useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effec
 # コメント
 
 説明のコメントを書かない (JSDoc の文章・行コメント・TODO)。意図は名前に、挙動の制約はテストの名前に入れる。名前と型で伝わらない入出力だけを `@example` にコードで書く (`// =>` の後ろは値だけ)。正規表現は名前付きの定数にして、受理する入力 (置換・分割に使うものは一致する部分) の例を `@example` で 3 つ付ける。例外はバイナリ形式・ABI の仕様 (`src/core/state/codec.ts`・各プラグインの `def.ts` のセクション本体・`docs/wasm-plugin-abi.md` など) と、lint / 型検査のディレクティブ。グローバル skill `readable-code` があれば、それに従う。
+
+# スタイル
+
+方針は `PRODUCT.md`、トークンと部品の意図は `DESIGN.md`。
+
+- スタイルは CSS Modules。コンポーネント `Foo.tsx` の隣に `Foo.module.css` を置く (ファイル名は `.module.css` で終わる)。クラス名は kebab-case で書き、TS では `styles.fooBar` で参照する (`localsConvention: camelCaseOnly`)。tailwind / daisyUI のクラスは使わない。
+- 型は `vp run typecheck` (`tsc --runExternalCode`) が検査し、未定義のクラスの参照を型エラーにする。`vp check` の型検査 (tsgolint) は `contentMappers` を読めないので、`tsconfig.app.json` (`vp check` 用) に `contentMappers` を書かない。厳密な検査は `tsconfig.css.json`。
+- 色・文字の大きさ・余白・角丸・枠・影・フォーカスは `src/styles/tokens.css` のカスタムプロパティだけを使う。生の色 (`#fff`・`oklch()`・`rgb()`) と生の px・rem を `tokens.css` の外に書かない (例外: 表示するデータそのものの色、レイアウトのコンテナクエリの境界)。
+- 操作部品は `src/core/ui/` から使う。生の `<button>`・`<input>`・`<select>` に装飾しない。足りない見た目は画面側で上書きせず、部品に足す。
+- クラス名の連結は `cx` だけ。状態は `aria-*` と `data-*` 属性で表し、CSS のセレクタで見分ける。
+- 強調の予算: 1 画面に目立つものは 1 つまで。色は意味 (選択中・有効の状態、塗りのパレット、取り返しのつかない操作) を運ぶときだけ使い、装飾には使わない。影・ぼかし・太さ・バッジも同じ予算で数える。同じ役割の要素は全画面で同じ部品・同じ見た目にする。
+- 迷ったら、足すより減らす。盤面より弱く、静かな方を選ぶ。

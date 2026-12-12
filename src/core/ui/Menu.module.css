@@ -1,0 +1,21 @@
+.anchor {
+  display: inline-grid;
+  anchor-scope: --menu;
+  anchor-name: --menu;
+}
+
+.menu {
+  position-anchor: --menu;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline;
+  display: grid;
+  gap: var(--space-0);
+  min-inline-size: 10rem;
+  margin: var(--space-1);
+  padding: var(--space-1);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+}

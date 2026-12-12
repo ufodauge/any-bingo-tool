@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+
+  --color-bg: light-dark(oklch(98.5% 0.003 250), oklch(18% 0.008 250));
+  --color-surface: light-dark(oklch(96% 0.004 250), oklch(22% 0.01 250));
+  --color-raised: light-dark(oklch(100% 0 0), oklch(26% 0.011 250));
+  --color-field: light-dark(oklch(100% 0 0), oklch(16% 0.008 250));
+  --color-border: light-dark(oklch(88% 0.006 250), oklch(34% 0.01 250));
+  --color-border-strong: light-dark(oklch(70% 0.01 250), oklch(52% 0.012 250));
+  --color-text: light-dark(oklch(22% 0.01 250), oklch(94% 0.005 250));
+  --color-text-muted: light-dark(oklch(45% 0.01 250), oklch(72% 0.01 250));
+  --color-hover: light-dark(oklch(22% 0.01 250 / 0.07), oklch(94% 0.005 250 / 0.1));
+  --color-pressed: light-dark(oklch(22% 0.01 250 / 0.13), oklch(94% 0.005 250 / 0.18));
+  --color-accent: light-dark(oklch(52% 0.17 255), oklch(72% 0.14 255));
+  --color-accent-text: light-dark(oklch(99% 0 0), oklch(18% 0.02 255));
+  --color-accent-soft: light-dark(oklch(52% 0.17 255 / 0.12), oklch(72% 0.14 255 / 0.2));
+  --color-danger: light-dark(oklch(52% 0.19 25), oklch(72% 0.16 25));
+  --color-danger-soft: light-dark(oklch(52% 0.19 25 / 0.1), oklch(72% 0.16 25 / 0.18));
+  --color-scrim: oklch(15% 0.01 250 / 0.5);
+
+  --font-sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --weight-normal: 400;
+  --weight-strong: 600;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  --space-0: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  --border-width: 1px;
+  --border: var(--border-width) solid var(--color-border);
+  --border-strong: var(--border-width) solid var(--color-border-strong);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring: var(--focus-ring-width) solid var(--color-accent);
+
+  --control-size: 2rem;
+  --icon-size: 1.25rem;
+  --icon-size-sm: 1rem;
+  --dialog-width: 32rem;
+  --dialog-width-wide: 48rem;
+
+  --shadow-overlay: 0 0.5rem 1.5rem oklch(0% 0 0 / 0.18), 0 0.125rem 0.25rem oklch(0% 0 0 / 0.1);
+
+  --duration: 150ms;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --opacity-disabled: 0.45;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

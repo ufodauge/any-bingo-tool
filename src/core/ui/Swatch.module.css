@@ -1,0 +1,14 @@
+.swatch {
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  padding: 0;
+  border: var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

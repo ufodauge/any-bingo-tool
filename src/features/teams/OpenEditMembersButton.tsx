@@ -1,8 +1,8 @@
+import { Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { Pencil } from "lucide-react";
-import { FilledIcon } from "#/features/common/FilledIcon.tsx";
-import { ModalDialog } from "#/features/common/ModalDialog.tsx";
+import { Dialog } from "#/core/ui/Dialog.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
 import { EditMembersForm } from "#/features/teams/EditMembersForm.tsx";
 
 export const OpenEditMembersButton = () => {
@@ -11,21 +11,17 @@ export const OpenEditMembersButton = () => {
 
   return (
     <>
-      <div className="tooltip tooltip-bottom" data-tip="メンバーを編集">
-        <button
-          aria-label="メンバーを編集"
-          onClick={() => {
-            dialogRef.current?.showModal();
-            setKey(crypto.randomUUID());
-          }}
-          className="btn btn-primary btn-sm btn-square"
-        >
-          <FilledIcon size={5} Icon={Pencil} />
-        </button>
-      </div>
-      <ModalDialog dialogRef={dialogRef}>
+      <IconButton
+        Icon={Pencil}
+        label="メンバーを編集"
+        onClick={() => {
+          dialogRef.current?.showModal();
+          setKey(crypto.randomUUID());
+        }}
+      />
+      <Dialog dialogRef={dialogRef}>
         <EditMembersForm key={key} />
-      </ModalDialog>
+      </Dialog>
     </>
   );
 };

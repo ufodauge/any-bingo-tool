@@ -1,0 +1,12 @@
+.slider {
+  inline-size: 8rem;
+  min-block-size: var(--control-size);
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+}

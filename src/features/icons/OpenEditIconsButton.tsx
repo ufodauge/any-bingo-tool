@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "#/features/common/ModalDialog.tsx";
+import { Button } from "#/core/ui/Button.tsx";
+import { Dialog } from "#/core/ui/Dialog.tsx";
 import { EditIconsForm } from "#/features/icons/EditIconsForm.tsx";
 
 export const OpenEditIconsButton = () => {
@@ -9,19 +10,17 @@ export const OpenEditIconsButton = () => {
 
   return (
     <>
-      <button
-        type="button"
+      <Button
         onClick={() => {
           dialogRef.current?.showModal();
           setKey(crypto.randomUUID());
         }}
-        className="btn btn-soft btn-sm"
       >
         出現要素を編集
-      </button>
-      <ModalDialog dialogRef={dialogRef} boxClassName="max-w-3xl">
+      </Button>
+      <Dialog dialogRef={dialogRef} size="wide">
         <EditIconsForm key={key} />
-      </ModalDialog>
+      </Dialog>
     </>
   );
 };
