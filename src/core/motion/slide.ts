@@ -15,11 +15,6 @@ const timing = () => ({
 
 const offsetOf = (side: SlideSide) => `calc(${SIGN_OF[side]} * var(--space-6)) 0`;
 
-/**
- * @example
- * slideFrom("inline-end").onEnter(instance, [])
- * // => cancel function of the entering animation
- */
 export const slideFrom = (side: SlideSide) => ({
   onEnter: (instance: ViewTransitionInstance) => {
     const animation = instance.new.animate(
