@@ -1,11 +1,11 @@
-import { Star, X } from "lucide-react";
+import { Scale, SquareCheckBig, Star, X } from "lucide-react";
 import { useState } from "react";
 
 import { useElementProperty } from "#/core/dom/useElementProperty.ts";
 import { Checkbox } from "#/core/ui/Checkbox.tsx";
-import { Field } from "#/core/ui/Field.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import {
   nonNegativeWeightOf,
@@ -79,25 +79,28 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
 
       <div className={styles.panel}>
         <span className={styles.count}>{selectedConfigs.length}</span>
-        <Field label={iconsMessages.columns.enabled}>
+        <IconField Icon={SquareCheckBig} label={iconsMessages.columns.enabled}>
           <Checkbox
+            aria-label={iconsMessages.columns.enabled}
             checked={hasSelection && allEnabled}
             disabled={!hasSelection}
             ref={enabledRef}
             onChange={(e) => setEnabledWithRequired(setSelectionConfig, e.currentTarget.checked)}
           />
-        </Field>
-        <Field label={iconsMessages.columns.required}>
+        </IconField>
+        <IconField Icon={Star} label={iconsMessages.columns.required}>
           <Checkbox
+            aria-label={iconsMessages.columns.required}
             checked={hasSelection && allRequired}
             disabled={!hasSelection}
             ref={requiredRef}
             onChange={(e) => setRequiredWithEnabled(setSelectionConfig, e.currentTarget.checked)}
           />
-        </Field>
-        <Field label={iconsMessages.columns.weight}>
+        </IconField>
+        <IconField Icon={Scale} label={iconsMessages.columns.weight}>
           <TextInput
             type="number"
+            aria-label={iconsMessages.columns.weight}
             className={styles.weight}
             disabled={!hasSelection}
             value={weightMixed ? "" : (selectedConfigs[0]?.weight ?? "")}
@@ -108,7 +111,7 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
               setSelectionConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))
             }
           />
-        </Field>
+        </IconField>
         <IconButton
           Icon={X}
           label={iconsMessages.clearSelection}

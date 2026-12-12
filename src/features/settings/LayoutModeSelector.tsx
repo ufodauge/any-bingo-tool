@@ -1,12 +1,22 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { Dices, Grid3x3, LayoutDashboard, LayoutGrid, Shapes, type LucideIcon } from "lucide-react";
+import {
+  Dices,
+  Grid3x3,
+  LayoutDashboard,
+  LayoutGrid,
+  LayoutTemplate,
+  MoveHorizontal,
+  MoveVertical,
+  Shapes,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { enabledPluginsAtom } from "#/app/pluginAtoms.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
-import { Field } from "#/core/ui/Field.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Select } from "#/core/ui/Select.tsx";
 import { ShapeGrid } from "#/features/settings/ShapeGrid.tsx";
@@ -53,21 +63,26 @@ const sizes = Array.from(
 const SHAPE_TAG = layoutShapeDef.tag!;
 
 type ShapeSizeSelectProps = {
+  Icon: LucideIcon;
   label: string;
   value: number;
   onChange: (size: number) => void;
 };
 
-const ShapeSizeSelect = ({ label, value, onChange }: ShapeSizeSelectProps) => (
-  <Field label={label}>
-    <Select value={value} onChange={(e) => onChange(clampShapeSize(Number(e.currentTarget.value)))}>
+const ShapeSizeSelect = ({ Icon, label, value, onChange }: ShapeSizeSelectProps) => (
+  <IconField Icon={Icon} label={label}>
+    <Select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(clampShapeSize(Number(e.currentTarget.value)))}
+    >
       {sizes.map((n) => (
         <option key={n} value={n}>
           {n}
         </option>
       ))}
     </Select>
-  </Field>
+  </IconField>
 );
 
 const ShapeSettings = (): ReactNode => {
@@ -79,11 +94,13 @@ const ShapeSettings = (): ReactNode => {
     <div className={styles.shape}>
       <div className={styles.size}>
         <ShapeSizeSelect
+          Icon={MoveHorizontal}
           label={settingsMessages.layoutMode.width}
           value={shape.width}
           onChange={(width) => setShape(resizeShape(shape, width, shape.height))}
         />
         <ShapeSizeSelect
+          Icon={MoveVertical}
           label={settingsMessages.layoutMode.height}
           value={shape.height}
           onChange={(height) => setShape(resizeShape(shape, shape.width, height))}
@@ -106,14 +123,14 @@ export const LayoutModeSelector = (): ReactNode => {
   const options = modes.map(({ mode: value, label, Icon }) => ({ value, label, Icon }));
   return (
     <>
-      <Field label={settingsMessages.layoutMode.label} group>
+      <IconField Icon={LayoutTemplate} label={settingsMessages.layoutMode.label}>
         <SegmentedControl
           label={settingsMessages.layoutMode.label}
           options={options}
           value={mode}
           onChange={setMode}
         />
-      </Field>
+      </IconField>
       {mode === "shape" && <ShapeSettings />}
     </>
   );

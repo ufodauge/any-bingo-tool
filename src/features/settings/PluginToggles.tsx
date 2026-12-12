@@ -1,10 +1,10 @@
 import { useAtomValue, useSetAtom } from "jotai";
+import { Puzzle } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { PluginAvailability } from "#/app/enabledPlugins.ts";
 import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "#/app/pluginAtoms.ts";
-import { Toggle } from "#/core/ui/Toggle.tsx";
-import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/PluginToggles.module.css";
@@ -20,23 +20,18 @@ export const PluginToggles = (): ReactNode => {
   const toggle = useSetAtom(togglePluginAtom);
   return (
     <div role="group" aria-label={settingsMessages.features.group} className={styles.toggles}>
-      {plugins.map(({ id, label }) => {
+      {plugins.map(({ id, label, Icon }) => {
         const state = availability.get(id) ?? "off";
         const reason = REASONS[state];
-        const toggleView = (
-          <Toggle
-            label={label}
-            checked={state === "on" || state === "locked"}
+        return (
+          <IconToggle
+            key={id}
+            Icon={Icon ?? Puzzle}
+            label={reason === undefined ? label : `${label} (${reason})`}
+            pressed={state === "on" || state === "locked"}
             disabled={reason !== undefined}
-            onChange={() => toggle(id)}
+            onPressedChange={() => toggle(id)}
           />
-        );
-        return reason === undefined ? (
-          <span key={id}>{toggleView}</span>
-        ) : (
-          <Tooltip key={id} label={reason}>
-            {toggleView}
-          </Tooltip>
         );
       })}
     </div>

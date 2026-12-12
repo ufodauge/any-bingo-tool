@@ -1,11 +1,12 @@
 import { useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
+import { Grid2x2 } from "lucide-react";
 import { useCallback } from "react";
 import * as vb from "valibot";
 
 import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
 import { runInTransaction } from "#/core/state/queryParams.ts";
-import { Field } from "#/core/ui/Field.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
 import { Select } from "#/core/ui/Select.tsx";
 import { resetByEventAtom } from "#/features/store/reroll.ts";
 import { boardSizes, boardSizeSchema } from "#/features/store/schemas.ts";
@@ -26,8 +27,9 @@ export const GridSizeSelector = () => {
   );
 
   return (
-    <Field label={settingsMessages.gridSize.label}>
+    <IconField Icon={Grid2x2} label={settingsMessages.gridSize.label}>
       <Select
+        aria-label={settingsMessages.gridSize.label}
         value={gridSize}
         onChange={(e) => {
           const value = parseInt(e.currentTarget.value);
@@ -44,6 +46,6 @@ export const GridSizeSelector = () => {
           </option>
         ))}
       </Select>
-    </Field>
+    </IconField>
   );
 };

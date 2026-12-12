@@ -1,9 +1,10 @@
 import { useAtomValue, useSetAtom } from "jotai";
-import { Plus, Trash2 } from "lucide-react";
+import { BookOpen, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode, type SubmitEventHandler } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
+import { PLUGIN_GUIDE_URL } from "#/features/settings/pluginGuide.ts";
 import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
 import {
   addExternalPluginUrlAtom,
@@ -53,6 +54,11 @@ export const ExternalPluginEditor = (): ReactNode => {
           variant="default"
           type="submit"
           disabled={draft.trim() === ""}
+        />
+        <IconButton
+          Icon={BookOpen}
+          label={settingsMessages.externalPlugin.guide}
+          onClick={() => window.open(PLUGIN_GUIDE_URL, "_blank", "noopener,noreferrer")}
         />
       </form>
       {urls.length > 0 && (

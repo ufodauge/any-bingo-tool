@@ -1,9 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
-import { RotateCcw } from "lucide-react";
+import { Link2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import { Field } from "#/core/ui/Field.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
 import {
@@ -44,9 +44,10 @@ export const IconResourceUrlInput = () => {
   };
 
   return (
-    <Field label={iconsMessages.resource.source} group>
+    <IconField Icon={Link2} label={iconsMessages.resource.source}>
       <div className={styles.source}>
         <TextInput
+          aria-label={iconsMessages.resource.source}
           className={styles.url}
           placeholder={iconsMessages.resource.urlPlaceholder}
           value={draft}
@@ -68,6 +69,6 @@ export const IconResourceUrlInput = () => {
           }}
         />
       </div>
-    </Field>
+    </IconField>
   );
 };

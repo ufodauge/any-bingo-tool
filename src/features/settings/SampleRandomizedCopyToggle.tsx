@@ -1,17 +1,19 @@
 import { useAtom } from "jotai";
+import { Copy } from "lucide-react";
 
 import { allowSameElementOccurrenceAtom } from "#/core/state/coreAtoms.ts";
-import { Toggle } from "#/core/ui/Toggle.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { settingsMessages } from "#/messages/settings.ts";
 
 export const SampleRandomizedCopyToggle = () => {
   const [allowSameOccurrence, setAllowSameOccurrence] = useAtom(allowSameElementOccurrenceAtom);
 
   return (
-    <Toggle
+    <IconToggle
+      Icon={Copy}
       label={settingsMessages.sampleRandomizedCopy}
-      checked={allowSameOccurrence}
-      onChange={setAllowSameOccurrence}
+      pressed={allowSameOccurrence}
+      onPressedChange={setAllowSameOccurrence}
     />
   );
 };

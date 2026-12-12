@@ -1,7 +1,8 @@
+import { Images } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { Button } from "#/core/ui/Button.tsx";
 import { Dialog } from "#/core/ui/Dialog.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
 import { EditIconsForm } from "#/features/icons/EditIconsForm.tsx";
 import { iconsMessages } from "#/messages/icons.ts";
 
@@ -11,14 +12,14 @@ export const OpenEditIconsButton = () => {
 
   return (
     <>
-      <Button
+      <IconButton
+        Icon={Images}
+        label={iconsMessages.open}
         onClick={() => {
           dialogRef.current?.showModal();
           setKey(crypto.randomUUID());
         }}
-      >
-        {iconsMessages.open}
-      </Button>
+      />
       <Dialog dialogRef={dialogRef} size="wide">
         <EditIconsForm key={key} />
       </Dialog>

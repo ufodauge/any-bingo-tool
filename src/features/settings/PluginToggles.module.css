@@ -1,5 +1,5 @@
 .toggles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--control-size) * 5), 1fr));
-  gap: var(--space-1) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
