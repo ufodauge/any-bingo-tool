@@ -1,5 +1,6 @@
 .field {
-  display: inline-flex;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--control-size);

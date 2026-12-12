@@ -1,0 +1,30 @@
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+
+  &:nth-child(even) {
+    background: var(--color-surface);
+  }
+}
+
+.image {
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  object-fit: scale-down;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+.weight {
+  inline-size: calc(var(--control-size) * 2.5);
+}

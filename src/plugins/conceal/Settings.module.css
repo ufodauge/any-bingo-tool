@@ -1,0 +1,14 @@
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.swatch {
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  border: var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+}

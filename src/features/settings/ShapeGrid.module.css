@@ -1,0 +1,33 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--space-6));
+  grid-template-rows: repeat(var(--rows), var(--space-6));
+  inline-size: fit-content;
+  gap: var(--space-1);
+  touch-action: none;
+  user-select: none;
+}
+
+.cell {
+  padding: 0;
+  border: var(--border-strong);
+  border-style: dashed;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  &[aria-pressed="true"] {
+    border-style: solid;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

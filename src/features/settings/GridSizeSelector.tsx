@@ -5,6 +5,8 @@ import * as vb from "valibot";
 
 import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
 import { runInTransaction } from "#/core/state/queryParams.ts";
+import { Field } from "#/core/ui/Field.tsx";
+import { Select } from "#/core/ui/Select.tsx";
 import { resetByEventAtom } from "#/features/store/reroll.ts";
 import { boardSizes, boardSizeSchema } from "#/features/store/schemas.ts";
 
@@ -23,21 +25,22 @@ export const GridSizeSelector = () => {
   );
 
   return (
-    <select
-      className="select"
-      value={gridSize}
-      onChange={(e) => {
-        const value = parseInt(e.currentTarget.value);
-        runInTransaction(() => {
-          if (tryUpdateGridSize(value) === false) {
-            console.error("Failed to update grid size");
-          }
-        });
-      }}
-    >
-      {boardSizes.map((v) => (
-        <option key={v} value={v}>{`${v} x ${v}`}</option>
-      ))}
-    </select>
+    <Field label="マス目の数">
+      <Select
+        value={gridSize}
+        onChange={(e) => {
+          const value = parseInt(e.currentTarget.value);
+          runInTransaction(() => {
+            if (tryUpdateGridSize(value) === false) {
+              console.error("Failed to update grid size");
+            }
+          });
+        }}
+      >
+        {boardSizes.map((v) => (
+          <option key={v} value={v}>{`${v} x ${v}`}</option>
+        ))}
+      </Select>
+    </Field>
   );
 };

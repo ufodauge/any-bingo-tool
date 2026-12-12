@@ -8,11 +8,3 @@
     aspect-ratio: auto;
   }
 }
-
-.reset-input-color {
-  &::-webkit-color-swatch,
-  &::-webkit-color-swatch-wrapper {
-    border: none;
-    padding: 0;
-  }
-}
