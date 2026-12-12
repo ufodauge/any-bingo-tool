@@ -3,6 +3,7 @@ import { BookOpen, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode, type SubmitEventHandler } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconLink } from "#/core/ui/IconLink.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { PLUGIN_GUIDE_URL } from "#/features/settings/pluginGuide.ts";
 import { StatusIcon, type LoadStatus } from "#/features/settings/StatusIcon.tsx";
@@ -55,10 +56,10 @@ export const ExternalPluginEditor = (): ReactNode => {
           type="submit"
           disabled={draft.trim() === ""}
         />
-        <IconButton
+        <IconLink
           Icon={BookOpen}
           label={settingsMessages.externalPlugin.guide}
-          onClick={() => window.open(PLUGIN_GUIDE_URL, "_blank", "noopener,noreferrer")}
+          href={PLUGIN_GUIDE_URL}
         />
       </form>
       {urls.length > 0 && (

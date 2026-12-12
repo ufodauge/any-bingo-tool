@@ -1,4 +1,5 @@
 import { createStore } from "jotai";
+import { Circle } from "lucide-react";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
@@ -11,6 +12,7 @@ const withTools = (id: string, ...toolIds: string[]): ErasedPlugin => ({
   tools: toolIds.map((toolId) => ({
     id: toolId,
     label: toolId,
+    Icon: Circle,
     primary: toolId.endsWith(".one") ? (true as const) : undefined,
   })),
 });
@@ -43,7 +45,9 @@ describe("resolveTool", () => {
   });
 
   test("primary のツールが無ければ未選択・知らない id は undefined", () => {
-    const tools = collectTools([{ id: "a", label: "a", tools: [{ id: "a.x", label: "x" }] }]);
+    const tools = collectTools([
+      { id: "a", label: "a", tools: [{ id: "a.x", label: "x", Icon: Circle }] },
+    ]);
     expect(resolveTool(tools, undefined)).toBeUndefined();
     expect(resolveTool(tools, "gone.tool")).toBeUndefined();
   });

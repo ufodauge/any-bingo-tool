@@ -6,7 +6,6 @@ import { useActiveToolAtom } from "#/core/plugin/context.ts";
 import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
 import { primaryTool, resolveTool, toggleableTools } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
-import { Button } from "#/core/ui/Button.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconLabel } from "#/core/ui/IconLabel.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
@@ -63,12 +62,8 @@ export const Header = memo(function Header() {
         {toggleableTools(tools).map(({ id, label, Icon }) => {
           const pressed = activeTool?.id === id;
           const toggle = () => setToolId(pressed ? defaultTool?.id : id);
-          return Icon ? (
+          return (
             <IconButton key={id} Icon={Icon} label={label} pressed={pressed} onClick={toggle} />
-          ) : (
-            <Button key={id} variant="quiet" pressed={pressed} onClick={toggle}>
-              {label}
-            </Button>
           );
         })}
         <SegmentedControl

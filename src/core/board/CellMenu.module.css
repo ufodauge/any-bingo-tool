@@ -30,7 +30,6 @@
   background: var(--color-raised);
   color: var(--color-text);
   box-shadow: var(--shadow-overlay);
-  border: 0;
   outline: none;
   cursor: auto;
 }

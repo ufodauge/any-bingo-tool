@@ -94,7 +94,7 @@ export type ToolDef = {
   readonly label: string;
   readonly forLayout?: number;
   readonly primary?: true;
-  readonly Icon?: ComponentType<{ className?: string }>;
+  readonly Icon: ComponentType<{ className?: string }>;
   readonly Options?: FC;
   readonly onTile?: (e: TilePointerEvent) => void;
   readonly onBadge?: (e: BadgePointerEvent) => void;

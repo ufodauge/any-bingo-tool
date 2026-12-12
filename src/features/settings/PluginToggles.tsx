@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from "jotai";
-import { Puzzle } from "lucide-react";
+import { Blocks } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { PluginAvailability } from "#/app/enabledPlugins.ts";
@@ -26,7 +26,7 @@ export const PluginToggles = (): ReactNode => {
         return (
           <IconToggle
             key={id}
-            Icon={Icon ?? Puzzle}
+            Icon={Icon ?? Blocks}
             label={reason === undefined ? label : `${label} (${reason})`}
             pressed={state === "on" || state === "locked"}
             disabled={reason !== undefined}

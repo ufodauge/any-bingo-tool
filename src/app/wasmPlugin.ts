@@ -1,3 +1,5 @@
+import { Blocks } from "lucide-react";
+
 import { restBytes } from "#/core/codec/codec.ts";
 import {
   definePlugin,
@@ -242,6 +244,7 @@ export const createWasmPlugin = async (
     id: `ext-${tag}`,
     tag,
     label: label.value,
+    Icon: Blocks,
     state: opaqueState(scope),
     decorateTile:
       decorate === undefined
@@ -261,6 +264,7 @@ export const createWasmPlugin = async (
             {
               id: `ext-${tag}.tool`,
               label: label.value,
+              Icon: Blocks,
               onTile: ({ kind, store, boardIndex, tile }) => {
                 if (kind !== "click") return;
                 const state = store.get(plugin.stateAtom);

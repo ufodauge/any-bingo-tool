@@ -1,4 +1,4 @@
-import { PaintBucket, PaintRoller } from "lucide-react";
+import { MousePointerClick, PaintBucket, PaintRoller } from "lucide-react";
 
 import { definePlugin, type AtomStore } from "#/core/plugin/definePlugin.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
@@ -19,6 +19,7 @@ export const fillPlugin = definePlugin({
     {
       id: "fill.cycle",
       label: fillMessages.cycleTool,
+      Icon: MousePointerClick,
       primary: true,
       onTile: ({ kind, store, boardIndex, tile }) => {
         if (kind === "click") {

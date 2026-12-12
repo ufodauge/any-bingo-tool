@@ -10,7 +10,6 @@
   position-try-fallbacks: flip-block;
   margin: var(--space-1);
   padding: var(--space-1) var(--space-2);
-  border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-raised);
   box-shadow: var(--shadow-raised);

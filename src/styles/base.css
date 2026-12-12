@@ -53,6 +53,7 @@ textarea {
 }
 
 :where([popover]) {
+  border: 0;
   opacity: 0;
   scale: var(--enter-scale);
   translate: 0 calc(var(--enter-offset) * -1);
