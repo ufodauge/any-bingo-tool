@@ -39,4 +39,9 @@ Numbers outside the palette are ignored. A trap is logged and treated as 0 / -1.
 
 ## Example
 
-`vpx scripts/wasm-plugin-example/build.ts` writes `public/plugins/example.wasm` (tag 64, scope round, state = bitset over `board * 128 + key`, ring palette 1 for marked tiles).
+`wasm-plugins/example` is a MoonBit project (tag 64, scope round, state = bitset over `board * 128 + key`, ring palette 1 for marked tiles, label `チェック`).
+
+- `pnpm plugin:build` runs `moon build --target wasm --release` and copies the result to `public/plugins/example.wasm`, which is committed. CI does not build it.
+- `pnpm plugin:test` runs `moon test --target wasm`.
+- The `wasm` target (linear memory), not `wasm-gc`, is required. The exports and `memory` are listed in `src/moon.pkg` (`link.wasm.exports`, `export-memory-name`).
+- The state buffer and the label are a `FixedArray[Byte]` and a `Bytes` held in top-level bindings. `extern "wasm"` functions with inline `local.get 0` return their addresses for `state_ptr` and `label_ptr`. Use no `println` or other host call: the module must have no imports.

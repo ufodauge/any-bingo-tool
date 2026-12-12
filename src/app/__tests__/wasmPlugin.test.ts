@@ -1,7 +1,12 @@
 import { atom, createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
-import { buildExampleWasm } from "#scripts/wasm-plugin-example/module.ts";
+import {
+  importingGlobalModule,
+  readExampleWasm,
+  withAbiVersion,
+  withTag,
+} from "#scripts/wasm-plugin-example/exampleWasm.ts";
 import { INITIAL_APPEARANCE, composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
 import type { ErasedPlugin, ToolDef } from "#/core/plugin/definePlugin.ts";
 import { bindGameStatusAtom } from "#/core/state/gameStatus.ts";
@@ -24,7 +29,7 @@ bindGameStatusAtom(source);
 
 const setup = async () => {
   const store = createStore();
-  const result = await createWasmPlugin(buildExampleWasm());
+  const result = await createWasmPlugin(readExampleWasm());
   if (!result.ok) throw result.error;
   return { store, plugin: result.value };
 };
@@ -109,20 +114,20 @@ describe("wasm plugin adapter", () => {
   });
 
   test("imports を持つモジュールは拒否する", async () => {
-    expect(await rejection(buildExampleWasm({ withImport: true }))).toBe("has-imports");
+    expect(await rejection(importingGlobalModule())).toBe("has-imports");
   });
 
   test("abi_version が違うモジュールは拒否する", async () => {
-    expect(await rejection(buildExampleWasm({ abiVersion: 2 }))).toBe("abi-version");
+    expect(await rejection(withAbiVersion(readExampleWasm(), 2))).toBe("abi-version");
   });
 
   test("tag が 64..127 の外なら拒否する", async () => {
-    expect(await rejection(buildExampleWasm({ tag: 63 }))).toBe("tag-range");
-    expect(await rejection(buildExampleWasm({ tag: 128 }))).toBe("tag-range");
+    expect(await rejection(withTag(readExampleWasm(), 63))).toBe("tag-range");
+    expect(await rejection(withTag(readExampleWasm(), 128))).toBe("tag-range");
   });
 
   test("読み込み済みの tag と重なれば拒否する", async () => {
-    expect(await rejection(buildExampleWasm(), new Set([64]))).toBe("tag-collision");
+    expect(await rejection(readExampleWasm(), new Set([64]))).toBe("tag-collision");
   });
 
   test("wasm でない byte は compile エラー", async () => {

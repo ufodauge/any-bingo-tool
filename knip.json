@@ -3,7 +3,7 @@
   "entry": [
     "lint/*-plugin.ts!",
     "scripts/game-status-binary/measure.ts!",
-    "scripts/wasm-plugin-example/build.ts!"
+    "scripts/wasm-plugin-example/publish.ts!"
   ],
   "project": ["src/**/*.{ts,tsx,css}!", "lint/**/*.ts!", "scripts/**/*.ts!", "!**/__tests__/**!"]
 }

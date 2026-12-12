@@ -1,0 +1,18 @@
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "abi_version",
+        "tag",
+        "scope",
+        "label_ptr",
+        "label_len",
+        "state_ptr",
+        "state_capacity",
+        "decorate",
+        "on_tile",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)
