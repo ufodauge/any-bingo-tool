@@ -1,9 +1,10 @@
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
-import { queryParamsAtom } from "#/features/store/queryParams.ts";
-import { randomSeedNumber } from "#/core/util/random.ts";
 import { deriveBoardSeeds } from "#/core/state/status.ts";
+import { elementsEqual } from "#/core/util/equal.ts";
+import { randomSeedNumber } from "#/core/util/random.ts";
+import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { BOARD_COUNT_MAX, type SeedScope } from "#/features/store/schemas.ts";
 
 const boundSeedNumber = (value: number) => Math.max(value, 0);
@@ -39,7 +40,7 @@ const boardSeedsSourceAtom = atom((get) => deriveBoardSeeds(get(queryParamsAtom)
 export const boardSeedsAtom = selectAtom(
   boardSeedsSourceAtom,
   (seeds) => seeds,
-  (a, b) => a === b || (!!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])),
+  (a, b) => a === b || (!!a && !!b && elementsEqual(a, b)),
 );
 
 export const setBoardSeedAtom = atom(

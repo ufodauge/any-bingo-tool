@@ -1,3 +1,22 @@
+import {
+  bitBool,
+  bitEnum,
+  bitStruct,
+  bitUint,
+  decodeFromBytes,
+  encodeToBytes,
+  list,
+  merge,
+  struct,
+  uint,
+  type Codec,
+} from "#/core/codec/codec.ts";
+import { colorToRgb, rgbToColor } from "#/core/codec/color.ts";
+import { createByteReader, createByteWriter } from "#/core/codec/io.ts";
+import { assertUniquePlugins, type ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
 // GameStatus をバイナリへ変換する (形式 v5)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
@@ -32,25 +51,7 @@
 //   書き込みで範囲外の値に出会ったら throw する (URL は更新されない)
 //
 // node から直接読み込まれる (scripts/game-status-binary) ので import には拡張子を付ける
-import { colorToRgb, rgbToColor } from "#/core/codec/color.ts";
-import {
-  bitBool,
-  bitEnum,
-  bitStruct,
-  bitUint,
-  decodeFromBytes,
-  encodeToBytes,
-  list,
-  merge,
-  struct,
-  uint,
-  type Codec,
-} from "#/core/codec/codec.ts";
-import { createByteReader, createByteWriter } from "#/core/codec/io.ts";
-import { assertUniquePlugins, type ErasedPlugin } from "#/core/plugin/definePlugin.ts";
-import { PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
-import type { StateSpec } from "#/core/state/spec.ts";
-import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
+import { elementsEqual, jsonEqual } from "#/core/util/equal.ts";
 
 export const FORMAT_VERSION = 5;
 
@@ -93,11 +94,6 @@ const coreCodec: Codec<CoreStatus> = merge(
   }),
 );
 
-const jsonEqual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-const bytesEqual = (a: ArrayLike<number>, b: ArrayLike<number>) =>
-  a.length === b.length && Array.from(a).every((v, i) => v === b[i]);
-
 const CORE_KEYS = [
   "seed",
   "extraBoardSeeds",
@@ -113,7 +109,7 @@ const CORE_KEYS = [
 const opaqueEqual = (a: unknown, b: unknown): boolean => {
   const x = a instanceof Uint8Array ? a : new Uint8Array();
   const y = b instanceof Uint8Array ? b : new Uint8Array();
-  return bytesEqual(x, y);
+  return elementsEqual(x, y);
 };
 
 export const CHANGE_KIND_SEPARATOR = "+";
@@ -164,7 +160,7 @@ export const createGameStatusCodec = (plugins: readonly ErasedPlugin[]) => {
       const value = status.sections[tag];
       if (value === undefined) return [];
       const body = encodeToBytes(state.codec, value);
-      return bytesEqual(body, emptyBodies.get(tag)!) ? [] : [{ tag, body }];
+      return elementsEqual(body, emptyBodies.get(tag)!) ? [] : [{ tag, body }];
     });
 
   const opaqueSectionBodies = (status: GameStatus): SectionBody[] =>

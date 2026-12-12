@@ -7,13 +7,12 @@ import type { BoardData } from "#/core/board/types.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import { allowSameElementOccurrenceAtom } from "#/core/state/coreAtoms.ts";
 import { deriveBoardSeeds } from "#/core/state/status.ts";
+import { jsonEqual } from "#/core/util/equal.ts";
 import { boardCountAtom } from "#/features/store/boardCount.ts";
-import { iconConfigsAtom } from "#/features/store/icons.ts";
 import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
+import { iconConfigsAtom } from "#/features/store/icons.ts";
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { boardSeedsAtom, seedNumberAtom } from "#/features/store/seed.ts";
-
-const isSameByJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const layoutDependenciesAtom = selectAtom(
   queryParamsAtom,
@@ -28,7 +27,7 @@ const layoutDependenciesAtom = selectAtom(
       boardSeeds: deriveBoardSeeds(core),
     };
   },
-  isSameByJson,
+  jsonEqual,
 );
 
 const boardLayoutsAtom = atom((get) => {
