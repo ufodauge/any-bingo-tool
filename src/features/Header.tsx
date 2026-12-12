@@ -1,6 +1,6 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Columns2, PanelLeft, PanelRight, Redo2, Square, Undo2 } from "lucide-react";
-import { Fragment, memo } from "react";
+import { Fragment, memo, startTransition } from "react";
 
 import { useActiveToolAtom } from "#/core/plugin/context.ts";
 import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
@@ -70,7 +70,7 @@ export const Header = memo(function Header() {
           label={headerMessages.boardCount}
           options={BOARD_COUNT_OPTIONS}
           value={boardCount}
-          onChange={(value) => isBoardCount(value) && setBoardCount(value)}
+          onChange={(value) => isBoardCount(value) && startTransition(() => setBoardCount(value))}
         />
       </div>
       <div className={styles.seeds}>

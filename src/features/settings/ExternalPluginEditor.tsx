@@ -1,6 +1,12 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
-import { useState, type ReactNode, type SubmitEventHandler } from "react";
+import {
+  startTransition,
+  useState,
+  ViewTransition,
+  type ReactNode,
+  type SubmitEventHandler,
+} from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconLink } from "#/core/ui/IconLink.tsx";
@@ -36,7 +42,7 @@ export const ExternalPluginEditor = (): ReactNode => {
 
   const submit: SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    add(draft);
+    startTransition(() => add(draft));
     setDraft("");
   };
 
@@ -68,17 +74,19 @@ export const ExternalPluginEditor = (): ReactNode => {
             const status: ExternalPluginStatus = statuses[url] ?? { status: "loading" };
             const kind: LoadStatus = status.status;
             return (
-              <li key={url} className={styles.item}>
-                <StatusIcon status={kind} label={statusLabelOf(status)} />
-                <span className={styles.url} title={url}>
-                  {url}
-                </span>
-                <IconButton
-                  Icon={Trash2}
-                  label={commonMessages.remove}
-                  onClick={() => remove(url)}
-                />
-              </li>
+              <ViewTransition key={url} name={`plugin-${url}`} enter="pop" exit="pop">
+                <li className={styles.item}>
+                  <StatusIcon status={kind} label={statusLabelOf(status)} />
+                  <span className={styles.url} title={url}>
+                    {url}
+                  </span>
+                  <IconButton
+                    Icon={Trash2}
+                    label={commonMessages.remove}
+                    onClick={() => startTransition(() => remove(url))}
+                  />
+                </li>
+              </ViewTransition>
             );
           })}
         </ul>

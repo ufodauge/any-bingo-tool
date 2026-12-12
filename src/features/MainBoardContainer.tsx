@@ -1,5 +1,7 @@
 import { useAtomValue } from "jotai";
+import { ViewTransition } from "react";
 
+import { slideFrom } from "#/core/motion/slide.ts";
 import { BoardScaleSlider } from "#/features/BoardScaleSlider.tsx";
 import { MainBoard } from "#/features/MainBoard.tsx";
 import { boardScaleAtom } from "#/features/store/boardSize.ts";
@@ -17,7 +19,14 @@ export const MainBoardContainer = () => {
       <div className={styles.boards}>
         {boards.map((board, boardIndex) =>
           isBoardCount(boardIndex) ? (
-            <MainBoard key={boardIndex} board={board} boardIndex={boardIndex} scale={scale} />
+            <ViewTransition
+              key={boardIndex}
+              name={`board-${boardIndex}`}
+              update="board"
+              {...slideFrom("inline-end")}
+            >
+              <MainBoard board={board} boardIndex={boardIndex} scale={scale} />
+            </ViewTransition>
           ) : (
             <></>
           ),
