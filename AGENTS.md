@@ -38,6 +38,10 @@ useEffect は `src/core/effects` の抽象フックにだけ置く (lint: `effec
 
 要素の位置は CSS の関係で宣言する: 重ねるのは grid の同じ領域 (`grid-area: 1 / 1`)、寄せるのは `place-self`、並べるのは grid / flex と `gap`、ずらすのは `translate`、追従するのは anchor positioning、比率はコンテナクエリ単位 (`cqw`)。`absolute` / `fixed` と `top` / `left` / `right` / `bottom` のオフセットで置かない (lint: `layout/no-offset-positioning`。`popover` の要素と `sticky` は対象外)。JS で寸法を読まない (`getBoundingClientRect`・`offsetWidth` など。lint: `layout/no-layout-reads`)。grid のトラックを遷移させるときは、両側の値の個数と種類を揃える (`minmax()` を含むトラックは補間されない)。
 
+# 動き
+
+動きは CSS 標準で宣言する: 状態の変化は `transition`、出現は `@starting-style`、要素の出入りと並べ替えは React の `<ViewTransition>` と `::view-transition-*(.class)`。時間とイージングはトークン (`--duration-*`・`--ease-*`) だけを使う。データで決まる向きや量のように CSS で書けない動きだけを、`<ViewTransition>` のコールバックで Web Animations API (`instance.new.animate(...)`) を使って書き、cleanup で cancel する。動きのために effect・ref コールバック・タイマーを使わない。連続した操作 (連打・ドラッグ) は View Transition に載せず、CSS の transition だけにする (遷移の間は画面がスナップショットに覆われ、次の遷移が前を打ち切るため)。外部の状態 (jotai など) の更新を遷移に載せるときは、購読者への通知が `startTransition` の内側で起きるよう、書き込みを呼ぶ側を包む。
+
 # イベント
 
 React は `toggle` のように DOM では泡立たないイベントも、親の `onToggle` などに届ける。子孫に同じ種類のイベントを出す要素 (popover を含むツールチップなど) を持つ要素で自分の状態を扱うときは、`e.target === e.currentTarget` を確かめる。
