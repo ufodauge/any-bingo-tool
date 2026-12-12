@@ -22,8 +22,8 @@ import styles from "#/features/Header.module.css";
 const BOARD_ICONS = [PanelLeft, PanelRight] as const;
 
 const BOARD_COUNT_OPTIONS = [
-  { value: 1, label: headerMessages.oneBoard, Icon: Square },
-  { value: 2, label: headerMessages.twoBoards, Icon: Columns2 },
+  { value: 1, Icon: Square },
+  { value: 2, Icon: Columns2 },
 ] as const;
 
 export const Header = memo(function Header() {

@@ -1,10 +1,9 @@
 import { useAtom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
-import { Columns3, Minus, Plus, Users } from "lucide-react";
+import { Columns3, Minus, Plus } from "lucide-react";
 import { startTransition, useMemo, useCallback, ViewTransition } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
-import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { shuffleArray } from "#/core/util/random.ts";
 import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
@@ -28,7 +27,7 @@ export const TeamMembersContainer = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);
   const teamsCount = useAtomValue(teamsCountAtom);
   const colors = useMarkerColorsValue();
-  const [panelOpen, setPanelOpen] = useAtom(teamPanelOpenAtom);
+  const panelOpen = useAtomValue(teamPanelOpenAtom);
 
   const teams = useMemo(() => {
     const enabledMembers = allMembers
@@ -96,14 +95,6 @@ export const TeamMembersContainer = () => {
 
   return (
     <div className={styles.panel}>
-      <div className={styles.rail}>
-        <IconToggle
-          Icon={Users}
-          label={teamsMessages.panel}
-          pressed={panelOpen}
-          onPressedChange={setPanelOpen}
-        />
-      </div>
       <div className={styles.content} inert={!panelOpen}>
         <div className={styles.toolbar}>
           <IconButton

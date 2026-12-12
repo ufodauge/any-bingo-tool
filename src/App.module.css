@@ -6,43 +6,69 @@
 }
 
 .layout {
-  --team-rail: calc(var(--control-size) + var(--space-2) * 2);
-  --team-open-size: clamp(8rem, 30cqh, 18rem);
-  --team-size: var(--team-open-size);
-
   display: grid;
   inline-size: 100%;
   block-size: 100%;
   padding: var(--space-2);
   gap: var(--space-2);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) var(--team-size);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "header"
     "board"
-    "team";
-  transition: grid-template-rows var(--duration-slow) var(--ease-in-out);
+    "side";
+}
 
-  &[data-team-open="false"] {
-    --team-size: var(--team-rail);
+.side {
+  --team-open-size: clamp(8rem, 30cqh, 18rem);
+  --team-size: var(--team-open-size);
+  --side-gap: var(--space-2);
+
+  display: grid;
+  grid-area: side;
+  min-block-size: 0;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--team-size) auto;
+  grid-template-areas:
+    "team"
+    "bar";
+  row-gap: var(--side-gap);
+  transition:
+    grid-template-rows var(--duration-slow) var(--ease-in-out),
+    row-gap var(--duration-slow) var(--ease-in-out);
+
+  [data-team-open="false"] > & {
+    --team-size: 0px;
+    --side-gap: 0px;
   }
 }
 
 @container (orientation: landscape) {
   .layout {
-    --team-open-size: clamp(14rem, 25cqw, 22rem);
-
-    grid-template-columns: minmax(0, 1fr) var(--team-size);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "header header"
-      "board team";
-    transition: grid-template-columns var(--duration-slow) var(--ease-in-out);
+      "board side";
+  }
+
+  .side {
+    --team-open-size: clamp(14rem, 25cqw, 22rem);
+
+    grid-template-columns: var(--team-size) auto;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "team bar";
+    column-gap: var(--side-gap);
+    transition:
+      grid-template-columns var(--duration-slow) var(--ease-in-out),
+      column-gap var(--duration-slow) var(--ease-in-out);
   }
 }
 
 .header,
-.team {
+.team,
+.bar {
   border-radius: var(--radius-lg);
   background: var(--color-raised);
   box-shadow: var(--shadow-rest);
@@ -64,4 +90,13 @@
   min-block-size: 0;
   min-inline-size: 0;
   overflow: hidden;
+  transition: visibility var(--duration-slow);
+
+  [data-team-open="false"] & {
+    visibility: hidden;
+  }
+}
+
+.bar {
+  grid-area: bar;
 }

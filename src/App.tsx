@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai";
 
+import { ActivityBar } from "#/features/ActivityBar.tsx";
 import { Header } from "#/features/Header.tsx";
 import { MainBoardContainer } from "#/features/MainBoardContainer.tsx";
 import { teamPanelOpenAtom } from "#/features/store/teamPanel.ts";
@@ -18,8 +19,13 @@ export const App = () => {
         <div className={styles.board}>
           <MainBoardContainer />
         </div>
-        <div className={styles.team}>
-          <TeamMembersContainer />
+        <div className={styles.side}>
+          <div className={styles.team}>
+            <TeamMembersContainer />
+          </div>
+          <div className={styles.bar}>
+            <ActivityBar />
+          </div>
         </div>
       </div>
     </div>

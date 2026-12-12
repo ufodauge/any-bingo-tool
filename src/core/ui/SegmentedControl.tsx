@@ -7,7 +7,7 @@ import styles from "#/core/ui/SegmentedControl.module.css";
 
 type Option<T extends string | number> = {
   value: T;
-  label: string;
+  label?: string;
   Icon?: IconComponent;
 };
 
@@ -43,7 +43,7 @@ const Segment = <T extends string | number>({
       <span className={styles.content}>{Icon ? <Icon /> : label}</span>
     </label>
   );
-  return Icon ? <Tooltip label={label}>{segment}</Tooltip> : segment;
+  return Icon && label ? <Tooltip label={label}>{segment}</Tooltip> : segment;
 };
 
 export const SegmentedControl = <T extends string | number>({
