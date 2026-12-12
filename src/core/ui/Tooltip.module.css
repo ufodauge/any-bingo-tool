@@ -5,8 +5,10 @@
 }
 
 .tip {
+  --enter-offset: calc(var(--space-1) * -1);
+
   position-anchor: --tip;
-  position-area: block-end;
+  position-area: block-start;
   position-try-fallbacks: flip-block;
   margin: var(--space-1);
   padding: var(--space-1) var(--space-2);

@@ -1,7 +1,7 @@
 import { useStore } from "jotai";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { BOARD_GAP_PX, EdgeBar } from "#/core/board/EdgeBar.tsx";
+import { BOARD_GAP_PX, EDGE_INSET, EDGE_LINE_THICKNESS, EdgeBar } from "#/core/board/EdgeBar.tsx";
 import { gapTrackGridProps } from "#/core/board/gapTrackGrid.ts";
 import type { BoardSlotProps, ToolDef } from "#/core/plugin/definePlugin.ts";
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
@@ -9,7 +9,7 @@ import { beginPointerTransaction } from "#/core/state/queryParams.ts";
 import styles from "#/core/board/EdgeTargets.module.css";
 
 const TARGET_THICKNESS = `max(${BOARD_GAP_PX + 12}px, 16px)`;
-const TARGET_INSET = "15%";
+const LINE_STYLE = { "--edge-line": EDGE_LINE_THICKNESS } as CSSProperties;
 
 type Props = BoardSlotProps & { tool: ToolDef };
 
@@ -22,8 +22,9 @@ export const EdgeTargets = ({ boardIndex, topology, tool }: Props): ReactNode =>
         lattice={topology.lattice}
         edge={edge}
         thickness={TARGET_THICKNESS}
-        inset={TARGET_INSET}
+        inset={EDGE_INSET}
         className={styles.target}
+        style={LINE_STYLE}
         data-edge={edge}
         onPointerDown={(e) => {
           if (e.button !== 0) return;

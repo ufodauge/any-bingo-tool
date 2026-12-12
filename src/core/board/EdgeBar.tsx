@@ -5,6 +5,10 @@ import type { EdgeId, Lattice } from "#/core/topology/topology.ts";
 
 export const BOARD_GAP_PX = 8;
 
+export const EDGE_LINE_THICKNESS = "max(4px, calc(var(--cell-size, 0px) * 0.07))";
+
+export const EDGE_INSET = "15%";
+
 type Props = Omit<ComponentPropsWithoutRef<"div">, "style"> & {
   lattice: Lattice;
   edge: EdgeId;
@@ -23,6 +27,7 @@ export const EdgeBar = ({ lattice, edge, thickness, inset, style, ...rest }: Pro
   return (
     <div
       {...rest}
+      data-orientation={orientation}
       style={{ gridColumn: column, gridRow: row, placeSelf: "unsafe center", ...size, ...style }}
     />
   );

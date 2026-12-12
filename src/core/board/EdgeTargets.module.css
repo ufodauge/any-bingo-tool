@@ -1,9 +1,26 @@
 .target {
-  border-radius: var(--radius-full);
+  display: grid;
   pointer-events: auto;
   touch-action: none;
 
-  &:hover {
+  &::before {
+    content: "";
+    place-self: center;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  &[data-orientation="vertical"]::before {
+    inline-size: var(--edge-line);
+    block-size: 100%;
+  }
+
+  &[data-orientation="horizontal"]::before {
+    inline-size: 100%;
+    block-size: var(--edge-line);
+  }
+
+  &:hover::before {
     background: var(--color-pressed);
   }
 }

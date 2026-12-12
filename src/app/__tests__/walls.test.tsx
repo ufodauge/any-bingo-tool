@@ -63,8 +63,7 @@ const wallStylesOf = (html: string): ReadonlyMap<number, string> =>
 
 const wallStyleOf = (html: string, edge: number) => wallStylesOf(html).get(edge);
 
-const WALL_LENGTH =
-  "calc(100% - 2 * calc(-4px + max(4px, calc(var(--cell-size, 0px) * 0.07)) / 4))";
+const WALL_LENGTH = "calc(100% - 2 * 15%)";
 
 describe("壁の描画 (BoardOverlay)", () => {
   test("タイルの内部の辺は、データがあっても描かない", () => {
