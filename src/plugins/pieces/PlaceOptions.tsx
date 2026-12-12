@@ -3,7 +3,10 @@ import { useId, type ReactNode } from "react";
 
 import { useIconItemsAtom } from "#/core/plugin/context.tsx";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
+import { Button } from "#/core/ui/Button.tsx";
+import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { PieceImage } from "#/plugins/pieces/PieceImage.tsx";
+import styles from "#/plugins/pieces/PlaceOptions.module.css";
 import { pieceColorAtom, pieceIconAtom } from "#/plugins/pieces/selection.ts";
 import { PieceSwatches } from "#/plugins/pieces/Swatches.tsx";
 
@@ -17,45 +20,35 @@ export const PiecePlaceOptions = (): ReactNode => {
   const [color, setColor] = useAtom(pieceColorAtom);
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="tooltip tooltip-bottom" data-tip="キャラ">
-        <button
-          type="button"
+    <div className={styles.options}>
+      <Tooltip label="キャラ">
+        <Button
+          variant="quiet"
           aria-label="キャラ"
           popoverTarget={popoverId}
-          className="cursor-pointer"
+          className={styles.trigger}
           style={{ anchorName: ANCHOR_NAME }}
         >
-          <PieceImage url={items[icon]?.url} ringColor={palette[color - 1]} className="size-8" />
-        </button>
-      </span>
-      <div
-        id={popoverId}
-        popover="auto"
-        className="rounded-box bg-base-100 outline-base-300 m-0 max-h-80 w-[min(22rem,calc(100vw-1rem))] overflow-y-auto p-2 shadow-lg outline-1"
-        style={{
-          positionAnchor: ANCHOR_NAME,
-          positionArea: "bottom span-left",
-          positionTryFallbacks: "flip-block, flip-inline",
-        }}
-      >
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1">
+          <PieceImage url={items[icon]?.url} ringColor={palette[color - 1]} />
+        </Button>
+      </Tooltip>
+      <div id={popoverId} popover="auto" className={styles.popover}>
+        <div className={styles.items}>
           {items.map((item, i) => (
-            <button
-              type="button"
+            <Button
               key={item.id}
+              variant="quiet"
+              pressed={i === icon}
               aria-label={item.label ?? item.id}
               title={item.label}
-              className={`cursor-pointer rounded-full p-0.5 ${
-                i === icon ? "ring-primary ring-2" : "hover:bg-base-200"
-              }`}
+              className={styles.item}
               onClick={(e) => {
                 setIcon(i);
                 e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
               }}
             >
-              <PieceImage url={item.url} className="size-9" />
-            </button>
+              <PieceImage url={item.url} />
+            </Button>
           ))}
         </div>
       </div>

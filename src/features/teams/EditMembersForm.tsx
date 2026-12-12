@@ -1,16 +1,17 @@
 import { useAtom } from "jotai";
+import { Plus } from "lucide-react";
 
+import { IconButton } from "#/core/ui/IconButton.tsx";
 import { DEFAULT_NAMES, teamMembersAtom } from "#/features/store/teamMembers.ts";
+import styles from "#/features/teams/EditMembersForm.module.css";
 import { MemberEditorRow } from "#/features/teams/MemberEditorRow.tsx";
 
 export const EditMembersForm = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);
 
   return (
-    <div className="grid gap-6">
-      <h2 className="text-2xl font-bold">メンバーの編集</h2>
-
-      <div className="grid max-h-[40svh] gap-2 overflow-auto overflow-y-visible">
+    <div className={styles.form}>
+      <div className={styles.rows}>
         {allMembers.map((field) => (
           <MemberEditorRow
             key={field.id}
@@ -22,27 +23,21 @@ export const EditMembersForm = () => {
           />
         ))}
       </div>
-
-      <div className="grid px-4">
-        <button
-          type="button"
-          className="btn btn-soft"
-          onClick={() =>
-            setAllMembers((prev) => [
-              ...prev,
-              {
-                enabled: true,
-                id: crypto.randomUUID(),
-                index: 0,
-                name:
-                  DEFAULT_NAMES.at(Math.floor(Math.random() * DEFAULT_NAMES.length)) ?? "(name)",
-              },
-            ])
-          }
-        >
-          メンバーを追加
-        </button>
-      </div>
+      <IconButton
+        Icon={Plus}
+        label="メンバーを追加"
+        onClick={() =>
+          setAllMembers((prev) => [
+            ...prev,
+            {
+              enabled: true,
+              id: crypto.randomUUID(),
+              index: 0,
+              name: DEFAULT_NAMES.at(Math.floor(Math.random() * DEFAULT_NAMES.length)) ?? "(name)",
+            },
+          ])
+        }
+      />
     </div>
   );
 };

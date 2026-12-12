@@ -1,10 +1,12 @@
 import { useAtom, useAtomValue } from "jotai";
-import { memo, type ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 
 import type { BoardSlotProps, Plugin } from "#/core/plugin/definePlugin.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import styles from "#/plugins/score/ScoreHeader.module.css";
 import { SquarePlus, Weight } from "lucide-react";
 import { fillPlugin, withUnpainted } from "#/plugins/fill/index.tsx";
 import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
@@ -18,21 +20,14 @@ const useIsVariableLayout = (): boolean =>
 
 const PointsCalculateModeToggle = ({ plugin }: { plugin: Plugin<PointsCalculateMode> }) => {
   const [mode, setMode] = useAtom(plugin.stateAtom);
+  const bySize = mode === "size";
 
   return (
-    <label className="btn btn-circle btn-sm swap swap-rotate">
-      <input
-        type="checkbox"
-        checked={mode === "size"}
-        onChange={(e) => setMode(e.currentTarget.checked ? "size" : "count")}
-      />
-      <div className="swap-off fill-current">
-        <SquarePlus className="size-full" />
-      </div>
-      <div className="swap-on fill-current">
-        <Weight className="size-full" />
-      </div>
-    </label>
+    <IconButton
+      Icon={bySize ? Weight : SquarePlus}
+      label={bySize ? "面積で数える" : "マス数で数える"}
+      onClick={() => setMode(bySize ? "count" : "size")}
+    />
   );
 };
 
@@ -43,16 +38,11 @@ const ColorCounter = memo(function ColorCounter({ boardIndex, topology, plugin }
   const totals = countColors(topology.tiles, row, palette.length - 1, mode);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={styles.counter}>
       {palette.map((color, i) => (
-        <div className={`grid w-6 justify-stretch`} key={`point-${i}`}>
-          <span className="text-base-content text-center font-bold">{totals[i]}</span>
-          <span
-            className="outline-base-content/20 h-1 rounded-full outline-1"
-            style={{
-              backgroundColor: color,
-            }}
-          ></span>
+        <div className={styles.entry} key={`point-${i}`}>
+          <span className={styles.total}>{totals[i]}</span>
+          <span className={styles.mark} style={{ "--mark": color } as CSSProperties} />
         </div>
       ))}
     </div>

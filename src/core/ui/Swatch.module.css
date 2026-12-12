@@ -1,14 +1,42 @@
 .swatch {
-  inline-size: var(--control-size);
-  block-size: var(--control-size);
+  display: grid;
+  place-items: center;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
   padding: 0;
   border: var(--border-strong);
   border-radius: var(--radius-full);
-  background: var(--swatch);
+  background: var(--swatch, var(--color-field));
+  color: var(--color-text-muted);
   cursor: pointer;
+
+  &[data-shape="ring"] {
+    border: calc(var(--border-width) * 3) solid var(--swatch, var(--color-border-strong));
+    background: transparent;
+  }
+
+  &[data-shape="bar"] {
+    border-color: transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+
+    &::after {
+      content: "";
+      inline-size: 70%;
+      block-size: var(--space-1);
+      border: var(--border-strong);
+      border-radius: var(--radius-full);
+      background: var(--swatch, transparent);
+    }
+  }
 
   &[aria-pressed="true"] {
     outline: var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
+  }
+
+  & > svg {
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
   }
 }

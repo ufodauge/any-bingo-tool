@@ -1,24 +1,38 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import styles from "#/core/ui/Swatch.module.css";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 
+export type SwatchShape = "dot" | "ring" | "bar";
+
 type Props = {
-  color: string;
+  color?: string;
   label: string;
   selected?: boolean;
+  shape?: SwatchShape;
+  children?: ReactNode;
   onSelect?: () => void;
 };
 
-export const Swatch = ({ color, label, selected = false, onSelect }: Props) => (
+export const Swatch = ({
+  color,
+  label,
+  selected = false,
+  shape = "dot",
+  children,
+  onSelect,
+}: Props) => (
   <Tooltip label={label}>
     <button
       type="button"
       aria-label={label}
       aria-pressed={selected}
+      data-shape={shape}
       className={styles.swatch}
-      style={{ "--swatch": color } as CSSProperties}
+      style={color === undefined ? undefined : ({ "--swatch": color } as CSSProperties)}
       onClick={onSelect}
-    />
+    >
+      {children}
+    </button>
   </Tooltip>
 );
