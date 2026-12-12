@@ -83,12 +83,11 @@ describe("中身の差し替えの状態", () => {
     }
   });
 
-  test("上限を超える値は書き込み時に 0 になる", () => {
+  test("上限を超える値は書き込みで throw する", () => {
     const status = createDefaultGameStatus(1);
     status.core.boardSize = 3;
     status.sections[tag] = [[0, REPLACE_CONTENT_VALUE_MAX + 1, 5, 0, 0, 0, 0, 0, 0]];
-    const decoded = gameStatusCodec.decode(gameStatusCodec.encode(status));
-    expect(decoded.sections[tag]).toEqual([[0, 0, 5, 0, 0, 0, 0, 0, 0]]);
+    expect(() => gameStatusCodec.encode(status)).toThrow();
   });
 });
 

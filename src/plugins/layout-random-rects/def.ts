@@ -1,10 +1,5 @@
-// セクション本体 (tag 2):
-//   byte   squareOnly (0=形状・サイズ制限なし, 1=正方形のみ)
-//   既定値は 1 (正方形のみ)。既定値のときはセクションごと書かない
-import * as vb from "valibot";
-
+import { bool, struct } from "#/core/codec/codec.ts";
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
-import type { StateSpec } from "#/core/state/spec.ts";
 import { placeRandomRects } from "#/libs/placeRects.ts";
 
 export type RandomRectsOptions = { squareOnly: boolean };
@@ -24,25 +19,15 @@ const presentMaskOf = (rects: readonly Rect[], size: number): Uint8Array => {
   return Uint8Array.from({ length: size * size }, (_, u) => (covered.has(u) ? 1 : 0));
 };
 
-const state: StateSpec<RandomRectsOptions> = {
-  schema: vb.object({ squareOnly: vb.boolean() }),
-  empty: () => emptyOptions,
-  encode: ({ squareOnly }, w) => w.byte(squareOnly ? 1 : 0),
-  decode: (r) => {
-    const v = r.byte("squareOnly");
-    if (v > 1) {
-      throw new Error(`Invalid squareOnly: ${v}`);
-    }
-    return { squareOnly: v === 1 };
-  },
-  scope: "persistent",
-};
-
 export const layoutRandomRectsDef: PluginDef<RandomRectsOptions> = {
   id: "layout-random-rects",
   tag: 2,
   label: "可変サイズのマス",
-  state,
+  state: {
+    codec: struct({ squareOnly: bool }),
+    empty: () => emptyOptions,
+    scope: "persistent",
+  },
   layout: {
     id: "layout-random-rects",
     label: "大きさがランダム",

@@ -4,8 +4,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
 import { fillPlugin } from "#/plugins/fill/index.tsx";
 import { scorePlugin } from "#/plugins/score/index.tsx";
-import { encodeToBase64Url } from "#/core/state/legacy/gameStatusCodec.ts";
-import type { LegacyGameStatus } from "#/core/state/legacy/schema.ts";
+import { FORMAT_VERSION } from "#/core/state/codec.ts";
+import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
+import { encodeStatus } from "#/app/statusCodec.ts";
+import { layoutRandomRectsDef } from "#/plugins/layout-random-rects/def.ts";
+import { fillDef } from "#/plugins/fill/def.ts";
+import { customPointsDef } from "#/plugins/custom-points/def.ts";
+import { scoreDef } from "#/plugins/score/def.ts";
 import { boardSizeAtom } from "#/core/state/coreAtoms.ts";
 import { paintTiles } from "#/plugins/fill/index.tsx";
 import { layoutModeAtom } from "#/features/store/layoutMode.ts";
@@ -34,23 +39,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const legacy = (over: Partial<LegacyGameStatus>): LegacyGameStatus => ({
-  seed: 5,
-  extraBoardSeeds: [],
-  mode: {
-    pointsCalculate: "count",
-    cellSize: "random",
-    boardSize: 4,
-    boardCount: 1,
-    allowSameElementOccurrence: false,
-    seedScope: "shared",
-    keepMarksOnSeedChange: false,
-  },
-  color: { default: { hiddenBoardBits: 0 }, colors: ["#fc5f5f", "#5661fb", "#befeee"] },
-  marks: [],
-  customPoints: [],
-  ...over,
-});
+const paintedStatus = (): GameStatus => {
+  const status = createDefaultGameStatus(layoutRandomRectsDef.tag!);
+  status.core.seed = 5;
+  status.core.boardSize = 4;
+  status.sections[layoutRandomRectsDef.tag!] = { squareOnly: false };
+  status.sections[fillDef.tag!] = [[1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 1, 2, 0, 0, 0]];
+  status.sections[customPointsDef.tag!] = [4];
+  return status;
+};
 
 const SEED5_4X4_RANDOM_TILE_ANCHORS = [0, 3, 7, 11, 12];
 const THIRD_TILE_ANCHOR = SEED5_4X4_RANDOM_TILE_ANCHORS[2];
@@ -60,12 +57,9 @@ const paintedOrderOfFirstBoard = (store: Store) => {
   return SEED5_4X4_RANDOM_TILE_ANCHORS.map((key) => row[key] ?? 0);
 };
 
-const paintedLegacy = () =>
-  legacy({ marks: [[1, 2, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]], customPoints: [4] });
-
-describe("旧 URL を開いて操作する", () => {
-  test("random モードの塗りが同じ並びで読め、書き込みは v4 になる", () => {
-    setUrl(`?s=${encodeToBase64Url(paintedLegacy())}`);
+describe("URL の状態を開いて操作する", () => {
+  test("random モードの塗りが同じ並びで読め、書き込みは現行の形式になる", () => {
+    setUrl(`?s=${encodeStatus(paintedStatus())}`);
     const store = createStore();
 
     expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
@@ -76,7 +70,7 @@ describe("旧 URL を開いて操作する", () => {
 
     paintTiles(store, 0, [THIRD_TILE_ANCHOR], 0);
     const raw = currentParams().get("s")!;
-    expect(Uint8Array.fromBase64(raw, { alphabet: "base64url" })[0]).toBe(4);
+    expect(Uint8Array.fromBase64(raw, { alphabet: "base64url" })[0]).toBe(FORMAT_VERSION);
     expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 0, 1, 2]);
     expect(store.get(customPointsPlugin.stateAtom)).toEqual([4]);
 
@@ -87,24 +81,10 @@ describe("旧 URL を開いて操作する", () => {
     expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
   });
 
-  test("?game-status= (JSON) は読んだあと、最初の書き込みで ?s= に書き換わる", () => {
-    const json = new TextEncoder().encode(JSON.stringify(paintedLegacy())).toBase64();
-    setUrl(`?game-status=${encodeURIComponent(json)}`);
-    const store = createStore();
-
-    expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
-    expect(currentParams().get("game-status")).not.toBeNull();
-
-    store.set(scorePlugin.stateAtom, "size");
-    expect(currentParams().get("game-status")).toBeNull();
-    expect(currentParams().get("s")).not.toBeNull();
-    expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
-  });
-
   test("盤サイズ変更のリセット: 塗りと得点 (round) は消え、集計の設定 (persistent) は残る", () => {
-    setUrl(
-      `?s=${encodeToBase64Url(legacy({ ...paintedLegacy(), mode: { ...paintedLegacy().mode, pointsCalculate: "size" } }))}`,
-    );
+    const status = paintedStatus();
+    status.sections[scoreDef.tag!] = "size";
+    setUrl(`?s=${encodeStatus(status)}`);
     const store = createStore();
     store.set(boardSizeAtom, 5);
     store.set(resetByEventAtom, { kind: "layout" });
@@ -116,9 +96,9 @@ describe("旧 URL を開いて操作する", () => {
   });
 
   test("シード変更のリセット: 塗りを残す設定のときは何も消さない", () => {
-    const keep = paintedLegacy();
-    keep.mode.keepMarksOnSeedChange = true;
-    setUrl(`?s=${encodeToBase64Url(keep)}`);
+    const keep = paintedStatus();
+    keep.core.keepRoundOnReseed = true;
+    setUrl(`?s=${encodeStatus(keep)}`);
     const store = createStore();
     store.set(resetByEventAtom, { kind: "reseed", layoutSeedDependent: true });
     expect(paintedOrderOfFirstBoard(store)).toEqual([1, 2, 3, 1, 2]);
