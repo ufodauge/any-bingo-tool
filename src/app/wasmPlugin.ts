@@ -1,5 +1,3 @@
-import * as vb from "valibot";
-
 import {
   definePlugin,
   type ErasedPlugin,
@@ -13,7 +11,8 @@ import {
   EXTERNAL_PLUGIN_TAG_MIN,
   PLUGIN_TAG_MAX,
 } from "#/core/state/limits.ts";
-import type { Reader, Scope, StateSpec } from "#/core/state/spec.ts";
+import { restBytes } from "#/core/codec/codec.ts";
+import type { Scope, StateSpec } from "#/core/state/spec.ts";
 import type { Tile } from "#/core/topology/topology.ts";
 import { err, ok, type Result } from "#/core/util/result.ts";
 
@@ -113,17 +112,11 @@ const applyDelta = (
   };
 };
 
-function* readAllBytes(r: Reader): Generator<number> {
-  while (!r.done) yield r.byte("state");
-}
-
 const opaqueState = (scope: Scope): StateSpec<Uint8Array> => {
   const empty = new Uint8Array(0);
   return {
-    schema: vb.instance(Uint8Array),
+    codec: restBytes,
     empty: () => empty,
-    encode: (bytes, w) => bytes.forEach((b) => w.byte(b)),
-    decode: (r) => Uint8Array.from(readAllBytes(r)),
     scope,
   };
 };

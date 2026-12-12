@@ -1,5 +1,4 @@
-import * as vb from "valibot";
-
+import { uint } from "#/core/codec/codec.ts";
 import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState } from "#/core/state/keyed.ts";
 import type { StateSpec } from "#/core/state/spec.ts";
@@ -30,14 +29,8 @@ const edgePlugin = definePlugin({
 });
 
 const numState: StateSpec<number> = {
-  schema: vb.pipe(vb.number(), vb.integer(), vb.minValue(0), vb.maxValue(9)),
+  codec: uint({ max: 9 }),
   empty: () => 0,
-  encode: (n, w) => w.byte(n),
-  decode: (r) => {
-    const n = r.byte("num");
-    if (n > 9) throw new Error("out of range");
-    return n;
-  },
   scope: "persistent",
 };
 

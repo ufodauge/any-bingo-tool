@@ -4,12 +4,10 @@ import { getCurrentQueryParams } from "#/core/util/location.ts";
 import { CHANGE_KIND_SEPARATOR } from "#/core/state/codec.ts";
 
 const PARAM_NAME = "s";
-const LEGACY_PARAM_NAME = "game-status";
 
 export type StatusCodec<S> = {
   defaultStatus: S;
   decode: (raw: string) => S;
-  decodeLegacy: (raw: string) => S;
   encode: (status: S) => string;
   changeKind: (prev: S, next: S) => string;
   coalescingKeys: ReadonlySet<string>;
@@ -97,9 +95,6 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
   const fromStatusString = (raw: string): S =>
     logAndFallback(defaultStatus, () => codec.decode(raw));
 
-  const fromLegacyStatusString = (raw: string): S =>
-    logAndFallback(defaultStatus, () => codec.decodeLegacy(raw));
-
   const queryParamsPrimitiveAtom = atom<S>();
 
   const readStatus = (primitive: S | undefined): S => {
@@ -107,11 +102,6 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
     const raw = queryParams.get(PARAM_NAME);
     if (raw !== null) {
       return fromStatusString(raw);
-    }
-
-    const legacyRaw = queryParams.get(LEGACY_PARAM_NAME);
-    if (legacyRaw !== null) {
-      return fromLegacyStatusString(legacyRaw);
     }
 
     return primitive ?? defaultStatus;
@@ -122,7 +112,6 @@ export const createQueryParamsAtoms = <S>(codec: StatusCodec<S>) => {
     const status = toStatusString(value);
     if (status) {
       queryParams.set(PARAM_NAME, status);
-      queryParams.delete(LEGACY_PARAM_NAME);
     }
     const paramsStr = queryParams.toString();
 

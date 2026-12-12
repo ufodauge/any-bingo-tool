@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec, latticeOf } from "#/app/codecRegistry.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
-import { createReader, createWriter } from "#/core/state/spec.ts";
+import { decodeFromBytes, encodeToBytes } from "#/core/codec/codec.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { resetSections } from "#/core/state/transitions.ts";
 import { SplitMix64 } from "#/core/util/random.ts";
@@ -21,11 +21,7 @@ import {
 const spec = layoutShapeDef.state!;
 const tag = layoutShapeDef.tag!;
 
-const bodyOf = (state: ShapeState): number[] => {
-  const w = createWriter();
-  spec.encode(state, w);
-  return w.bytes;
-};
+const bodyOf = (state: ShapeState): number[] => encodeToBytes(spec.codec, state);
 
 const randomShape = (rng: SplitMix64): ShapeState => {
   const width = rng.nextInt(3, 10);
@@ -48,20 +44,20 @@ describe("外形 mask の codec", () => {
     expect(layoutShapeDef.layout?.seedDependent).toBe(false);
   });
 
-  test("9x9 の本体は 12 byte。先頭は (W-1) << 4 | (H-1)、続けて ceil(W*H/8) byte", () => {
+  test("9x9 の本体は 12 byte。先頭は (W-3) | (H-3) << 3、続けて ceil(W*H/8) byte", () => {
     expect(bodyOf(fullShape(9, 9))).toHaveLength(12);
     const body = bodyOf(fullShape(5, 3));
-    expect(body[0]).toBe((4 << 4) | 2);
+    expect(body[0]).toBe(2 | (0 << 3));
     expect(body).toHaveLength(1 + Math.ceil(15 / 8));
     const one = { ...fullShape(3, 3), present: [1, 0, 0, 0, 0, 0, 0, 0, 0] };
-    expect(bodyOf(one)).toEqual([(2 << 4) | 2, 0b1, 0]);
+    expect(bodyOf(one)).toEqual([0, 0b1, 0]);
   });
 
   test("本体の往復 (ランダムな外形を数百回)", () => {
     const rng = new SplitMix64(3);
     for (let n = 0; n < 300; n++) {
       const shape = randomShape(rng);
-      const decoded = spec.decode(createReader(Uint8Array.from(bodyOf(shape))));
+      const decoded = decodeFromBytes(spec.codec, Uint8Array.from(bodyOf(shape)));
       expect(decoded, `case ${n}`).toEqual(shape);
     }
   });
@@ -80,13 +76,13 @@ describe("外形 mask の codec", () => {
   });
 
   test("範囲外の大きさ・有効なマスが無い本体は不正 (そのセクションだけ既定値に戻る)", () => {
-    const decode = (bytes: number[]) => spec.decode(createReader(Uint8Array.from(bytes)));
-    expect(() => decode([(1 << 4) | 4, 0xff, 0xff])).toThrow();
+    const decode = (bytes: number[]) => decodeFromBytes(spec.codec, Uint8Array.from(bytes));
+    expect(() => decode([0b111, 0xff, 0xff])).toThrow();
     expect(() =>
-      decode([(9 << 4) | 4, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]),
+      decode([0b111000 | 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]),
     ).toThrow();
-    expect(() => decode([(2 << 4) | 2, 0, 0])).toThrow();
-    expect(() => decode([(2 << 4) | 2, 0xff])).toThrow();
+    expect(() => decode([0, 0, 0])).toThrow();
+    expect(() => decode([0, 0xff])).toThrow();
   });
 });
 

@@ -1,6 +1,6 @@
-import * as vb from "valibot";
 import { describe, expect, test } from "vite-plus/test";
 
+import { uint } from "#/core/codec/codec.ts";
 import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState } from "#/core/state/keyed.ts";
 import { removePaletteColor, resetSections, type ResetEvent } from "#/core/state/transitions.ts";
@@ -127,10 +127,8 @@ describe("scope × イベントのリセット表", () => {
         tag: 30,
         label: "x",
         state: {
-          schema: vb.number(),
+          codec: uint({ max: 255 }),
           empty: () => 0,
-          encode: (n, w) => w.byte(n),
-          decode: (r) => r.byte("n"),
           scope: "round",
         },
       }),

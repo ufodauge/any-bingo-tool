@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { FORMAT_VERSION } from "#/core/state/codec.ts";
 import { COLORS_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 import type { GameStatus } from "#/core/state/status.ts";
 import { SplitMix64 } from "#/core/util/random.ts";
@@ -116,7 +117,7 @@ const canonical = (status: GameStatus): GameStatus => {
   };
 };
 
-describe("v4 の往復 (実際のプラグイン)", () => {
+describe("v5 の往復 (実際のプラグイン)", () => {
   test("ランダムな状態 500 通りが往復する", () => {
     for (let seed = 1; seed <= 500; seed++) {
       const status = randomStatus(seed);
@@ -129,12 +130,12 @@ describe("v4 の往復 (実際のプラグイン)", () => {
     }
   });
 
-  test("?s= の値 (base64url) で往復し、書き込みは常に v4", () => {
+  test("?s= の値 (base64url) で往復し、書き込みは常に現行の形式", () => {
     for (let seed = 1; seed <= 50; seed++) {
       const status = randomStatus(seed);
       const raw = encodeStatus(status);
       expect(raw).toMatch(BASE64URL);
-      expect(Uint8Array.fromBase64(raw, { alphabet: "base64url" })[0]).toBe(4);
+      expect(Uint8Array.fromBase64(raw, { alphabet: "base64url" })[0]).toBe(FORMAT_VERSION);
       expect(decodeStatus(raw)).toEqual(canonical(status));
     }
   });
