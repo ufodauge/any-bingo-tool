@@ -42,7 +42,11 @@ export const CellMenu = ({ boardIndex, topology, tile }: Props): ReactNode => {
         id={popoverId}
         popover="auto"
         className={styles.popover}
-        onToggle={(e) => setOpen(e.newState === "open")}
+        onToggle={(e) => {
+          if (e.target === e.currentTarget) {
+            setOpen(e.newState === "open");
+          }
+        }}
         onClick={stopPropagation}
         onPointerDown={stopPropagation}
       >
