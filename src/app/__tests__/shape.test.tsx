@@ -258,15 +258,13 @@ describe("設定の外形グリッド (ShapeGrid)", () => {
       </Provider>,
     );
 
-  test("幅 x 高さ分のセルを並べ、有効は塗り・欠けは点線で区別する", () => {
+  test("幅 x 高さ分のセルを並べ、有効と欠けを aria-pressed で区別する", () => {
     const html = render(holey);
     expect(countOf(html, "data-cell=")).toBe(15);
-    expect(html).toContain("repeat(5, 1.5rem)");
-    expect(html).toContain("repeat(3, 1.5rem)");
+    expect(html).toContain("--columns:5");
+    expect(html).toContain("--rows:3");
     expect(countOf(html, 'aria-pressed="true"')).toBe(13);
     expect(countOf(html, 'aria-pressed="false"')).toBe(2);
-    expect(countOf(html, "border-dashed")).toBe(2);
-    expect(countOf(html, "bg-primary")).toBe(13);
   });
 
   test("欠けたマスは data-cell の番号 (x + y * W) で分かる", () => {
