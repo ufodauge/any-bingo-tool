@@ -132,12 +132,12 @@ motion:
 - 出入りは `@starting-style` と `transition-behavior: allow-discrete` (`display`・`overlay`)。ダイアログは透明度・拡大・わずかな上昇とスクリムのフェード。popover は `base.css` の `:where([popover])` が既定で同じ動きを与える。
 - ツールチップは `--delay-tooltip` (400ms) 遅れて出て、すぐ消える。
 - `Disclosure` は `::details-content` の高さと透明度、シェブロンの回転で開閉する (`interpolate-size: allow-keywords`)。
-- `Toggle` のつまみ、`Swatch` の選択の輪、`Button` の押下は状態の変化に合わせて動く。
+- `Swatch` の選択の輪、`Button` の押下は状態の変化に合わせて動く。
 - 盤面の操作は遅らせない。動きで注目を取らない。
 
 ## Shapes
 
-角丸は `--radius-sm` (部品内の小さな面)、`--radius-md` (ボタン・入力・メニュー)、`--radius-lg` (ダイアログ)、`--radius-full` (スイッチ・色見本)。入力欄・チェック・スイッチだけ `--border-strong` のふちを持つ。それ以外は枠線でなく影で囲む。
+角丸は `--radius-sm` (部品内の小さな面)、`--radius-md` (ボタン・入力・メニュー)、`--radius-lg` (ダイアログ)、`--radius-full` (色見本)。入力欄・チェック・色見本だけ `--border-strong` のふちを持つ。それ以外は枠線でなく影で囲む。
 
 ## Components
 
@@ -146,10 +146,11 @@ motion:
 - **Button** (default / quiet / danger): default は rest の影、quiet は影なし、danger は赤い文字。`pressed` の間は accent の文字と薄い塗り。
 - **IconButton / IconToggle**: アイコンだけの正方形ボタン。名前はツールチップと `aria-label`。`IconToggle` は `aria-pressed` を持つ。アイコンは操作ごとに別のものを選ぶ。
 - **IconLabel / IconField**: アイコンだけのラベル (名前はツールチップ) と、それを前に付けた入力欄。
+- **IconLink**: IconButton と同じ見た目の外部リンク。新しいタブで開く。
 - **Disclosure**: `<details>` の畳める節。summary はアイコンと短い見出しとシェブロン。既定で閉じる。普段触らない設定を入れる。
-- **Toggle / Checkbox / Slider / TextInput / Select**: ブラウザ標準の振る舞いを `--control-size` で揃えたもの。ふちは `--border-strong`。
+- **Checkbox / Slider / TextInput / Select**: ブラウザ標準の振る舞いを `--control-size` で揃えたもの。ふちは `--border-strong`。
 - **SegmentedControl**: 排他の選択。選択肢はアイコンだけでもよい (名前はツールチップ)。選択中は accent の文字と薄い塗り。
-- **Dialog / Menu / MenuItem**: `<dialog>` と popover。overlay の影。外側のクリックで閉じる。
+- **Dialog**: `<dialog>`。マスのメニューなどの popover も同じ overlay の影。overlay の影。外側のクリックで閉じる。
 - **Swatch**: 色データの見本。選択中は accent の輪。
 
 状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、disabled (不透明度 0.45)、focus-visible (accent のリング)、pressed (accent-soft)。
