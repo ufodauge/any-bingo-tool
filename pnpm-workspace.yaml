@@ -16,6 +16,8 @@ catalog:
     "@vitejs/plugin-react": 6.3.1
     eslint-plugin-react-hooks: 7.1.1
     jotai: 3.1.0
+    "@dnd-kit/helpers": 0.5.3
+    "@dnd-kit/react": 0.5.3
     css-modules-content-mapper: 0.6.0
     knip: 6.54.0
     lucide-react: 1.89.0

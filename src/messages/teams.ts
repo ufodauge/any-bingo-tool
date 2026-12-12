@@ -10,6 +10,7 @@ export const teamsMessages = {
   addMember: "メンバーを追加",
   removeMember: "メンバーを削除",
   memberName: "メンバー名",
+  dragMember: "ドラッグして移動",
   memberPlaceholder: "member?",
   participating: "参加",
   defaultMemberNames: [

@@ -1,7 +1,9 @@
+import { move } from "@dnd-kit/helpers";
+import { DragDropProvider, type DragDropEventHandlers } from "@dnd-kit/react";
 import { useAtom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { Columns3, Minus, Plus } from "lucide-react";
-import { startTransition, useMemo, useCallback, ViewTransition } from "react";
+import { startTransition, useMemo, useCallback, useState, ViewTransition } from "react";
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
@@ -12,6 +14,12 @@ import { teamPanelOpenAtom } from "#/features/store/teamPanel.ts";
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
 import { ShuffleButton } from "#/features/teams/ShuffleButton.tsx";
 import { TeamColumn } from "#/features/teams/TeamColumn.tsx";
+import {
+  membersArrangedByTeams,
+  teamGroupsOf,
+  teamIdOfGroupKey,
+  type TeamGroups,
+} from "#/features/teams/teamGroups.ts";
 import { teamsMessages } from "#/messages/teams.ts";
 
 import styles from "#/features/TeamMembersContainer.module.css";
@@ -29,14 +37,33 @@ export const TeamMembersContainer = () => {
   const colors = useMarkerColorsValue();
   const panelOpen = useAtomValue(teamPanelOpenAtom);
 
-  const teams = useMemo(() => {
-    const enabledMembers = allMembers
-      .map((member, originalIndex) => ({ ...member, originalIndex }))
-      .filter((member) => member.enabled);
-    return [...Map.groupBy(enabledMembers, (member) => member.index)].sort(
-      ([teamIdA], [teamIdB]) => teamIdA - teamIdB,
-    );
-  }, [allMembers]);
+  const [dragGroups, setDragGroups] = useState<TeamGroups | null>(null);
+
+  const restingGroups = useMemo(
+    () => teamGroupsOf(allMembers, teamsCount),
+    [allMembers, teamsCount],
+  );
+  const groups = dragGroups ?? restingGroups;
+  const membersById = useMemo(
+    () => new Map(allMembers.map((member) => [member.id, member])),
+    [allMembers],
+  );
+
+  const handleDragStart = useCallback(() => setDragGroups(restingGroups), [restingGroups]);
+  const handleDragOver: DragDropEventHandlers["onDragOver"] = useCallback(
+    (event) => setDragGroups((current) => current && move(current, event)),
+    [],
+  );
+  const handleDragEnd: DragDropEventHandlers["onDragEnd"] = useCallback(
+    (event) => {
+      if (!event.canceled && dragGroups) {
+        const arranged = membersArrangedByTeams(allMembers, dragGroups);
+        setAllMembers(arranged);
+      }
+      setDragGroups(null);
+    },
+    [allMembers, dragGroups, setAllMembers],
+  );
 
   const shuffleTeamMembers = useAtomCallback(
     useCallback((_, set, teamsCount: number) => {
@@ -78,9 +105,9 @@ export const TeamMembersContainer = () => {
   );
 
   const handleNameChange = useCallback(
-    (targetIndex: number, newName: string) => {
+    (id: string, newName: string) => {
       setAllMembers((prev) =>
-        prev.map((member, i) => (i === targetIndex ? { ...member, name: newName } : member)),
+        prev.map((member) => (member.id === id ? { ...member, name: newName } : member)),
       );
     },
     [setAllMembers],
@@ -121,18 +148,27 @@ export const TeamMembersContainer = () => {
           </div>
         </div>
 
-        <div className={styles.teams}>
-          {teams.map(([teamId, members]) => (
-            <ViewTransition key={`team-${teamId}`} name={`team-${teamId}`} enter="pop" exit="pop">
-              <TeamColumn
-                teamNumber={teamId + 1}
-                color={colors.at(teamId)}
-                members={members}
-                onMemberNameChange={handleNameChange}
-              />
-            </ViewTransition>
-          ))}
-        </div>
+        <DragDropProvider
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+        >
+          <div className={styles.teams}>
+            {Object.entries(groups).map(([key, ids]) => {
+              const teamId = teamIdOfGroupKey(key);
+              return (
+                <ViewTransition key={`team-${key}`} name={`team-${key}`} enter="pop" exit="pop">
+                  <TeamColumn
+                    teamId={teamId}
+                    color={colors.at(teamId)}
+                    members={ids.flatMap((id) => membersById.get(id) ?? [])}
+                    onMemberNameChange={handleNameChange}
+                  />
+                </ViewTransition>
+              );
+            })}
+          </div>
+        </DragDropProvider>
       </div>
     </div>
   );

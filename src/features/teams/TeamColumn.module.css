@@ -1,9 +1,17 @@
 .column {
   min-inline-size: 0;
+  align-content: start;
+  min-block-size: calc(var(--control-size) * 3);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   padding: var(--space-2);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-base) var(--ease-out);
+
+  &[data-drop-target="true"] {
+    background-color: var(--color-hover);
+  }
 }
 
 .header {
@@ -56,17 +64,4 @@
   block-size: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--team, var(--color-border-strong));
-}
-
-.member {
-  display: grid;
-  min-inline-size: 0;
-  transition:
-    opacity var(--duration-base) var(--ease-out),
-    translate var(--duration-base) var(--ease-out);
-
-  @starting-style {
-    opacity: 0;
-    translate: 0 calc(var(--space-2) * -1);
-  }
 }

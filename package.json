@@ -23,6 +23,8 @@
     "plugin:test": "moon -C wasm-plugins/example test --target wasm"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "catalog:",
+    "@dnd-kit/react": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
