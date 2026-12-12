@@ -1,17 +1,18 @@
 import { atom, useAtom, useAtomValue, useStore } from "jotai";
-import { Move, PaintBucket, Shuffle, Square } from "lucide-react";
+import { Brush, Hash, Layers, Move, PaintBucket, Shuffle, Square } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CellMenuSection } from "#/core/board/CellMenuSection.tsx";
 import type { CellMenuProps } from "#/core/plugin/definePlugin.ts";
 import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
-import { Button } from "#/core/ui/Button.tsx";
 import type { IconComponent } from "#/core/ui/Icon.tsx";
+import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Swatch } from "#/core/ui/Swatch.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import { Toggle } from "#/core/ui/Toggle.tsx";
 import { clamp } from "#/core/util/number.ts";
 import { fillActionsMessages } from "#/messages/plugins/fill-actions.ts";
 import {
@@ -87,30 +88,37 @@ export const FillMenuSection = ({
         value={prefs.target}
         onChange={(target) => update({ target })}
       />
-      <Toggle
-        label={fillActionsMessages.overwrite}
-        checked={prefs.overwrite}
-        onChange={(overwrite) => update({ overwrite })}
-      />
       <div className={styles.run}>
+        <IconToggle
+          Icon={Layers}
+          label={fillActionsMessages.overwrite}
+          pressed={prefs.overwrite}
+          onPressedChange={(overwrite) => update({ overwrite })}
+        />
         {prefs.target === "random" && (
-          <TextInput
-            type="number"
-            inputMode="numeric"
-            aria-label={fillActionsMessages.count}
-            className={styles.count}
-            min={1}
-            max={Math.max(candidateCount, 1)}
-            value={count}
-            onChange={(e) => {
-              const n = e.currentTarget.valueAsNumber;
-              update({ count: Number.isNaN(n) ? 1 : Math.trunc(n) });
-            }}
-          />
+          <IconField Icon={Hash} label={fillActionsMessages.count}>
+            <TextInput
+              type="number"
+              inputMode="numeric"
+              aria-label={fillActionsMessages.count}
+              className={styles.count}
+              min={1}
+              max={Math.max(candidateCount, 1)}
+              value={count}
+              onChange={(e) => {
+                const n = e.currentTarget.valueAsNumber;
+                update({ count: Number.isNaN(n) ? 1 : Math.trunc(n) });
+              }}
+            />
+          </IconField>
         )}
-        <Button disabled={candidateCount === 0} onClick={run}>
-          {fillActionsMessages.run}
-        </Button>
+        <IconButton
+          Icon={Brush}
+          label={fillActionsMessages.run}
+          variant="default"
+          disabled={candidateCount === 0}
+          onClick={run}
+        />
       </div>
     </CellMenuSection>
   );

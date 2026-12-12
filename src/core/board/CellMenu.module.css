@@ -26,11 +26,12 @@
   margin: var(--space-1);
   padding: var(--space-3);
   overflow-y: auto;
-  border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-raised);
   color: var(--color-text);
   box-shadow: var(--shadow-overlay);
+  border: 0;
+  outline: none;
   cursor: auto;
 }
 

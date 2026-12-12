@@ -21,7 +21,8 @@
 
 .mark {
   block-size: var(--space-1);
-  border: var(--border);
+  box-shadow: var(--shadow-rest);
   border-radius: var(--radius-full);
   background: var(--mark);
+  transition: background-color var(--duration-base) var(--ease-out);
 }

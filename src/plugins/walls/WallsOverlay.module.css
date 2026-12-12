@@ -1,4 +1,12 @@
 .wall {
   border-radius: var(--radius-sm);
-  outline: var(--border-strong);
+  box-shadow: var(--shadow-rest);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.5;
+  }
 }

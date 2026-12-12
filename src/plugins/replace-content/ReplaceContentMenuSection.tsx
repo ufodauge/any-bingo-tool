@@ -9,8 +9,8 @@ import type { KeyedRows } from "#/core/state/keyed.ts";
 import { setAt, updateKeyedRow } from "#/core/state/keyedWrite.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
 import { Button } from "#/core/ui/Button.tsx";
-import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
+import { IconField } from "#/core/ui/IconField.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { replaceContentMessages } from "#/messages/plugins/replace-content.ts";
 import { REPLACE_CONTENT_VALUE_MAX } from "#/plugins/replace-content/def.ts";
@@ -41,15 +41,14 @@ export const ReplaceContentMenuSection = ({ plugin, boardIndex, tile }: Props): 
             <img draggable={false} src={replacement.url} alt={iconNameOf(replacement)} />
           )}
         </span>
-        <label className={styles.search}>
-          <Icon Icon={Search} size="sm" />
+        <IconField Icon={Search} label={replaceContentMessages.filter}>
           <TextInput
             type="search"
             aria-label={replaceContentMessages.filter}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </label>
+        </IconField>
         <IconButton
           Icon={Undo2}
           label={replaceContentMessages.clear}
