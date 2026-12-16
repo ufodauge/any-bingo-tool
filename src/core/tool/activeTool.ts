@@ -11,7 +11,7 @@ export type ActiveToolOptions = {
 const isOptionalString = (value: unknown): value is string | undefined =>
   value === undefined || typeof value === "string";
 
-export const toolSelectionOf = (json: unknown): ToolSelection | undefined => {
+const toolSelectionOf = (json: unknown): ToolSelection | undefined => {
   if (typeof json !== "object" || json === null) return undefined;
   const { toolId, ruleId } = json as Record<string, unknown>;
   return typeof toolId === "string" && isOptionalString(ruleId) ? { toolId, ruleId } : undefined;
