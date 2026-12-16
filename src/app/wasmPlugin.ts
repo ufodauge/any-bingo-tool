@@ -1,6 +1,14 @@
+import { restBytes } from "@any-bingo/contract/codec/codec.ts";
+import {
+  EXTERNAL_PLUGIN_LABEL_MAX,
+  EXTERNAL_PLUGIN_STATE_MAX,
+  EXTERNAL_PLUGIN_TAG_MIN,
+  PLUGIN_TAG_MAX,
+} from "@any-bingo/contract/limits.ts";
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
+import { err, ok, type Result } from "@any-bingo/contract/util/result.ts";
 import { Blocks } from "lucide-react";
 
-import { restBytes } from "#/core/codec/codec.ts";
 import {
   definePlugin,
   type ErasedPlugin,
@@ -8,15 +16,7 @@ import {
   type TileAppearance,
 } from "#/core/plugin/definePlugin.ts";
 import { latticeAtom } from "#/core/state/gameStatus.ts";
-import {
-  EXTERNAL_PLUGIN_LABEL_MAX,
-  EXTERNAL_PLUGIN_STATE_MAX,
-  EXTERNAL_PLUGIN_TAG_MIN,
-  PLUGIN_TAG_MAX,
-} from "#/core/state/limits.ts";
 import type { Scope, StateSpec } from "#/core/state/spec.ts";
-import type { Tile } from "#/core/topology/topology.ts";
-import { err, ok, type Result } from "#/core/util/result.ts";
 
 const WASM_ABI_VERSION = 1;
 

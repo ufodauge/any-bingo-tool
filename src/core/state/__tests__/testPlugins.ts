@@ -1,4 +1,5 @@
-import { uint } from "#/core/codec/codec.ts";
+import { uint } from "@any-bingo/contract/codec/codec.ts";
+
 import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
 import { defineKeyedState } from "#/core/state/keyed.ts";
 import type { StateSpec } from "#/core/state/spec.ts";

@@ -1,7 +1,6 @@
+import { clamp } from "@any-bingo/contract/util/number.ts";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
-
-import { clamp } from "#/core/util/number.ts";
 
 export const MIN_BOARD_SCALE = 30;
 export const MAX_BOARD_SCALE = 100;

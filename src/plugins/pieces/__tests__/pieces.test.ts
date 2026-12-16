@@ -1,12 +1,12 @@
+import { COLORS_MAX, PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
+import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import type { TileContext } from "#/core/plugin/definePlugin.ts";
-import { COLORS_MAX, PIECES_PER_BOARD_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
-import type { Tile } from "#/core/topology/topology.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import { decoratePieces } from "#/plugins/pieces/decorate.ts";
 import { piecesDef, type Piece, type PieceRows } from "#/plugins/pieces/def.ts";
 import { canPlace, placePiece, removePiece } from "#/plugins/pieces/rows.ts";

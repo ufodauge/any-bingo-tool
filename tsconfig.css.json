@@ -6,5 +6,5 @@
   "contentMappers": [
     { "package": "css-modules-content-mapper", "options": { "localsConvention": "camelCaseOnly" } }
   ],
-  "include": ["src"]
+  "include": ["src", "packages/*/src"]
 }

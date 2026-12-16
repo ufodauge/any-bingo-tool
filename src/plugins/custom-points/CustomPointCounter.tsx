@@ -1,9 +1,9 @@
+import { CUSTOM_POINTS_COUNT_MAX } from "@any-bingo/contract/limits.ts";
 import { useAtom } from "jotai";
 import { Minus, Plus, RefreshCw } from "lucide-react";
 import { memo } from "react";
 
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
-import { CUSTOM_POINTS_COUNT_MAX } from "#/core/state/limits.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { customPointsMessages } from "#/messages/plugins/custom-points.ts";
 import { pointAt, updatePointAt } from "#/plugins/custom-points/points.ts";

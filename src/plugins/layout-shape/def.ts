@@ -1,7 +1,15 @@
 // セクション本体 (tag 3): 幅と高さ (3..9 を 3 bit ずつ 1 byte)、続けて幅 * 高さ個の 1 bit (1=有効, 0=欠け)
-import { bitArray, bitStruct, bitUint, refine, struct, withTail } from "#/core/codec/codec.ts";
+import {
+  bitArray,
+  bitStruct,
+  bitUint,
+  refine,
+  struct,
+  withTail,
+} from "@any-bingo/contract/codec/codec.ts";
+import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "@any-bingo/contract/limits.ts";
+
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
-import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
 import { layoutShapeMessages } from "#/messages/plugins/layout-shape.ts";
 import { countPresent, fullShape, type ShapeState } from "#/plugins/layout-shape/shape.ts";
 

@@ -1,4 +1,5 @@
-import type { Tile } from "#/core/topology/topology.ts";
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
+
 import type { PointsCalculateMode } from "#/plugins/score/def.ts";
 
 export const countColors = (

@@ -1,4 +1,5 @@
-import { PIECES_PER_BOARD_MAX } from "#/core/state/limits.ts";
+import { PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
+
 import type { Piece, PieceRows } from "#/plugins/pieces/def.ts";
 
 export const canPlace = (rows: PieceRows, boardIndex: number): boolean =>

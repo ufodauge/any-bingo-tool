@@ -1,7 +1,6 @@
+import { BOARD_COUNT_MAX } from "@any-bingo/contract/limits.ts";
+import { randomSeedNumber } from "@any-bingo/contract/util/random.ts";
 import * as vb from "valibot";
-
-import { BOARD_COUNT_MAX } from "#/core/state/limits.ts";
-import { randomSeedNumber } from "#/core/util/random.ts";
 
 const DEFAULT_BOARD_SIZE = 7;
 

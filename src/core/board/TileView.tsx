@@ -1,3 +1,4 @@
+import type { Tile, Topology } from "@any-bingo/contract/topology/topology.ts";
 import { useAtomValue, useStore } from "jotai";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 
@@ -9,7 +10,6 @@ import { gameStatusAtom } from "#/core/state/gameStatus.ts";
 import { beginPointerTransaction } from "#/core/state/queryParams.ts";
 import { resolveTool } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
-import type { Tile, Topology } from "#/core/topology/topology.ts";
 import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/core/board/TileView.module.css";

@@ -1,5 +1,6 @@
 // セクション本体 (tag 11): 伏せるボードのビットフラグ (bit 0 = 1 枚目, bit 1 = 2 枚目) の varint
-import { uint } from "#/core/codec/codec.ts";
+import { uint } from "@any-bingo/contract/codec/codec.ts";
+
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { concealMessages } from "#/messages/plugins/conceal.ts";
 

@@ -1,6 +1,6 @@
+import { createByteWriter } from "@any-bingo/contract/codec/io.ts";
 import { describe, expect, test, vi } from "vite-plus/test";
 
-import { createByteWriter } from "#/core/codec/io.ts";
 import {
   TAG_EDGE,
   TAG_NUM,

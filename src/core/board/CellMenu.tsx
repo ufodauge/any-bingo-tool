@@ -1,9 +1,9 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { Ellipsis } from "lucide-react";
 import { Fragment, useId, useState, type ReactNode } from "react";
 
 import { usePlugins } from "#/core/plugin/context.ts";
 import type { BoardSlotProps } from "#/core/plugin/definePlugin.ts";
-import type { Tile } from "#/core/topology/topology.ts";
 import { Divider } from "#/core/ui/Divider.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { boardMessages } from "#/messages/board.ts";

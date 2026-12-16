@@ -1,3 +1,4 @@
+import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
 import { useAtomValue } from "jotai";
 import { memo, type CSSProperties, type ReactNode } from "react";
 
@@ -9,7 +10,6 @@ import { useActiveToolAtom, usePlugins } from "#/core/plugin/context.ts";
 import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
 import { resolveTool } from "#/core/tool/tools.ts";
 import { useTools } from "#/core/tool/useTools.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
 
 import styles from "#/core/board/BoardView.module.css";
 

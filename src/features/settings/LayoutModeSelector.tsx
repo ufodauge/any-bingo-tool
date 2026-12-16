@@ -1,3 +1,4 @@
+import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "@any-bingo/contract/limits.ts";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   Dices,
@@ -14,7 +15,6 @@ import type { ReactNode } from "react";
 
 import { enabledPluginsAtom } from "#/app/pluginAtoms.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
-import { SHAPE_SIZE_MAX, SHAPE_SIZE_MIN } from "#/core/state/limits.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconField } from "#/core/ui/IconField.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";

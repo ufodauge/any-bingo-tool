@@ -1,7 +1,7 @@
+import { err, ok, type Result } from "@any-bingo/contract/util/result.ts";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { err, ok, type Result } from "#/core/util/result.ts";
 import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
 import { iconsMessages } from "#/messages/icons.ts";
 

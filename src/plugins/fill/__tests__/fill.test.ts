@@ -1,9 +1,9 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { createStore } from "jotai";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import type { TileContext } from "#/core/plugin/definePlugin.ts";
 import { setAt } from "#/core/state/keyedWrite.ts";
-import type { Tile } from "#/core/topology/topology.ts";
 import { decorateFill } from "#/plugins/fill/decorate.ts";
 import { cycleAt } from "#/plugins/fill/rows.ts";
 

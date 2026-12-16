@@ -1,11 +1,11 @@
+import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
+import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec, latticeOf } from "#/app/codecRegistry.ts";
-import { decodeFromBytes, encodeToBytes } from "#/core/codec/codec.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { resetSections } from "#/core/state/transitions.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import { targetCandidates } from "#/plugins/fill-actions/cellActions.ts";
 import { layoutGridDef } from "#/plugins/layout-grid/def.ts";
 import { layoutShapeDef } from "#/plugins/layout-shape/def.ts";

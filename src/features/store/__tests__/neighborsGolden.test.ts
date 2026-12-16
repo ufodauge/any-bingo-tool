@@ -1,6 +1,6 @@
+import { topologyFromCells } from "@any-bingo/contract/topology/__tests__/fromCells.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { topologyFromCells } from "#/core/topology/__tests__/fromCells.ts";
 import { boardCases, iconSets } from "#/features/store/__tests__/boardsCases.ts";
 import { generateBoards } from "#/features/store/__tests__/generateBoards.ts";
 

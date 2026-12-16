@@ -1,3 +1,4 @@
+import { buildTopology } from "@any-bingo/contract/topology/topology.ts";
 import { createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
@@ -11,7 +12,6 @@ import {
 import { activeToolAtom } from "#/app/activeTool.ts";
 import { plugins } from "#/app/registry.ts";
 import { collectTools } from "#/core/tool/tools.ts";
-import { buildTopology } from "#/core/topology/topology.ts";
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { wallsPlugin } from "#/plugins/walls/index.tsx";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";

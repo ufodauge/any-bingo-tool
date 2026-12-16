@@ -1,11 +1,11 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
+import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import type { TileAppearance, TileContext } from "#/core/plugin/definePlugin.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { resetSections } from "#/core/state/transitions.ts";
-import type { Tile } from "#/core/topology/topology.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import { decorateConceal } from "#/plugins/conceal/decorate.ts";
 import { decorateReplaceContent } from "#/plugins/replace-content/decorate.ts";
 import { REPLACE_CONTENT_VALUE_MAX, replaceContentDef } from "#/plugins/replace-content/def.ts";

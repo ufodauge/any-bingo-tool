@@ -1,7 +1,8 @@
 import assert from "node:assert";
 
+import { COLORS_MAX } from "@any-bingo/contract/limits.ts";
+
 import { gameStatusCodec } from "#/app/codecRegistry.ts";
-import { COLORS_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
 import { customPointsDef } from "#/plugins/custom-points/def.ts";
 import { fillDef } from "#/plugins/fill/def.ts";

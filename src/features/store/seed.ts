@@ -1,9 +1,9 @@
+import { elementsEqual } from "@any-bingo/contract/util/equal.ts";
+import { randomSeedNumber } from "@any-bingo/contract/util/random.ts";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
 import { deriveBoardSeeds } from "#/core/state/status.ts";
-import { elementsEqual } from "#/core/util/equal.ts";
-import { randomSeedNumber } from "#/core/util/random.ts";
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { BOARD_COUNT_MAX, type SeedScope } from "#/features/store/schemas.ts";
 

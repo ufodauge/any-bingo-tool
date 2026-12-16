@@ -1,3 +1,4 @@
+import type { Side } from "@any-bingo/contract/topology/topology.ts";
 import { useAtomValue, useStore } from "jotai";
 import {
   ArrowDown,
@@ -15,7 +16,6 @@ import { paletteAtom } from "#/core/state/coreAtoms.ts";
 import type { KeyedRows } from "#/core/state/keyed.ts";
 import { setKeyedValues } from "#/core/state/keyedWrite.ts";
 import { useKeyedRow } from "#/core/state/useKeyedRow.ts";
-import type { Side } from "#/core/topology/topology.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { wallsMessages } from "#/messages/plugins/walls.ts";
 import { wallsPaintColorAtom } from "#/plugins/walls/paintColor.ts";

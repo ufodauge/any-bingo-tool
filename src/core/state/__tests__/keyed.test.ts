@@ -1,6 +1,6 @@
+import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { decodeFromBytes, encodeToBytes } from "#/core/codec/codec.ts";
 import {
   defineKeyedState,
   keyCountOf,

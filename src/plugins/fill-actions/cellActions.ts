@@ -1,4 +1,4 @@
-import { clamp } from "#/core/util/number.ts";
+import { clamp } from "@any-bingo/contract/util/number.ts";
 
 const filterUnpainted = (row: readonly number[], candidates: readonly number[]): number[] =>
   candidates.filter((key) => row[key] === 0);

@@ -4,7 +4,7 @@ import {
   createByteWriter,
   type ByteReader,
   type ByteWriter,
-} from "#/core/codec/io.ts";
+} from "#/codec/io.ts";
 
 export type Codec<T> = {
   encode(value: T, out: ByteWriter): void;

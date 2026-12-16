@@ -7,7 +7,7 @@ export {
   type BoardCount,
   type SeedScope,
 } from "#/core/state/status.ts";
-export { BOARD_COUNT_MAX, COLORS_MAX } from "#/core/state/limits.ts";
+export { BOARD_COUNT_MAX, COLORS_MAX } from "@any-bingo/contract/limits.ts";
 
 const cellSizeModeSchema = vb.fallback(
   vb.union([vb.literal("normal"), vb.literal("random-square"), vb.literal("random")]),

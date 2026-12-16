@@ -1,3 +1,4 @@
+import type { Topology } from "@any-bingo/contract/topology/topology.ts";
 import { atom, createStore, Provider } from "jotai";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
@@ -8,7 +9,6 @@ import { BoardView } from "#/core/board/BoardView.tsx";
 import type { BoardData } from "#/core/board/types.ts";
 import { RegistryContext, type IconItemsAtom } from "#/core/plugin/context.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
-import type { Topology } from "#/core/topology/topology.ts";
 import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
 import { queryParamsAtom } from "#/features/store/queryParams.ts";
 import { layoutGridPlugin } from "#/plugins/layout-grid/index.ts";

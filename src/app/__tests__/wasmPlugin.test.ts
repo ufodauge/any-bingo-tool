@@ -1,3 +1,4 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { atom, createStore } from "jotai";
 import { describe, expect, test } from "vite-plus/test";
 
@@ -12,7 +13,6 @@ import { INITIAL_APPEARANCE, composeAppearance, selectDecorators } from "#/core/
 import type { ErasedPlugin, ToolDef } from "#/core/plugin/definePlugin.ts";
 import { bindGameStatusAtom } from "#/core/state/gameStatus.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
-import type { Tile } from "#/core/topology/topology.ts";
 
 const PALETTE = ["#fc5f5f", "#5661fb"];
 

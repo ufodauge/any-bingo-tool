@@ -1,6 +1,6 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import type { Tile } from "#/core/topology/topology.ts";
 import { countColors } from "#/plugins/score/countColors.ts";
 
 const tiles: Tile[] = [

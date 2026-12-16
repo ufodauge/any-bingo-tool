@@ -1,6 +1,6 @@
+import { CUSTOM_POINT_MAX } from "@any-bingo/contract/limits.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 import { pointAt, updatePointAt } from "#/plugins/custom-points/points.ts";
 
 describe("updatePointAt", () => {

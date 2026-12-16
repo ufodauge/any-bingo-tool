@@ -23,6 +23,7 @@
     "plugin:test": "moon -C wasm-plugins/example test --target wasm"
   },
   "dependencies": {
+    "@any-bingo/contract": "workspace:*",
     "@dnd-kit/helpers": "catalog:",
     "@dnd-kit/react": "catalog:",
     "lucide-react": "catalog:",

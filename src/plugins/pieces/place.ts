@@ -1,7 +1,8 @@
+import { PIECE_ICON_MAX } from "@any-bingo/contract/limits.ts";
+import { clamp } from "@any-bingo/contract/util/number.ts";
+
 import type { AtomStore, Plugin } from "#/core/plugin/definePlugin.ts";
 import { gameStatusAtom } from "#/core/state/gameStatus.ts";
-import { PIECE_ICON_MAX } from "#/core/state/limits.ts";
-import { clamp } from "#/core/util/number.ts";
 import type { PieceRows } from "#/plugins/pieces/def.ts";
 import { placePiece } from "#/plugins/pieces/rows.ts";
 import { pieceColorAtom, pieceIconAtom } from "#/plugins/pieces/selection.ts";

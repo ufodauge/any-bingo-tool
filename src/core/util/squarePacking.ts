@@ -1,5 +1,5 @@
-import type { Placement, Rect } from "#/core/util/geometry.ts";
-import type { SplitMix64 } from "#/core/util/random.ts";
+import type { Placement, Rect } from "@any-bingo/contract/util/geometry.ts";
+import type { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 
 const isDevelopmentBuild = () => (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
 

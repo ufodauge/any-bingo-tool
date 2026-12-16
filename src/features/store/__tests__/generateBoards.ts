@@ -1,6 +1,7 @@
+import type { Placement, Rect } from "@any-bingo/contract/util/geometry.ts";
+import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
+
 import { drawContents } from "#/core/board/contents.ts";
-import type { Placement, Rect } from "#/core/util/geometry.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import { placeRandomRects } from "#/core/util/squarePacking.ts";
 import type { IconConfig } from "#/features/store/icons.ts";
 import type { CellSizeMode } from "#/features/store/schemas.ts";

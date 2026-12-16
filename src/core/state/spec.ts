@@ -1,4 +1,4 @@
-import type { Codec } from "#/core/codec/codec.ts";
+import type { Codec } from "@any-bingo/contract/codec/codec.ts";
 
 export type Scope = "round" | "tiles" | "lattice" | "persistent";
 

@@ -1,3 +1,5 @@
+import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
+
 import {
   assertBuiltinTags,
   assertUniquePlugins,
@@ -6,7 +8,6 @@ import {
 } from "#/core/plugin/definePlugin.ts";
 import { createGameStatusCodec } from "#/core/state/codec.ts";
 import { createDefaultGameStatus, type GameStatus } from "#/core/state/status.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
 import { concealDef } from "#/plugins/conceal/def.ts";
 import { customPointsDef } from "#/plugins/custom-points/def.ts";
 import { fillDef } from "#/plugins/fill/def.ts";

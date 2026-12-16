@@ -1,4 +1,5 @@
-import { enumOf } from "#/core/codec/codec.ts";
+import { enumOf } from "@any-bingo/contract/codec/codec.ts";
+
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { scoreMessages } from "#/messages/plugins/score.ts";
 

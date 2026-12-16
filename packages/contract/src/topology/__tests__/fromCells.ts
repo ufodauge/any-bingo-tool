@@ -1,5 +1,5 @@
-import { buildTopology, type Topology } from "#/core/topology/topology.ts";
-import type { Placement, Rect } from "#/core/util/geometry.ts";
+import { buildTopology, type Topology } from "#/topology/topology.ts";
+import type { Placement, Rect } from "#/util/geometry.ts";
 
 type Point = Pick<Placement, "x" | "y">;
 

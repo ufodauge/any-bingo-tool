@@ -1,3 +1,4 @@
+import { shuffleArray } from "@any-bingo/contract/util/random.ts";
 import { move } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragDropEventHandlers } from "@dnd-kit/react";
 import { useAtom, useAtomValue } from "jotai";
@@ -7,7 +8,6 @@ import { startTransition, useMemo, useCallback, useState, ViewTransition } from 
 
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
-import { shuffleArray } from "#/core/util/random.ts";
 import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { teamPanelOpenAtom } from "#/features/store/teamPanel.ts";

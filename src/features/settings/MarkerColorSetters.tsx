@@ -1,3 +1,4 @@
+import { randomHexColor } from "@any-bingo/contract/util/random.ts";
 import { Code, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState, ViewTransition } from "react";
 
@@ -5,7 +6,6 @@ import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import { randomHexColor } from "#/core/util/random.ts";
 import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
 import { commonMessages } from "#/messages/common.ts";
 import { settingsMessages } from "#/messages/settings.ts";

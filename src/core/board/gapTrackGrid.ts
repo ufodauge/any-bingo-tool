@@ -1,6 +1,7 @@
+import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
+
 import { BOARD_GAP_PX } from "#/core/board/EdgeBar.tsx";
 import type { BoardGridProps } from "#/core/plugin/definePlugin.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
 
 import styles from "#/core/board/gapTrackGrid.module.css";
 

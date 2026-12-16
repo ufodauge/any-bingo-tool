@@ -1,6 +1,7 @@
-import { int, list } from "#/core/codec/codec.ts";
+import { int, list } from "@any-bingo/contract/codec/codec.ts";
+import { CUSTOM_POINTS_COUNT_MAX, CUSTOM_POINT_MAX } from "@any-bingo/contract/limits.ts";
+
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
-import { CUSTOM_POINTS_COUNT_MAX, CUSTOM_POINT_MAX } from "#/core/state/limits.ts";
 import { customPointsMessages } from "#/messages/plugins/custom-points.ts";
 
 const isZero = (point: number): boolean => point === 0;

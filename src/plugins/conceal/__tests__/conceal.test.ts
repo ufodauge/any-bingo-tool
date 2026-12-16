@@ -1,8 +1,8 @@
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { composeAppearance, selectDecorators } from "#/core/plugin/decorate.ts";
 import { erasePlugin, type TileContext } from "#/core/plugin/definePlugin.ts";
-import type { Tile } from "#/core/topology/topology.ts";
 import { CONCEALED_COLOR, decorateConceal } from "#/plugins/conceal/decorate.ts";
 import { concealPlugin } from "#/plugins/conceal/index.tsx";
 import { fillPlugin } from "#/plugins/fill/index.ts";

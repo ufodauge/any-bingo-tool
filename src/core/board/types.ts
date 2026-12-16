@@ -1,4 +1,4 @@
-import type { Topology } from "#/core/topology/topology.ts";
+import type { Topology } from "@any-bingo/contract/topology/topology.ts";
 
 type TileContent = {
   readonly pathImage: string;

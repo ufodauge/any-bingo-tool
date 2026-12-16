@@ -19,8 +19,8 @@ import {
   uint,
   withTail,
   type Codec,
-} from "#/core/codec/codec.ts";
-import { createByteReader, createByteWriter } from "#/core/codec/io.ts";
+} from "#/codec/codec.ts";
+import { createByteReader, createByteWriter } from "#/codec/io.ts";
 
 const roundTrip = <T>(codec: Codec<T>, value: T): T =>
   decodeFromBytes(codec, Uint8Array.from(encodeToBytes(codec, value)));

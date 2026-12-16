@@ -1,3 +1,4 @@
+import { clamp } from "@any-bingo/contract/util/number.ts";
 import { atom, useAtom, useAtomValue, useStore } from "jotai";
 import { Brush, Hash, Layers, Move, PaintBucket, Shuffle, Square } from "lucide-react";
 import type { ReactNode } from "react";
@@ -13,7 +14,6 @@ import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Swatch } from "#/core/ui/Swatch.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import { clamp } from "#/core/util/number.ts";
 import { fillActionsMessages } from "#/messages/plugins/fill-actions.ts";
 import {
   computeTargets,

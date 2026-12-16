@@ -10,13 +10,10 @@ import {
   struct,
   uint,
   type Codec,
-} from "#/core/codec/codec.ts";
-import { colorToRgb, rgbToColor } from "#/core/codec/color.ts";
-import { createByteReader, createByteWriter } from "#/core/codec/io.ts";
-import { assertUniquePlugins, type ErasedPlugin } from "#/core/plugin/definePlugin.ts";
-import { PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "#/core/state/limits.ts";
-import type { StateSpec } from "#/core/state/spec.ts";
-import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
+} from "@any-bingo/contract/codec/codec.ts";
+import { colorToRgb, rgbToColor } from "@any-bingo/contract/codec/color.ts";
+import { createByteReader, createByteWriter } from "@any-bingo/contract/codec/io.ts";
+import { PLUGIN_TAG_MAX, PLUGIN_TAG_MIN } from "@any-bingo/contract/limits.ts";
 // GameStatus をバイナリへ変換する (形式 v5)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
@@ -49,7 +46,11 @@ import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
 //     - 長さが残りの byte 数を超えるときは、以降を読めないので URL 全体を不正とする
 //   個数は COUNT_MAX (255) までで、それを超える入力は不正として読み込みを失敗させる
 //   書き込みで範囲外の値に出会ったら throw する (URL は更新されない)
-import { elementsEqual, jsonEqual } from "#/core/util/equal.ts";
+import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
+
+import { assertUniquePlugins, type ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import type { StateSpec } from "#/core/state/spec.ts";
+import type { CoreStatus, GameStatus } from "#/core/state/status.ts";
 
 /** @public */
 export const FORMAT_VERSION = 5;

@@ -1,5 +1,5 @@
-import { decodeEdge, edgeCountOf, horizontalEdgeCountOf } from "#/core/topology/edgeId.ts";
-import type { Placement } from "#/core/util/geometry.ts";
+import { decodeEdge, edgeCountOf, horizontalEdgeCountOf } from "#/topology/edgeId.ts";
+import type { Placement } from "#/util/geometry.ts";
 
 type UnitId = number;
 export type EdgeId = number;

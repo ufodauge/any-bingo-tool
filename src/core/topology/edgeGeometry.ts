@@ -1,5 +1,5 @@
-import { decodeEdge, type EdgeOrientation } from "#/core/topology/edgeId.ts";
-import type { EdgeId, Lattice, Side } from "#/core/topology/topology.ts";
+import { decodeEdge, type EdgeOrientation } from "@any-bingo/contract/topology/edgeId.ts";
+import type { EdgeId, Lattice, Side } from "@any-bingo/contract/topology/topology.ts";
 
 type EdgeCell = { readonly x: number; readonly y: number; readonly side: Side };
 

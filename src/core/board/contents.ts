@@ -1,11 +1,12 @@
-import { rngForBoard } from "#/core/plugin/layout.ts";
 import {
   shuffleArrayWith,
   SplitMix64,
   weightedSampleWithoutReplacementWith,
   weightedSampleWithReplacementWith,
   type Weighted,
-} from "#/core/util/random.ts";
+} from "@any-bingo/contract/util/random.ts";
+
+import { rngForBoard } from "#/core/plugin/layout.ts";
 
 type IconWeight = {
   readonly pathImage: string;

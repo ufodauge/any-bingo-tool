@@ -1,4 +1,10 @@
-import { assertInRange, encodeToBytes, list, uint, type Codec } from "#/core/codec/codec.ts";
+import {
+  assertInRange,
+  encodeToBytes,
+  list,
+  uint,
+  type Codec,
+} from "@any-bingo/contract/codec/codec.ts";
 // タイル・辺に付く状態の共通 codec (defineKeyedState)
 //
 // 塗り・縁どり・壁などの「ボード × キー、0 = なし」の状態が使う。キーはタイルなら
@@ -17,12 +23,13 @@ import { assertInRange, encodeToBytes, list, uint, type Codec } from "#/core/cod
 //   値が 0..valueMax に収まらないものは書き込みで throw する。
 //   範囲を超える個数・昇順でないキー・valueMax を超える値は不正として読み込みを失敗させる
 //   (core がそのセクションだけ empty にして続ける)
-import { bitLength } from "#/core/codec/io.ts";
+import { bitLength } from "@any-bingo/contract/codec/io.ts";
+import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "@any-bingo/contract/limits.ts";
+import { edgeCountOf } from "@any-bingo/contract/topology/edgeId.ts";
+import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
+
 import type { Plugin } from "#/core/plugin/definePlugin.ts";
-import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "#/core/state/limits.ts";
 import type { Scope, StateSpec } from "#/core/state/spec.ts";
-import { edgeCountOf } from "#/core/topology/edgeId.ts";
-import type { Lattice } from "#/core/topology/topology.ts";
 
 export type KeyedRows = number[][];
 

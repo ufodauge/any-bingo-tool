@@ -1,4 +1,5 @@
-import { bool, struct } from "#/core/codec/codec.ts";
+import { bool, struct } from "@any-bingo/contract/codec/codec.ts";
+
 import type { PluginDef } from "#/core/plugin/definePlugin.ts";
 import { placeRandomRects } from "#/core/util/squarePacking.ts";
 import { layoutRandomRectsMessages } from "#/messages/plugins/layout-random-rects.ts";

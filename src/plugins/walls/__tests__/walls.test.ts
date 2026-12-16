@@ -1,12 +1,12 @@
+import { COLORS_MAX } from "@any-bingo/contract/limits.ts";
+import { buildTopology } from "@any-bingo/contract/topology/topology.ts";
+import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { codecPlugins, gameStatusCodec } from "#/app/codecRegistry.ts";
 import { keyCountOf } from "#/core/state/keyed.ts";
-import { COLORS_MAX } from "#/core/state/limits.ts";
 import { createDefaultGameStatus } from "#/core/state/status.ts";
 import { removePaletteColor, resetSections } from "#/core/state/transitions.ts";
-import { buildTopology } from "#/core/topology/topology.ts";
-import { SplitMix64 } from "#/core/util/random.ts";
 import { wallsDef } from "#/plugins/walls/def.ts";
 import { isSideOn, menuColor, sideEdges, toggledSideValue } from "#/plugins/walls/sides.ts";
 

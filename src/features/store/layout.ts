@@ -1,3 +1,4 @@
+import { jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import { atom } from "jotai";
 import { selectAtom } from "jotai/utils";
 
@@ -7,7 +8,6 @@ import type { BoardData } from "#/core/board/types.ts";
 import { computeLayouts, topologyOf } from "#/core/plugin/layout.ts";
 import { allowSameElementOccurrenceAtom } from "#/core/state/coreAtoms.ts";
 import { deriveBoardSeeds } from "#/core/state/status.ts";
-import { jsonEqual } from "#/core/util/equal.ts";
 import { boardCountAtom } from "#/features/store/boardCount.ts";
 import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
 import { iconConfigsAtom } from "#/features/store/icons.ts";

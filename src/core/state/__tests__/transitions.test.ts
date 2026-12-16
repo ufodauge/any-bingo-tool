@@ -1,6 +1,6 @@
+import { uint } from "@any-bingo/contract/codec/codec.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { uint } from "#/core/codec/codec.ts";
 import { definePlugin, erasePlugin } from "#/core/plugin/definePlugin.ts";
 import { baseStatus } from "#/core/state/__tests__/testPlugins.ts";
 import { defineKeyedState } from "#/core/state/keyed.ts";
