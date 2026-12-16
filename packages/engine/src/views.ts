@@ -1,0 +1,63 @@
+import type { TileRef } from "@any-bingo/contract/appearance.ts";
+import type { AnyPluginDefinition, PluginId } from "@any-bingo/contract/plugin.ts";
+import type { MenuSection, Prompt, SettingsGroup, ViewNode } from "@any-bingo/contract/view.ts";
+
+import { contextOfPlugin, type EngineScope } from "#/scope.ts";
+import type { ToolEntry } from "#/tools.ts";
+
+export type FromPlugin<T> = { readonly pluginId: PluginId; readonly value: T };
+
+export type ViewNodes = readonly ViewNode<unknown>[];
+
+const fromPlugins = <T>(
+  scope: EngineScope,
+  contribute: (plugin: AnyPluginDefinition) => T | undefined,
+): readonly FromPlugin<T>[] =>
+  scope.resolution.active.plugins.flatMap((plugin) => {
+    const value = contribute(plugin);
+    return value === undefined ? [] : [{ pluginId: plugin.id, value }];
+  });
+
+const nonEmpty = (nodes: ViewNodes | undefined): ViewNodes | undefined =>
+  nodes === undefined || nodes.length === 0 ? undefined : nodes;
+
+export const boardHeaderViews = (
+  scope: EngineScope,
+  boardIndex: number,
+): readonly FromPlugin<ViewNodes>[] =>
+  fromPlugins(scope, (plugin) =>
+    nonEmpty(plugin.views?.boardHeader?.(contextOfPlugin(scope, plugin), boardIndex)),
+  );
+
+export const teamColumnViews = (
+  scope: EngineScope,
+  teamIndex: number,
+): readonly FromPlugin<ViewNodes>[] =>
+  fromPlugins(scope, (plugin) =>
+    nonEmpty(plugin.views?.teamColumn?.(contextOfPlugin(scope, plugin), teamIndex)),
+  );
+
+export const cellMenuViews = (
+  scope: EngineScope,
+  at: TileRef,
+): readonly FromPlugin<MenuSection<unknown>>[] =>
+  fromPlugins(scope, (plugin) => {
+    const section = plugin.views?.cellMenu?.(contextOfPlugin(scope, plugin), at);
+    return section === undefined || section.children.length === 0 ? undefined : section;
+  });
+
+export const settingsViews = (
+  scope: EngineScope,
+  group: SettingsGroup,
+): readonly FromPlugin<ViewNodes>[] =>
+  fromPlugins(scope, (plugin) =>
+    plugin.views?.settings?.group === group
+      ? nonEmpty(plugin.views.settings.render(contextOfPlugin(scope, plugin)))
+      : undefined,
+  );
+
+export const toolOptionViews = (scope: EngineScope, entry: ToolEntry): ViewNodes =>
+  entry.tool.options?.(contextOfPlugin(scope, entry.plugin)) ?? [];
+
+export const promptViews = (scope: EngineScope): readonly FromPlugin<Prompt<unknown>>[] =>
+  fromPlugins(scope, (plugin) => plugin.views?.prompt?.(contextOfPlugin(scope, plugin)));

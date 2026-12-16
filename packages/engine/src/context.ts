@@ -22,40 +22,47 @@ export class PortAccessError extends Error {
   }
 }
 
-const enginePortQueries = (snapshot: EngineSnapshot): ReadonlyMap<string, unknown> =>
-  new Map<string, unknown>([
+const ENGINE_PORT_IDS: ReadonlySet<string> = new Set([boardPort.id, teamsPort.id, iconsPort.id]);
+
+export const isEnginePort = (portId: string): boolean => ENGINE_PORT_IDS.has(portId);
+
+const declaresPort = (plugin: AnyPluginDefinition, port: AnyPort): boolean =>
+  isEnginePort(port.id) || (plugin.consumes ?? []).some(({ id }) => id === port.id);
+
+const sharedSeedOf = (snapshot: EngineSnapshot): number => snapshot.boards.boards[0]?.seed ?? 0;
+
+export type PortReader = (pluginId: string, port: AnyPort) => unknown;
+
+export const createPortReader = (snapshot: EngineSnapshot, active: ActivePlugins): PortReader => {
+  const engineQueries = new Map<string, unknown>([
     [boardPort.id, snapshot.boards],
     [teamsPort.id, snapshot.teams],
     [iconsPort.id, snapshot.icons],
   ]);
-
-const ENGINE_PORT_IDS: ReadonlySet<string> = new Set([boardPort.id, teamsPort.id, iconsPort.id]);
-
-const declaresPort = (plugin: AnyPluginDefinition, port: AnyPort): boolean =>
-  ENGINE_PORT_IDS.has(port.id) || (plugin.consumes ?? []).some(({ id }) => id === port.id);
-
-const sharedSeedOf = (snapshot: EngineSnapshot): number => snapshot.boards.boards[0]?.seed ?? 0;
-
-const queryOfProvidedPort = (
-  plugin: AnyPluginDefinition,
-  port: AnyPort,
-  snapshot: EngineSnapshot,
-  active: ActivePlugins,
-): unknown => {
-  const provider = active.providerOf(port.id);
-  if (provider === undefined) throw new PortAccessError("no-provider", plugin.id, port.id);
-  return provider.provision.query(sharedStateOf(provider.plugin, snapshot), {
-    boards: snapshot.boards,
-    teams: snapshot.teams,
-  });
+  const providedQueries = new Map<string, unknown>();
+  const queryOfProvided = (pluginId: string, port: AnyPort): unknown => {
+    const provider = active.providerOf(port.id);
+    if (provider === undefined) throw new PortAccessError("no-provider", pluginId, port.id);
+    return provider.provision.query(sharedStateOf(provider.plugin, snapshot), {
+      boards: snapshot.boards,
+      teams: snapshot.teams,
+    });
+  };
+  return (pluginId, port) => {
+    if (engineQueries.has(port.id)) return engineQueries.get(port.id);
+    if (!providedQueries.has(port.id)) {
+      providedQueries.set(port.id, queryOfProvided(pluginId, port));
+    }
+    return providedQueries.get(port.id);
+  };
 };
 
 export const createContext = (
   plugin: AnyPluginDefinition,
   snapshot: EngineSnapshot,
   active: ActivePlugins,
+  readPort: PortReader = createPortReader(snapshot, active),
 ): ErasedContext => {
-  const engineQueries = enginePortQueries(snapshot);
   const assertDeclared = (port: AnyPort): void => {
     if (!declaresPort(plugin, port)) throw new PortAccessError("undeclared", plugin.id, port.id);
   };
@@ -64,10 +71,7 @@ export const createContext = (
     local: localStateOf(plugin, snapshot),
     read: <P extends AnyPort>(port: P): QueryOf<P> => {
       assertDeclared(port);
-      const query = engineQueries.has(port.id)
-        ? engineQueries.get(port.id)
-        : queryOfProvidedPort(plugin, port, snapshot, active);
-      return query as QueryOf<P>;
+      return readPort(plugin.id, port) as QueryOf<P>;
     },
     random: (...salt) =>
       new SplitMix64(mixSeed([sharedSeedOf(snapshot), plugin.tag ?? 0, ...salt])),
