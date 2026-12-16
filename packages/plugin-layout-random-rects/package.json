@@ -11,8 +11,5 @@
   },
   "dependencies": {
     "@any-bingo/contract": "workspace:*"
-  },
-  "devDependencies": {
-    "@any-bingo/engine": "workspace:*"
   }
 }

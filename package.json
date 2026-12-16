@@ -60,7 +60,6 @@
     "knip": "catalog:",
     "oxc-transform-react": "catalog:",
     "typescript": "catalog:",
-    "valibot": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
