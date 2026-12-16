@@ -39,16 +39,12 @@ test "最後の bit は最後の byte の最上位" {
 }
 
 ///|
-test "on_tile は印を切り替えて状態の長さを返し、decorate はリングを返す" {
-  assert_eq(decorate(0, 0, 4, 0, 0, 1, 1), 0)
-  assert_eq(on_tile(0, 0, 4, 0, 0, 1, 1, 3, 3), 32)
-  assert_eq(decorate(0, 0, 4, 0, 0, 1, 1), 256)
-  assert_eq(on_tile(0, 0, 4, 0, 0, 1, 1, 3, 3), 32)
-  assert_eq(decorate(0, 0, 4, 0, 0, 1, 1), 0)
-}
-
-///|
-test "範囲外のマスは on_tile が -1 を返し decorate が 0 を返す" {
-  assert_eq(on_tile(0, 2, 0, 0, 0, 1, 1, 3, 3), -1)
-  assert_eq(decorate(0, 2, 0, 0, 0, 1, 1), 0)
+test "count_set は立っている bit の数を返し、clear はすべて落とす" {
+  let bits = FixedArray::make(STATE_BYTES, b'\x00')
+  toggle(bits, 0)
+  toggle(bits, 133)
+  toggle(bits, 255)
+  assert_eq(count_set(bits), 3)
+  clear(bits)
+  assert_eq(count_set(bits), 0)
 }
