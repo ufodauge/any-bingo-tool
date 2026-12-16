@@ -255,9 +255,57 @@ importers:
       '@any-bingo/engine':
         specifier: workspace:*
         version: link:packages/engine
+      '@any-bingo/plugin-conceal':
+        specifier: workspace:*
+        version: link:packages/plugin-conceal
+      '@any-bingo/plugin-custom-points':
+        specifier: workspace:*
+        version: link:packages/plugin-custom-points
+      '@any-bingo/plugin-empty-contents':
+        specifier: workspace:*
+        version: link:packages/plugin-empty-contents
       '@any-bingo/plugin-fill':
         specifier: workspace:*
         version: link:packages/plugin-fill
+      '@any-bingo/plugin-fill-actions':
+        specifier: workspace:*
+        version: link:packages/plugin-fill-actions
+      '@any-bingo/plugin-layout-grid':
+        specifier: workspace:*
+        version: link:packages/plugin-layout-grid
+      '@any-bingo/plugin-layout-random-rects':
+        specifier: workspace:*
+        version: link:packages/plugin-layout-random-rects
+      '@any-bingo/plugin-layout-shape':
+        specifier: workspace:*
+        version: link:packages/plugin-layout-shape
+      '@any-bingo/plugin-outline':
+        specifier: workspace:*
+        version: link:packages/plugin-outline
+      '@any-bingo/plugin-pieces':
+        specifier: workspace:*
+        version: link:packages/plugin-pieces
+      '@any-bingo/plugin-replace-content':
+        specifier: workspace:*
+        version: link:packages/plugin-replace-content
+      '@any-bingo/plugin-rule-bingo':
+        specifier: workspace:*
+        version: link:packages/plugin-rule-bingo
+      '@any-bingo/plugin-rule-othello':
+        specifier: workspace:*
+        version: link:packages/plugin-rule-othello
+      '@any-bingo/plugin-score':
+        specifier: workspace:*
+        version: link:packages/plugin-score
+      '@any-bingo/plugin-walls':
+        specifier: workspace:*
+        version: link:packages/plugin-walls
+      '@any-bingo/rule-kit':
+        specifier: workspace:*
+        version: link:packages/rule-kit
+      '@any-bingo/wasm-host':
+        specifier: workspace:*
+        version: link:packages/wasm-host
       '@dnd-kit/helpers':
         specifier: 'catalog:'
         version: 0.5.3
@@ -405,7 +453,50 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
+  packages/plugin-outline:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-pieces:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-replace-content:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/plugin-rule-bingo:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@any-bingo/rule-kit':
+        specifier: workspace:*
+        version: link:../rule-kit
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-rule-othello:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*
@@ -441,7 +532,27 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
+  packages/plugin-walls:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/rule-kit:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/wasm-host:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*
