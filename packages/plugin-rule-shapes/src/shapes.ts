@@ -21,15 +21,15 @@ export const SHAPE_POINTS: Readonly<Record<ShapeId, number>> = {
 };
 
 const LENIENT_PATTERNS: readonly PatternDef<ShapeId>[] = [
-  definePattern("triple", ["#??", "?#?", "??#"], "quarter-turns-and-mirror"),
+  definePattern("triple", ["..#", ".#.", "#.."], "quarter-turns"),
   definePattern("cube", ["##", "##"], "fixed"),
-  definePattern("plus", ["?#?", "###", "?#?"], "fixed"),
+  definePattern("plus", [".#.", "###", ".#."], "fixed"),
   definePattern("line", ["#####"], "quarter-turns"),
   definePattern("hold", ["#.#", "###", "#.#"], "quarter-turns"),
 ];
 
 const STRICT_PATTERNS: readonly PatternDef<ShapeId>[] = [
-  definePattern("diamond", ["?#?", "#.#", "?#?"], "fixed"),
+  definePattern("diamond", [".#.", "#.#", ".#."], "fixed"),
 ];
 
 export type ShapeCells = {
