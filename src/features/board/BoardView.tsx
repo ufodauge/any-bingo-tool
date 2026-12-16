@@ -48,6 +48,7 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
   return (
     <div
       className={styles.board}
+      data-board={boardIndex}
       style={
         {
           containerType: "size",

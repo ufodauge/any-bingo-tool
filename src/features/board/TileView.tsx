@@ -165,6 +165,7 @@ export const TileView = ({
   return (
     <div
       className={styles.tile}
+      data-tile={tile.key}
       data-ringed={ringed ? "" : undefined}
       data-marks={appearance.marks.length > 0 ? appearance.marks.join(" ") : undefined}
       data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
