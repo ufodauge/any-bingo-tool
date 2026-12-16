@@ -37,6 +37,7 @@
     "@any-bingo/plugin-pieces": "workspace:*",
     "@any-bingo/plugin-replace-content": "workspace:*",
     "@any-bingo/plugin-rule-bingo": "workspace:*",
+    "@any-bingo/plugin-rule-othello": "workspace:*",
     "@any-bingo/plugin-score": "workspace:*",
     "@any-bingo/plugin-walls": "workspace:*",
     "@any-bingo/rule-kit": "workspace:*",

@@ -291,6 +291,9 @@ importers:
       '@any-bingo/plugin-rule-bingo':
         specifier: workspace:*
         version: link:packages/plugin-rule-bingo
+      '@any-bingo/plugin-rule-othello':
+        specifier: workspace:*
+        version: link:packages/plugin-rule-othello
       '@any-bingo/plugin-score':
         specifier: workspace:*
         version: link:packages/plugin-score
