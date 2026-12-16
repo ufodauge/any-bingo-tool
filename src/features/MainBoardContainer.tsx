@@ -3,6 +3,7 @@ import { useRef, ViewTransition } from "react";
 
 import { GestureContext, type Gesture } from "#/features/board/gesture.ts";
 import { BoardScaleSlider } from "#/features/BoardScaleSlider.tsx";
+import { GuideBand } from "#/features/GuideBand.tsx";
 import { MainBoard } from "#/features/MainBoard.tsx";
 import { boardScaleAtom } from "#/features/store/boardSize.ts";
 import { boardsAtom } from "#/features/store/layout.ts";
@@ -17,6 +18,7 @@ export const MainBoardContainer = () => {
   return (
     <GestureContext value={gestureRef}>
       <div className={styles.container}>
+        <GuideBand />
         <div className={styles.boards}>
           {boards.map((board, boardIndex) => (
             <ViewTransition key={boardIndex} enter="fade" exit="fade" update="none">

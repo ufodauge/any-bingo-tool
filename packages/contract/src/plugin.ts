@@ -35,6 +35,7 @@ export const provide = <S, Q, C>(provision: ProvisionOf<S, Q, C>): Provision<S> 
 export type Views<Ctx, I> = {
   boardHeader?(ctx: Ctx, boardIndex: number): readonly ViewNode<I>[];
   teamColumn?(ctx: Ctx, teamIndex: number): readonly ViewNode<I>[];
+  guide?(ctx: Ctx): readonly ViewNode<I>[];
   cellMenu?(ctx: Ctx, at: TileRef): MenuSection<I> | undefined;
   readonly settings?: {
     readonly group: SettingsGroup;

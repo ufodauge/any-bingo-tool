@@ -3,7 +3,13 @@ import { paletteColor } from "@any-bingo/contract/color.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { applyTurnIntent, draftMarkAt, paintCommandsOf, turnControls } from "#/turn/controls.ts";
+import {
+  applyTurnIntent,
+  draftMarkAt,
+  draftPreviewAt,
+  idleMarkOf,
+  paintCommandsOf,
+} from "#/turn/controls.ts";
 import {
   canDraft,
   confirmDraft,
@@ -106,40 +112,6 @@ describe("形づくりの手番", () => {
 describe("操作と画面", () => {
   const plan = OTHELLO_TURN_PLAN;
 
-  test("勝者を待っている間は、チームごとの勝ちボタンを出す", () => {
-    const nodes = turnControls({
-      plan,
-      turn: emptyTurnState(),
-      teams: TEAMS,
-      wrap: (intent) => intent,
-    });
-    expect(nodes).toMatchObject([
-      {
-        kind: "button",
-        icon: "crown",
-        tint: paletteColor(1),
-        intent: { kind: "declare-winner", team: 1 },
-      },
-      {
-        kind: "button",
-        icon: "crown",
-        tint: paletteColor(2),
-        intent: { kind: "declare-winner", team: 2 },
-      },
-    ]);
-  });
-
-  test("置く段では、チームごとの残り手数と、下書きを消す・確定するボタンを出す", () => {
-    const turn = declareWinner(plan, emptyTurnState(), 1);
-    const nodes = turnControls({ plan, turn, teams: TEAMS, wrap: (intent) => intent });
-    expect(nodes).toMatchObject([
-      { kind: "counter", value: 2, mark: paletteColor(1) },
-      { kind: "counter", value: 0, mark: paletteColor(2) },
-      { kind: "button", icon: "eraser", disabled: true },
-      { kind: "button", icon: "check" },
-    ]);
-  });
-
   test("確定の意図は、確定したマスと次の状態を返す", () => {
     const turn = toggleDraft(plan, declareWinner(plan, emptyTurnState(), 1), TEAMS, entry(1, 4));
     const result = applyTurnIntent(plan, turn, { kind: "confirm-draft" });
@@ -151,6 +123,17 @@ describe("操作と画面", () => {
     const turn = toggleDraft(plan, declareWinner(plan, emptyTurnState(), 1), TEAMS, entry(1, 4));
     expect(draftMarkAt(turn, 0, 4)).toBe("draft");
     expect(draftMarkAt(turn, 0, 5)).toBeUndefined();
+  });
+
+  test("下書きのマスには、置くチームの代表色を予告の色として返す", () => {
+    const turn = toggleDraft(plan, declareWinner(plan, emptyTurnState(), 2), TEAMS, entry(2, 4));
+    expect(draftPreviewAt(turn, TEAMS, 0, 4)).toEqual(paletteColor(2));
+    expect(draftPreviewAt(turn, TEAMS, 0, 5)).toBeUndefined();
+  });
+
+  test("勝者を待っている間だけ、盤面のマスを弱める印を返す", () => {
+    expect(idleMarkOf(plan, emptyTurnState())).toBe("idle");
+    expect(idleMarkOf(plan, declareWinner(plan, emptyTurnState(), 1))).toBeUndefined();
   });
 
   test("確定したマスは、チームごと・盤面ごとにまとめて、チームの代表色で塗る", () => {

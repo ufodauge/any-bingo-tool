@@ -1,12 +1,11 @@
 import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
-import { resolveTool } from "@any-bingo/engine/tools.ts";
 import { promptViews } from "@any-bingo/engine/views.ts";
 import { useAtomValue, useSetAtom } from "jotai";
 import { memo, type CSSProperties, type ReactNode } from "react";
 
 import { activeToolAtom } from "#/app/activeTool.ts";
 import { applyIntentAtom } from "#/app/run.ts";
-import { engineScopeAtom, toolEntriesAtom } from "#/app/scope.ts";
+import { engineScopeAtom } from "#/app/scope.ts";
 import { BOARD_GAP_PX as GAP_PX } from "#/core/board/EdgeBar.tsx";
 import { EdgeLayer } from "#/features/board/EdgeLayer.tsx";
 import { TileView } from "#/features/board/TileView.tsx";
@@ -31,8 +30,7 @@ const largestFittingCellSize = (scale: number, { width, height }: Lattice): stri
 
 export const BoardView = memo(function BoardView({ board, boardIndex, scale }: Props): ReactNode {
   const { topology } = board;
-  const toolId = useAtomValue(activeToolAtom);
-  const entry = resolveTool(useAtomValue(toolEntriesAtom), toolId);
+  const entry = useAtomValue(activeToolAtom);
   const scope = useAtomValue(engineScopeAtom);
   const applyIntent = useSetAtom(applyIntentAtom);
   const prompts = promptViews(scope).filter(({ value }) => value.boardIndex === boardIndex);

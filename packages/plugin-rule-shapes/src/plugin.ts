@@ -1,5 +1,5 @@
 import type { TileMark } from "@any-bingo/contract/appearance.ts";
-import { paletteColorOrNone, tokenColor } from "@any-bingo/contract/color.ts";
+import { paletteColorOrNone } from "@any-bingo/contract/color.ts";
 import { rowOf, valueAt } from "@any-bingo/contract/keyed.ts";
 import { NO_OPS, ALLOW, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
@@ -12,7 +12,7 @@ import {
   type TeamNumber,
 } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
-import { numberInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
+import { numberInputOf, type FlowStep, type ViewNode } from "@any-bingo/contract/view.ts";
 import {
   denialMarkOf,
   enforcementOfInput,
@@ -23,10 +23,23 @@ import { boardOfTeam, teamColorRef, teamOfBoard } from "@any-bingo/rule-kit/owne
 import {
   applyTurnIntent,
   draftMarkAt,
-  turnControls,
+  draftPreviewAt,
   type TurnIntent,
 } from "@any-bingo/rule-kit/turn/controls.ts";
-import { isDrafted, phaseOf, toggleDraft } from "@any-bingo/rule-kit/turn/flow.ts";
+import {
+  isDrafted,
+  isDraftedAt,
+  phaseOf,
+  placementsLeftOf,
+  toggleDraft,
+} from "@any-bingo/rule-kit/turn/flow.ts";
+import {
+  clearPaintCommands,
+  finishedStep,
+  guideNode,
+  turnFlow,
+  type Tail,
+} from "@any-bingo/rule-kit/turn/guide.ts";
 import { SHAPE_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
 
@@ -37,6 +50,7 @@ import { resumeAfterPick, settleRound, type Position, type Rules } from "#/settl
 import {
   isAwaitingPick,
   isFinished,
+  emptyShapesState,
   keysOnBoard,
   scoreOf,
   shapesStateDecl,
@@ -47,6 +61,7 @@ type ShapesIntent =
   | { readonly kind: "turn"; readonly intent: TurnIntent }
   | { readonly kind: "set-enforcement" }
   | { readonly kind: "pick-obstacle" }
+  | { readonly kind: "new-game" }
   | { readonly kind: "use-reset"; readonly boardIndex: number }
   | { readonly kind: "grant-reset"; readonly team: TeamNumber };
 
@@ -61,6 +76,8 @@ type ShapesContext = ContextOf<ShapesShape>;
 const SET_ENFORCEMENT: ShapesIntent = { kind: "set-enforcement" };
 
 const PICK_OBSTACLE: ShapesIntent = { kind: "pick-obstacle" };
+
+const NEW_GAME: ShapesIntent = { kind: "new-game" };
 
 const wrapTurn = (intent: TurnIntent): ShapesIntent => ({ kind: "turn", intent });
 
@@ -154,14 +171,42 @@ const grantReset = (ctx: ShapesContext, team: TeamNumber): readonly Op[] =>
     ? [ctx.setState(grantResetRights(ctx.state, team, teamNumbersOf(ctx.read(teamsPort))))]
     : NO_OPS;
 
+const isPlacementOpen = (ctx: ShapesContext): boolean =>
+  !isPlacementStopped(ctx.state) && phaseOf(SHAPE_TURN_PLAN, ctx.state.turn).kind === "placing";
+
+const isPlacementCandidate = (ctx: ShapesContext, boardIndex: number, key: number): boolean =>
+  isPlacementOpen(ctx) &&
+  isUnpaintedAndFree(ctx, boardIndex, key) &&
+  !isDraftedAt(ctx.state.turn, boardIndex, key) &&
+  placementsLeftOf(SHAPE_TURN_PLAN, ctx.state.turn, ctx.read(teamsPort), teamOfBoard(boardIndex)) >
+    0;
+
+const isPickCandidate = (ctx: ShapesContext, boardIndex: number, key: number): boolean => {
+  const { pending, obstacles } = ctx.state;
+  return (
+    pending !== undefined &&
+    boardIndex === boardOfTeam(pending.team) &&
+    keysOnBoard(obstacles, boardIndex).includes(key)
+  );
+};
+
+const isIdleAt = (ctx: ShapesContext, boardIndex: number, key: number): boolean =>
+  isAwaitingPick(ctx.state)
+    ? !isPickCandidate(ctx, boardIndex, key)
+    : isFinished(ctx.state) || phaseOf(SHAPE_TURN_PLAN, ctx.state.turn).kind === "awaiting-winner";
+
 const tileMarksOf = (ctx: ShapesContext, boardIndex: number, key: number): TileMark[] => {
   const draft = draftMarkAt(ctx.state.turn, boardIndex, key);
   const isObstacle = keysOnBoard(ctx.state.obstacles, boardIndex).includes(key);
   const isInvincible = keysOnBoard(ctx.state.invincible, boardIndex).includes(key);
+  const isCandidate =
+    isPlacementCandidate(ctx, boardIndex, key) || isPickCandidate(ctx, boardIndex, key);
   return [
     ...(draft === undefined ? [] : [draft]),
     ...(isObstacle ? ["obstacle" as const, denialMarkOf(ctx.state.enforcement)] : []),
     ...(isInvincible ? ["invincible" as const] : []),
+    ...(isCandidate ? ["candidate" as const] : []),
+    ...(isIdleAt(ctx, boardIndex, key) ? ["idle" as const] : []),
   ];
 };
 
@@ -189,28 +234,45 @@ const resetNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesInte
   }));
 };
 
-const turnNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesIntent>[] =>
-  boardIndex === 0 && !isPlacementStopped(ctx.state)
-    ? turnControls({
-        plan: SHAPE_TURN_PLAN,
-        turn: ctx.state.turn,
-        teams: ctx.read(teamsPort),
-        wrap: wrapTurn,
-      })
-    : [];
+const pickStepOf = (ctx: ShapesContext): FlowStep<ShapesIntent> => ({
+  icon: "mouse-pointer-click",
+  label: shapesMessages.pickObstacle,
+  tint: teamColorRef(ctx.read(teamsPort), ctx.state.pending?.team ?? 0),
+  quotas: [],
+  actions: [],
+});
 
-const championNodes = (ctx: ShapesContext): ViewNode<ShapesIntent>[] => {
+const tailOf = (ctx: ShapesContext): Tail<ShapesIntent>[] => {
   const { champion } = ctx.state;
-  return champion === 0
-    ? []
-    : [
-        {
-          kind: "swatch",
-          label: shapesMessages.champion(champion),
-          color: teamColorRef(ctx.read(teamsPort), champion) ?? tokenColor("unpainted"),
-        },
-      ];
+  const finished = finishedStep<ShapesIntent>({
+    label: isFinished(ctx.state) ? shapesMessages.champion(champion) : shapesMessages.finish,
+    tint: teamColorRef(ctx.read(teamsPort), champion),
+    newGame: NEW_GAME,
+  });
+  return [
+    ...(isAwaitingPick(ctx.state) ? [{ step: pickStepOf(ctx), reached: true }] : []),
+    { step: finished, reached: isFinished(ctx.state) },
+  ];
 };
+
+const guideOf = (ctx: ShapesContext): ViewNode<ShapesIntent>[] => [
+  guideNode(
+    turnFlow({
+      plan: SHAPE_TURN_PLAN,
+      turn: ctx.state.turn,
+      teams: ctx.read(teamsPort),
+      wrap: wrapTurn,
+    }),
+    tailOf(ctx),
+  ),
+];
+
+const startNewGame = (ctx: ShapesContext): Op[] => [
+  ctx.setState({ ...emptyShapesState(), enforcement: ctx.state.enforcement }),
+  ...clearPaintCommands(ctx.read(tileColorPort)).map((command) =>
+    ctx.command(tileColorPort, command),
+  ),
+];
 
 export const shapesPlugin = definePlugin<ShapesShape>({
   id: "rule-shapes",
@@ -230,7 +292,8 @@ export const shapesPlugin = definePlugin<ShapesShape>({
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) => {
     const marks = tileMarksOf(ctx, boardIndex, tile.key);
-    return marks.length === 0 ? undefined : { marks };
+    const preview = draftPreviewAt(ctx.state.turn, ctx.read(teamsPort), boardIndex, tile.key);
+    return marks.length === 0 && preview === undefined ? undefined : { marks, preview };
   },
   tools: [
     {
@@ -239,6 +302,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
       icon: "square-plus",
       listensTo: ["tile"],
       onlyWhenOwnSlotActive: true,
+      defaultWhenOwnSlotActive: true,
       click: (ctx, target) => {
         if (target.kind !== "tile" || isPlacementStopped(ctx.state)) return NO_OPS;
         const entry = {
@@ -257,11 +321,8 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     },
   ],
   views: {
-    boardHeader: (ctx, boardIndex) => [
-      ...championNodes(ctx),
-      ...turnNodes(ctx, boardIndex),
-      ...resetNodes(ctx, boardIndex),
-    ],
+    guide: guideOf,
+    boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {
       const team = teamIndex + 1;
       return [
@@ -302,6 +363,8 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         const picked = numberInputOf(input);
         return picked === undefined ? NO_OPS : pickObstacle(ctx, picked);
       }
+      case "new-game":
+        return startNewGame(ctx);
       case "use-reset":
         return spendResetRight(ctx, intent.boardIndex);
       case "grant-reset":

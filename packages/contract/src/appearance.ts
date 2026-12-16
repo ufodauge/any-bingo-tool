@@ -13,7 +13,8 @@ export type TileMark =
   | "discouraged"
   | "unavailable"
   | "obstacle"
-  | "invincible";
+  | "invincible"
+  | "idle";
 
 export type Badge = {
   readonly id: string;
@@ -29,6 +30,7 @@ export type TileContent =
 export type TileDecoration = {
   readonly background?: ColorRef;
   readonly ring?: ColorRef;
+  readonly preview?: ColorRef;
   readonly content?: TileContent;
   readonly badges?: readonly Badge[];
   readonly marks?: readonly TileMark[];

@@ -147,13 +147,31 @@ describe("盤面の見た目", () => {
     expect(markAt({ state: stateOf(WINNER_PLACING, "block") }, 0)).toEqual(["unavailable"]);
   });
 
-  test("置けるマスと塗られたマスには印を出さない", () => {
+  test("置ける空きマスには candidate を出し、塗られたマスには印を出さない", () => {
     const scene = { painted: { 6: 1 }, state: stateOf(WINNER_PLACING) };
-    expect([markAt(scene, 12), markAt(scene, 6)]).toEqual([undefined, undefined]);
+    expect([markAt(scene, 12), markAt(scene, 6)]).toEqual([["candidate"], undefined]);
   });
 
-  test("勝者を待っているあいだは、置けないマスの印を出さない", () => {
-    expect(markAt({}, 0)).toBeUndefined();
+  test("置ける数を使い切ったら、置けるマスの candidate を外す", () => {
+    const draft = [
+      { team: 1, boardIndex: 0, key: 12 },
+      { team: 1, boardIndex: 0, key: 13 },
+    ];
+    expect(markAt({ state: stateOf({ ...WINNER_PLACING, draft }) }, 7)).toBeUndefined();
+  });
+
+  test("勝者を待っているあいだは、置けないマスの印を出さず、盤面を idle で弱める", () => {
+    expect(markAt({}, 0)).toEqual(["idle"]);
+  });
+
+  test("下書きのマスに、置くチームの代表色を予告の色として返す", () => {
+    const state = stateOf({ winner: 2, stage: 0, draft: [{ team: 2, boardIndex: 0, key: 12 }] });
+    const decoration = othelloPlugin.decorateTile?.(contextOf({ state }), {
+      boardIndex: 0,
+      tile: unitTile(SIDE, 12),
+      tileIndex: 12,
+    });
+    expect(decoration?.preview).toEqual({ kind: "palette", number: 2 });
   });
 });
 
@@ -228,25 +246,67 @@ describe("確定", () => {
   });
 });
 
-describe("終わり", () => {
-  const header = (scene: Parameters<typeof contextOf>[0]) =>
-    othelloPlugin.views?.boardHeader?.(contextOf(scene), 0) ?? [];
+describe("段の帯", () => {
+  const guide = (scene: Parameters<typeof contextOf>[0]) => {
+    const [node] = othelloPlugin.views?.guide?.(contextOf(scene)) ?? [];
+    if (node?.kind !== "steps") throw new Error("steps node is missing");
+    return node;
+  };
+  const FULL_BOARD = Object.fromEntries(Array.from({ length: SIDE * SIDE }, (_, key) => [key, 1]));
 
-  test("置けるマスが残っているあいだは、手番の操作を見出しに出す", () => {
-    expect(header({ state: stateOf(WINNER_PLACING) }).some(({ kind }) => kind === "button")).toBe(
-      true,
-    );
-  });
-
-  test("置けるマスがなくなったら、終わったことだけを見出しに出す", () => {
-    const painted = Object.fromEntries(Array.from({ length: SIDE * SIDE }, (_, key) => [key, 1]));
-    expect(header({ painted, state: stateOf({ completedRounds: 3 }) })).toEqual([
-      { kind: "counter", label: "置けるマスがありません", value: 0 },
+  test("勝者を選ぶ・置く・確定・置く・確定・終わりの 6 つの段を並べる", () => {
+    expect(guide({}).steps.map(({ icon }) => icon)).toEqual([
+      "crown",
+      "square-plus",
+      "check",
+      "square-plus",
+      "check",
+      "flag",
     ]);
   });
 
-  test("盤面 1 枚目以外には見出しを出さない", () => {
-    expect(othelloPlugin.views?.boardHeader?.(contextOf({}), 1)).toEqual([]);
+  test("勝者を待っているあいだは先頭、勝者が決まれば置く段が今の段になる", () => {
+    expect(guide({}).current).toBe(0);
+    expect(guide({ state: stateOf(WINNER_PLACING) }).current).toBe(1);
+  });
+
+  test("置けるマスがなくなったら、今の段は最後の段になり、新しいゲームのボタンを持つ", () => {
+    const node = guide({ painted: FULL_BOARD, state: stateOf({ completedRounds: 3 }) });
+    expect(node.current).toBe(5);
+    expect(node.steps[5]).toMatchObject({
+      label: "置けるマスがありません",
+      actions: [{ kind: "button", icon: "play" }],
+    });
+  });
+
+  test("盤面の見出しには何も出さない", () => {
+    expect(Object.keys(othelloPlugin.views ?? {})).not.toContain("boardHeader");
+  });
+
+  test("置けるマスがなくなったら、盤面のマスを idle で弱める", () => {
+    expect(markAt({ painted: FULL_BOARD, state: stateOf({ completedRounds: 3 }) }, 0)).toEqual([
+      "idle",
+    ]);
+  });
+});
+
+describe("新しいゲーム", () => {
+  const newGame = (scene: Parameters<typeof contextOf>[0]) =>
+    othelloPlugin.handleIntent?.(contextOf(scene), { kind: "new-game" }, NO_INPUT) ?? [];
+
+  test("手番を空に戻し、強制の度合いは残し、塗られたマスを消す", () => {
+    const state = stateOf({ ...WINNER_PLACING, completedRounds: 2 }, "block");
+    const ops = newGame({ painted: { 6: 1, 7: 2 }, state });
+    expect(ops[0]).toEqual({ kind: "set-state", value: stateOf({}, "block") });
+    expect(ops.slice(1).map((op) => op.kind === "command" && op.command)).toEqual([
+      { kind: "paint", boardIndex: 0, keys: [6, 7], color: 0 },
+    ]);
+  });
+});
+
+describe("置く道具の既定", () => {
+  test("自分のルールが選ばれている間は既定の道具になる", () => {
+    expect(placeTool().defaultWhenOwnSlotActive).toBe(true);
   });
 });
 

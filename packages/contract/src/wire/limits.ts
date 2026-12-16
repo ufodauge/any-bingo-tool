@@ -10,6 +10,7 @@ export const WIRE_PORTS_MAX = 16;
 export const WIRE_OPS_MAX = 256;
 export const WIRE_NODES_MAX = 64;
 export const WIRE_CHOICES_MAX = 64;
+export const WIRE_STEPS_MAX = 16;
 export const WIRE_ENVELOPES_MAX = 256;
 export const WIRE_NUMBER_MAX = 1_000_000_000;
 export const WIRE_TAG_MAX = 65535;

@@ -12,6 +12,7 @@ export type ToolDecl<Ctx, I, M> = {
   readonly primary?: true;
   readonly listensTo: readonly TargetKind[];
   readonly onlyWhenOwnSlotActive?: true;
+  readonly defaultWhenOwnSlotActive?: true;
   options?(ctx: Ctx): readonly ViewNode<I>[];
   click?(ctx: Ctx, target: Target): readonly Op[];
   press?(ctx: Ctx, target: Target): GestureStep<M>;

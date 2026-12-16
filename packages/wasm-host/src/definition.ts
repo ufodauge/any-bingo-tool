@@ -57,6 +57,7 @@ const toolOf = (
     ...(tool.primary === true ? { primary: true as const } : {}),
     listensTo: tool.listensTo,
     ...(tool.onlyWhenOwnSlotActive === true ? { onlyWhenOwnSlotActive: true as const } : {}),
+    ...(tool.defaultWhenOwnSlotActive === true ? { defaultWhenOwnSlotActive: true as const } : {}),
     ...(handles.has("options")
       ? {
           options: (ctx) =>
@@ -120,6 +121,9 @@ const viewsOf = (call: EntryCaller, manifest: WireManifest): AnyPluginDefinition
           teamColumn: (ctx, teamIndex) =>
             call(WIRE_ENTRIES.viewTeamColumn, ctx, { teamIndex }, (nodes) => nodes) ?? [],
         }
+      : {}),
+    ...(entries.has(WIRE_ENTRIES.viewGuide.number)
+      ? { guide: (ctx) => call(WIRE_ENTRIES.viewGuide, ctx, {}, (nodes) => nodes) ?? [] }
       : {}),
     ...(entries.has(WIRE_ENTRIES.viewCellMenu.number)
       ? {

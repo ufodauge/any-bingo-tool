@@ -7,6 +7,7 @@ import { collectTools } from "#/tools.ts";
 import {
   boardHeaderViews,
   cellMenuViews,
+  guideViews,
   promptViews,
   settingsViews,
   teamColumnViews,
@@ -33,6 +34,7 @@ const viewer = (id: string, empty = false) =>
       views: {
         boardHeader: (_ctx, boardIndex) => (empty ? [] : [button(`${id}-header-${boardIndex}`)]),
         teamColumn: (_ctx, teamIndex) => [button(`${id}-team-${teamIndex}`)],
+        guide: () => [button(`${id}-guide`)],
         cellMenu: (_ctx, at) => ({
           label: id,
           icon: "hash",
@@ -90,6 +92,26 @@ describe("画面の語彙の収集", () => {
     const entry = collectTools(scope.resolution).find(({ id }) => id === "b.tool")!;
     expect(toolOptionViews(scope, entry)).toEqual([button("b-option")]);
     expect(promptViews(scope).map(({ pluginId }) => pluginId)).toEqual(["a", "b"]);
+  });
+
+  test("段の帯は、選ばれたルールのものだけ集める", () => {
+    const rule = (id: string, tag: number) =>
+      erasePlugin(
+        definePlugin<{ readonly intent: Intent }>({
+          id,
+          tag,
+          label: id,
+          icon: "hash",
+          slot: "rule",
+          views: { guide: () => [button(`${id}-guide`)] },
+        }),
+      );
+    const withRules = scopeOf({
+      plugins: [viewer("a"), rule("rule-a", 50), rule("rule-b", 51)],
+      selection: { ruleId: "rule-b" },
+    });
+    expect(labelsOf(guideViews(withRules))).toEqual([["rule-b-guide"]]);
+    expect(guideViews(scope)).toEqual([]);
   });
 
   test("無効なプラグインの画面は集めない", () => {

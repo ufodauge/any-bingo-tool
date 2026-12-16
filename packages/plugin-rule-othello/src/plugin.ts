@@ -1,3 +1,4 @@
+import type { TileMark } from "@any-bingo/contract/appearance.ts";
 import { valueAt } from "@any-bingo/contract/keyed.ts";
 import { ALLOW, NO_OPS, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
@@ -5,6 +6,7 @@ import { commandFor } from "@any-bingo/contract/port.ts";
 import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, teamsPort, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
+import type { ViewNode } from "@any-bingo/contract/view.ts";
 import { flippedTileKeys } from "@any-bingo/rule-kit/board/flanking.ts";
 import {
   enforcementOfInput,
@@ -16,17 +18,25 @@ import { teamOfTile } from "@any-bingo/rule-kit/ownership.ts";
 import {
   applyTurnIntent,
   draftMarkAt,
+  draftPreviewAt,
+  idleMarkOf,
   paintCommandsOf,
-  turnControls,
   type TurnIntent,
 } from "@any-bingo/rule-kit/turn/controls.ts";
 import {
   isDrafted,
   isFirstRound,
   phaseOf,
+  placementsLeftOf,
   teamOfRole,
   toggleDraft,
 } from "@any-bingo/rule-kit/turn/flow.ts";
+import {
+  clearPaintCommands,
+  finishedStep,
+  guideNode,
+  turnFlow,
+} from "@any-bingo/rule-kit/turn/guide.ts";
 import { OTHELLO_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
 
@@ -37,9 +47,14 @@ import { othelloState, type OthelloState } from "#/state.ts";
 const BOARD_INDEX = 0;
 const NO_PAINT = 0;
 
-type OthelloIntent = TurnIntent | { readonly kind: "choose-enforcement" };
+type OthelloIntent =
+  | TurnIntent
+  | { readonly kind: "choose-enforcement" }
+  | { readonly kind: "new-game" };
 
 const CHOOSE_ENFORCEMENT: OthelloIntent = { kind: "choose-enforcement" };
+
+const NEW_GAME: OthelloIntent = { kind: "new-game" };
 
 type OthelloShape = {
   readonly state: OthelloState;
@@ -96,12 +111,55 @@ const confirmTurnIntent = (ctx: OthelloContext, intent: TurnIntent): Op[] => {
   ];
 };
 
-const deniedMarkAt = (ctx: OthelloContext, key: number) => {
+const startNewGame = (ctx: OthelloContext): Op[] => [
+  ctx.setState({ ...othelloState.empty(), enforcement: ctx.state.enforcement }),
+  ...clearPaintCommands(ctx.read(tileColorPort)).map((command) =>
+    ctx.command(tileColorPort, command),
+  ),
+];
+
+const hasPlacementsLeft = (ctx: OthelloContext): boolean =>
+  placementsLeftOf(OTHELLO_TURN_PLAN, ctx.state.turn, ctx.read(teamsPort), placingTeamOf(ctx)) > 0;
+
+const placementMarksAt = (ctx: OthelloContext, key: number): TileMark[] => {
   const board = placementBoardOf(ctx);
   const isPlacing = phaseOf(OTHELLO_TURN_PLAN, ctx.state.turn).kind === "placing";
-  const isDenied = board !== undefined && !board.isPainted(key) && !isPlaceable(board, key);
-  return isPlacing && isDenied ? denialMarkOf(ctx.state.enforcement) : undefined;
+  if (!isPlacing || board === undefined || board.isPainted(key)) return [];
+  if (!isPlaceable(board, key)) return [denialMarkOf(ctx.state.enforcement)];
+  const isDraft = isDrafted(ctx.state.turn, {
+    team: placingTeamOf(ctx),
+    boardIndex: BOARD_INDEX,
+    key,
+  });
+  return hasPlacementsLeft(ctx) && !isDraft ? ["candidate"] : [];
 };
+
+const tileMarksOf = (ctx: OthelloContext, key: number): TileMark[] => {
+  const draft = draftMarkAt(ctx.state.turn, BOARD_INDEX, key);
+  const idle = hasNoPlacementsLeft(ctx) ? "idle" : idleMarkOf(OTHELLO_TURN_PLAN, ctx.state.turn);
+  return [
+    ...(draft === undefined ? [] : [draft]),
+    ...placementMarksAt(ctx, key),
+    ...(idle === undefined ? [] : [idle]),
+  ];
+};
+
+const guideOf = (ctx: OthelloContext): ViewNode<OthelloIntent>[] => [
+  guideNode(
+    turnFlow({
+      plan: OTHELLO_TURN_PLAN,
+      turn: ctx.state.turn,
+      teams: ctx.read(teamsPort),
+      wrap: (intent): OthelloIntent => intent,
+    }),
+    [
+      {
+        step: finishedStep({ label: othelloMessages.noPlacementsLeft, newGame: NEW_GAME }),
+        reached: hasNoPlacementsLeft(ctx),
+      },
+    ],
+  ),
+];
 
 export const othelloPlugin = definePlugin<OthelloShape>({
   id: "rule-othello",
@@ -119,8 +177,9 @@ export const othelloPlugin = definePlugin<OthelloShape>({
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) => {
     if (boardIndex !== BOARD_INDEX) return undefined;
-    const mark = draftMarkAt(ctx.state.turn, boardIndex, tile.key) ?? deniedMarkAt(ctx, tile.key);
-    return mark === undefined ? undefined : { marks: [mark] };
+    const marks = tileMarksOf(ctx, tile.key);
+    const preview = draftPreviewAt(ctx.state.turn, ctx.read(teamsPort), boardIndex, tile.key);
+    return marks.length === 0 && preview === undefined ? undefined : { marks, preview };
   },
   tools: [
     {
@@ -129,6 +188,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
       icon: "square-plus",
       listensTo: ["tile"],
       onlyWhenOwnSlotActive: true,
+      defaultWhenOwnSlotActive: true,
       click: (ctx, target) => {
         const team = placingTeamOf(ctx);
         const board = placementBoardOf(ctx);
@@ -146,17 +206,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
     },
   ],
   views: {
-    boardHeader: (ctx, boardIndex) => {
-      if (boardIndex !== BOARD_INDEX) return [];
-      return hasNoPlacementsLeft(ctx)
-        ? [{ kind: "counter", label: othelloMessages.noPlacementsLeft, value: 0 }]
-        : turnControls({
-            plan: OTHELLO_TURN_PLAN,
-            turn: ctx.state.turn,
-            teams: ctx.read(teamsPort),
-            wrap: (intent): OthelloIntent => intent,
-          });
-    },
+    guide: guideOf,
     settings: {
       group: "rule",
       render: (ctx) => [enforcementSetting(ctx.state.enforcement, CHOOSE_ENFORCEMENT)],
@@ -168,6 +218,8 @@ export const othelloPlugin = definePlugin<OthelloShape>({
         const enforcement = enforcementOfInput(input);
         return enforcement === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, enforcement })];
       }
+      case "new-game":
+        return startNewGame(ctx);
       case "declare-winner":
       case "confirm-draft":
       case "discard-draft":

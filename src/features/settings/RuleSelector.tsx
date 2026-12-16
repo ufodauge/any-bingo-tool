@@ -5,9 +5,8 @@ import type { ReactNode } from "react";
 
 import { registryAtom } from "#/app/registry.ts";
 import { applyRemediesAtom } from "#/app/remedies.ts";
+import { chooseRuleAtom } from "#/app/rule.ts";
 import { boardsQueryAtom, resolutionAtom, teamsQueryAtom } from "#/app/scope.ts";
-import { editStatusAtom } from "#/app/status.ts";
-import { withRuleTag } from "#/app/statusEdits.ts";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconField } from "#/core/ui/IconField.tsx";
@@ -27,7 +26,7 @@ export const RuleSelector = (): ReactNode => {
   const { slots, availability } = useAtomValue(resolutionAtom);
   const boards = useAtomValue(boardsQueryAtom);
   const teams = useAtomValue(teamsQueryAtom);
-  const editStatus = useSetAtom(editStatusAtom);
+  const chooseRule = useSetAtom(chooseRuleAtom);
   const applyRemedies = useSetAtom(applyRemediesAtom);
   const rules = registry.plugins.filter((plugin) => plugin.slot === "rule");
   if (rules.length === 0) return null;
@@ -48,9 +47,7 @@ export const RuleSelector = (): ReactNode => {
           label={ruleMessages.label}
           options={options}
           value={chosen?.id ?? NO_RULE}
-          onChange={(id) =>
-            editStatus((status) => withRuleTag(status, registry.pluginById(id)?.tag ?? 0))
-          }
+          onChange={(id) => chooseRule(registry.pluginById(id)?.tag ?? 0)}
         />
         {state?.kind === "blocked" && chosen !== undefined && (
           <span className={styles.blocked}>

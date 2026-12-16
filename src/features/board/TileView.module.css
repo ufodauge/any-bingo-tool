@@ -140,6 +140,11 @@
     outline-offset: calc(var(--focus-ring-width) * -1.5);
   }
 
+  &[data-marks~="candidate"] {
+    outline: var(--border-width) dashed var(--color-text);
+    outline-offset: calc(var(--border-width) * -2);
+  }
+
   &[data-prompt] {
     outline: var(--focus-ring);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -149,11 +154,6 @@
     }
   }
 
-  &[data-marks~="candidate"] {
-    outline: var(--border-width) dashed var(--color-text);
-    outline-offset: calc(var(--border-width) * -2);
-  }
-
   &[data-marks~="draft"] {
     outline: var(--focus-ring-width) dashed var(--color-text);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -161,6 +161,18 @@
     &::before {
       background: var(--pattern-dots);
     }
+  }
+
+  &[data-preview]::before {
+    background: color-mix(in oklab, var(--tile-preview) 38%, transparent);
+  }
+
+  &[data-marks~="draft"][data-preview]::before {
+    background: var(--pattern-dots), color-mix(in oklab, var(--tile-preview) 38%, transparent);
+  }
+
+  &[data-marks~="idle"] {
+    opacity: var(--opacity-idle);
   }
 
   &[data-marks~="discouraged"],

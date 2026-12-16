@@ -1,5 +1,5 @@
 import type { GameStatus } from "@any-bingo/engine/status.ts";
-import { boardHeaderViews } from "@any-bingo/engine/views.ts";
+import { boardHeaderViews, guideViews } from "@any-bingo/engine/views.ts";
 import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
 import { ruleKitMessages } from "@any-bingo/rule-kit/messages.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -33,6 +33,10 @@ const paintRows = (store: Store): number[][] =>
 
 const pressHeader = (store: Store, boardIndex: number, label: string): void => {
   pressButtonLabelled(store, boardHeaderViews(store.get(engineScopeAtom), boardIndex), label);
+};
+
+const pressGuide = (store: Store, label: string): void => {
+  pressButtonLabelled(store, guideViews(store.get(engineScopeAtom)), label);
 };
 
 /**
@@ -109,17 +113,17 @@ describe("オセロ風", () => {
   test("勝者を選んで置いて確定すると、置いたマスが勝者の色になり、挟んだ相手のマスが返る", () => {
     const store = othelloGame();
 
-    pressHeader(store, 0, ruleKitMessages.declareWinner(2));
+    pressGuide(store, ruleKitMessages.declareWinner(2));
     clickOn(store, "rule-othello.place", tileAt(0, 13));
     expect(paintRows(store)[0]![13]).toBe(0);
-    pressHeader(store, 0, ruleKitMessages.confirmDraft);
+    pressGuide(store, ruleKitMessages.confirmDraft);
 
     expect(paintRows(store)[0]!.slice(10, 15)).toEqual([0, 2, 2, 2, 1]);
   });
 
   test("確定の前の下書きは、盤面の印になり、塗りには入らない", () => {
     const store = othelloGame();
-    pressHeader(store, 0, ruleKitMessages.declareWinner(2));
+    pressGuide(store, ruleKitMessages.declareWinner(2));
 
     clickOn(store, "rule-othello.place", tileAt(0, 13));
 
@@ -129,22 +133,22 @@ describe("オセロ風", () => {
 
   test("下書きを消すと、置いたマスが外れる", () => {
     const store = othelloGame();
-    pressHeader(store, 0, ruleKitMessages.declareWinner(2));
+    pressGuide(store, ruleKitMessages.declareWinner(2));
     clickOn(store, "rule-othello.place", tileAt(0, 13));
 
-    pressHeader(store, 0, ruleKitMessages.discardDraft);
+    pressGuide(store, ruleKitMessages.discardDraft);
 
     expect(markedTiles(renderBoard(store, 0), "draft")).toBe(0);
   });
 
   test("勝者の確定のあと、敗者が置いて確定すると、敗者の色で挟んだ相手が返る", () => {
     const store = othelloGame();
-    pressHeader(store, 0, ruleKitMessages.declareWinner(2));
+    pressGuide(store, ruleKitMessages.declareWinner(2));
     clickOn(store, "rule-othello.place", tileAt(0, 13));
-    pressHeader(store, 0, ruleKitMessages.confirmDraft);
+    pressGuide(store, ruleKitMessages.confirmDraft);
 
     clickOn(store, "rule-othello.place", tileAt(0, 10));
-    pressHeader(store, 0, ruleKitMessages.confirmDraft);
+    pressGuide(store, ruleKitMessages.confirmDraft);
 
     expect(paintRows(store)[0]!.slice(10, 15)).toEqual([1, 1, 1, 1, 1]);
   });
@@ -195,9 +199,9 @@ describe("形づくり", () => {
     };
 
   const playRound = (store: Store, placements: [number, number][]): void => {
-    pressHeader(store, 0, ruleKitMessages.declareWinner(1));
+    pressGuide(store, ruleKitMessages.declareWinner(1));
     for (const [board, key] of placements) clickOn(store, "rule-shapes.place", tileAt(board, key));
-    pressHeader(store, 0, ruleKitMessages.confirmDraft);
+    pressGuide(store, ruleKitMessages.confirmDraft);
   };
 
   test("2x2 の形ができると 2 点が入り、形に使ったマスは消える", () => {

@@ -54,6 +54,7 @@ const toolCodec = struct({
   primary: flagCodec,
   listensTo: list(enumOf(TARGET_KINDS), { max: TARGET_KINDS.length }),
   onlyWhenOwnSlotActive: flagCodec,
+  defaultWhenOwnSlotActive: flagCodec,
   handles: list(enumOf(TOOL_HANDLES), { max: TOOL_HANDLES.length }),
 });
 
@@ -75,7 +76,7 @@ export const wireManifestCodec = struct({
   local: optional(struct({ persistence: enumOf(LOCAL_PERSISTENCES) })),
   consumes: list(idCodec, { max: 8 }),
   layer: optional(enumOf(DECORATION_LAYERS)),
-  entries: list(uint({ max: 15 }), { max: 15 }),
+  entries: list(uint({ max: 16 }), { max: 16 }),
   tools: list(toolCodec, { max: 16 }),
   settingsGroup: optional(enumOf(SETTINGS_GROUPS)),
 });

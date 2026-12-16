@@ -170,6 +170,7 @@ export const TileView = ({
       data-marks={appearance.marks.length > 0 ? appearance.marks.join(" ") : undefined}
       data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
       data-prompt={promptPick === undefined ? undefined : ""}
+      data-preview={appearance.preview === undefined ? undefined : ""}
       title={promptPick?.label}
       onClick={() => {
         if (promptPick !== undefined) promptPick.pick();
@@ -192,6 +193,7 @@ export const TileView = ({
             appearance.background ?? { kind: "token", token: "unpainted" },
           ),
           ...(appearance.ring && { "--tile-ring": cssColorOf(appearance.ring) }),
+          ...(appearance.preview && { "--tile-preview": cssColorOf(appearance.preview) }),
           gridColumn: `${tile.x + 1} / span ${tile.width}`,
           gridRow: `${tile.y + 1} / span ${tile.height}`,
         } as CSSProperties

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 
-import { activeToolAtom } from "#/app/activeTool.ts";
+import { selectToolAtom } from "#/app/activeTool.ts";
 import { builtinRegistry } from "#/app/registry.ts";
 import { applyIntentAtom } from "#/app/run.ts";
 import { toolEntriesAtom } from "#/app/scope.ts";
@@ -94,7 +94,7 @@ const toolEntryOf = (store: Store, toolId: string): ToolEntry => {
 
 export const chooseTool = (store: Store, toolId: string): void => {
   toolEntryOf(store, toolId);
-  store.set(activeToolAtom, toolId);
+  store.set(selectToolAtom, toolId);
 };
 
 export const intentTo = (
@@ -178,6 +178,8 @@ const childrenOf = (node: AnyViewNode): readonly AnyViewNode[] => {
       return node.children;
     case "sides":
       return [node.top, node.right, node.bottom, node.left];
+    case "steps":
+      return node.steps[node.current]?.actions ?? [];
     default:
       return [];
   }

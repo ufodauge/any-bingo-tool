@@ -100,6 +100,11 @@ export const WIRE_ENTRIES = {
   ),
   judge: entry<WireEnvelope, Verdict>(14, wireEnvelopeCodec, wireVerdictCodec),
   react: entry<WireEnvelope[], WireOp[]>(15, wireEnvelopesCodec, wireOpsCodec),
+  viewGuide: entry<Record<string, never>, ViewNode<Uint8Array>[]>(
+    16,
+    noRequest,
+    wireViewNodesCodec(wireIntentCodec),
+  ),
 } as const;
 
 export const WIRE_ENTRY_NUMBERS: readonly number[] = Object.values(WIRE_ENTRIES).map(
