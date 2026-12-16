@@ -9,6 +9,13 @@ export type SwatchShape = "fill" | "ring" | "bar";
 
 export type Arrangement = "row" | "wrap" | "column";
 
+export type ToggleGridCell<I> = {
+  readonly label: string;
+  readonly pressed: boolean;
+  readonly intentToOn: I;
+  readonly intentToOff: I;
+};
+
 export type ViewNode<I> =
   | {
       readonly kind: "counter";
@@ -83,6 +90,12 @@ export type ViewNode<I> =
       readonly ring?: ColorRef;
     }
   | { readonly kind: "swatch"; readonly label: string; readonly color: ColorRef }
+  | {
+      readonly kind: "toggle-grid";
+      readonly label: string;
+      readonly columns: number;
+      readonly cells: readonly ToggleGridCell<I>[];
+    }
   | {
       readonly kind: "group";
       readonly label?: string;
