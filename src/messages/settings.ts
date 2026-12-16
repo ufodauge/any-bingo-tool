@@ -37,6 +37,8 @@ export const settingsMessages = {
   markers: {
     group: "マーカーの色",
     color: "色",
+    owner: "色の持ち主",
+    noOwner: "なし",
     code: "色コード",
     add: "色を追加",
     showCodes: "色コードを入力する",

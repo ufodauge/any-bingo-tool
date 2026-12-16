@@ -1,0 +1,17 @@
+export const WIRE_ID_BYTES_MAX = 64;
+export const WIRE_LABEL_BYTES_MAX = 64;
+export const WIRE_TEXT_BYTES_MAX = 256;
+export const WIRE_INTENT_BYTES_MAX = 256;
+export const WIRE_MEMO_BYTES_MAX = 1024;
+export const WIRE_COMMAND_BYTES_MAX = 1024;
+export const WIRE_LOCAL_BYTES_MAX = 4096;
+export const WIRE_QUERY_BYTES_MAX = 65535;
+export const WIRE_PORTS_MAX = 16;
+export const WIRE_OPS_MAX = 256;
+export const WIRE_NODES_MAX = 64;
+export const WIRE_CHOICES_MAX = 64;
+export const WIRE_ENVELOPES_MAX = 256;
+export const WIRE_NUMBER_MAX = 1_000_000_000;
+export const WIRE_TAG_MAX = 65535;
+export const WIRE_CAPACITY_MAX = 65535;
+export const WIRE_TILE_SIDE_MAX = 9;

@@ -1,14 +1,13 @@
+import type { BoardCount } from "@any-bingo/engine/status.ts";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 
-import { queryParamsAtom } from "#/features/store/queryParams.ts";
-import type { BoardCount } from "#/features/store/schemas.ts";
+import { gameStatusAtom } from "#/app/status.ts";
+import { withBoardCount } from "#/app/statusEdits.ts";
 
-export const boardCountAtom = atom(
-  (get) => get(queryParamsAtom).core.boardCount,
+const boardCountAtom = atom(
+  (get) => get(gameStatusAtom).core.boardCount,
   (get, set, count: BoardCount) => {
-    const status = structuredClone(get(queryParamsAtom));
-    status.core.boardCount = count;
-    set(queryParamsAtom, status);
+    set(gameStatusAtom, withBoardCount(get(gameStatusAtom), count));
   },
 );
 

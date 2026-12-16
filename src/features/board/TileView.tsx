@@ -1,0 +1,208 @@
+import type { TileRef } from "@any-bingo/contract/appearance.ts";
+import type { Target } from "@any-bingo/contract/target.ts";
+import type { Tile } from "@any-bingo/contract/topology/topology.ts";
+import { tileAppearanceOf, type TileAppearance } from "@any-bingo/engine/appearance.ts";
+import { previewPress } from "@any-bingo/engine/gestures.ts";
+import type { EngineScope } from "@any-bingo/engine/scope.ts";
+import type { ToolEntry } from "@any-bingo/engine/tools.ts";
+import { useAtomValue } from "jotai";
+import type { CSSProperties, ReactNode } from "react";
+
+import { engineScopeAtom } from "#/app/scope.ts";
+import { cssColorOf } from "#/core/view/color.ts";
+import { useIconResources } from "#/core/view/context.ts";
+import { CellMenu } from "#/features/board/CellMenu.tsx";
+import {
+  isDragging,
+  isPrimaryButton,
+  releasePointerCaptureIfHeld,
+  useToolGesture,
+} from "#/features/board/gesture.ts";
+import { boardMessages } from "#/messages/board.ts";
+
+import styles from "#/features/board/TileView.module.css";
+
+const BADGES_VISIBLE_MAX = 4;
+
+const BADGE_SIZE_CQW = 45;
+const BADGE_STEP_CQW = 11;
+const REST_CHIP_SIZE_CQW = 28;
+
+const shiftedLeft = (cqw: number): CSSProperties => ({ translate: `${-cqw}cqw 0` });
+
+type BadgesProps = {
+  badges: TileAppearance["badges"];
+  boardIndex: number;
+  tile: Tile;
+  entry: ToolEntry | undefined;
+};
+
+const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => {
+  const resources = useIconResources();
+  const gesture = useToolGesture();
+  const shown = badges.slice(0, BADGES_VISIBLE_MAX);
+  const rest = badges.length - shown.length;
+  const chipShift = (shown.length - 1) * BADGE_STEP_CQW + BADGE_SIZE_CQW - REST_CHIP_SIZE_CQW / 2;
+  const grabs = entry?.tool.listensTo.includes("badge") === true;
+  const targetOf = (badgeId: string): Target => ({
+    kind: "badge",
+    boardIndex,
+    key: tile.key,
+    badgeId,
+  });
+  return (
+    <div className={styles.badges}>
+      {shown.map((badge, i) => {
+        const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
+        return (
+          <button
+            type="button"
+            key={badge.id}
+            data-badge={badge.id}
+            data-interactive={grabs ? "" : undefined}
+            tabIndex={grabs ? 0 : -1}
+            className={styles.badge}
+            style={
+              {
+                ...shiftedLeft(i * BADGE_STEP_CQW),
+                inlineSize: `${BADGE_SIZE_CQW}cqw`,
+                blockSize: `${BADGE_SIZE_CQW}cqw`,
+                fontSize: "26cqw",
+                ...(badge.ring && { "--badge-ring": cssColorOf(badge.ring) }),
+              } as CSSProperties
+            }
+            onPointerDown={(e) => {
+              if (!grabs || entry === undefined || !isPrimaryButton(e)) return;
+              e.stopPropagation();
+              releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);
+              gesture.press(entry, targetOf(badge.id));
+            }}
+            onPointerUp={(e) => {
+              if (!grabs || entry === undefined) return;
+              e.stopPropagation();
+              gesture.release(entry, targetOf(badge.id));
+            }}
+            onClick={(e) => {
+              if (grabs) e.stopPropagation();
+            }}
+          >
+            {url === undefined ? "?" : <img draggable={false} src={url} alt="" />}
+          </button>
+        );
+      })}
+      {rest > 0 && (
+        <span
+          className={styles.rest}
+          style={{
+            ...shiftedLeft(chipShift),
+            inlineSize: `${REST_CHIP_SIZE_CQW}cqw`,
+            blockSize: `${REST_CHIP_SIZE_CQW}cqw`,
+            fontSize: "15cqw",
+          }}
+        >
+          {boardMessages.hiddenTileCount(rest)}
+        </span>
+      )}
+    </div>
+  );
+};
+
+type ContentProps = { appearance: TileAppearance; defaultResource: number | undefined };
+
+const TileContent = ({ appearance, defaultResource }: ContentProps): ReactNode => {
+  const resources = useIconResources();
+  const content =
+    appearance.content ??
+    (defaultResource === undefined
+      ? ({ kind: "none" } as const)
+      : ({ kind: "resource", index: defaultResource } as const));
+  switch (content.kind) {
+    case "concealed":
+      return <span className={styles.concealed}>{content.label}</span>;
+    case "none":
+      return null;
+    case "resource": {
+      const url = resources[content.index]?.url;
+      return url === undefined ? null : <img draggable={false} src={url} alt="" />;
+    }
+  }
+};
+
+const hasJudge = (scope: EngineScope): boolean =>
+  scope.resolution.active.plugins.some((plugin) => plugin.judge !== undefined);
+
+type PromptPick = { readonly label: string; readonly pick: () => void };
+
+type Props = {
+  boardIndex: number;
+  tile: Tile;
+  tileIndex: number;
+  defaultResource: number | undefined;
+  entry: ToolEntry | undefined;
+  promptPick: PromptPick | undefined;
+};
+
+export const TileView = ({
+  boardIndex,
+  tile,
+  tileIndex,
+  defaultResource,
+  entry,
+  promptPick,
+}: Props): ReactNode => {
+  const scope = useAtomValue(engineScopeAtom);
+  const gesture = useToolGesture();
+  const at: TileRef = { boardIndex, tile, tileIndex };
+  const appearance = tileAppearanceOf(scope, at);
+  const target: Target = { kind: "tile", boardIndex, key: tile.key };
+  const listens = entry?.tool.listensTo.includes("tile") === true && promptPick === undefined;
+  const verdict =
+    listens && entry !== undefined && hasJudge(scope)
+      ? previewPress(scope, entry, target)
+      : undefined;
+  const ringed = appearance.ring !== undefined;
+
+  return (
+    <div
+      className={styles.tile}
+      data-ringed={ringed ? "" : undefined}
+      data-marks={appearance.marks.length > 0 ? appearance.marks.join(" ") : undefined}
+      data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
+      data-prompt={promptPick === undefined ? undefined : ""}
+      title={promptPick?.label}
+      onClick={() => {
+        if (promptPick !== undefined) promptPick.pick();
+        else if (listens && entry !== undefined) gesture.click(entry, target);
+      }}
+      onPointerDown={(e) => {
+        if (!listens || entry === undefined || !isPrimaryButton(e)) return;
+        releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);
+        gesture.press(entry, target);
+      }}
+      onPointerEnter={(e) => {
+        if (listens && entry !== undefined && isDragging(e)) gesture.enter(entry, target);
+      }}
+      onPointerUp={() => {
+        if (listens && entry !== undefined) gesture.release(entry, target);
+      }}
+      style={
+        {
+          backgroundColor: cssColorOf(
+            appearance.background ?? { kind: "token", token: "unpainted" },
+          ),
+          ...(appearance.ring && { "--tile-ring": cssColorOf(appearance.ring) }),
+          gridColumn: `${tile.x + 1} / span ${tile.width}`,
+          gridRow: `${tile.y + 1} / span ${tile.height}`,
+        } as CSSProperties
+      }
+    >
+      <div className={styles.content} data-ringed={ringed ? "" : undefined}>
+        <TileContent appearance={appearance} defaultResource={defaultResource} />
+      </div>
+      {appearance.badges.length > 0 && (
+        <Badges badges={appearance.badges} boardIndex={boardIndex} tile={tile} entry={entry} />
+      )}
+      <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
+    </div>
+  );
+};

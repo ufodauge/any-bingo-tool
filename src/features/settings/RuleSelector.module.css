@@ -1,0 +1,10 @@
+.blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.warning {
+  display: inline-grid;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,9 @@
+.swatch {
+  display: block;
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  box-shadow: var(--shadow-rest);
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  transition: background-color var(--duration-base) var(--ease-out);
+}

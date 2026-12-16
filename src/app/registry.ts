@@ -1,36 +1,25 @@
-import {
-  assertBuiltinTags,
-  assertUniquePlugins,
-  erasePlugin,
-  type ErasedPlugin,
-} from "#/core/plugin/definePlugin.ts";
-import { concealPlugin } from "#/plugins/conceal/index.tsx";
-import { customPointsPlugin } from "#/plugins/custom-points/index.tsx";
-import { fillActionsPlugin } from "#/plugins/fill-actions/index.tsx";
-import { fillPlugin } from "#/plugins/fill/index.ts";
-import { layoutGridPlugin } from "#/plugins/layout-grid/index.ts";
-import { layoutRandomRectsPlugin } from "#/plugins/layout-random-rects/index.tsx";
-import { layoutShapePlugin } from "#/plugins/layout-shape/index.tsx";
-import { outlinePlugin } from "#/plugins/outline/index.tsx";
-import { piecesPlugin } from "#/plugins/pieces/index.tsx";
-import { replaceContentPlugin } from "#/plugins/replace-content/index.tsx";
-import { scorePlugin } from "#/plugins/score/index.tsx";
-import { wallsPlugin } from "#/plugins/walls/index.tsx";
+import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
+import { createRegistry, type Registry } from "@any-bingo/engine/registry.ts";
+import { atom } from "jotai";
 
-export const plugins: readonly ErasedPlugin[] = [
-  erasePlugin(layoutGridPlugin),
-  erasePlugin(layoutRandomRectsPlugin),
-  erasePlugin(layoutShapePlugin),
-  erasePlugin(fillPlugin),
-  erasePlugin(fillActionsPlugin),
-  erasePlugin(concealPlugin),
-  erasePlugin(scorePlugin),
-  erasePlugin(customPointsPlugin),
-  erasePlugin(outlinePlugin),
-  erasePlugin(wallsPlugin),
-  erasePlugin(piecesPlugin),
-  erasePlugin(replaceContentPlugin),
-];
+import { BUILTIN_PLUGINS, LAYOUT_NORMAL_ID } from "#/app/plugins.ts";
 
-assertUniquePlugins(plugins);
-assertBuiltinTags(plugins);
+const registryOf = (plugins: readonly AnyPluginDefinition[]) =>
+  createRegistry({ plugins, defaultLayoutId: LAYOUT_NORMAL_ID });
+
+const builtinResult = registryOf(BUILTIN_PLUGINS);
+
+if (!builtinResult.ok) throw builtinResult.error;
+
+export const builtinRegistry: Registry = builtinResult.value;
+
+export const externalPluginsAtom = atom<readonly AnyPluginDefinition[]>([]);
+
+export const registryAtom = atom((get): Registry => {
+  const external = get(externalPluginsAtom);
+  if (external.length === 0) return builtinRegistry;
+  const result = registryOf([...BUILTIN_PLUGINS, ...external]);
+  if (result.ok) return result.value;
+  console.error(result.error);
+  return builtinRegistry;
+});

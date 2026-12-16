@@ -1,7 +1,6 @@
 import { useAtomValue } from "jotai";
 import { CloudDownload, Palette, Plug, Puzzle, SunMoon, Sprout } from "lucide-react";
 
-import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
 import { Disclosure } from "#/core/ui/Disclosure.tsx";
 import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
@@ -12,6 +11,7 @@ import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeed
 import { LayoutModeSelector } from "#/features/settings/LayoutModeSelector.tsx";
 import { MarkerColorSetters } from "#/features/settings/MarkerColorSetters.tsx";
 import { PluginToggles } from "#/features/settings/PluginToggles.tsx";
+import { RuleSelector } from "#/features/settings/RuleSelector.tsx";
 import { SampleRandomizedCopyToggle } from "#/features/settings/SampleRandomizedCopyToggle.tsx";
 import { SeedScopeToggle } from "#/features/settings/SeedScopeToggle.tsx";
 import { ThemePicker } from "#/features/settings/ThemePicker.tsx";
@@ -31,7 +31,7 @@ export const SettingsForm = () => {
       <section className={styles.board}>
         <LayoutModeSelector />
         {showsSquareSizeSelector && <GridSizeSelector />}
-        <SettingsPanels group="grid" />
+        <RuleSelector />
         <div className={styles.toggles}>
           <SampleRandomizedCopyToggle />
           <OpenEditIconsButton />

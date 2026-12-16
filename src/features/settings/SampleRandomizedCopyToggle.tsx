@@ -1,8 +1,8 @@
 import { useAtom } from "jotai";
 import { Copy } from "lucide-react";
 
-import { allowSameElementOccurrenceAtom } from "#/core/state/coreAtoms.ts";
 import { IconToggle } from "#/core/ui/IconToggle.tsx";
+import { allowSameElementOccurrenceAtom } from "#/features/store/seed.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 export const SampleRandomizedCopyToggle = () => {

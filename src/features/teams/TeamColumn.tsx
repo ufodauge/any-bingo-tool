@@ -2,8 +2,8 @@ import { useDroppable } from "@dnd-kit/react";
 import { UserRound } from "lucide-react";
 import { useRef, ViewTransition, type CSSProperties } from "react";
 
-import { TeamColumnPanels } from "#/core/plugin/panels.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
+import { TeamColumnViews } from "#/features/teams/TeamColumnViews.tsx";
 import { teamGroupKey } from "#/features/teams/teamGroups.ts";
 import { MEMBER_DRAG_TYPE, TeamMember } from "#/features/teams/TeamMember.tsx";
 import { teamsMessages } from "#/messages/teams.ts";
@@ -57,7 +57,7 @@ export const TeamColumn = ({ teamId, members, color, onMemberNameChange }: TeamC
         </ViewTransition>
       ))}
       <div className={styles.panels}>
-        <TeamColumnPanels teamIndex={teamId} />
+        <TeamColumnViews teamIndex={teamId} />
       </div>
     </section>
   );

@@ -1,3 +1,6 @@
+import { paletteColor } from "@any-bingo/contract/color.ts";
+import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
+import { representativeColorOf } from "@any-bingo/contract/ports/teams.ts";
 import { shuffleArray } from "@any-bingo/contract/util/random.ts";
 import { move } from "@dnd-kit/helpers";
 import { DragDropProvider, type DragDropEventHandlers } from "@dnd-kit/react";
@@ -6,9 +9,10 @@ import { useAtomCallback } from "jotai/utils";
 import { Columns3, Minus, Plus } from "lucide-react";
 import { startTransition, useMemo, useCallback, useState, ViewTransition } from "react";
 
+import { teamsQueryAtom } from "#/app/scope.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
-import { useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+import { cssColorOf } from "#/core/view/color.ts";
 import { teamMembersAtom, teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { teamPanelOpenAtom } from "#/features/store/teamPanel.ts";
 import { OpenEditMembersButton } from "#/features/teams/OpenEditMembersButton.tsx";
@@ -24,6 +28,11 @@ import { teamsMessages } from "#/messages/teams.ts";
 
 import styles from "#/features/TeamMembersContainer.module.css";
 
+const teamColorOf = (teams: TeamsQuery, teamIndex: number): string | undefined => {
+  const number = representativeColorOf(teams, teamIndex + 1);
+  return number === 0 ? undefined : cssColorOf(paletteColor(number));
+};
+
 const RANDOM_SEED_MULTIPLIER = 1000000;
 const MIN_TEAMS_COUNT = 2;
 const MAX_TEAMS_COUNT = 4;
@@ -34,7 +43,7 @@ const decremented = (count: number) => (count <= MIN_TEAMS_COUNT ? count : count
 export const TeamMembersContainer = () => {
   const [allMembers, setAllMembers] = useAtom(teamMembersAtom);
   const teamsCount = useAtomValue(teamsCountAtom);
-  const colors = useMarkerColorsValue();
+  const teams = useAtomValue(teamsQueryAtom);
   const panelOpen = useAtomValue(teamPanelOpenAtom);
 
   const [dragGroups, setDragGroups] = useState<TeamGroups | null>(null);
@@ -160,7 +169,7 @@ export const TeamMembersContainer = () => {
                 <ViewTransition key={`team-${key}`} name={`team-${key}`} enter="pop" exit="pop">
                   <TeamColumn
                     teamId={teamId}
-                    color={colors.at(teamId)}
+                    color={teamColorOf(teams, teamId)}
                     members={ids.flatMap((id) => membersById.get(id) ?? [])}
                     onMemberNameChange={handleNameChange}
                   />

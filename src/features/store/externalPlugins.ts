@@ -1,11 +1,12 @@
+import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import { err, ok, type Result } from "@any-bingo/contract/util/result.ts";
+import { watchWasmPluginHealth, wasmPluginHealthOf } from "@any-bingo/wasm-host/health.ts";
+import { loadWasmPlugin } from "@any-bingo/wasm-host/load.ts";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { codecPlugins } from "#/app/codecRegistry.ts";
-import { externalPluginsAtom } from "#/app/externalPluginAtoms.ts";
-import { createWasmPlugin } from "#/app/wasmPlugin.ts";
-import type { ErasedPlugin } from "#/core/plugin/definePlugin.ts";
+import { BUILTIN_PLUGINS } from "#/app/plugins.ts";
+import { externalPluginsAtom } from "#/app/registry.ts";
 import { startReloadOnChange, type Store } from "#/features/store/startReloadOnChange.ts";
 
 export type ExternalPluginStatus =
@@ -50,15 +51,34 @@ const loadOne = async (
   url: string,
   usedTags: ReadonlySet<number>,
   signal: AbortSignal,
-): Promise<Result<ErasedPlugin, Error>> => {
+): Promise<Result<AnyPluginDefinition, Error>> => {
   const bytes = await fetchBytes(url, signal);
-  return bytes.ok ? createWasmPlugin(bytes.value, usedTags) : bytes;
+  return bytes.ok ? loadWasmPlugin(bytes.value, { usedTags }) : bytes;
 };
 
-const tagsOf = (plugins: readonly ErasedPlugin[]): number[] =>
+const tagsOf = (plugins: readonly AnyPluginDefinition[]): number[] =>
   plugins.flatMap((plugin) => (plugin.tag === undefined ? [] : [plugin.tag]));
 
-const BUILTIN_TAGS = tagsOf(codecPlugins);
+const BUILTIN_TAGS = tagsOf(BUILTIN_PLUGINS);
+
+const watchHealth = (
+  store: Store,
+  url: string,
+  plugin: AnyPluginDefinition,
+  signal: AbortSignal,
+): void => {
+  const report = (health: ReturnType<typeof wasmPluginHealthOf>) => {
+    if (health.kind === "halted") {
+      store.set(externalPluginStatusesAtom, (statuses) => ({
+        ...statuses,
+        [url]: { status: "error", message: health.reason },
+      }));
+    }
+  };
+  report(wasmPluginHealthOf(plugin));
+  const stop = watchWasmPluginHealth(plugin, report);
+  signal.addEventListener("abort", stop, { once: true });
+};
 
 const loadAll = async (store: Store, urls: readonly string[], signal: AbortSignal) => {
   store.set(
@@ -75,8 +95,9 @@ const loadAll = async (store: Store, urls: readonly string[], signal: AbortSigna
         ? { status: "ready", id: result.value.id }
         : { status: "error", message: result.error.message },
     }));
+    if (result.ok) watchHealth(store, url, result.value, signal);
     return result.ok ? [...plugins, result.value] : plugins;
-  }, Promise.resolve<readonly ErasedPlugin[]>([]));
+  }, Promise.resolve<readonly AnyPluginDefinition[]>([]));
   if (!signal.aborted) store.set(externalPluginsAtom, loaded);
 };
 
