@@ -1,39 +1,49 @@
+import type { PluginAvailability } from "@any-bingo/engine/enabling.ts";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Blocks } from "lucide-react";
 import type { ReactNode } from "react";
 
-import type { PluginAvailability } from "#/app/enabledPlugins.ts";
-import { allPluginsAtom, pluginAvailabilityAtom, togglePluginAtom } from "#/app/pluginAtoms.ts";
+import { registryAtom } from "#/app/registry.ts";
+import { resolutionAtom, togglePluginAtom } from "#/app/scope.ts";
 import { IconToggle } from "#/core/ui/IconToggle.tsx";
+import { iconOf } from "#/core/view/icons.ts";
+import { blockReasonLabelOf } from "#/features/settings/blockReason.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/PluginToggles.module.css";
 
-const REASONS: Partial<Record<PluginAvailability, string>> = {
-  locked: settingsMessages.features.locked,
-  blocked: settingsMessages.features.blocked,
+const reasonOf = (availability: PluginAvailability): string | undefined => {
+  switch (availability.kind) {
+    case "locked":
+      return settingsMessages.features.locked;
+    case "blocked":
+      return blockReasonLabelOf(availability.reason);
+    default:
+      return undefined;
+  }
 };
 
 export const PluginToggles = (): ReactNode => {
-  const plugins = useAtomValue(allPluginsAtom);
-  const availability = useAtomValue(pluginAvailabilityAtom);
+  const { plugins } = useAtomValue(registryAtom);
+  const { availability } = useAtomValue(resolutionAtom);
   const toggle = useSetAtom(togglePluginAtom);
   return (
     <div role="group" aria-label={settingsMessages.features.group} className={styles.toggles}>
-      {plugins.map(({ id, label, Icon }) => {
-        const state = availability.get(id) ?? "off";
-        const reason = REASONS[state];
-        return (
-          <IconToggle
-            key={id}
-            Icon={Icon ?? Blocks}
-            label={reason === undefined ? label : `${label} (${reason})`}
-            pressed={state === "on" || state === "locked"}
-            disabled={reason !== undefined}
-            onPressedChange={() => toggle(id)}
-          />
-        );
-      })}
+      {plugins
+        .filter((plugin) => plugin.slot === undefined)
+        .map(({ id, label, icon }) => {
+          const state = availability.get(id) ?? { kind: "off" as const };
+          const reason = reasonOf(state);
+          return (
+            <IconToggle
+              key={id}
+              Icon={iconOf(icon)}
+              label={reason === undefined ? label : `${label} (${reason})`}
+              pressed={state.kind === "on" || state.kind === "locked"}
+              disabled={state.kind === "locked" || state.kind === "blocked"}
+              onPressedChange={() => toggle(id)}
+            />
+          );
+        })}
     </div>
   );
 };

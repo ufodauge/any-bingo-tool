@@ -1,0 +1,16 @@
+.unit {
+  border-radius: var(--radius-sm);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+
+  &:not([data-present]) {
+    background: var(--color-hover);
+    box-shadow: inset 0 0 0 var(--border-width) var(--shadow-edge);
+  }
+
+  &:hover {
+    background: var(--color-pressed);
+  }
+}

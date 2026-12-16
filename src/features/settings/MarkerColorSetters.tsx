@@ -2,11 +2,12 @@ import { randomHexColor } from "@any-bingo/contract/util/random.ts";
 import { Code, Plus, Trash2 } from "lucide-react";
 import { startTransition, useState, ViewTransition } from "react";
 
-import { SettingsPanels } from "#/core/plugin/panels.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
-import { useSetMarkerColors, useMarkerColorsValue } from "#/features/store/colors/colors.ts";
+import { MarkerOwnerSelect } from "#/features/settings/MarkerOwnerSelect.tsx";
+import { useSetMarkerColors, usePaletteEntries } from "#/features/store/colors/colors.ts";
+import { SettingsViews } from "#/features/views/SettingsViews.tsx";
 import { commonMessages } from "#/messages/common.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -14,7 +15,7 @@ import styles from "#/features/settings/MarkerColorSetters.module.css";
 
 export const MarkerColorSetters = () => {
   const setMarkerColors = useSetMarkerColors();
-  const markerColors = useMarkerColorsValue();
+  const markerColors = usePaletteEntries();
   const [showsCodes, setShowsCodes] = useState(false);
 
   const updateColor = (index: number, value: string) => {
@@ -39,9 +40,9 @@ export const MarkerColorSetters = () => {
 
   return (
     <>
-      <SettingsPanels group="marker" />
+      <SettingsViews group="marker" />
       <div role="group" aria-label={settingsMessages.markers.group} className={styles.colors}>
-        {markerColors.map((color, index) => (
+        {markerColors.map(({ color, owner }, index) => (
           <ViewTransition key={index} name={`marker-color-${index}`} enter="pop" exit="pop">
             <div className={styles.row}>
               <input
@@ -59,6 +60,12 @@ export const MarkerColorSetters = () => {
                   onChange={(e) => updateColor(index, e.target.value)}
                 />
               )}
+              <MarkerOwnerSelect
+                owner={owner}
+                onChange={(next) =>
+                  setMarkerColors({ action: "try-set-owner", index, owner: next })
+                }
+              />
               <IconButton
                 Icon={Trash2}
                 label={commonMessages.remove}

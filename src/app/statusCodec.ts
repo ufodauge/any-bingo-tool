@@ -1,7 +1,8 @@
-import { gameStatusCodec } from "#/app/codecRegistry.ts";
-import type { GameStatus } from "#/core/state/status.ts";
+import { createDefaultGameStatus } from "@any-bingo/engine/status.ts";
+import { createStatusCodec } from "@any-bingo/engine/statusCodec.ts";
 
-export const decodeStatus = (raw: string): GameStatus => gameStatusCodec.decodeFromBase64Url(raw);
+import { builtinRegistry } from "#/app/registry.ts";
 
-export const encodeStatus = (status: GameStatus): string =>
-  gameStatusCodec.encodeToBase64Url(status);
+export const statusCodec = createStatusCodec(builtinRegistry);
+
+export const defaultGameStatus = createDefaultGameStatus(builtinRegistry.defaultLayout.tag!);

@@ -1,5 +1,5 @@
 import type { IconConfig } from "#/features/store/icons.ts";
-import type { CellSizeMode } from "#/features/store/schemas.ts";
+type CellSizeMode = "normal" | "random-square" | "random";
 import iconsJson from "#public/icons.json";
 
 const iconIds = iconsJson.icons.map((icon) => icon.id);

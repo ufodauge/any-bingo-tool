@@ -1,26 +1,19 @@
+import { COLORS_MAX } from "@any-bingo/contract/limits.ts";
+import { NO_TEAM, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
+import type { PaletteEntry } from "@any-bingo/engine/status.ts";
 import { atom, useAtomValue } from "jotai";
 import { useAtomCallback } from "jotai/utils";
 import { useCallback } from "react";
 
-import { codecPluginsAtom } from "#/app/externalPluginAtoms.ts";
-import { removePaletteColor } from "#/core/state/transitions.ts";
-import { queryParamsAtom } from "#/features/store/queryParams.ts";
-import { COLORS_MAX } from "#/features/store/schemas.ts";
+import { registryAtom } from "#/app/registry.ts";
+import { gameStatusAtom } from "#/app/status.ts";
+import { withoutPaletteColor } from "#/app/statusEdits.ts";
 
 type MarkerColorsAction =
-  | {
-      action: "try-add";
-      value: string;
-    }
-  | {
-      action: "try-update";
-      index: number;
-      value: string;
-    }
-  | {
-      action: "try-remove";
-      index: number;
-    };
+  | { action: "try-add"; value: string }
+  | { action: "try-update"; index: number; value: string }
+  | { action: "try-set-owner"; index: number; owner: TeamNumber }
+  | { action: "try-remove"; index: number };
 
 /**
  * @example "#fff"
@@ -33,28 +26,27 @@ const isHexColor = (value: string) => HEX_COLOR.test(value.trim());
 
 const isIndexOf = (items: readonly unknown[], index: number) => 0 <= index && index < items.length;
 
-const markerColorsAtom = atom(
-  (get) => get(queryParamsAtom).core.palette,
-  (get, set, value: string[]) => {
-    const status = structuredClone(get(queryParamsAtom));
-    status.core.palette = value;
-    set(queryParamsAtom, status);
+const paletteEntriesAtom = atom(
+  (get) => get(gameStatusAtom).core.palette,
+  (get, set, palette: PaletteEntry[]) => {
+    const status = get(gameStatusAtom);
+    set(gameStatusAtom, { ...status, core: { ...status.core, palette } });
   },
 );
 
-export const useMarkerColorsValue = () => useAtomValue(markerColorsAtom);
+export const usePaletteEntries = () => useAtomValue(paletteEntriesAtom);
 
 export const useSetMarkerColors = () =>
   useAtomCallback(
     useCallback((get, set, action: MarkerColorsAction): boolean => {
-      const current = get(markerColorsAtom);
+      const current = get(paletteEntriesAtom);
 
       switch (action.action) {
         case "try-add": {
           if (current.length >= COLORS_MAX || !isHexColor(action.value)) {
             return false;
           }
-          set(markerColorsAtom, [...current, action.value.trim()]);
+          set(paletteEntriesAtom, [...current, { color: action.value.trim(), owner: NO_TEAM }]);
           return true;
         }
         case "try-remove": {
@@ -62,16 +54,31 @@ export const useSetMarkerColors = () =>
             return false;
           }
           set(
-            queryParamsAtom,
-            removePaletteColor(get(queryParamsAtom), action.index, get(codecPluginsAtom)),
+            gameStatusAtom,
+            withoutPaletteColor(get(gameStatusAtom), action.index, get(registryAtom)),
           );
           return true;
         }
         case "try-update": {
-          if (!isIndexOf(current, action.index) || !isHexColor(action.value)) {
+          const entry = current[action.index];
+          if (entry === undefined || !isHexColor(action.value)) {
             return false;
           }
-          set(markerColorsAtom, current.toSpliced(action.index, 1, action.value.trim()));
+          set(
+            paletteEntriesAtom,
+            current.toSpliced(action.index, 1, { ...entry, color: action.value.trim() }),
+          );
+          return true;
+        }
+        case "try-set-owner": {
+          const entry = current[action.index];
+          if (entry === undefined) {
+            return false;
+          }
+          set(
+            paletteEntriesAtom,
+            current.toSpliced(action.index, 1, { ...entry, owner: action.owner }),
+          );
           return true;
         }
         default:
