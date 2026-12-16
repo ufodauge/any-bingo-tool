@@ -10,7 +10,7 @@ const TOKEN_COLORS: Readonly<Record<ColorToken, string>> = {
  * @example paletteVariable(1) // => "--palette-1"
  * @example paletteVariable(8) // => "--palette-8"
  */
-export const paletteVariable = (number: number): string => `--palette-${number}`;
+const paletteVariable = (number: number): string => `--palette-${number}`;
 
 /**
  * @example cssColorOf({ kind: "palette", number: 2 }) // => "var(--palette-2)"

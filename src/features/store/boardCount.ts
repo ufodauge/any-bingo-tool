@@ -4,7 +4,7 @@ import { atom, useAtomValue, useSetAtom } from "jotai";
 import { gameStatusAtom } from "#/app/status.ts";
 import { withBoardCount } from "#/app/statusEdits.ts";
 
-export const boardCountAtom = atom(
+const boardCountAtom = atom(
   (get) => get(gameStatusAtom).core.boardCount,
   (get, set, count: BoardCount) => {
     set(gameStatusAtom, withBoardCount(get(gameStatusAtom), count));

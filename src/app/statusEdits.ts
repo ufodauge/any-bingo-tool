@@ -12,7 +12,7 @@ import {
   type SeedScope,
 } from "@any-bingo/engine/status.ts";
 import { resetSections, type ResetEvent } from "@any-bingo/engine/transitions.ts";
-import { fullShape, type ShapeState } from "@any-bingo/plugin-layout-shape/shape.ts";
+import { fullShape } from "@any-bingo/plugin-layout-shape/shape.ts";
 
 import { LAYOUT_NORMAL_ID, LAYOUT_RANDOM_RECTS_ID, LAYOUT_SHAPE_ID } from "#/app/plugins.ts";
 
@@ -108,16 +108,6 @@ export const withDefaultLayout = (status: GameStatus, registry: Registry): GameS
     registry,
   );
 
-export const withShape = (status: GameStatus, shape: ShapeState, registry: Registry): GameStatus =>
-  resetIfLatticeChanged(
-    status,
-    {
-      ...status,
-      sections: { ...status.sections, [layoutPluginOf(registry, LAYOUT_SHAPE_ID).tag!]: shape },
-    },
-    registry,
-  );
-
 export const withBoardSize = (
   status: GameStatus,
   size: number,
@@ -139,7 +129,7 @@ export const withRuleTag = (status: GameStatus, ruleTag: number): GameStatus => 
 
 const nonNegativeSeed = (seed: number): number => Math.max(seed, 0);
 
-export const randomSeed = (): number => nonNegativeSeed(randomSeedNumber());
+const randomSeed = (): number => nonNegativeSeed(randomSeedNumber());
 
 export const withBoardSeed = (status: GameStatus, boardIndex: number, seed: number): GameStatus => {
   const bounded = nonNegativeSeed(seed);

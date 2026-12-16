@@ -3,7 +3,7 @@ import type { BlockReason } from "@any-bingo/engine/enabling.ts";
 
 import { ruleMessages } from "#/messages/rules.ts";
 
-export const conditionLabelOf = (condition: Condition): string => {
+const conditionLabelOf = (condition: Condition): string => {
   switch (condition.kind) {
     case "board-count":
       return ruleMessages.conditions.boardCount(condition.equals);

@@ -26,7 +26,7 @@ export const allowSameElementOccurrenceAtom = atom(
 
 export const boardSeedsAtom = atom((get) => deriveBoardSeeds(get(gameStatusAtom).core));
 
-export const setBoardSeedAtom = atom(
+const setBoardSeedAtom = atom(
   null,
   (get, set, { boardIndex, seed }: { boardIndex: number; seed: number }) => {
     set(gameStatusAtom, withBoardSeed(get(gameStatusAtom), boardIndex, seed));

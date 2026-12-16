@@ -31,7 +31,7 @@ const reportUnexpected = (error: ExecutionError): void => {
   if (error.problem.kind !== "denied") console.error(error);
 };
 
-export const executionOutcomeAtom = atom(
+const executionOutcomeAtom = atom(
   null,
   (_get, set, result: Result<Execution, ExecutionError>): boolean => {
     if (!result.ok) {

@@ -57,7 +57,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const ICONS: Record<IconName, LucideIcon> = {
+const ICONS: Record<IconName, LucideIcon> = {
   "arrow-down": ArrowDown,
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,

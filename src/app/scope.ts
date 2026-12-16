@@ -22,12 +22,9 @@ import { gameStatusAtom } from "#/app/status.ts";
 import { iconResourceItemsAtom } from "#/features/store/iconResource.ts";
 import { teamsCountAtom } from "#/features/store/teamMembers.ts";
 
-export const pluginOverridesAtom = atomWithStorage<PluginOverrides>(
-  "plugins:overrides",
-  {},
-  undefined,
-  { getOnInit: true },
-);
+const pluginOverridesAtom = atomWithStorage<PluginOverrides>("plugins:overrides", {}, undefined, {
+  getOnInit: true,
+});
 
 const layoutInputAtom = selectAtom(
   gameStatusAtom,
@@ -63,7 +60,7 @@ export const teamsQueryAtom = selectAtom(
   jsonEqual,
 );
 
-export const iconsQueryAtom = atom((get): IconsQuery => ({
+const iconsQueryAtom = atom((get): IconsQuery => ({
   items: get(iconResourceItemsAtom).map((item) => ({ label: item.label ?? item.id })),
 }));
 
