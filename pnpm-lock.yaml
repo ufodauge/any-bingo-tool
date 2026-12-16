@@ -418,6 +418,19 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
+  packages/plugin-rule-shapes:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@any-bingo/rule-kit':
+        specifier: workspace:*
+        version: link:../rule-kit
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/plugin-score:
     dependencies:
       '@any-bingo/contract':
