@@ -1,0 +1,19 @@
+{
+  "name": "@any-bingo/plugin-rule-bingo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@any-bingo/contract": "workspace:*",
+    "@any-bingo/rule-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@any-bingo/engine": "workspace:*"
+  }
+}
