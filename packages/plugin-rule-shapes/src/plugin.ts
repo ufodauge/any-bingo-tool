@@ -1,0 +1,317 @@
+import type { TileMark } from "@any-bingo/contract/appearance.ts";
+import { paletteColorOrNone, tokenColor } from "@any-bingo/contract/color.ts";
+import { rowOf, valueAt } from "@any-bingo/contract/keyed.ts";
+import { NO_OPS, ALLOW, type Op } from "@any-bingo/contract/op.ts";
+import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
+import { commandFor } from "@any-bingo/contract/port.ts";
+import { boardPort } from "@any-bingo/contract/ports/board.ts";
+import {
+  representativeColorOf,
+  teamNumbersOf,
+  teamsPort,
+  type TeamNumber,
+} from "@any-bingo/contract/ports/teams.ts";
+import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
+import { numberInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
+import {
+  denialMarkOf,
+  enforcementOfInput,
+  enforcementSetting,
+  verdictOf,
+} from "@any-bingo/rule-kit/enforcement.ts";
+import { boardOfTeam, teamColorRef, teamOfBoard } from "@any-bingo/rule-kit/ownership.ts";
+import {
+  applyTurnIntent,
+  draftMarkAt,
+  turnControls,
+  type TurnIntent,
+} from "@any-bingo/rule-kit/turn/controls.ts";
+import { isDrafted, phaseOf, toggleDraft } from "@any-bingo/rule-kit/turn/flow.ts";
+import { SHAPE_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
+import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
+
+import { shapesMessages } from "#/messages.ts";
+import { grantResetRights } from "#/milestones.ts";
+import { paintDiffCommands } from "#/paintDiff.ts";
+import { resumeAfterPick, settleRound, type Position, type Rules } from "#/settle.ts";
+import {
+  isAwaitingPick,
+  isFinished,
+  keysOnBoard,
+  scoreOf,
+  shapesStateDecl,
+  type ShapesState,
+} from "#/state.ts";
+
+type ShapesIntent =
+  | { readonly kind: "turn"; readonly intent: TurnIntent }
+  | { readonly kind: "set-enforcement" }
+  | { readonly kind: "pick-obstacle" }
+  | { readonly kind: "use-reset"; readonly boardIndex: number }
+  | { readonly kind: "grant-reset"; readonly team: TeamNumber };
+
+type ShapesShape = {
+  readonly state: ShapesState;
+  readonly intent: ShapesIntent;
+  readonly ports: readonly [typeof tileColorPort];
+};
+
+type ShapesContext = ContextOf<ShapesShape>;
+
+const SET_ENFORCEMENT: ShapesIntent = { kind: "set-enforcement" };
+
+const PICK_OBSTACLE: ShapesIntent = { kind: "pick-obstacle" };
+
+const wrapTurn = (intent: TurnIntent): ShapesIntent => ({ kind: "turn", intent });
+
+const isPlacementStopped = (state: ShapesState): boolean =>
+  isFinished(state) || isAwaitingPick(state);
+
+const rulesOf = (ctx: ShapesContext): Rules => ({
+  side: ctx.read(boardPort).size,
+  teams: ctx.read(teamsPort),
+  random: (...salt) => ctx.random(...salt),
+});
+
+const paintRowsOf = (ctx: ShapesContext): number[][] => {
+  const { size, boards } = ctx.read(boardPort);
+  const paint = ctx.read(tileColorPort);
+  return boards.map((_, boardIndex) => rowOf(paint, boardIndex, size * size));
+};
+
+const isUnpaintedAndFree = (ctx: ShapesContext, boardIndex: number, key: number): boolean =>
+  valueAt(ctx.read(tileColorPort), boardIndex, key) === 0 &&
+  !keysOnBoard(ctx.state.obstacles, boardIndex).includes(key);
+
+const commitOps = (ctx: ShapesContext, before: Position, after: Position): Op[] => [
+  ctx.setState(after.state),
+  ...paintDiffCommands(before.colors, after.colors).map((command) =>
+    ctx.command(tileColorPort, command),
+  ),
+];
+
+const placedOn = (
+  ctx: ShapesContext,
+  colors: readonly (readonly number[])[],
+  entries: readonly DraftEntry[],
+) => {
+  const teams = ctx.read(teamsPort);
+  return colors.map((row, boardIndex) =>
+    row.map((color, key) => {
+      const placed = entries.find((entry) => entry.boardIndex === boardIndex && entry.key === key);
+      return placed === undefined ? color : representativeColorOf(teams, placed.team);
+    }),
+  );
+};
+
+const winnerFirst = (ctx: ShapesContext): TeamNumber[] => {
+  const { winner } = ctx.state.turn;
+  return [winner, ...teamNumbersOf(ctx.read(teamsPort)).filter((team) => team !== winner)];
+};
+
+const confirmRound = (ctx: ShapesContext): readonly Op[] => {
+  const { state } = ctx;
+  if (phaseOf(SHAPE_TURN_PLAN, state.turn).kind === "awaiting-winner") return NO_OPS;
+  const { turn, confirmed } = applyTurnIntent(SHAPE_TURN_PLAN, state.turn, {
+    kind: "confirm-draft",
+  });
+  const before: Position = { state, colors: paintRowsOf(ctx) };
+  const settled = settleRound(
+    rulesOf(ctx),
+    { state: { ...state, turn }, colors: placedOn(ctx, before.colors, confirmed) },
+    winnerFirst(ctx),
+  );
+  return commitOps(ctx, before, settled);
+};
+
+const handleTurnIntent = (ctx: ShapesContext, intent: TurnIntent): readonly Op[] => {
+  if (isPlacementStopped(ctx.state)) return NO_OPS;
+  if (intent.kind === "confirm-draft") return confirmRound(ctx);
+  const { turn } = applyTurnIntent(SHAPE_TURN_PLAN, ctx.state.turn, intent);
+  return [ctx.setState({ ...ctx.state, turn })];
+};
+
+const pickObstacle = (ctx: ShapesContext, picked: number): readonly Op[] => {
+  const before: Position = { state: ctx.state, colors: paintRowsOf(ctx) };
+  const resumed = resumeAfterPick(rulesOf(ctx), before, picked);
+  return resumed === before ? NO_OPS : commitOps(ctx, before, resumed);
+};
+
+const spendResetRight = (ctx: ShapesContext, boardIndex: number): readonly Op[] => {
+  const { reset } = ctx.state;
+  if (reset.status !== "granted" || reset.rights[boardIndex] !== 1) return NO_OPS;
+  return [
+    ctx.command(boardPort, { kind: "reseed", boardIndex }),
+    ctx.setState({
+      ...ctx.state,
+      reset: { ...reset, rights: reset.rights.map((right, i) => (i === boardIndex ? 0 : right)) },
+    }),
+  ];
+};
+
+const grantReset = (ctx: ShapesContext, team: TeamNumber): readonly Op[] =>
+  ctx.state.reset.status === "awaiting-gm"
+    ? [ctx.setState(grantResetRights(ctx.state, team, teamNumbersOf(ctx.read(teamsPort))))]
+    : NO_OPS;
+
+const tileMarksOf = (ctx: ShapesContext, boardIndex: number, key: number): TileMark[] => {
+  const draft = draftMarkAt(ctx.state.turn, boardIndex, key);
+  const isObstacle = keysOnBoard(ctx.state.obstacles, boardIndex).includes(key);
+  const isInvincible = keysOnBoard(ctx.state.invincible, boardIndex).includes(key);
+  return [
+    ...(draft === undefined ? [] : [draft]),
+    ...(isObstacle ? ["obstacle" as const, denialMarkOf(ctx.state.enforcement)] : []),
+    ...(isInvincible ? ["invincible" as const] : []),
+  ];
+};
+
+const resetNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesIntent>[] => {
+  const { reset } = ctx.state;
+  const teams = ctx.read(teamsPort);
+  if (reset.status === "granted" && reset.rights[boardIndex] === 1) {
+    return [
+      {
+        kind: "button",
+        icon: "shuffle",
+        label: shapesMessages.resetBoard(reset.holder),
+        intent: { kind: "use-reset", boardIndex },
+        tint: teamColorRef(teams, reset.holder),
+      },
+    ];
+  }
+  if (reset.status !== "awaiting-gm" || boardIndex !== 0) return [];
+  return teamNumbersOf(teams).map((team) => ({
+    kind: "button",
+    icon: "hand",
+    label: shapesMessages.grantReset(team),
+    intent: { kind: "grant-reset", team },
+    tint: teamColorRef(teams, team),
+  }));
+};
+
+const turnNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesIntent>[] =>
+  boardIndex === 0 && !isPlacementStopped(ctx.state)
+    ? turnControls({
+        plan: SHAPE_TURN_PLAN,
+        turn: ctx.state.turn,
+        teams: ctx.read(teamsPort),
+        wrap: wrapTurn,
+      })
+    : [];
+
+const championNodes = (ctx: ShapesContext): ViewNode<ShapesIntent>[] => {
+  const { champion } = ctx.state;
+  return champion === 0
+    ? []
+    : [
+        {
+          kind: "swatch",
+          label: shapesMessages.champion(champion),
+          color: teamColorRef(ctx.read(teamsPort), champion) ?? tokenColor("unpainted"),
+        },
+      ];
+};
+
+export const shapesPlugin = definePlugin<ShapesShape>({
+  id: "rule-shapes",
+  tag: 32,
+  label: shapesMessages.label,
+  icon: "shapes",
+  slot: "rule",
+  conditions: [
+    { kind: "board-count", equals: 2 },
+    { kind: "unit-cells" },
+    { kind: "board-size-at-least", min: 6 },
+    { kind: "team-count", equals: 2 },
+    { kind: "per-board-seed" },
+  ],
+  state: shapesStateDecl,
+  consumes: [tileColorPort],
+  layer: "mark",
+  decorateTile: (ctx, { boardIndex, tile }) => {
+    const marks = tileMarksOf(ctx, boardIndex, tile.key);
+    return marks.length === 0 ? undefined : { marks };
+  },
+  tools: [
+    {
+      id: "place",
+      label: shapesMessages.placeTool,
+      icon: "square-plus",
+      listensTo: ["tile"],
+      onlyWhenOwnSlotActive: true,
+      click: (ctx, target) => {
+        if (target.kind !== "tile" || isPlacementStopped(ctx.state)) return NO_OPS;
+        const entry = {
+          team: teamOfBoard(target.boardIndex),
+          boardIndex: target.boardIndex,
+          key: target.key,
+        };
+        const { turn } = ctx.state;
+        const placeable =
+          isDrafted(turn, entry) || isUnpaintedAndFree(ctx, target.boardIndex, target.key);
+        const next = placeable
+          ? toggleDraft(SHAPE_TURN_PLAN, turn, ctx.read(teamsPort), entry)
+          : turn;
+        return next === turn ? NO_OPS : [ctx.setState({ ...ctx.state, turn: next })];
+      },
+    },
+  ],
+  views: {
+    boardHeader: (ctx, boardIndex) => [
+      ...championNodes(ctx),
+      ...turnNodes(ctx, boardIndex),
+      ...resetNodes(ctx, boardIndex),
+    ],
+    teamColumn: (ctx, teamIndex) => {
+      const team = teamIndex + 1;
+      return [
+        {
+          kind: "counter",
+          label: shapesMessages.score,
+          value: scoreOf(ctx.state, team),
+          mark: paletteColorOrNone(representativeColorOf(ctx.read(teamsPort), team)),
+        },
+      ];
+    },
+    settings: {
+      group: "rule",
+      render: (ctx) => [enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT)],
+    },
+    prompt: (ctx) => {
+      const { pending } = ctx.state;
+      if (pending === undefined) return undefined;
+      const boardIndex = boardOfTeam(pending.team);
+      return {
+        kind: "pick-tile",
+        label: shapesMessages.pickObstacle,
+        boardIndex,
+        candidates: [...keysOnBoard(ctx.state.obstacles, boardIndex)],
+        intent: PICK_OBSTACLE,
+      };
+    },
+  },
+  handleIntent: (ctx, intent, input) => {
+    switch (intent.kind) {
+      case "turn":
+        return handleTurnIntent(ctx, intent.intent);
+      case "set-enforcement": {
+        const enforcement = enforcementOfInput(input);
+        return enforcement === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, enforcement })];
+      }
+      case "pick-obstacle": {
+        const picked = numberInputOf(input);
+        return picked === undefined ? NO_OPS : pickObstacle(ctx, picked);
+      }
+      case "use-reset":
+        return spendResetRight(ctx, intent.boardIndex);
+      case "grant-reset":
+        return grantReset(ctx, intent.team);
+    }
+  },
+  judge: (ctx, command) => {
+    const paint = commandFor(tileColorPort, command);
+    if (paint === undefined || paint.kind !== "paint" || paint.color === 0) return ALLOW;
+    const obstacles = keysOnBoard(ctx.state.obstacles, paint.boardIndex);
+    return verdictOf(ctx.state.enforcement, !paint.keys.some((key) => obstacles.includes(key)));
+  },
+});
