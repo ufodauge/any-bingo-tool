@@ -260,3 +260,55 @@ export const refine = <T>(
     decode: (input) => checked(codec.decode(input)),
   };
 };
+
+export const sizedBytes = ({ max }: { max: number }): Codec<Uint8Array> => {
+  const length = uint({ max });
+  return {
+    encode: (value, out) => {
+      length.encode(value.length, out);
+      out.bytes(value);
+    },
+    decode: (input) => input.bytes(length.decode(input)),
+  };
+};
+
+export const utf8 = ({ maxBytes }: { maxBytes: number }): Codec<string> => {
+  const bytes = sizedBytes({ max: maxBytes });
+  return {
+    encode: (value, out) => bytes.encode(new TextEncoder().encode(value), out),
+    decode: (input) => new TextDecoder("utf-8", { fatal: true }).decode(bytes.decode(input)),
+  };
+};
+
+export const optional = <T>(codec: Codec<T>): Codec<T | undefined> => ({
+  encode: (value, out) => {
+    out.byte(value === undefined ? 0 : 1);
+    if (value !== undefined) codec.encode(value, out);
+  },
+  decode: (input) => {
+    const present = bool.decode(input);
+    return present ? codec.decode(input) : undefined;
+  },
+});
+
+type VariantFields = Record<string, Fields>;
+
+type InferVariants<V extends VariantFields> = {
+  [K in keyof V & string]: { readonly kind: K } & InferFields<V[K]>;
+}[keyof V & string];
+
+export const union = <V extends VariantFields>(variants: V): Codec<InferVariants<V>> => {
+  const kinds = Object.keys(variants);
+  const bodies = Object.fromEntries(kinds.map((kind) => [kind, struct(variants[kind]!)]));
+  const kindCodec = enumOf(kinds);
+  return {
+    encode: (value, out) => {
+      kindCodec.encode(value.kind, out);
+      bodies[value.kind]!.encode(value, out);
+    },
+    decode: (input) => {
+      const kind = kindCodec.decode(input);
+      return { kind, ...bodies[kind]!.decode(input) } as InferVariants<V>;
+    },
+  };
+};

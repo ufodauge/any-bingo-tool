@@ -252,6 +252,12 @@ importers:
       '@any-bingo/contract':
         specifier: workspace:*
         version: link:packages/contract
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:packages/engine
+      '@any-bingo/plugin-fill':
+        specifier: workspace:*
+        version: link:packages/plugin-fill
       '@dnd-kit/helpers':
         specifier: 'catalog:'
         version: 0.5.3
@@ -312,6 +318,22 @@ importers:
         version: 1.10.0(@types/node@26.6.11)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.1-rc)(yaml@2.9.1)
 
   packages/contract: {}
+
+  packages/engine:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+
+  packages/plugin-fill:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
 
 packages:
 

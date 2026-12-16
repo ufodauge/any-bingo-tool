@@ -24,6 +24,8 @@
   },
   "dependencies": {
     "@any-bingo/contract": "workspace:*",
+    "@any-bingo/engine": "workspace:*",
+    "@any-bingo/plugin-fill": "workspace:*",
     "@dnd-kit/helpers": "catalog:",
     "@dnd-kit/react": "catalog:",
     "lucide-react": "catalog:",

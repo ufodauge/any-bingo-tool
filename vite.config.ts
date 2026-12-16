@@ -74,7 +74,7 @@ export default defineConfig(({ command }) => {
       options: { typeAware: true, typeCheck: true },
       overrides: [
         {
-          files: ["src/**"],
+          files: ["src/**", "packages/*/src/**"],
           rules: { "text/no-hardcoded-text": "error" },
         },
         {
@@ -83,6 +83,8 @@ export default defineConfig(({ command }) => {
             "src/**/*.test.ts",
             "src/**/*.test.tsx",
             "src/**/__tests__/**",
+            "packages/*/src/messages.ts",
+            "packages/*/src/**/__tests__/**",
           ],
           rules: { "text/no-hardcoded-text": "off" },
         },

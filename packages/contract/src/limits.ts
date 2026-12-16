@@ -17,3 +17,4 @@ export const PIECE_ICON_MAX = 16383;
 // codec は 1 byte に 4 bit ずつ入れる
 export const SHAPE_SIZE_MIN = 3;
 export const SHAPE_SIZE_MAX = 9;
+export const TEAM_COUNT_MAX = 8;
