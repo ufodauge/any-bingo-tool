@@ -405,6 +405,36 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
+  packages/plugin-outline:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-pieces:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-replace-content:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/plugin-rule-bingo:
     dependencies:
       '@any-bingo/contract':
@@ -419,6 +449,16 @@ importers:
         version: link:../engine
 
   packages/plugin-score:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-walls:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*
