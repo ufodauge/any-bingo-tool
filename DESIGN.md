@@ -156,7 +156,25 @@ motion:
 - **Dialog**: `<dialog>`。マスのメニューなどの popover も同じ overlay の影。overlay の影。外側のクリックで閉じる。
 - **Swatch**: 色データの見本。選択中は accent の輪。
 
-状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、disabled (不透明度 0.45)、focus-visible (accent のリング)、pressed (accent-soft)。
+状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、focus-visible (accent のリング)、選ばれている・押されている、選べない、の 5 つ。次の 2 つは、明度や透明度だけに頼らず、2 つ以上の手がかりを重ねる。
+
+- **選ばれている** (`aria-pressed`・選択中のセグメント・色見本・設定の格子): accent の文字 + `--color-accent-soft` の地の塗り + 下端の accent の線 (`--selected-mark`)。色見本は accent の輪と少し大きい形。全部品で同じ見た目。
+- **選べない** (`disabled`・オフの項目): 不透明度 0.45 + 影を消して平らにする + 斜線 (`--pattern-hatch`) + 色を抜く (`--filter-disabled`)。入力欄は枠が破線になる。「押されていて選べない」は、灰色の塗りと下端の線を残した斜線になる。
+
+## Tile Marks
+
+盤面のマスの印は、`TileView.module.css` が `data-marks`・`data-press`・`data-prompt` で表す。塗りの色 (ユーザーのデータ) には触れず、輪郭と、塗りの上に重ねる模様 (`::before`) だけで表す。色は意味ごとに、形の手がかりと組にする。
+
+- **highlight**: 太い accent の実線の輪。
+- **prompt** (選ぶ対象として聞かれている): accent の輪 + accent-soft の薄い塗り。
+- **candidate**: 細い破線の輪 (文字色)。
+- **draft**: 太い破線の輪 + 点の模様 (`--pattern-dots`)。置く前の仮の状態。
+- **discouraged** / 先読みの hint: 不透明度 0.7 + 粗い斜線 (`--pattern-hatch-sparse`)。選べるが勧めない。
+- **unavailable** / 先読みの block: 不透明度 0.45 + 細かい斜線 (`--pattern-hatch`) + 中身の色を抜く。選べない。block は `not-allowed` のカーソルも持つ。
+- **obstacle**: 交差した斜線 (`--pattern-cross`)。不透明度は変えない。
+- **invincible**: 二重線の輪 (`double`)。
+
+模様と輪郭の色は `--color-ink-faint` と `--color-text` で、どの塗りの上でも読める。
 
 ## Do's and Don'ts
 

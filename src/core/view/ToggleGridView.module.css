@@ -25,7 +25,7 @@
 
   &[aria-pressed="true"] {
     background: var(--color-accent-soft);
-    box-shadow: none;
+    box-shadow: var(--selected-mark);
   }
 
   &:focus-visible {

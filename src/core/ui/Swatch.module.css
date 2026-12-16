@@ -43,6 +43,7 @@
   &[aria-pressed="true"] {
     outline-color: var(--color-accent);
     outline-offset: var(--focus-ring-offset);
+    scale: 1.12;
   }
 
   & > svg {

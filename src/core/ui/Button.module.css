@@ -32,13 +32,21 @@
   }
 
   &:disabled {
+    background: var(--pattern-hatch), var(--pressed-fill);
+    background-color: var(--color-raised);
+    box-shadow: none;
     opacity: var(--opacity-disabled);
+    filter: var(--filter-disabled);
     cursor: not-allowed;
   }
 
   &[data-variant="quiet"] {
     background-color: transparent;
     box-shadow: none;
+
+    &[aria-pressed="true"] {
+      box-shadow: var(--selected-mark);
+    }
 
     &:hover:not(:disabled) {
       background-color: var(--color-hover);
@@ -55,8 +63,12 @@
 
   &[aria-pressed="true"] {
     background-size: var(--pressed-fill-size);
-    box-shadow: none;
+    box-shadow: var(--selected-mark);
     color: var(--color-accent);
+
+    &:disabled {
+      background-size: auto, var(--pressed-fill-size);
+    }
   }
 
   & > svg {

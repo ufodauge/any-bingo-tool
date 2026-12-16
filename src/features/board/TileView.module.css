@@ -128,55 +128,75 @@
 }
 
 .tile {
+  &::before {
+    content: "";
+    grid-area: 1 / 1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
   &[data-marks~="highlight"] {
-    outline: var(--focus-ring-width) solid var(--color-accent);
-    outline-offset: calc(var(--focus-ring-width) * -1);
-  }
-
-  &[data-marks~="candidate"] {
-    outline: var(--border-width) dashed var(--color-border-strong);
-    outline-offset: calc(var(--border-width) * -2);
-  }
-
-  &[data-marks~="draft"] {
-    opacity: 0.75;
-    outline: var(--border-width) dashed var(--color-text-muted);
-    outline-offset: calc(var(--border-width) * -2);
-  }
-
-  &[data-marks~="discouraged"] {
-    opacity: 0.6;
-  }
-
-  &[data-marks~="unavailable"] {
-    opacity: var(--opacity-disabled);
-  }
-
-  &[data-marks~="obstacle"] {
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent 0 var(--space-1),
-      var(--color-pressed) var(--space-1) var(--space-2)
-    );
-  }
-
-  &[data-marks~="invincible"] {
-    box-shadow:
-      inset 0 0 0 var(--border-width) var(--color-text-muted),
-      var(--shadow-rest);
-  }
-
-  &[data-press="block"] {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
-  }
-
-  &[data-press="hint"] {
-    opacity: 0.6;
+    outline: calc(var(--focus-ring-width) * 1.5) solid var(--color-accent);
+    outline-offset: calc(var(--focus-ring-width) * -1.5);
   }
 
   &[data-prompt] {
     outline: var(--focus-ring);
     outline-offset: calc(var(--focus-ring-width) * -1);
+
+    &::before {
+      background: var(--color-accent-soft);
+    }
+  }
+
+  &[data-marks~="candidate"] {
+    outline: var(--border-width) dashed var(--color-text);
+    outline-offset: calc(var(--border-width) * -2);
+  }
+
+  &[data-marks~="draft"] {
+    outline: var(--focus-ring-width) dashed var(--color-text);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+
+    &::before {
+      background: var(--pattern-dots);
+    }
+  }
+
+  &[data-marks~="discouraged"],
+  &[data-press="hint"] {
+    opacity: var(--opacity-discouraged);
+
+    &::before {
+      background: var(--pattern-hatch-sparse);
+    }
+  }
+
+  &[data-marks~="unavailable"],
+  &[data-press="block"] {
+    opacity: var(--opacity-disabled);
+
+    & > .content {
+      filter: var(--filter-disabled);
+    }
+
+    &::before {
+      background: var(--pattern-hatch);
+    }
+  }
+
+  &[data-press="block"] {
+    cursor: not-allowed;
+  }
+
+  &[data-marks~="obstacle"] {
+    &::before {
+      background: var(--pattern-cross);
+    }
+  }
+
+  &[data-marks~="invincible"] {
+    outline: calc(var(--border-width) * 3) double var(--color-text);
+    outline-offset: calc(var(--border-width) * -3);
   }
 }

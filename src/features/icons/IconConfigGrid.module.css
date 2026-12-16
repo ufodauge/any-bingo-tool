@@ -32,10 +32,17 @@
 
   &[aria-pressed="true"] {
     background-size: var(--pressed-fill-size);
+    box-shadow: var(--selected-mark);
   }
 
   &[data-enabled="false"] {
+    background: var(--pattern-hatch), var(--pressed-fill);
     opacity: var(--opacity-disabled);
+    filter: var(--filter-disabled);
+
+    &[aria-pressed="true"] {
+      background-size: auto, var(--pressed-fill-size);
+    }
   }
 
   &:focus-visible {
