@@ -65,8 +65,6 @@ export const stubBrowser = (): void => {
   });
 };
 
-export const pageUrl = (): string => currentLocation.href;
-
 export const encodedStatusInPageUrl = (): string | null =>
   new URL(currentLocation.href).searchParams.get("s");
 
@@ -74,7 +72,7 @@ export const openPageAt = (search: string): void => {
   currentLocation.href = `${PAGE_URL}${search}`;
 };
 
-export const openPageWith = (status: GameStatus): void => {
+const openPageWith = (status: GameStatus): void => {
   currentLocation.href = `${PAGE_URL}?s=${statusCodec.encodeToBase64Url(status)}`;
 };
 
@@ -88,7 +86,7 @@ export const gameWith = (edit: (status: GameStatus) => GameStatus = (s) => s): S
 
 export const currentStatus = (store: Store): GameStatus => store.get(gameStatusAtom);
 
-export const toolEntryOf = (store: Store, toolId: string): ToolEntry => {
+const toolEntryOf = (store: Store, toolId: string): ToolEntry => {
   const entry = resolveTool(store.get(toolEntriesAtom), toolId);
   if (entry === undefined || entry.id !== toolId) throw new Error(`Unknown tool "${toolId}"`);
   return entry;
@@ -129,7 +127,7 @@ const gestureOf = (store: Store): ToolGesture => {
   return found;
 };
 
-export const POINTER_UP = "pointerup";
+const POINTER_UP = "pointerup";
 
 export const dragAcross = (store: Store, toolId: string, targets: readonly Target[]): void => {
   const [first, ...rest] = targets;
