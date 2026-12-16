@@ -37,6 +37,13 @@ export const teamColumnViews = (
     nonEmpty(plugin.views?.teamColumn?.(contextOfPlugin(scope, plugin), teamIndex)),
   );
 
+export const guideViews = (scope: EngineScope): readonly FromPlugin<ViewNodes>[] =>
+  fromPlugins(scope, (plugin) =>
+    plugin.id === scope.resolution.slots.ruleId
+      ? nonEmpty(plugin.views?.guide?.(contextOfPlugin(scope, plugin)))
+      : undefined,
+  );
+
 export const cellMenuViews = (
   scope: EngineScope,
   at: TileRef,

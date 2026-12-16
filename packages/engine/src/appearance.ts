@@ -17,6 +17,7 @@ import { contextOfPlugin, type EngineScope } from "#/scope.ts";
 export type TileAppearance = {
   readonly background?: ColorRef;
   readonly ring?: ColorRef;
+  readonly preview?: ColorRef;
   readonly content?: TileContent;
   readonly badges: readonly Badge[];
   readonly marks: readonly TileMark[];
@@ -47,7 +48,12 @@ export const mergeTileAppearance = (
   next: TileDecoration,
 ): TileAppearance => ({
   ...base,
-  ...withoutUndefined({ background: next.background, ring: next.ring, content: next.content }),
+  ...withoutUndefined({
+    background: next.background,
+    ring: next.ring,
+    preview: next.preview,
+    content: next.content,
+  }),
   badges: [...base.badges, ...(next.badges ?? [])],
   marks: uniqueInOrder([...base.marks, ...(next.marks ?? [])]),
 });

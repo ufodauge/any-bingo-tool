@@ -71,8 +71,8 @@ Fields in order:
 - `local`: none, or `{ persistence: device | session }`
 - `consumes`: port ids (the host knows `tile-color`; more ports can be given to `loadWasmPlugin` as `options.ports`)
 - `layer`: none or one of `DECORATION_LAYERS` (`paint`, `content`, `cover`, `mark`)
-- `entries`: the entry numbers the plugin implements (varints, 1..15)
-- `tools`: list of `{ id, label, icon, primary, listensTo, onlyWhenOwnSlotActive, handles }`; `handles` lists which gestures the tool has (`options` = entry 7, `click` = 3, `press` = 4, `enter` = 5, `release` = 6; each needs its entry in `entries`). A tool that does not list a gesture does not get it, so a `click` tool and a `press` tool can live in one plugin.
+- `entries`: the entry numbers the plugin implements (varints, 1..16)
+- `tools`: list of `{ id, label, icon, primary, listensTo, onlyWhenOwnSlotActive, defaultWhenOwnSlotActive, handles }` (`defaultWhenOwnSlotActive` makes the tool the default tool while the plugin's own slot is chosen; a tool the user picks wins over it); `handles` lists which gestures the tool has (`options` = entry 7, `click` = 3, `press` = 4, `enter` = 5, `release` = 6; each needs its entry in `entries`). A tool that does not list a gesture does not get it, so a `click` tool and a `press` tool can live in one plugin.
 - `settingsGroup`: none, `grid` or `marker` (needed when entry 11 is implemented)
 
 ## Request prefix: the context (`wireContextCodec`)
@@ -104,8 +104,9 @@ Intents and gesture memos are opaque bytes chosen by the plugin (intent at most 
 | 13    | `handle_intent`     | `{ intent, input: InputValue }` | ops                     |
 | 14    | `judge`             | command envelope                | `Verdict`               |
 | 15    | `react`             | list of command envelopes       | ops                     |
+| 16    | `view_guide`        | none                            | view nodes              |
 
-`tool` is the index in `manifest.tools`. `TileDecoration` is `{ background: optional(ColorRef), ring: optional(ColorRef), content: optional(TileContent), badges, marks }` (`TileContent` is `resource { index }`, `concealed { label }` or `none`). `EdgeDecoration` is `{ color: optional(ColorRef) }`. A plugin with nothing to say returns `-1`. `Verdict` is `allow` or `deny { strength: block | hint }`. View nodes, `MenuSection`, `Prompt` and `InputValue` are in `packages/contract/src/wire/view.ts` (a node is a union by kind in the order of `ViewNode`; the `intent` fields are the plugin's own intent bytes).
+`tool` is the index in `manifest.tools`. `TileDecoration` is `{ background: optional(ColorRef), ring: optional(ColorRef), content: optional(TileContent), badges, marks, preview: optional(ColorRef) }` (`preview` is the colour announced for a drafted tile, drawn weaker than a fill; `marks` also has `idle`, appended last) (`TileContent` is `resource { index }`, `concealed { label }` or `none`). `EdgeDecoration` is `{ color: optional(ColorRef) }`. A plugin with nothing to say returns `-1`. `Verdict` is `allow` or `deny { strength: block | hint }`. View nodes, `MenuSection`, `Prompt` and `InputValue` are in `packages/contract/src/wire/view.ts` (a node is a union by kind in the order of the codec, new kinds only appended: `steps` is last; the `intent` fields are the plugin's own intent bytes). Entry 16 returns the plugin's band of steps, which the host shows only while the plugin is the chosen rule. A `steps` node is `{ label, current, steps: [{ icon, label, tint, quotas: [{ tint, total, left }], actions }] }`; only the current step shows its `actions`. A `button` has an extra `hotkey` (`enter`); the host binds the key to the button while it is shown.
 
 Ops (`wireOpCodec`): `set-state { bytes }`, `set-local { bytes }`, `command { port id, command }`, where `command` is a length-prefixed block of bytes holding the port's `command` codec encoding. A command envelope is `{ port id, command, origin plugin id }` with the same length-prefixed `command`. Envelopes of ports the host does not know are not passed to the plugin.
 

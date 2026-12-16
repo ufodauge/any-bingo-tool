@@ -9,6 +9,24 @@ export type SwatchShape = "fill" | "ring" | "bar";
 
 export type Arrangement = "row" | "wrap" | "column";
 
+export const HOTKEYS = ["enter"] as const;
+
+export type Hotkey = (typeof HOTKEYS)[number];
+
+export type StepQuota = {
+  readonly tint?: ColorRef;
+  readonly total: number;
+  readonly left: number;
+};
+
+export type FlowStep<I> = {
+  readonly icon: IconName;
+  readonly label: string;
+  readonly tint?: ColorRef;
+  readonly quotas: readonly StepQuota[];
+  readonly actions: readonly ViewNode<I>[];
+};
+
 export type ToggleGridCell<I> = {
   readonly label: string;
   readonly pressed: boolean;
@@ -33,6 +51,7 @@ export type ViewNode<I> =
       readonly tint?: ColorRef;
       readonly prominence?: "quiet" | "default";
       readonly closesMenu?: true;
+      readonly hotkey?: Hotkey;
     }
   | {
       readonly kind: "toggle";
@@ -108,6 +127,12 @@ export type ViewNode<I> =
       readonly right: ViewNode<I>;
       readonly bottom: ViewNode<I>;
       readonly left: ViewNode<I>;
+    }
+  | {
+      readonly kind: "steps";
+      readonly label: string;
+      readonly current: number;
+      readonly steps: readonly FlowStep<I>[];
     };
 
 export type InputValue =

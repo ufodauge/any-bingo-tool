@@ -14,9 +14,9 @@ const roundTrip = <T>(codec: Codec<T>, value: T): T =>
   decodeFromBytes(codec, Uint8Array.from(encodeToBytes(codec, value)));
 
 describe("ABI の値の codec", () => {
-  test("entry の番号は 1 から 15 まで重ならない", () => {
+  test("entry の番号は 1 から 16 まで重ならない", () => {
     expect([...WIRE_ENTRY_NUMBERS].sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 15 }, (_, i) => i + 1),
+      Array.from({ length: 16 }, (_, i) => i + 1),
     );
     expect(WIRE_ENTRIES.judge.number).toBe(14);
   });
@@ -53,6 +53,7 @@ describe("ABI の値の codec", () => {
           primary: true as const,
           listensTo: ["tile" as const, "edge" as const],
           onlyWhenOwnSlotActive: undefined,
+          defaultWhenOwnSlotActive: true as const,
           handles: ["click" as const, "options" as const],
         },
       ],
@@ -95,7 +96,8 @@ describe("ABI の値の codec", () => {
       ring: tokenColor("concealed"),
       content: { kind: "concealed" as const, label: "?" },
       badges: [{ id: "b", resource: 4, ring: paletteColor(1) }],
-      marks: ["highlight" as const, "obstacle" as const],
+      marks: ["highlight" as const, "obstacle" as const, "idle" as const],
+      preview: paletteColor(2),
     };
     expect(roundTrip(wireTileDecorationCodec, decoration)).toEqual(decoration);
   });
@@ -146,6 +148,46 @@ describe("ABI の値の codec", () => {
             right: leaf,
             bottom: leaf,
             left: { kind: "toggle-grid" as const, label: "", columns: 2, cells: [] },
+          },
+        ],
+      },
+    ];
+    const codec = wireViewNodesCodec(wireIntentCodec);
+    expect(roundTrip(codec, nodes)).toMatchObject(nodes);
+  });
+
+  test("段の帯は、段ごとの残りの数と今の段のボタン (キー付き) を含めて往復する", () => {
+    const intent = Uint8Array.of(3);
+    const nodes = [
+      {
+        kind: "steps" as const,
+        label: "進め方",
+        current: 1,
+        steps: [
+          {
+            icon: "crown" as const,
+            label: "勝者を選ぶ",
+            quotas: [],
+            actions: [],
+          },
+          {
+            icon: "square-plus" as const,
+            label: "置く",
+            tint: paletteColor(1),
+            quotas: [
+              { tint: paletteColor(1), total: 2, left: 1 },
+              { total: 1, left: 1 },
+            ],
+            actions: [
+              {
+                kind: "button" as const,
+                icon: "check" as const,
+                label: "確定",
+                intent,
+                prominence: "default" as const,
+                hotkey: "enter" as const,
+              },
+            ],
           },
         ],
       },

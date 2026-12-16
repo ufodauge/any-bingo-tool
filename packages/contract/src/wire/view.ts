@@ -11,14 +11,17 @@ import {
   type Codec,
 } from "#/codec/codec.ts";
 import { MARK_CELLS_MAX } from "#/limits.ts";
-import type {
-  Arrangement,
-  Choice,
-  InputValue,
-  MenuSection,
-  Prompt,
-  SwatchShape,
-  ViewNode,
+import {
+  HOTKEYS,
+  type Arrangement,
+  type Choice,
+  type FlowStep,
+  type InputValue,
+  type MenuSection,
+  type Prompt,
+  type StepQuota,
+  type SwatchShape,
+  type ViewNode,
 } from "#/view.ts";
 import {
   allValuesOf,
@@ -35,6 +38,7 @@ import {
   WIRE_LABEL_BYTES_MAX,
   WIRE_NODES_MAX,
   WIRE_NUMBER_MAX,
+  WIRE_STEPS_MAX,
   WIRE_TEXT_BYTES_MAX,
 } from "#/wire/limits.ts";
 
@@ -48,6 +52,12 @@ const numberCodec = int({ max: WIRE_NUMBER_MAX });
 const indexCodec = uint({ max: WIRE_CHOICES_MAX });
 
 const choiceCodec: Codec<Choice> = struct({ icon: iconNameCodec, label: labelCodec });
+
+const stepQuotaCodec: Codec<StepQuota> = struct({
+  tint: optionalColorRefCodec,
+  total: indexCodec,
+  left: indexCodec,
+});
 
 export const wireInputValueCodec: Codec<InputValue> = union({
   none: {},
@@ -73,6 +83,7 @@ export const wireViewNodeCodec = <I>(intent: Codec<I>): Codec<ViewNode<I>> => {
       tint: optionalColorRefCodec,
       prominence: optional(enumOf(PROMINENCES)),
       closesMenu: flagCodec,
+      hotkey: optional(enumOf(HOTKEYS)),
     },
     toggle: { icon: iconNameCodec, label: labelCodec, pressed: bool, intent },
     segmented: {
@@ -129,9 +140,23 @@ export const wireViewNodeCodec = <I>(intent: Codec<I>): Codec<ViewNode<I>> => {
       children: nodes,
     },
     sides: { top: single, right: single, bottom: single, left: single },
+    steps: {
+      label: labelCodec,
+      current: indexCodec,
+      steps: list(stepCodec(nodes), { max: WIRE_STEPS_MAX }),
+    },
   }) as unknown as Codec<ViewNode<I>>;
   return node;
 };
+
+const stepCodec = <I>(actions: Codec<ViewNode<I>[]>): Codec<FlowStep<I>> =>
+  struct({
+    icon: iconNameCodec,
+    label: labelCodec,
+    tint: optionalColorRefCodec,
+    quotas: list(stepQuotaCodec, { max: WIRE_CHOICES_MAX }),
+    actions,
+  });
 
 function lazy<T>(resolve: () => Codec<T>): Codec<T> {
   return {

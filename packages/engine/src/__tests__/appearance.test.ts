@@ -35,6 +35,16 @@ describe("見た目の合成", () => {
     });
   });
 
+  test("予告の色は、後のものが勝つ", () => {
+    const scope = scopeOf({
+      plugins: [
+        decorator("a", "mark", { preview: paletteColor(1) }),
+        decorator("b", "mark", { preview: paletteColor(2) }),
+      ],
+    });
+    expect(tileAppearanceOf(scope, AT).preview).toEqual(paletteColor(2));
+  });
+
   test("層の順 (paint, content, cover, mark) に呼び、登録が後でも下の層が先に来る", () => {
     const scope = scopeOf({
       plugins: [

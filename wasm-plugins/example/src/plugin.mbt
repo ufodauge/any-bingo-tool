@@ -44,7 +44,7 @@ const VERDICT_DENY : Int = 1
 const STRENGTH_HINT : Int = 1
 
 ///|
-const RING_PALETTE_DECORATION : Bytes = b"\x00\x01\x00\x00\x00\x00\x00"
+const RING_PALETTE_DECORATION : Bytes = b"\x00\x01\x00\x00\x00\x00\x00\x00"
 
 ///|
 const LABEL : Bytes = b"\xe3\x83\x81\xe3\x82\xa7\xe3\x83\x83\xe3\x82\xaf"
@@ -103,6 +103,7 @@ pub fn manifest() -> Int {
   out.put_byte(1)
   out.put_varint(1)
   out.put_byte(TARGET_TILE)
+  out.put_byte(0)
   out.put_byte(0)
   out.put_varint(2)
   out.put_byte(0)
@@ -197,6 +198,7 @@ fn tool_options() -> Int {
   } else {
     out.put_byte(0)
   }
+  out.put_byte(0)
   out.put_byte(0)
   out.put_byte(0)
   out.put_byte(0)

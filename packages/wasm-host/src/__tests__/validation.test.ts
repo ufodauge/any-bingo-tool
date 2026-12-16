@@ -70,6 +70,7 @@ describe("読み込みの検証", () => {
           primary: undefined,
           listensTo: ["tile" as const],
           onlyWhenOwnSlotActive: undefined,
+          defaultWhenOwnSlotActive: undefined,
           handles: ["click" as const],
         },
       ],

@@ -64,6 +64,13 @@ export const isDrafted = (turn: TurnState, entry: DraftEntry): boolean =>
 export const isDraftedAt = (turn: TurnState, boardIndex: number, key: number): boolean =>
   turn.draft.some((drafted) => drafted.boardIndex === boardIndex && drafted.key === key);
 
+export const draftedAt = (
+  turn: TurnState,
+  boardIndex: number,
+  key: number,
+): DraftEntry | undefined =>
+  turn.draft.find((drafted) => drafted.boardIndex === boardIndex && drafted.key === key);
+
 export const canDraft = (
   plan: TurnPlan,
   turn: TurnState,

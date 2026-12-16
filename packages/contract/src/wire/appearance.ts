@@ -25,6 +25,7 @@ const TILE_MARKS = allValuesOf<TileMark>()([
   "unavailable",
   "obstacle",
   "invincible",
+  "idle",
 ]);
 
 const BADGES_MAX = 8;
@@ -47,6 +48,7 @@ export const wireTileDecorationCodec: Codec<TileDecoration> = struct({
   content: optional(tileContentCodec),
   badges: list(badgeCodec, { max: BADGES_MAX }),
   marks: list(enumOf(TILE_MARKS), { max: TILE_MARKS.length }),
+  preview: optionalColorRefCodec,
 });
 
 export const wireEdgeDecorationCodec: Codec<EdgeDecoration> = struct({

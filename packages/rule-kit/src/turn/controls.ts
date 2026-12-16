@@ -1,22 +1,20 @@
 import type { TileMark } from "@any-bingo/contract/appearance.ts";
-import { NO_PALETTE_NUMBER, paletteColorOrNone } from "@any-bingo/contract/color.ts";
+import { NO_PALETTE_NUMBER, type ColorRef } from "@any-bingo/contract/color.ts";
 import {
   representativeColorOf,
-  teamNumbersOf,
   type TeamNumber,
   type TeamsQuery,
 } from "@any-bingo/contract/ports/teams.ts";
 import { paintCommand, type TileColorCommand } from "@any-bingo/contract/ports/tileColor.ts";
-import type { ViewNode } from "@any-bingo/contract/view.ts";
 
-import { ruleKitMessages } from "#/messages.ts";
+import { teamColorRef } from "#/ownership.ts";
 import {
   confirmDraft,
   declareWinner,
   discardDraft,
+  draftedAt,
   isDraftedAt,
   phaseOf,
-  placementsLeftOf,
   type Confirmation,
 } from "#/turn/flow.ts";
 import type { TurnPlan } from "#/turn/plan.ts";
@@ -42,58 +40,24 @@ export const applyTurnIntent = (
   }
 };
 
-export type TurnControlsInput<I> = {
-  readonly plan: TurnPlan;
-  readonly turn: TurnState;
-  readonly teams: TeamsQuery;
-  readonly wrap: (intent: TurnIntent) => I;
-};
-
-export const turnControls = <I>({
-  plan,
-  turn,
-  teams,
-  wrap,
-}: TurnControlsInput<I>): ViewNode<I>[] => {
-  const teamNumbers = teamNumbersOf(teams);
-  if (phaseOf(plan, turn).kind === "awaiting-winner") {
-    return teamNumbers.map((team) => ({
-      kind: "button",
-      icon: "crown",
-      label: ruleKitMessages.declareWinner(team),
-      intent: wrap({ kind: "declare-winner", team }),
-      tint: paletteColorOrNone(representativeColorOf(teams, team)),
-    }));
-  }
-  return [
-    ...teamNumbers.map((team): ViewNode<I> => ({
-      kind: "counter",
-      label: ruleKitMessages.placementsLeft(team),
-      value: placementsLeftOf(plan, turn, teams, team),
-      mark: paletteColorOrNone(representativeColorOf(teams, team)),
-    })),
-    {
-      kind: "button",
-      icon: "eraser",
-      label: ruleKitMessages.discardDraft,
-      intent: wrap({ kind: "discard-draft" }),
-      disabled: turn.draft.length === 0,
-      prominence: "quiet",
-    },
-    {
-      kind: "button",
-      icon: "check",
-      label: ruleKitMessages.confirmDraft,
-      intent: wrap({ kind: "confirm-draft" }),
-    },
-  ];
-};
-
 export const draftMarkAt = (
   turn: TurnState,
   boardIndex: number,
   key: number,
 ): TileMark | undefined => (isDraftedAt(turn, boardIndex, key) ? "draft" : undefined);
+
+export const draftPreviewAt = (
+  turn: TurnState,
+  teams: TeamsQuery,
+  boardIndex: number,
+  key: number,
+): ColorRef | undefined => {
+  const drafted = draftedAt(turn, boardIndex, key);
+  return drafted === undefined ? undefined : teamColorRef(teams, drafted.team);
+};
+
+export const idleMarkOf = (plan: TurnPlan, turn: TurnState): TileMark | undefined =>
+  phaseOf(plan, turn).kind === "awaiting-winner" ? "idle" : undefined;
 
 /**
  * @example paintCommandsOf([{ team: 1, boardIndex: 0, key: 4 }], teams) // => [{ kind: "paint", boardIndex: 0, keys: [4], color: 1 }]

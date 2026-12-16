@@ -228,20 +228,49 @@ describe("お邪魔の選択", () => {
 
 describe("見た目", () => {
   test("下書き・お邪魔・無敵のマスに印を付ける", () => {
-    const ctx = contextWith({
-      ...declared(1, [{ team: 1, boardIndex: 0, key: 3 }]),
-      obstacles: [[5], []],
-      invincible: [[], [8]],
-    });
+    const ctx = contextWith(
+      {
+        ...declared(1, [{ team: 1, boardIndex: 0, key: 3 }]),
+        obstacles: [[5], []],
+        invincible: [[], [8]],
+      },
+      [[], rowWith({ 8: 2 })],
+    );
     expect(markOf(ctx, 0, 3)).toEqual(["draft"]);
     expect(markOf(ctx, 0, 5)).toEqual(["obstacle", "discouraged"]);
     expect(markOf(ctx, 1, 8)).toEqual(["invincible"]);
-    expect(markOf(ctx, 0, 6)).toBeUndefined();
   });
 
   test("拒む設定では、お邪魔のマスに置けない印を付ける", () => {
     const ctx = contextWith({ obstacles: [[5], []], enforcement: "block" });
-    expect(markOf(ctx, 0, 5)).toEqual(["obstacle", "unavailable"]);
+    expect(markOf(ctx, 0, 5)).toEqual(["obstacle", "unavailable", "idle"]);
+  });
+
+  test("置く段では、手数の残っているチームの盤面の空きマスに candidate を出す", () => {
+    const full = [
+      { team: 2, boardIndex: 1, key: 1 },
+      { team: 1, boardIndex: 0, key: 3 },
+    ];
+    const ctx = contextWith({ ...declared(1, full), obstacles: [[5], []] }, [rowWith({ 4: 1 })]);
+    expect(markOf(ctx, 0, 6)).toEqual(["candidate"]);
+    expect(markOf(ctx, 0, 4)).toBeUndefined();
+    expect(markOf(ctx, 0, 5)).toEqual(["obstacle", "discouraged"]);
+    expect(markOf(ctx, 1, 6)).toBeUndefined();
+  });
+
+  test("勝者を待っているあいだと、勝ちが決まった後は、盤面のマスを idle で弱める", () => {
+    expect(markOf(contextWith(), 0, 6)).toEqual(["idle"]);
+    expect(markOf(contextWith({ ...declared(1), champion: 1 }), 1, 6)).toEqual(["idle"]);
+  });
+
+  test("下書きのマスに、置くチームの代表色を予告の色として返す", () => {
+    const ctx = contextWith(declared(1, [{ team: 2, boardIndex: 1, key: 3 }]));
+    const decoration = shapesPlugin.decorateTile?.(ctx, {
+      boardIndex: 1,
+      tile: unitTile(3),
+      tileIndex: 3,
+    });
+    expect(decoration?.preview).toEqual(paletteColor(2));
   });
 
   test("チームの欄に、そのチームの得点を出す", () => {
@@ -250,10 +279,92 @@ describe("見た目", () => {
       { kind: "counter", label: "得点", value: 3, mark: paletteColor(2) },
     ]);
   });
+});
 
-  test("勝者が決まったら、盤面の見出しに勝者を示す", () => {
-    const header = shapesPlugin.views?.boardHeader?.(contextWith({ champion: 2 }), 0) ?? [];
-    expect(header).toEqual([{ kind: "swatch", label: "チーム 2 の優勝", color: paletteColor(2) }]);
+describe("段の帯", () => {
+  const guide = (ctx: ReturnType<typeof contextWith>) => {
+    const [node] = shapesPlugin.views?.guide?.(ctx) ?? [];
+    if (node?.kind !== "steps") throw new Error("steps node is missing");
+    return node;
+  };
+
+  test("勝者を選ぶ・置く・確定・終わりの 4 つの段を並べ、勝者を待つ間は先頭が今の段", () => {
+    const node = guide(contextWith());
+    expect(node.steps.map(({ icon }) => icon)).toEqual(["crown", "square-plus", "check", "flag"]);
+    expect(node.current).toBe(0);
+  });
+
+  test("勝者が決まったら置く段が今の段で、両チームの残りの数を並べる", () => {
+    const node = guide(contextWith(declared(2, [{ team: 1, boardIndex: 0, key: 3 }])));
+    expect(node.current).toBe(1);
+    expect(node.steps[1]?.quotas).toEqual([
+      { tint: paletteColor(2), total: 2, left: 2 },
+      { tint: paletteColor(1), total: 1, left: 0 },
+    ]);
+  });
+
+  test("お邪魔の選択待ちは、終わりの前の段として、今の段になる", () => {
+    const pending = {
+      team: 1,
+      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      waiting: [],
+    };
+    const node = guide(contextWith({ obstacles: [[5], []], pending }));
+    expect(node.steps.map(({ icon }) => icon)).toEqual([
+      "crown",
+      "square-plus",
+      "check",
+      "mouse-pointer-click",
+      "flag",
+    ]);
+    expect(node.current).toBe(3);
+    expect(node.steps[3]).toMatchObject({ label: "消すお邪魔を選ぶ", tint: paletteColor(1) });
+  });
+
+  test("選択待ちの間は、選べるお邪魔のマスに candidate を出し、ほかのマスを idle で弱める", () => {
+    const pending = {
+      team: 1,
+      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      waiting: [],
+    };
+    const ctx = contextWith({ ...declared(1), obstacles: [[5], []], pending });
+    expect(markOf(ctx, 0, 5)).toEqual(["obstacle", "discouraged", "candidate"]);
+    expect(markOf(ctx, 0, 6)).toEqual(["idle"]);
+  });
+
+  test("勝ちが決まったら、今の段は最後の段で、優勝のチームを示し、新しいゲームのボタンを持つ", () => {
+    const node = guide(contextWith({ champion: 2 }));
+    expect(node.current).toBe(3);
+    expect(node.steps[3]).toMatchObject({
+      label: "チーム 2 の優勝",
+      tint: paletteColor(2),
+      actions: [{ kind: "button", icon: "play" }],
+    });
+  });
+
+  test("盤面の見出しには、手番の操作を出さない", () => {
+    expect(shapesPlugin.views?.boardHeader?.(contextWith(declared(1)), 0)).toEqual([]);
+  });
+});
+
+describe("新しいゲーム", () => {
+  test("状態を空に戻し、強制の度合いは残し、塗られたマスを消す", () => {
+    const ctx = contextWith({ champion: 1, scores: [30, 4], enforcement: "block" }, [
+      rowWith({ 4: 1 }),
+      rowWith({ 2: 2 }),
+    ]);
+    const ops = shapesPlugin.handleIntent!(ctx, { kind: "new-game" }, NO_INPUT);
+    expect(setStateOf(ops)).toEqual({ ...emptyShapesState(), enforcement: "block" });
+    expect(paintCommandsOf(ops)).toEqual([
+      { kind: "paint", boardIndex: 0, keys: [4], color: 0 },
+      { kind: "paint", boardIndex: 1, keys: [2], color: 0 },
+    ]);
+  });
+});
+
+describe("置く道具の既定", () => {
+  test("自分のルールが選ばれている間は既定の道具になる", () => {
+    expect(placeTool.defaultWhenOwnSlotActive).toBe(true);
   });
 });
 
