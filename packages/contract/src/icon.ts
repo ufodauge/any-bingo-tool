@@ -27,6 +27,8 @@ export const ICON_NAMES = [
   "minus",
   "mouse-pointer-click",
   "move",
+  "move-horizontal",
+  "move-vertical",
   "paint-bucket",
   "paint-roller",
   "panel-left-close",
