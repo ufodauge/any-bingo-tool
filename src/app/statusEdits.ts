@@ -209,7 +209,10 @@ export const statusAfterExecution = (
     return sections === status.sections ? status : { ...status, sections };
   const seeds = after.boards.boards.map(({ seed }) => seed);
   const extraBoardSeeds = after.boards.perBoardSeed
-    ? status.core.extraBoardSeeds.map((seed, i) => seeds[i + 1] ?? seed)
+    ? Array.from(
+        { length: Math.max(status.core.extraBoardSeeds.length, seeds.length - 1) },
+        (_, i) => seeds[i + 1] ?? status.core.extraBoardSeeds[i]!,
+      )
     : status.core.extraBoardSeeds;
   return {
     core: { ...status.core, seed: seeds[0] ?? status.core.seed, extraBoardSeeds },
