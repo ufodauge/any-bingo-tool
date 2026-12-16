@@ -10,6 +10,7 @@ import { ResourceImageView } from "#/core/view/ResourceImageView.tsx";
 import { SearchView } from "#/core/view/SearchView.tsx";
 import { SegmentedView } from "#/core/view/SegmentedView.tsx";
 import { SidesView } from "#/core/view/SidesView.tsx";
+import { StepsView } from "#/core/view/StepsView.tsx";
 import { SwatchesView } from "#/core/view/SwatchesView.tsx";
 import { SwatchView } from "#/core/view/SwatchView.tsx";
 import { ToggleGridView } from "#/core/view/ToggleGridView.tsx";
@@ -45,6 +46,8 @@ export const ViewNodeView = ({ node }: Props): ReactNode => {
       return <GroupView node={node} />;
     case "sides":
       return <SidesView node={node} />;
+    case "steps":
+      return <StepsView node={node} />;
   }
 };
 

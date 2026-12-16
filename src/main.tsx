@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import "#/styles/index.css";
 import { App } from "#/App.tsx";
+import { startGuideHotkeys } from "#/features/guideHotkeys.ts";
 import { startExternalPluginLoading } from "#/features/store/externalPlugins.ts";
 import { startIconResourceLoading } from "#/features/store/iconResource.ts";
 import { startThemeSync } from "#/features/store/theme.ts";
@@ -13,6 +14,7 @@ const store = getDefaultStore();
 const appWideProcessStops = [
   startThemeSync(store),
   startUndoRedoShortcuts(store),
+  startGuideHotkeys(store),
   startIconResourceLoading(store),
   startExternalPluginLoading(store),
 ];

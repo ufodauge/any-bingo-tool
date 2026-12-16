@@ -1,11 +1,11 @@
 import { isBoardCount } from "@any-bingo/engine/status.ts";
-import { resolveTool, primaryTool } from "@any-bingo/engine/tools.ts";
+import { primaryTool } from "@any-bingo/engine/tools.ts";
 import { toolOptionViews } from "@any-bingo/engine/views.ts";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { Columns2, PanelLeft, PanelRight, Redo2, Square, Undo2 } from "lucide-react";
 import { Fragment, memo, startTransition } from "react";
 
-import { activeToolAtom } from "#/app/activeTool.ts";
+import { activeToolAtom, selectToolAtom } from "#/app/activeTool.ts";
 import { engineScopeAtom, toolEntriesAtom } from "#/app/scope.ts";
 import { redoAtom, undoAtom } from "#/app/status.ts";
 import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
@@ -35,8 +35,8 @@ export const Header = memo(function Header() {
   const setBoardCount = useSetBoardCount();
   const tools = useAtomValue(toolEntriesAtom);
   const scope = useAtomValue(engineScopeAtom);
-  const [toolId, setToolId] = useAtom(activeToolAtom);
-  const activeTool = resolveTool(tools, toolId);
+  const activeTool = useAtomValue(activeToolAtom);
+  const selectTool = useSetAtom(selectToolAtom);
   const defaultTool = primaryTool(tools);
   const canUndo = useAtomValue(canUndoAtom);
   const canRedo = useAtomValue(canRedoAtom);
@@ -69,10 +69,10 @@ export const Header = memo(function Header() {
           />
         </div>
         {tools
-          .filter(({ tool }) => tool.primary !== true)
+          .filter(({ id }) => id !== defaultTool?.id)
           .map(({ id, tool }) => {
             const pressed = activeTool?.id === id;
-            const toggle = () => setToolId(pressed ? defaultTool?.id : id);
+            const toggle = () => selectTool(pressed ? undefined : id);
             return (
               <IconButton
                 key={id}
