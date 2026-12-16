@@ -325,7 +325,47 @@ importers:
         specifier: workspace:*
         version: link:../contract
 
+  packages/plugin-conceal:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-custom-points:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/plugin-fill:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-fill-actions:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-score:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*
