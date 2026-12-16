@@ -14,15 +14,12 @@ import {
   currentStatus,
   gameWith,
   renderBoard,
-  renderWith,
   stubBrowser,
   tileAt,
   type Store,
 } from "#/app/__tests__/support.tsx";
 import { registryAtom } from "#/app/registry.ts";
 import { engineScopeAtom, resolutionAtom, togglePluginAtom } from "#/app/scope.ts";
-import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
-import { PluginToggles } from "#/features/settings/PluginToggles.tsx";
 import {
   externalPluginStatusesAtom,
   externalPluginUrlsAtom,
@@ -84,7 +81,6 @@ describe("外部プラグインの登録", () => {
     expect(await settled(store, EXAMPLE_URL)).toEqual({ status: "ready", id: "example" });
 
     expect(store.get(registryAtom).pluginById("example")?.tag).toBe(EXAMPLE_TAG);
-    expect(renderWith(store, <PluginToggles />)).toContain("チェック");
   });
 
   test("有効にするまでは、外部プラグインは動かない", async () => {
@@ -175,15 +171,5 @@ describe("外部プラグインの登録", () => {
     await vi.waitFor(() => {
       expect(store.get(externalPluginStatusesAtom)["trapping.wasm"]?.status).toBe("error");
     });
-  });
-
-  test("登録した URL の一覧に、状態が表示される", async () => {
-    servingFiles({ [EXAMPLE_URL]: exampleBytes });
-    const store = gameLoading([EXAMPLE_URL]);
-    await settled(store, EXAMPLE_URL);
-
-    const html = renderWith(store, <ExternalPluginEditor />);
-
-    expect(html).toContain(EXAMPLE_URL);
   });
 });

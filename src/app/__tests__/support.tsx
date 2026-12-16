@@ -156,19 +156,6 @@ export const edgeAt = (boardIndex: number, edge: number): Target => ({
   edge,
 });
 
-export const unitAt = (boardIndex: number, unit: number): Target => ({
-  kind: "unit",
-  boardIndex,
-  unit,
-});
-
-export const badgeAt = (boardIndex: number, key: number, badgeId: string): Target => ({
-  kind: "badge",
-  boardIndex,
-  key,
-  badgeId,
-});
-
 export const renderBoard = (store: Store, boardIndex: number): string => {
   const board = store.get(boardsAtom)[boardIndex];
   if (board === undefined) throw new Error(`No board ${boardIndex}`);
@@ -183,11 +170,6 @@ export const renderBoard = (store: Store, boardIndex: number): string => {
   );
 };
 
-export const renderWith = (store: Store, node: ReactNode): string =>
-  renderToStaticMarkup(<Provider store={store}>{node}</Provider>);
-
-export const countOf = (html: string, needle: string): number => html.split(needle).length - 1;
-
 type AnyViewNode = ViewNode<unknown>;
 
 const childrenOf = (node: AnyViewNode): readonly AnyViewNode[] => {
@@ -201,7 +183,7 @@ const childrenOf = (node: AnyViewNode): readonly AnyViewNode[] => {
   }
 };
 
-export const findViewNode = (
+const findViewNode = (
   nodes: readonly AnyViewNode[],
   matches: (node: AnyViewNode) => boolean,
 ): AnyViewNode | undefined => {

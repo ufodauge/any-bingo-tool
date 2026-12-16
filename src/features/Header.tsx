@@ -69,7 +69,7 @@ export const Header = memo(function Header() {
           />
         </div>
         {tools
-          .filter(({ tool }) => tool.primary !== true)
+          .filter(({ id }) => id !== defaultTool?.id)
           .map(({ id, tool }) => {
             const pressed = activeTool?.id === id;
             const toggle = () => setToolId(pressed ? defaultTool?.id : id);

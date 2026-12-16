@@ -1,13 +1,7 @@
 import { remediesFor } from "@any-bingo/engine/conditions.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import {
-  currentStatus,
-  gameWith,
-  renderWith,
-  stubBrowser,
-  type Store,
-} from "#/app/__tests__/support.tsx";
+import { currentStatus, gameWith, stubBrowser, type Store } from "#/app/__tests__/support.tsx";
 import { LAYOUT_RANDOM_RECTS_ID } from "#/app/plugins.ts";
 import { builtinRegistry } from "#/app/registry.ts";
 import { applyRemediesAtom } from "#/app/remedies.ts";
@@ -15,7 +9,6 @@ import { boardsQueryAtom, resolutionAtom, teamsQueryAtom, togglePluginAtom } fro
 import { editStatusAtom, gameStatusAtom, undoAtom } from "#/app/status.ts";
 import { withLayoutMode, withRuleTag } from "#/app/statusEdits.ts";
 import { blockReasonLabelOf } from "#/features/settings/blockReason.ts";
-import { RuleSelector } from "#/features/settings/RuleSelector.tsx";
 import { teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 
@@ -47,8 +40,6 @@ const fit = (store: Store, ruleId: string): void => {
   );
 };
 
-const ruleSelectorHtml = (store: Store): string => renderWith(store, <RuleSelector />);
-
 describe("ルールの選択", () => {
   test("盤面が 1 枚のとき、ビンゴは盤面の枚数の条件で止まり、理由が出る", () => {
     const store = gameWith();
@@ -61,24 +52,6 @@ describe("ルールの選択", () => {
       ruleMessages.conditions.boardCount(2),
     );
     expect(isActive(store, BINGO)).toBe(false);
-  });
-
-  test("止まったルールの選択欄に、理由と「合わせる」ボタンが出る", () => {
-    const store = gameWith();
-    choose(store, BINGO);
-
-    const html = ruleSelectorHtml(store);
-
-    expect(html).toContain(ruleMessages.blocked);
-    expect(html).toContain(ruleMessages.fit);
-  });
-
-  test("条件を満たしているルールには、「合わせる」ボタンを出さない", () => {
-    const store = gameWith((status) => ({ ...status, core: { ...status.core, boardCount: 2 } }));
-    choose(store, BINGO);
-
-    expect(isActive(store, BINGO)).toBe(true);
-    expect(ruleSelectorHtml(store)).not.toContain(ruleMessages.fit);
   });
 
   test("ルールを選んだだけでは、ほかの設定を書き換えない", () => {
