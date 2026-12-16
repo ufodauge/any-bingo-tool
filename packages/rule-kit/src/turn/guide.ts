@@ -138,13 +138,19 @@ export const turnFlow = <I>(input: TurnFlowInput<I>): Flow<I> => ({
   current: currentIndexOf(input),
 });
 
+const spent = <I>(step: FlowStep<I>): FlowStep<I> => ({
+  ...step,
+  quotas: step.quotas.map((quota) => ({ ...quota, left: 0 })),
+});
+
 export const guideNode = <I>(flow: Flow<I>, tail: readonly Tail<I>[]): ViewNode<I> => {
   const reachedAt = tail.findIndex(({ reached }) => reached);
+  const turnSteps = reachedAt === -1 ? flow.steps : flow.steps.map(spent);
   return {
     kind: "steps",
     label: ruleKitMessages.guide,
     current: reachedAt === -1 ? flow.current : flow.steps.length + reachedAt,
-    steps: [...flow.steps, ...tail.map(({ step }) => step)],
+    steps: [...turnSteps, ...tail.map(({ step }) => step)],
   };
 };
 

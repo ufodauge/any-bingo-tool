@@ -169,6 +169,11 @@ describe("帯の終わり", () => {
     expect(guideNode(flow, [{ step: end, reached: true }])).toMatchObject({ current: 3 });
   });
 
+  test("終わりの段などに着いたら、手番の段の残りは使い切ったことにする", () => {
+    const node = guideNode(flow, [{ step: end, reached: true }]);
+    expect(node.kind === "steps" && node.steps[1]?.quotas.map(({ left }) => left)).toEqual([0, 0]);
+  });
+
   test("選択待ちの段が先に着いていれば、今の段はその段になる", () => {
     const node = guideNode(flow, [
       { step: pick, reached: true },
