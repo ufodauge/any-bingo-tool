@@ -108,6 +108,7 @@ export default defineConfig(({ command }) => {
         },
       ],
     },
+    css: { modules: { localsConvention: "camelCaseOnly" } },
     plugins: lazyPlugins(() => [react({ compiler: true })]),
     base: command === "serve" ? "/" : "/any-bingo-tool",
   };
