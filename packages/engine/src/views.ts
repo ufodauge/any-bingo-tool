@@ -1,4 +1,5 @@
 import type { TileRef } from "@any-bingo/contract/appearance.ts";
+import type { DocBlock } from "@any-bingo/contract/doc.ts";
 import type { AnyPluginDefinition, PluginId } from "@any-bingo/contract/plugin.ts";
 import type { MenuSection, Prompt, SettingsGroup, ViewNode } from "@any-bingo/contract/view.ts";
 
@@ -21,6 +22,9 @@ const fromPlugins = <T>(
 const nonEmpty = (nodes: ViewNodes | undefined): ViewNodes | undefined =>
   nodes === undefined || nodes.length === 0 ? undefined : nodes;
 
+const nonEmptyBlocks = (blocks: readonly DocBlock[] | undefined): readonly DocBlock[] | undefined =>
+  blocks === undefined || blocks.length === 0 ? undefined : blocks;
+
 export const boardHeaderViews = (
   scope: EngineScope,
   boardIndex: number,
@@ -41,6 +45,13 @@ export const guideViews = (scope: EngineScope): readonly FromPlugin<ViewNodes>[]
   fromPlugins(scope, (plugin) =>
     plugin.id === scope.resolution.slots.ruleId
       ? nonEmpty(plugin.views?.guide?.(contextOfPlugin(scope, plugin)))
+      : undefined,
+  );
+
+export const handoutViews = (scope: EngineScope): readonly FromPlugin<readonly DocBlock[]>[] =>
+  fromPlugins(scope, (plugin) =>
+    plugin.id === scope.resolution.slots.ruleId
+      ? nonEmptyBlocks(plugin.views?.handout?.(contextOfPlugin(scope, plugin)))
       : undefined,
   );
 

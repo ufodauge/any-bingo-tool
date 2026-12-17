@@ -125,6 +125,9 @@ const viewsOf = (call: EntryCaller, manifest: WireManifest): AnyPluginDefinition
     ...(entries.has(WIRE_ENTRIES.viewGuide.number)
       ? { guide: (ctx) => call(WIRE_ENTRIES.viewGuide, ctx, {}, (nodes) => nodes) ?? [] }
       : {}),
+    ...(entries.has(WIRE_ENTRIES.viewHandout.number)
+      ? { handout: (ctx) => call(WIRE_ENTRIES.viewHandout, ctx, {}, (blocks) => blocks) ?? [] }
+      : {}),
     ...(entries.has(WIRE_ENTRIES.viewCellMenu.number)
       ? {
           cellMenu: (ctx, at) =>

@@ -20,17 +20,28 @@ export const SHAPE_POINTS: Readonly<Record<ShapeId, number>> = {
   hold: 2,
 };
 
+export const PLUS_TAKES = 2;
+
+export const SHAPE_IDS: readonly ShapeId[] = ["triple", "cube", "diamond", "plus", "line", "hold"];
+
+export const SHAPE_PATTERNS: Readonly<Record<ShapeId, PatternDef<ShapeId>>> = {
+  triple: definePattern("triple", ["..#", ".#.", "#.."], "quarter-turns"),
+  cube: definePattern("cube", ["##", "##"], "fixed"),
+  diamond: definePattern("diamond", [".#.", "#.#", ".#."], "fixed"),
+  plus: definePattern("plus", [".#.", "###", ".#."], "fixed"),
+  line: definePattern("line", ["#####"], "quarter-turns"),
+  hold: definePattern("hold", ["#.#", "###", "#.#"], "quarter-turns"),
+};
+
 const LENIENT_PATTERNS: readonly PatternDef<ShapeId>[] = [
-  definePattern("triple", ["..#", ".#.", "#.."], "quarter-turns"),
-  definePattern("cube", ["##", "##"], "fixed"),
-  definePattern("plus", [".#.", "###", ".#."], "fixed"),
-  definePattern("line", ["#####"], "quarter-turns"),
-  definePattern("hold", ["#.#", "###", "#.#"], "quarter-turns"),
+  SHAPE_PATTERNS.triple,
+  SHAPE_PATTERNS.cube,
+  SHAPE_PATTERNS.plus,
+  SHAPE_PATTERNS.line,
+  SHAPE_PATTERNS.hold,
 ];
 
-const STRICT_PATTERNS: readonly PatternDef<ShapeId>[] = [
-  definePattern("diamond", [".#.", "#.#", ".#."], "fixed"),
-];
+const STRICT_PATTERNS: readonly PatternDef<ShapeId>[] = [SHAPE_PATTERNS.diamond];
 
 export type ShapeCells = {
   readonly side: number;

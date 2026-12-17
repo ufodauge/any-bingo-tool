@@ -1,5 +1,7 @@
 import type { UnitPoint } from "@any-bingo/rule-kit/board/unitGrid.ts";
 
+export const SIDE_MIN = 6;
+
 /**
  * @example keyAt(6, { x: 2, y: 1 }) // => 8
  */

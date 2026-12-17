@@ -3,6 +3,7 @@ import { boardPort } from "@any-bingo/contract/ports/board.ts";
 import { teamsPort } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 
+import { bingoHandout } from "#/handout.ts";
 import { completedKeysOf } from "#/lines.ts";
 import { bingoMessages } from "#/messages.ts";
 
@@ -39,4 +40,12 @@ export const bingoPlugin = definePlugin<BingoShape>({
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) =>
     completedKeysOnBoard(ctx, boardIndex).has(tile.key) ? { marks: ["highlight"] } : undefined,
+  views: {
+    handout: (ctx) =>
+      bingoHandout({
+        label: bingoMessages.label,
+        size: ctx.read(boardPort).size,
+        teams: ctx.read(teamsPort),
+      }),
+  },
 });

@@ -13,6 +13,7 @@ import { recordMilestones } from "#/milestones.ts";
 import {
   centerOfMatch,
   findShapes,
+  PLUS_TAKES,
   SHAPE_POINTS,
   type ShapeCells,
   type ShapeId,
@@ -45,8 +46,6 @@ type TeamStep =
 type Counted = { readonly position: Position; readonly effects: Effects };
 
 const ITERATIONS_MAX = 64;
-
-const PLUS_TAKES = 2;
 
 const teamsOf = ({ teamCount }: TeamsQuery): TeamNumber[] =>
   Array.from({ length: teamCount }, (_, i) => i + 1);

@@ -16,3 +16,7 @@ export const WIRE_NUMBER_MAX = 1_000_000_000;
 export const WIRE_TAG_MAX = 65535;
 export const WIRE_CAPACITY_MAX = 65535;
 export const WIRE_TILE_SIDE_MAX = 9;
+export const WIRE_DOC_TEXT_BYTES_MAX = 1024;
+export const WIRE_DOC_BLOCKS_MAX = 128;
+export const WIRE_DOC_ITEMS_MAX = 32;
+export const WIRE_DOC_CELLS_MAX = 64;

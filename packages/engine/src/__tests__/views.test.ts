@@ -8,6 +8,7 @@ import {
   boardHeaderViews,
   cellMenuViews,
   guideViews,
+  handoutViews,
   promptViews,
   settingsViews,
   teamColumnViews,
@@ -112,6 +113,28 @@ describe("画面の語彙の収集", () => {
     });
     expect(labelsOf(guideViews(withRules))).toEqual([["rule-b-guide"]]);
     expect(guideViews(scope)).toEqual([]);
+  });
+
+  test("ハンドアウトは、選ばれたルールのものだけ集める", () => {
+    const rule = (id: string, tag: number) =>
+      erasePlugin(
+        definePlugin({
+          id,
+          tag,
+          label: id,
+          icon: "hash",
+          slot: "rule",
+          views: { handout: () => [{ kind: "heading", level: 1, text: `${id}-handout` }] },
+        }),
+      );
+    const withRules = scopeOf({
+      plugins: [rule("rule-a", 50), rule("rule-b", 51)],
+      selection: { ruleId: "rule-b" },
+    });
+    expect(handoutViews(withRules).map(({ pluginId, value }) => [pluginId, value])).toEqual([
+      ["rule-b", [{ kind: "heading", level: 1, text: "rule-b-handout" }]],
+    ]);
+    expect(handoutViews(scope)).toEqual([]);
   });
 
   test("無効なプラグインの画面は集めない", () => {

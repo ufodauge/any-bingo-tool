@@ -1,6 +1,7 @@
 import type { DecorationLayer, EdgeDecoration, TileDecoration, TileRef } from "#/appearance.ts";
 import type { Condition } from "#/condition.ts";
 import type { PluginContext } from "#/context.ts";
+import type { DocBlock } from "#/doc.ts";
 import type { IconName } from "#/icon.ts";
 import type { LayoutDecl } from "#/layout.ts";
 import type { Op, Verdict } from "#/op.ts";
@@ -36,6 +37,7 @@ export type Views<Ctx, I> = {
   boardHeader?(ctx: Ctx, boardIndex: number): readonly ViewNode<I>[];
   teamColumn?(ctx: Ctx, teamIndex: number): readonly ViewNode<I>[];
   guide?(ctx: Ctx): readonly ViewNode<I>[];
+  handout?(ctx: Ctx): readonly DocBlock[];
   cellMenu?(ctx: Ctx, at: TileRef): MenuSection<I> | undefined;
   readonly settings?: {
     readonly group: SettingsGroup;

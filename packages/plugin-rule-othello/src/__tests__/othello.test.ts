@@ -266,7 +266,7 @@ describe("段の帯", () => {
   test("置けるマスがなくなったら、今の段は最後の段になり、操作は新しいゲームだけになる", () => {
     const node = guide({ painted: FULL_BOARD, state: stateOf({ completedRounds: 3 }) });
     expect(node.current).toBe(5);
-    expect(node.steps[5]).toMatchObject({ label: "置けるマスがありません" });
+    expect(node.steps[5]).toMatchObject({ label: "置けるマスがなく、終わり" });
     expect(node.actions).toMatchObject([{ kind: "button", icon: "play" }]);
   });
 

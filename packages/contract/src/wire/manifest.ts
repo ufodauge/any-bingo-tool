@@ -76,7 +76,7 @@ export const wireManifestCodec = struct({
   local: optional(struct({ persistence: enumOf(LOCAL_PERSISTENCES) })),
   consumes: list(idCodec, { max: 8 }),
   layer: optional(enumOf(DECORATION_LAYERS)),
-  entries: list(uint({ max: 16 }), { max: 16 }),
+  entries: list(uint({ max: 31 }), { max: 32 }),
   tools: list(toolCodec, { max: 16 }),
   settingsGroup: optional(enumOf(SETTINGS_GROUPS)),
 });

@@ -45,6 +45,8 @@ import {
 import { SHAPE_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
 
+import { SIDE_MIN } from "#/grid.ts";
+import { shapesHandout } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { grantResetRights } from "#/milestones.ts";
 import { paintDiffCommands } from "#/paintDiff.ts";
@@ -283,7 +285,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
   conditions: [
     { kind: "board-count", equals: 2 },
     { kind: "unit-cells" },
-    { kind: "board-size-at-least", min: 6 },
+    { kind: "board-size-at-least", min: SIDE_MIN },
     { kind: "team-count", equals: 2 },
     { kind: "per-board-seed" },
   ],
@@ -322,6 +324,14 @@ export const shapesPlugin = definePlugin<ShapesShape>({
   ],
   views: {
     guide: (ctx) => [guideNode(guideOf(ctx))],
+    handout: (ctx) =>
+      shapesHandout({
+        label: shapesMessages.label,
+        size: ctx.read(boardPort).size,
+        teams: ctx.read(teamsPort),
+        guide: guideOf(ctx),
+        enforcement: ctx.state.enforcement,
+      }),
     boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {
       const team = teamIndex + 1;

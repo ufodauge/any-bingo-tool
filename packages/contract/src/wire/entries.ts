@@ -1,11 +1,13 @@
 import type { EdgeDecoration, TileDecoration, TileRef } from "#/appearance.ts";
 import { optional, sizedBytes, struct, uint, type Codec } from "#/codec/codec.ts";
+import type { DocBlock } from "#/doc.ts";
 import { TEAM_COUNT_MAX } from "#/limits.ts";
 import type { Verdict } from "#/op.ts";
 import type { Target } from "#/target.ts";
 import type { InputValue, MenuSection, Prompt, ViewNode } from "#/view.ts";
 import { wireEdgeDecorationCodec, wireTileDecorationCodec } from "#/wire/appearance.ts";
 import { boardIndexCodec, edgeIdCodec, targetCodec, tileRefCodec } from "#/wire/common.ts";
+import { wireDocBlocksCodec } from "#/wire/doc.ts";
 import { WIRE_INTENT_BYTES_MAX, WIRE_MEMO_BYTES_MAX } from "#/wire/limits.ts";
 import {
   wireEnvelopeCodec,
@@ -105,6 +107,7 @@ export const WIRE_ENTRIES = {
     noRequest,
     wireViewNodesCodec(wireIntentCodec),
   ),
+  viewHandout: entry<Record<string, never>, DocBlock[]>(17, noRequest, wireDocBlocksCodec),
 } as const;
 
 export const WIRE_ENTRY_NUMBERS: readonly number[] = Object.values(WIRE_ENTRIES).map(

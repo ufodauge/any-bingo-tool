@@ -5,6 +5,7 @@ import { paletteColor, tokenColor } from "#/color.ts";
 import { wireTileDecorationCodec } from "#/wire/appearance.ts";
 import { iconNameCodec, targetCodec, tileRefCodec } from "#/wire/common.ts";
 import { wireContextCodec } from "#/wire/context.ts";
+import { wireDocBlocksCodec } from "#/wire/doc.ts";
 import { WIRE_ENTRIES, WIRE_ENTRY_NUMBERS, wireIntentCodec } from "#/wire/entries.ts";
 import { wireManifestCodec } from "#/wire/manifest.ts";
 import { wireEnvelopesCodec, wireOpsCodec, wireVerdictCodec } from "#/wire/op.ts";
@@ -13,10 +14,60 @@ import { wireInputValueCodec, wireViewNodesCodec } from "#/wire/view.ts";
 const roundTrip = <T>(codec: Codec<T>, value: T): T =>
   decodeFromBytes(codec, Uint8Array.from(encodeToBytes(codec, value)));
 
+describe("説明の文書の codec", () => {
+  const blocks = [
+    { kind: "heading" as const, level: 1 as const, text: "形づくり", icon: "shapes" as const },
+    { kind: "heading" as const, level: 2 as const, text: "目的" },
+    { kind: "paragraph" as const, text: "30 点を先に取ったチームの勝ち。" },
+    {
+      kind: "list" as const,
+      ordered: true,
+      current: 1,
+      items: [
+        { text: "勝った方を選ぶ", icon: "dot" as const },
+        { text: "置く", icon: "square-plus" as const, tint: paletteColor(2) },
+        { text: "説明だけ" },
+      ],
+    },
+    {
+      kind: "table" as const,
+      header: ["形", "点"],
+      rows: [
+        [
+          {
+            kind: "diagram" as const,
+            diagram: {
+              label: "キューブ",
+              columns: 2,
+              cells: ["filled" as const, "filled" as const, "vacant" as const, "any" as const],
+              tint: paletteColor(1),
+            },
+          },
+          { kind: "text" as const, text: "2" },
+        ],
+      ],
+    },
+    {
+      kind: "diagram" as const,
+      diagram: { label: "斜め", columns: 1, cells: ["filled" as const] },
+    },
+  ];
+
+  test("見出し・段落・箇条・表・形の図は、そのまま往復する", () => {
+    expect(roundTrip(wireDocBlocksCodec, blocks)).toMatchObject(blocks);
+  });
+
+  test("知らない見出しの段や図のマスは読めない", () => {
+    const bad = encodeToBytes(wireDocBlocksCodec, [{ kind: "heading", level: 1, text: "x" }]);
+    bad[2] = 9;
+    expect(() => decodeFromBytes(wireDocBlocksCodec, Uint8Array.from(bad))).toThrow();
+  });
+});
+
 describe("ABI の値の codec", () => {
-  test("entry の番号は 1 から 16 まで重ならない", () => {
+  test("entry の番号は 1 から 17 まで重ならない", () => {
     expect([...WIRE_ENTRY_NUMBERS].sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 16 }, (_, i) => i + 1),
+      Array.from({ length: 17 }, (_, i) => i + 1),
     );
     expect(WIRE_ENTRIES.judge.number).toBe(14);
   });

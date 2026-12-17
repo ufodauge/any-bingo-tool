@@ -3,7 +3,7 @@ import { valueAt } from "@any-bingo/contract/keyed.ts";
 import { ALLOW, NO_OPS, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { commandFor } from "@any-bingo/contract/port.ts";
-import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
+import { boardPort, isUnitCellBoard, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, teamsPort, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import { flippedTileKeys } from "@any-bingo/rule-kit/board/flanking.ts";
@@ -41,11 +41,13 @@ import {
 import { OTHELLO_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
 
+import { othelloHandout } from "#/handout.ts";
 import { othelloMessages } from "#/messages.ts";
 import { isPlaceable, placeableKeysOf, type PlacementBoard } from "#/placement.ts";
 import { othelloState, type OthelloState } from "#/state.ts";
 
 const BOARD_INDEX = 0;
+const BOARD_SIZES = [5, 7, 9];
 const NO_PAINT = 0;
 
 type OthelloIntent =
@@ -80,6 +82,11 @@ const placingTeamOf = (ctx: OthelloContext): TeamNumber => {
   const phase = phaseOf(OTHELLO_TURN_PLAN, ctx.state.turn);
   const role = phase.kind === "placing" ? phase.stage[0]?.role : undefined;
   return role === undefined ? NO_TEAM : teamOfRole(ctx.state.turn, ctx.read(teamsPort), role);
+};
+
+const hasBigTiles = (ctx: OthelloContext): boolean => {
+  const board = ctx.read(boardPort).boards[BOARD_INDEX];
+  return board !== undefined && !isUnitCellBoard(board);
 };
 
 const hasNoPlacementsLeft = (ctx: OthelloContext): boolean => {
@@ -170,7 +177,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
   slot: "rule",
   conditions: [
     { kind: "board-count", equals: 1 },
-    { kind: "board-size", oneOf: [5, 7, 9] },
+    { kind: "board-size", oneOf: BOARD_SIZES },
     { kind: "team-count", equals: 2 },
   ],
   state: othelloState,
@@ -208,6 +215,18 @@ export const othelloPlugin = definePlugin<OthelloShape>({
   ],
   views: {
     guide: (ctx) => [guideNode(guideOf(ctx))],
+    handout: (ctx) => {
+      const boards = ctx.read(boardPort);
+      return othelloHandout({
+        label: othelloMessages.label,
+        size: boards.size,
+        sizes: BOARD_SIZES,
+        teams: ctx.read(teamsPort),
+        guide: guideOf(ctx),
+        enforcement: ctx.state.enforcement,
+        hasBigTiles: hasBigTiles(ctx),
+      });
+    },
     settings: {
       group: "rule",
       render: (ctx) => [enforcementSetting(ctx.state.enforcement, CHOOSE_ENFORCEMENT)],

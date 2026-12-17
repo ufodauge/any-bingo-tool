@@ -16,6 +16,11 @@ describe("読み込みの検証", () => {
     expect(await failureOf(fakeModule({ manifest: BASE_MANIFEST }))).toBeUndefined();
   });
 
+  test("ハンドアウトの entry (17) を宣言したモジュールは読み込める", async () => {
+    const manifest = { ...BASE_MANIFEST, entries: [1, 17] };
+    expect(await failureOf(fakeModule({ manifest }))).toBeUndefined();
+  });
+
   test("wasm でないバイト列は compile で失敗する", async () => {
     expect(await failureOf(Uint8Array.of(1, 2, 3))).toBe("compile");
   });
