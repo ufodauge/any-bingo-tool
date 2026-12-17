@@ -36,12 +36,13 @@
   }
 
   &[data-enabled="false"] {
-    background: var(--pattern-hatch), var(--pressed-fill);
+    background: var(--pressed-fill);
+    background-color: var(--color-disabled-surface);
     opacity: var(--opacity-disabled);
     filter: var(--filter-disabled);
 
     &[aria-pressed="true"] {
-      background-size: auto, var(--pressed-fill-size);
+      background-size: var(--pressed-fill-size);
     }
   }
 

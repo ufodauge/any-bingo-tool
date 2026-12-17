@@ -32,8 +32,8 @@
   }
 
   &:disabled {
-    background: var(--pattern-hatch), var(--pressed-fill);
-    background-color: var(--color-raised);
+    background: var(--pressed-fill);
+    background-color: var(--color-disabled-surface);
     box-shadow: none;
     opacity: var(--opacity-disabled);
     filter: var(--filter-disabled);
@@ -67,7 +67,7 @@
     color: var(--color-accent);
 
     &:disabled {
-      background-size: auto, var(--pressed-fill-size);
+      background-size: var(--pressed-fill-size);
     }
   }
 
