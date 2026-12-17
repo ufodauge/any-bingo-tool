@@ -1,0 +1,127 @@
+.doc {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  &[data-level="1"] {
+    font-size: var(--text-lg);
+  }
+
+  &[data-level="2"] {
+    margin-block-start: var(--space-3);
+    font-size: var(--text-md);
+  }
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+
+  &[data-marked] {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+}
+
+.item {
+  display: list-item;
+
+  .list[data-marked] > & {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+  }
+
+  &[aria-current="step"] {
+    background: var(--color-accent-soft);
+    box-shadow: var(--selected-mark);
+  }
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  color: var(--item-tint, var(--color-text-muted));
+}
+
+.swatch {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  margin-block-start: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--item-tint);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  & th {
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-normal);
+    text-align: start;
+  }
+
+  & td {
+    padding: var(--space-2);
+    border-block-start: var(--border);
+    vertical-align: top;
+
+    &:not(:last-child) {
+      white-space: nowrap;
+    }
+  }
+}
+
+.diagram {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--columns), var(--space-3));
+  gap: var(--space-0);
+}
+
+.cell {
+  box-sizing: border-box;
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: var(--radius-sm);
+
+  &[data-cell="filled"] {
+    background: var(--diagram-tint, var(--color-text));
+  }
+
+  &[data-cell="vacant"] {
+    border: var(--border-strong);
+  }
+}
+
+@media print {
+  .heading {
+    break-after: avoid;
+  }
+
+  .table tr,
+  .item {
+    break-inside: avoid;
+  }
+}

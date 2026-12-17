@@ -77,6 +77,39 @@ textarea {
   }
 }
 
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    block-size: auto !important;
+    overflow: visible !important;
+  }
+
+  body:has([data-print-area])
+    :not(:has([data-print-area]), [data-print-area], [data-print-area] *) {
+    display: none !important;
+  }
+
+  body:has([data-print-area]) :has([data-print-area]) {
+    display: block !important;
+    inline-size: auto !important;
+    block-size: auto !important;
+    max-block-size: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    container-type: normal !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-area] {
+    max-block-size: none !important;
+    overflow: visible !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
