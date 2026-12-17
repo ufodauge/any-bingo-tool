@@ -159,7 +159,7 @@ motion:
 状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、focus-visible (accent のリング)、選ばれている・押されている、選べない、の 5 つ。次の 2 つは、明度や透明度だけに頼らず、2 つ以上の手がかりを重ねる。
 
 - **選ばれている** (`aria-pressed`・選択中のセグメント・色見本・設定の格子): accent の文字 + `--color-accent-soft` の地の塗り + 下端の accent の線 (`--selected-mark`)。色見本は accent の輪と少し大きい形。全部品で同じ見た目。
-- **選べない** (`disabled`・オフの項目): 不透明度 0.45 + 影を消して平らにする + 斜線 (`--pattern-hatch`) + 色を抜く (`--filter-disabled`)。入力欄は枠が破線になる。「押されていて選べない」は、灰色の塗りと下端の線を残した斜線になる。
+- **選べない** (`disabled`・オフの項目): 一般的な無効の見た目。地を `--color-disabled-surface` (ライトは薄い灰、ダークは暗い灰) にし、不透明度 0.45 + 影を消して平らにする + 色を抜く (`--filter-disabled`)。模様は使わない。「押されていて選べない」は、灰色の地の上に塗りと下端の線が残る。
 
 ## Tile Marks
 
@@ -170,12 +170,12 @@ motion:
 - **candidate**: 細い破線の輪 (文字色)。
 - **draft**: 太い破線の輪 + 点の模様 (`--pattern-dots`)。置く前の仮の状態。下書きのマスに予告の色 (`preview`) があるときは、塗りより弱い薄い色の面を下に敷く。
 - **idle**: 不透明度 `--opacity-idle`。今は盤面を押す段ではないことを示し、目を段の帯に向ける。
-- **discouraged** / 先読みの hint: 不透明度 0.7 + 粗い斜線 (`--pattern-hatch-sparse`)。選べるが勧めない。
-- **unavailable** / 先読みの block: 不透明度 0.45 + 細かい斜線 (`--pattern-hatch`) + 中身の色を抜く。選べない。block は `not-allowed` のカーソルも持つ。
+- **discouraged** / 先読みの hint: 不透明度 0.7 だけ。選べるが勧めない、静かな手がかり。
+- **unavailable** / 先読みの block: 塗りの上に `--color-disabled-surface` を 8 割重ねて地を灰色に寄せ (塗られたマスは塗りの色が灰色に寄る)、中身は色を抜いて不透明度 0.45 にする。選べない。block は `not-allowed` のカーソルも持つ。斜線は使わない。
 - **obstacle**: 交差した斜線 (`--pattern-cross`)。不透明度は変えない。
 - **invincible**: 二重線の輪 (`double`)。
 
-模様と輪郭の色は `--color-ink-faint` と `--color-text` で、どの塗りの上でも読める。
+点・交差線の模様と輪郭の色は `--color-ink-faint` と `--color-text` で、どの塗りの上でも読める。
 
 ## Guide Band
 

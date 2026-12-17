@@ -26,9 +26,7 @@
   }
 
   &:disabled {
-    background: var(--pattern-hatch);
-    background-color: var(--color-field);
-    border-style: dashed;
+    background-color: var(--color-disabled-surface);
     opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }

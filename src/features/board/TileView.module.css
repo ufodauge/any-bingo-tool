@@ -178,22 +178,17 @@
   &[data-marks~="discouraged"],
   &[data-press="hint"] {
     opacity: var(--opacity-discouraged);
-
-    &::before {
-      background: var(--pattern-hatch-sparse);
-    }
   }
 
   &[data-marks~="unavailable"],
   &[data-press="block"] {
-    opacity: var(--opacity-disabled);
-
     & > .content {
+      opacity: var(--opacity-disabled);
       filter: var(--filter-disabled);
     }
 
     &::before {
-      background: var(--pattern-hatch);
+      background: color-mix(in oklab, var(--color-disabled-surface) 80%, transparent);
     }
   }
 
