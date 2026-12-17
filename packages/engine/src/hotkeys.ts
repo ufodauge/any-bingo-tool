@@ -18,7 +18,7 @@ export const shownButtonsOf = (nodes: ViewNodes): readonly ButtonNode[] =>
       case "sides":
         return shownButtonsOf([node.top, node.right, node.bottom, node.left]);
       case "steps":
-        return shownButtonsOf(node.steps[node.current]?.actions ?? []);
+        return shownButtonsOf(node.actions);
       default:
         return [];
     }

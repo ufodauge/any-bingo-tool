@@ -19,12 +19,11 @@ export type StepQuota = {
   readonly left: number;
 };
 
-export type FlowStep<I> = {
+export type FlowStep = {
   readonly icon: IconName;
   readonly label: string;
   readonly tint?: ColorRef;
   readonly quotas: readonly StepQuota[];
-  readonly actions: readonly ViewNode<I>[];
 };
 
 export type ToggleGridCell<I> = {
@@ -132,7 +131,8 @@ export type ViewNode<I> =
       readonly kind: "steps";
       readonly label: string;
       readonly current: number;
-      readonly steps: readonly FlowStep<I>[];
+      readonly steps: readonly FlowStep[];
+      readonly actions: readonly ViewNode<I>[];
     };
 
 export type InputValue =

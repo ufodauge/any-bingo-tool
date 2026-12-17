@@ -179,7 +179,7 @@ const childrenOf = (node: AnyViewNode): readonly AnyViewNode[] => {
     case "sides":
       return [node.top, node.right, node.bottom, node.left];
     case "steps":
-      return node.steps[node.current]?.actions ?? [];
+      return node.actions;
     default:
       return [];
   }

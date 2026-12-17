@@ -19,14 +19,15 @@ const RULE_A = { ruleId: "rule-a" };
 
 const confirm = (extra: object = {}) => button("confirm", { hotkey: "enter", ...extra });
 
-const stepsWith = (current: number): ViewNode<Intent> => ({
+const stepsWith = (actions: readonly ViewNode<Intent>[]): ViewNode<Intent> => ({
   kind: "steps",
   label: "帯",
-  current,
+  current: 0,
   steps: [
-    { icon: "crown", label: "a", quotas: [], actions: [button("first", { hotkey: "enter" })] },
-    { icon: "check", label: "b", quotas: [], actions: [confirm()] },
+    { icon: "dot", label: "a", quotas: [] },
+    { icon: "dot", label: "b", quotas: [] },
   ],
+  actions,
 });
 
 const ruleWith = (nodes: readonly ViewNode<Intent>[], id = "rule-a", tag = 50) =>
@@ -45,9 +46,9 @@ const targetOf = (nodes: readonly ViewNode<Intent>[], selection: { ruleId?: stri
   hotkeyTargetOf(scopeOf({ plugins: [ruleWith(nodes)], selection }), "enter");
 
 describe("キーに結ぶボタン", () => {
-  test("帯では今の段のボタンだけが、今出ているボタンになる", () => {
-    expect(shownButtonsOf([stepsWith(1)]).map(({ label }) => label)).toEqual(["confirm"]);
-    expect(shownButtonsOf([stepsWith(0)]).map(({ label }) => label)).toEqual(["first"]);
+  test("帯では、右端の操作のボタンが今出ているボタンになる", () => {
+    expect(shownButtonsOf([stepsWith([confirm()])]).map(({ label }) => label)).toEqual(["confirm"]);
+    expect(shownButtonsOf([stepsWith([])])).toEqual([]);
   });
 
   test("入れ子の group の中のボタンも見つける", () => {
@@ -56,7 +57,10 @@ describe("キーに結ぶボタン", () => {
   });
 
   test("宣言されたキーのボタンの意図を、持ち主のプラグインの id と一緒に返す", () => {
-    expect(targetOf([stepsWith(1)])).toEqual({ pluginId: "rule-a", intent: { kind: "confirm" } });
+    expect(targetOf([stepsWith([confirm()])])).toEqual({
+      pluginId: "rule-a",
+      intent: { kind: "confirm" },
+    });
   });
 
   test("押せないボタンと、キーを持たないボタンは結ばない", () => {

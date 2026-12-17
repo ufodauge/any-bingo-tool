@@ -6,6 +6,7 @@ import {
   ArrowUp,
   Ban,
   Blocks,
+  BookOpen,
   BrickWall,
   Brush,
   Calculator,
@@ -14,6 +15,7 @@ import {
   Crown,
   Dice5,
   Dices,
+  Dot,
   Eraser,
   Eye,
   EyeOff,
@@ -37,6 +39,7 @@ import {
   PanelRightClose,
   Play,
   Plus,
+  Printer,
   Puzzle,
   RefreshCw,
   Replace,
@@ -116,6 +119,9 @@ const ICONS: Record<IconName, LucideIcon> = {
   users: Users,
   weight: Weight,
   x: X,
+  dot: Dot,
+  "book-open": BookOpen,
+  printer: Printer,
 };
 
 export const iconOf = (name: IconName): LucideIcon => ICONS[name];

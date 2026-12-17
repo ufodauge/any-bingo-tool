@@ -165,10 +165,9 @@ describe("ABI の値の codec", () => {
         current: 1,
         steps: [
           {
-            icon: "crown" as const,
+            icon: "dot" as const,
             label: "勝者を選ぶ",
             quotas: [],
-            actions: [],
           },
           {
             icon: "square-plus" as const,
@@ -178,16 +177,16 @@ describe("ABI の値の codec", () => {
               { tint: paletteColor(1), total: 2, left: 1 },
               { total: 1, left: 1 },
             ],
-            actions: [
-              {
-                kind: "button" as const,
-                icon: "check" as const,
-                label: "確定",
-                intent,
-                prominence: "default" as const,
-                hotkey: "enter" as const,
-              },
-            ],
+          },
+        ],
+        actions: [
+          {
+            kind: "button" as const,
+            icon: "check" as const,
+            label: "確定",
+            intent,
+            prominence: "default" as const,
+            hotkey: "enter" as const,
           },
         ],
       },

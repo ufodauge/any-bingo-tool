@@ -11,7 +11,6 @@ import { teamColorRef } from "#/ownership.ts";
 import {
   confirmDraft,
   declareWinner,
-  discardDraft,
   draftedAt,
   isDraftedAt,
   phaseOf,
@@ -22,8 +21,7 @@ import type { DraftEntry, TurnState } from "#/turn/state.ts";
 
 export type TurnIntent =
   | { readonly kind: "declare-winner"; readonly team: TeamNumber }
-  | { readonly kind: "confirm-draft" }
-  | { readonly kind: "discard-draft" };
+  | { readonly kind: "confirm-draft" };
 
 export const applyTurnIntent = (
   plan: TurnPlan,
@@ -35,8 +33,6 @@ export const applyTurnIntent = (
       return { turn: declareWinner(plan, turn, intent.team), confirmed: [] };
     case "confirm-draft":
       return confirmDraft(plan, turn);
-    case "discard-draft":
-      return { turn: discardDraft(turn), confirmed: [] };
   }
 };
 

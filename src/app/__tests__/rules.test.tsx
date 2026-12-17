@@ -131,12 +131,12 @@ describe("オセロ風", () => {
     expect(paintRows(store)[0]![13]).toBe(0);
   });
 
-  test("下書きを消すと、置いたマスが外れる", () => {
+  test("下書きのマスをもう一度押すと、置いたマスが外れる", () => {
     const store = othelloGame();
     pressGuide(store, ruleKitMessages.declareWinner(2));
     clickOn(store, "rule-othello.place", tileAt(0, 13));
 
-    pressGuide(store, ruleKitMessages.discardDraft);
+    clickOn(store, "rule-othello.place", tileAt(0, 13));
 
     expect(markedTiles(renderBoard(store, 0), "draft")).toBe(0);
   });

@@ -237,13 +237,6 @@ describe("確定", () => {
       [];
     expect(op).toEqual({ kind: "set-state", value: stateOf({ winner: 2 }) });
   });
-
-  test("下書きを消す操作は塗らない", () => {
-    const state = stateOf({ ...WINNER_PLACING, draft: [{ team: 1, boardIndex: 0, key: 12 }] });
-    const ops =
-      othelloPlugin.handleIntent?.(contextOf({ state }), { kind: "discard-draft" }, NO_INPUT) ?? [];
-    expect(paintOps(ops)).toEqual([]);
-  });
 });
 
 describe("段の帯", () => {
@@ -256,11 +249,11 @@ describe("段の帯", () => {
 
   test("勝者を選ぶ・置く・確定・置く・確定・終わりの 6 つの段を並べる", () => {
     expect(guide({}).steps.map(({ icon }) => icon)).toEqual([
-      "crown",
+      "dot",
       "square-plus",
-      "check",
+      "dot",
       "square-plus",
-      "check",
+      "dot",
       "flag",
     ]);
   });
@@ -270,13 +263,18 @@ describe("段の帯", () => {
     expect(guide({ state: stateOf(WINNER_PLACING) }).current).toBe(1);
   });
 
-  test("置けるマスがなくなったら、今の段は最後の段になり、新しいゲームのボタンを持つ", () => {
+  test("置けるマスがなくなったら、今の段は最後の段になり、操作は新しいゲームだけになる", () => {
     const node = guide({ painted: FULL_BOARD, state: stateOf({ completedRounds: 3 }) });
     expect(node.current).toBe(5);
-    expect(node.steps[5]).toMatchObject({
-      label: "置けるマスがありません",
-      actions: [{ kind: "button", icon: "play" }],
-    });
+    expect(node.steps[5]).toMatchObject({ label: "置けるマスがありません" });
+    expect(node.actions).toMatchObject([{ kind: "button", icon: "play" }]);
+  });
+
+  test("押せる操作は、勝者を選ぶボタンか確定のボタンだけで、下書きを消すボタンは無い", () => {
+    const iconsAt = (scene: Parameters<typeof contextOf>[0]) =>
+      guide(scene).actions.map((node) => node.kind === "button" && node.icon);
+    expect(iconsAt({})).toEqual(["crown", "crown"]);
+    expect(iconsAt({ state: stateOf(WINNER_PLACING) })).toEqual(["check"]);
   });
 
   test("盤面の見出しには何も出さない", () => {

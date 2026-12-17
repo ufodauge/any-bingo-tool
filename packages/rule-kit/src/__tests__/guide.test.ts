@@ -1,17 +1,17 @@
 import { paletteColor } from "@any-bingo/contract/color.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
-import type { FlowStep, ViewNode } from "@any-bingo/contract/view.ts";
+import type { FlowStep } from "@any-bingo/contract/view.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { TurnIntent } from "#/turn/controls.ts";
 import { confirmDraft, declareWinner, toggleDraft } from "#/turn/flow.ts";
 import {
   clearPaintCommands,
-  finishedStep,
+  composeGuide,
+  finishedTail,
   guideNode,
   turnFlow,
-  type Flow,
-  type Tail,
+  type Guide,
 } from "#/turn/guide.ts";
 import { OTHELLO_TURN_PLAN, SHAPE_TURN_PLAN } from "#/turn/plan.ts";
 import { emptyTurnState } from "#/turn/state.ts";
@@ -23,31 +23,55 @@ const entry = (team: number, key: number, boardIndex = 0) => ({ team, boardIndex
 const flowOf = (plan: typeof OTHELLO_TURN_PLAN, turn = emptyTurnState()) =>
   turnFlow({ plan, turn, teams: TEAMS, wrap: (intent: TurnIntent) => intent });
 
-const iconsOf = (flow: Flow<TurnIntent>) => flow.steps.map(({ icon }) => icon);
+const iconsOf = (flow: Guide<TurnIntent>) => flow.steps.map(({ icon }) => icon);
 
-const buttonsOf = (step: FlowStep<TurnIntent> | undefined): ViewNode<TurnIntent>[] => [
-  ...(step?.actions ?? []),
-];
+const labelsOf = (flow: Guide<TurnIntent>) => flow.steps.map(({ label }) => label);
 
 describe("オセロ風の段の列", () => {
   const plan = OTHELLO_TURN_PLAN;
 
   test("勝者を選ぶ・置く・確定・置く・確定の 5 つの段が並ぶ", () => {
-    expect(iconsOf(flowOf(plan))).toEqual([
-      "crown",
-      "square-plus",
-      "check",
-      "square-plus",
-      "check",
+    expect(iconsOf(flowOf(plan))).toEqual(["dot", "square-plus", "dot", "square-plus", "dot"]);
+  });
+
+  test("段の印は、押せるボタンのアイコン (王冠・チェック・消しゴム) を持たない", () => {
+    const icons = [OTHELLO_TURN_PLAN, SHAPE_TURN_PLAN].flatMap((plan) => iconsOf(flowOf(plan)));
+    expect(icons).not.toContain("crown");
+    expect(icons).not.toContain("check");
+    expect(icons).not.toContain("eraser");
+  });
+
+  test("段の名前は、その段ですることを 1 行で言う", () => {
+    const won = declareWinner(plan, emptyTurnState(), 2);
+    expect(labelsOf(flowOf(plan))).toEqual([
+      "勝った方のチームを選ぶ",
+      "勝者が 2 マス置く",
+      "置いたマスを確定する",
+      "敗者が 1 マス置く",
+      "置いたマスを確定する",
+    ]);
+    expect(labelsOf(flowOf(plan, won)).filter((label) => label.endsWith("置く"))).toEqual([
+      "チーム 2 が 2 マス置く",
+      "チーム 1 が 1 マス置く",
     ]);
   });
 
   test("勝者を待つ間は、先頭の段が今の段で、勝ちのボタンをチームの色で持つ", () => {
     const flow = flowOf(plan);
     expect(flow.current).toBe(0);
-    expect(buttonsOf(flow.steps[0])).toMatchObject([
-      { icon: "crown", tint: paletteColor(1), intent: { kind: "declare-winner", team: 1 } },
-      { icon: "crown", tint: paletteColor(2), intent: { kind: "declare-winner", team: 2 } },
+    expect(flow.actions).toMatchObject([
+      {
+        icon: "crown",
+        tint: paletteColor(1),
+        prominence: "default",
+        intent: { kind: "declare-winner", team: 1 },
+      },
+      {
+        icon: "crown",
+        tint: paletteColor(2),
+        prominence: "default",
+        intent: { kind: "declare-winner", team: 2 },
+      },
     ]);
   });
 
@@ -92,28 +116,25 @@ describe("オセロ風の段の列", () => {
     expect(flow.steps[3]?.quotas[0]).toMatchObject({ tint: paletteColor(2), total: 1, left: 1 });
   });
 
-  test("置く段の確定は目立たず、確定の段の確定は目立ち、どちらも Enter に結ぶ", () => {
+  test("置く間の確定は目立たず、使い切ると確定が目立ち、どちらも Enter に結ぶ", () => {
     const won = declareWinner(plan, emptyTurnState(), 1);
-    const confirmOf = (step: FlowStep<TurnIntent> | undefined) =>
-      buttonsOf(step).find((node) => node.kind === "button" && node.icon === "check");
-    expect(confirmOf(flowOf(plan, won).steps[1])).toMatchObject({
-      prominence: "quiet",
-      hotkey: "enter",
-    });
-    expect(confirmOf(flowOf(plan, won).steps[2])).toMatchObject({
-      prominence: "default",
-      hotkey: "enter",
-    });
+    const used = toggleDraft(plan, toggleDraft(plan, won, TEAMS, entry(1, 1)), TEAMS, entry(1, 2));
+    expect(flowOf(plan, won).actions).toMatchObject([
+      { icon: "check", prominence: "quiet", hotkey: "enter" },
+    ]);
+    expect(flowOf(plan, used).actions).toMatchObject([
+      { icon: "check", prominence: "default", hotkey: "enter" },
+    ]);
   });
 
-  test("下書きが空のときは、下書きを消すボタンを押せない", () => {
+  test("押せる操作は今の段のものだけで、下書きを消すボタンは無い", () => {
     const won = declareWinner(plan, emptyTurnState(), 1);
-    const discard = (turn: typeof won) =>
-      buttonsOf(flowOf(plan, turn).steps[1]).find(
-        (node) => node.kind === "button" && node.icon === "eraser",
-      );
-    expect(discard(won)).toMatchObject({ disabled: true });
-    expect(discard(toggleDraft(plan, won, TEAMS, entry(1, 1)))).toMatchObject({ disabled: false });
+    const drafted = toggleDraft(plan, won, TEAMS, entry(1, 1));
+    const icons = [emptyTurnState(), won, drafted].flatMap((turn) =>
+      flowOf(plan, turn).actions.map((node) => node.kind === "button" && node.icon),
+    );
+    expect(icons).not.toContain("eraser");
+    expect(flowOf(plan, won).actions).toHaveLength(1);
   });
 });
 
@@ -123,7 +144,7 @@ describe("形づくりの段の列", () => {
   test("勝者を選ぶ・置く・確定の 3 つの段で、置く段に両チームの残りが並ぶ", () => {
     const won = declareWinner(plan, emptyTurnState(), 1);
     const flow = flowOf(plan, toggleDraft(plan, won, TEAMS, entry(2, 3, 1)));
-    expect(iconsOf(flow)).toEqual(["crown", "square-plus", "check"]);
+    expect(iconsOf(flow)).toEqual(["dot", "square-plus", "dot"]);
     expect(flow.steps[1]?.quotas).toEqual([
       { tint: paletteColor(1), total: 2, left: 2 },
       { tint: paletteColor(2), total: 1, left: 0 },
@@ -148,39 +169,33 @@ describe("形づくりの段の列", () => {
 describe("帯の終わり", () => {
   const plan = SHAPE_TURN_PLAN;
   const flow = flowOf(plan);
-  const end = finishedStep<TurnIntent>({
-    label: "終わり",
-    tint: paletteColor(1),
-    newGame: { kind: "discard-draft" },
-  });
-  const pick: FlowStep<TurnIntent> = { icon: "hand", label: "選ぶ", quotas: [], actions: [] };
+  const newGame: TurnIntent = { kind: "confirm-draft" };
+  const tailEnd = (reached: boolean) =>
+    finishedTail<TurnIntent>({ label: "終わり", tint: paletteColor(1), reached, newGame });
+  const pick: FlowStep = { icon: "hand", label: "選ぶ", quotas: [] };
 
-  test("終わりの段は最後に並び、新しいゲームのボタンを持つ", () => {
-    const tail: Tail<TurnIntent>[] = [{ step: end, reached: false }];
-    const node = guideNode(flow, tail);
-    expect(node).toMatchObject({ kind: "steps", current: 0 });
-    expect(node.kind === "steps" && node.steps.at(-1)).toMatchObject({
-      icon: "flag",
-      actions: [{ icon: "play", label: "新しいゲーム" }],
-    });
+  test("終わりの段は最後に並ぶが、着くまでは手番の操作のままで、新しいゲームは出ない", () => {
+    const guide = composeGuide(flow, [tailEnd(false)]);
+    expect(guideNode(guide)).toMatchObject({ kind: "steps", current: 0 });
+    expect(guide.steps.at(-1)).toMatchObject({ icon: "flag" });
+    expect(guide.actions).toMatchObject([{ icon: "crown" }, { icon: "crown" }]);
   });
 
-  test("終わりに着いたら、今の段が終わりの段になる", () => {
-    expect(guideNode(flow, [{ step: end, reached: true }])).toMatchObject({ current: 3 });
+  test("終わりに着いたら、今の段が終わりの段になり、操作は新しいゲームだけになる", () => {
+    const guide = composeGuide(flow, [tailEnd(true)]);
+    expect(guide.current).toBe(3);
+    expect(guide.actions).toMatchObject([{ icon: "play", label: "新しいゲーム", intent: newGame }]);
   });
 
   test("終わりの段などに着いたら、手番の段の残りは使い切ったことにする", () => {
-    const node = guideNode(flow, [{ step: end, reached: true }]);
-    expect(node.kind === "steps" && node.steps[1]?.quotas.map(({ left }) => left)).toEqual([0, 0]);
+    const guide = composeGuide(flow, [tailEnd(true)]);
+    expect(guide.steps[1]?.quotas.map(({ left }) => left)).toEqual([0, 0]);
   });
 
-  test("選択待ちの段が先に着いていれば、今の段はその段になる", () => {
-    const node = guideNode(flow, [
-      { step: pick, reached: true },
-      { step: end, reached: false },
-    ]);
-    expect(node).toMatchObject({ current: 3 });
-    expect(node.kind === "steps" && node.steps).toHaveLength(5);
+  test("選択待ちの段が先に着いていれば、今の段はその段で、押せる操作は無い", () => {
+    const guide = composeGuide(flow, [{ step: pick, reached: true, actions: [] }, tailEnd(false)]);
+    expect(guide).toMatchObject({ current: 3, actions: [] });
+    expect(guide.steps).toHaveLength(5);
   });
 });
 

@@ -11,12 +11,17 @@ import { draftedBy, phaseOf, teamOfRole } from "#/turn/flow.ts";
 import type { Allowance, TurnPlan } from "#/turn/plan.ts";
 import type { TurnState } from "#/turn/state.ts";
 
-export type Flow<I> = {
-  readonly steps: readonly FlowStep<I>[];
+export type Guide<I> = {
+  readonly steps: readonly FlowStep[];
   readonly current: number;
+  readonly actions: readonly ViewNode<I>[];
 };
 
-export type Tail<I> = { readonly step: FlowStep<I>; readonly reached: boolean };
+export type Tail<I> = {
+  readonly step: FlowStep;
+  readonly reached: boolean;
+  readonly actions: readonly ViewNode<I>[];
+};
 
 export type TurnFlowInput<I> = {
   readonly plan: TurnPlan;
@@ -24,6 +29,8 @@ export type TurnFlowInput<I> = {
   readonly teams: TeamsQuery;
   readonly wrap: (intent: TurnIntent) => I;
 };
+
+type StageState = "done" | "current" | "upcoming";
 
 const WINNER_STEP_COUNT = 1;
 
@@ -36,7 +43,7 @@ const confirmStepIndexOf = (stage: number): number => placeStepIndexOf(stage) + 
 const quotaOf = (
   { turn, teams }: Pick<TurnFlowInput<unknown>, "turn" | "teams">,
   allowance: Allowance,
-  stageState: "done" | "current" | "upcoming",
+  stageState: StageState,
 ): StepQuota => {
   const team = teamOfRole(turn, teams, allowance.role);
   const left = {
@@ -50,7 +57,7 @@ const quotaOf = (
 const stageStateOf = (
   { plan, turn }: Pick<TurnFlowInput<unknown>, "plan" | "turn">,
   stage: number,
-): "done" | "current" | "upcoming" => {
+): StageState => {
   if (phaseOf(plan, turn).kind === "awaiting-winner") return "upcoming";
   if (stage < turn.stage) return "done";
   return stage === turn.stage ? "current" : "upcoming";
@@ -58,50 +65,57 @@ const stageStateOf = (
 
 const isUsedUp = (quotas: readonly StepQuota[]): boolean => quotas.every(({ left }) => left === 0);
 
-const draftActions = <I>(
-  { turn, wrap }: Pick<TurnFlowInput<I>, "turn" | "wrap">,
-  confirmProminence: "quiet" | "default",
-): ViewNode<I>[] => [
-  {
-    kind: "button",
-    icon: "eraser",
-    label: ruleKitMessages.discardDraft,
-    intent: wrap({ kind: "discard-draft" }),
-    disabled: turn.draft.length === 0,
-    prominence: "quiet",
-  },
-  {
-    kind: "button",
-    icon: "check",
-    label: ruleKitMessages.confirmDraft,
-    intent: wrap({ kind: "confirm-draft" }),
-    prominence: confirmProminence,
-    hotkey: "enter",
-  },
-];
+const isCurrentStageUsedUp = (input: TurnFlowInput<unknown>): boolean => {
+  const phase = phaseOf(input.plan, input.turn);
+  return (
+    phase.kind === "placing" &&
+    isUsedUp(phase.stage.map((allowance) => quotaOf(input, allowance, "current")))
+  );
+};
 
-const winnerStep = <I>({ teams, wrap }: TurnFlowInput<I>): FlowStep<I> => ({
-  icon: "crown",
-  label: ruleKitMessages.declareWinnerStep,
-  quotas: [],
-  actions: teamNumbersOf(teams).map((team): ViewNode<I> => ({
+const winnerActions = <I>({ teams, wrap }: TurnFlowInput<I>): ViewNode<I>[] =>
+  teamNumbersOf(teams).map((team): ViewNode<I> => ({
     kind: "button",
     icon: "crown",
     label: ruleKitMessages.declareWinner(team),
     intent: wrap({ kind: "declare-winner", team }),
     tint: teamColorRef(teams, team),
     prominence: "default",
-  })),
+  }));
+
+const confirmAction = <I>({ wrap }: TurnFlowInput<I>, usedUp: boolean): ViewNode<I> => ({
+  kind: "button",
+  icon: "check",
+  label: ruleKitMessages.confirmDraft,
+  intent: wrap({ kind: "confirm-draft" }),
+  prominence: usedUp ? "default" : "quiet",
+  hotkey: "enter",
 });
 
-const placeStepLabel = (input: TurnFlowInput<unknown>, stage: readonly Allowance[]): string => {
-  const teams = stage.map(({ role }) => teamOfRole(input.turn, input.teams, role));
-  return teams.every((team) => team !== NO_TEAM)
-    ? ruleKitMessages.placeStep(teams)
-    : ruleKitMessages.placeStepOfRoles(stage.map(({ role }) => role));
-};
+const actionsOf = <I>(input: TurnFlowInput<I>): ViewNode<I>[] =>
+  phaseOf(input.plan, input.turn).kind === "awaiting-winner"
+    ? winnerActions(input)
+    : [confirmAction(input, isCurrentStageUsedUp(input))];
 
-const placeStep = <I>(input: TurnFlowInput<I>, stage: number): FlowStep<I> => {
+const winnerStep = (): FlowStep => ({
+  icon: "dot",
+  label: ruleKitMessages.declareWinnerStep,
+  quotas: [],
+});
+
+const placeStepLabel = (input: TurnFlowInput<unknown>, stage: readonly Allowance[]): string =>
+  ruleKitMessages.placeStep(
+    stage.map(({ role, limit }) => {
+      const team = teamOfRole(input.turn, input.teams, role);
+      return {
+        subject:
+          team === NO_TEAM ? ruleKitMessages.roleSubject(role) : ruleKitMessages.teamSubject(team),
+        limit,
+      };
+    }),
+  );
+
+const placeStep = (input: TurnFlowInput<unknown>, stage: number): FlowStep => {
   const allowances = input.plan[stage] ?? [];
   const state = stageStateOf(input, stage);
   const quotas = allowances.map((allowance) => quotaOf(input, allowance, state));
@@ -110,63 +124,65 @@ const placeStep = <I>(input: TurnFlowInput<I>, stage: number): FlowStep<I> => {
     label: placeStepLabel(input, allowances),
     tint: quotas.length === 1 ? quotas[0]?.tint : undefined,
     quotas,
-    actions: draftActions(input, "quiet"),
   };
 };
 
-const confirmStep = <I>(input: TurnFlowInput<I>): FlowStep<I> => ({
-  icon: "check",
-  label: ruleKitMessages.confirmDraft,
+const confirmStep = (): FlowStep => ({
+  icon: "dot",
+  label: ruleKitMessages.confirmStep,
   quotas: [],
-  actions: draftActions(input, "default"),
 });
 
 const currentIndexOf = (input: TurnFlowInput<unknown>): number => {
-  const phase = phaseOf(input.plan, input.turn);
-  if (phase.kind === "awaiting-winner") return 0;
-  const quotas = phase.stage.map((allowance) => quotaOf(input, allowance, "current"));
-  return isUsedUp(quotas)
+  if (phaseOf(input.plan, input.turn).kind === "awaiting-winner") return 0;
+  return isCurrentStageUsedUp(input)
     ? confirmStepIndexOf(input.turn.stage)
     : placeStepIndexOf(input.turn.stage);
 };
 
-export const turnFlow = <I>(input: TurnFlowInput<I>): Flow<I> => ({
+export const turnFlow = <I>(input: TurnFlowInput<I>): Guide<I> => ({
   steps: [
-    winnerStep(input),
-    ...input.plan.flatMap((_, stage) => [placeStep(input, stage), confirmStep(input)]),
+    winnerStep(),
+    ...input.plan.flatMap((_, stage) => [placeStep(input, stage), confirmStep()]),
   ],
   current: currentIndexOf(input),
+  actions: actionsOf(input),
 });
 
-const spent = <I>(step: FlowStep<I>): FlowStep<I> => ({
+const spent = (step: FlowStep): FlowStep => ({
   ...step,
   quotas: step.quotas.map((quota) => ({ ...quota, left: 0 })),
 });
 
-export const guideNode = <I>(flow: Flow<I>, tail: readonly Tail<I>[]): ViewNode<I> => {
+export const composeGuide = <I>(flow: Guide<I>, tail: readonly Tail<I>[]): Guide<I> => {
   const reachedAt = tail.findIndex(({ reached }) => reached);
   const turnSteps = reachedAt === -1 ? flow.steps : flow.steps.map(spent);
   return {
-    kind: "steps",
-    label: ruleKitMessages.guide,
-    current: reachedAt === -1 ? flow.current : flow.steps.length + reachedAt,
     steps: [...turnSteps, ...tail.map(({ step }) => step)],
+    current: reachedAt === -1 ? flow.current : flow.steps.length + reachedAt,
+    actions: reachedAt === -1 ? flow.actions : (tail[reachedAt]?.actions ?? []),
   };
 };
 
-export const finishedStep = <I>({
+export const guideNode = <I>(guide: Guide<I>): ViewNode<I> => ({
+  kind: "steps",
+  label: ruleKitMessages.guide,
+  ...guide,
+});
+
+export const finishedTail = <I>({
   label,
   tint,
+  reached,
   newGame,
 }: {
   readonly label: string;
   readonly tint?: ColorRef;
+  readonly reached: boolean;
   readonly newGame: I;
-}): FlowStep<I> => ({
-  icon: "flag",
-  label,
-  tint,
-  quotas: [],
+}): Tail<I> => ({
+  step: { icon: "flag", label, tint, quotas: [] },
+  reached,
   actions: [
     {
       kind: "button",

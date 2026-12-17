@@ -184,15 +184,6 @@ describe("確定", () => {
   test("勝者を決める前の確定は何もしない", () => {
     expect(shapesPlugin.handleIntent!(contextWith(), confirm, NO_INPUT)).toEqual([]);
   });
-
-  test("下書きを消すボタンで、下書きだけを空にする", () => {
-    const ops = shapesPlugin.handleIntent!(
-      contextWith(declared(1, draft)),
-      { kind: "turn", intent: { kind: "discard-draft" } },
-      NO_INPUT,
-    );
-    expect(setStateOf(ops).turn).toMatchObject({ winner: 1, draft: [] });
-  });
 });
 
 describe("お邪魔の選択", () => {
@@ -290,7 +281,7 @@ describe("段の帯", () => {
 
   test("勝者を選ぶ・置く・確定・終わりの 4 つの段を並べ、勝者を待つ間は先頭が今の段", () => {
     const node = guide(contextWith());
-    expect(node.steps.map(({ icon }) => icon)).toEqual(["crown", "square-plus", "check", "flag"]);
+    expect(node.steps.map(({ icon }) => icon)).toEqual(["dot", "square-plus", "dot", "flag"]);
     expect(node.current).toBe(0);
   });
 
@@ -311,13 +302,14 @@ describe("段の帯", () => {
     };
     const node = guide(contextWith({ obstacles: [[5], []], pending }));
     expect(node.steps.map(({ icon }) => icon)).toEqual([
-      "crown",
+      "dot",
       "square-plus",
-      "check",
+      "dot",
       "mouse-pointer-click",
       "flag",
     ]);
     expect(node.current).toBe(3);
+    expect(node.actions).toEqual([]);
     expect(node.steps[3]).toMatchObject({ label: "消すお邪魔を選ぶ", tint: paletteColor(1) });
   });
 
@@ -332,14 +324,11 @@ describe("段の帯", () => {
     expect(markOf(ctx, 0, 6)).toEqual(["idle"]);
   });
 
-  test("勝ちが決まったら、今の段は最後の段で、優勝のチームを示し、新しいゲームのボタンを持つ", () => {
+  test("勝ちが決まったら、今の段は最後の段で、優勝のチームを示し、操作は新しいゲームだけになる", () => {
     const node = guide(contextWith({ champion: 2 }));
     expect(node.current).toBe(3);
-    expect(node.steps[3]).toMatchObject({
-      label: "チーム 2 の優勝",
-      tint: paletteColor(2),
-      actions: [{ kind: "button", icon: "play" }],
-    });
+    expect(node.steps[3]).toMatchObject({ label: "チーム 2 の優勝", tint: paletteColor(2) });
+    expect(node.actions).toMatchObject([{ kind: "button", icon: "play" }]);
   });
 
   test("盤面の見出しには、手番の操作を出さない", () => {

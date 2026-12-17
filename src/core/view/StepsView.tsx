@@ -29,7 +29,7 @@ const Quota = ({ quota }: { quota: StepQuota }): ReactNode => (
   </span>
 );
 
-type StepProps = { step: FlowStep<unknown>; state: StepState };
+type StepProps = { step: FlowStep; state: StepState };
 
 const Step = ({ step, state }: StepProps): ReactNode => (
   <li
@@ -40,26 +40,28 @@ const Step = ({ step, state }: StepProps): ReactNode => (
   >
     <Tooltip label={step.label}>
       <span className={styles.mark} role="img" aria-label={step.label}>
-        <Icon Icon={iconOf(step.icon)} />
+        <Icon Icon={iconOf(step.icon)} size="sm" />
       </span>
     </Tooltip>
     {step.quotas.map((quota, i) => (
       <Quota key={i} quota={quota} />
     ))}
-    {state === "current" && step.actions.length > 0 && (
-      <span className={styles.actions}>
-        <ViewNodeList nodes={step.actions} />
-      </span>
-    )}
   </li>
 );
 
 type Props = { node: StepsNode };
 
 export const StepsView = ({ node }: Props): ReactNode => (
-  <ol className={styles.steps} aria-label={node.label}>
-    {node.steps.map((step, i) => (
-      <Step key={i} step={step} state={stateOf(i, node.current)} />
-    ))}
-  </ol>
+  <>
+    <ol className={styles.steps} aria-label={node.label}>
+      {node.steps.map((step, i) => (
+        <Step key={i} step={step} state={stateOf(i, node.current)} />
+      ))}
+    </ol>
+    {node.actions.length > 0 && (
+      <div className={styles.actions}>
+        <ViewNodeList nodes={node.actions} />
+      </div>
+    )}
+  </>
 );

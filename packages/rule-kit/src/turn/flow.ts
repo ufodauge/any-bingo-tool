@@ -95,8 +95,6 @@ export const toggleDraft = (
   return canDraft(plan, turn, teams, entry) ? { ...turn, draft: [...turn.draft, entry] } : turn;
 };
 
-export const discardDraft = (turn: TurnState): TurnState => ({ ...turn, draft: [] });
-
 export const confirmDraft = (plan: TurnPlan, turn: TurnState): Confirmation => {
   if (phaseOf(plan, turn).kind === "awaiting-winner") return { turn, confirmed: [] };
   const nextStage = turn.stage + 1;

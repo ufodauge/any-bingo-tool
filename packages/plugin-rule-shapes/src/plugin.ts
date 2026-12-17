@@ -35,9 +35,11 @@ import {
 } from "@any-bingo/rule-kit/turn/flow.ts";
 import {
   clearPaintCommands,
-  finishedStep,
+  composeGuide,
+  finishedTail,
   guideNode,
   turnFlow,
+  type Guide,
   type Tail,
 } from "@any-bingo/rule-kit/turn/guide.ts";
 import { SHAPE_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
@@ -234,29 +236,28 @@ const resetNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesInte
   }));
 };
 
-const pickStepOf = (ctx: ShapesContext): FlowStep<ShapesIntent> => ({
+const pickStepOf = (ctx: ShapesContext): FlowStep => ({
   icon: "mouse-pointer-click",
   label: shapesMessages.pickObstacle,
   tint: teamColorRef(ctx.read(teamsPort), ctx.state.pending?.team ?? 0),
   quotas: [],
-  actions: [],
 });
 
 const tailOf = (ctx: ShapesContext): Tail<ShapesIntent>[] => {
   const { champion } = ctx.state;
-  const finished = finishedStep<ShapesIntent>({
-    label: isFinished(ctx.state) ? shapesMessages.champion(champion) : shapesMessages.finish,
-    tint: teamColorRef(ctx.read(teamsPort), champion),
-    newGame: NEW_GAME,
-  });
   return [
-    ...(isAwaitingPick(ctx.state) ? [{ step: pickStepOf(ctx), reached: true }] : []),
-    { step: finished, reached: isFinished(ctx.state) },
+    ...(isAwaitingPick(ctx.state) ? [{ step: pickStepOf(ctx), reached: true, actions: [] }] : []),
+    finishedTail({
+      label: isFinished(ctx.state) ? shapesMessages.champion(champion) : shapesMessages.finish,
+      tint: teamColorRef(ctx.read(teamsPort), champion),
+      reached: isFinished(ctx.state),
+      newGame: NEW_GAME,
+    }),
   ];
 };
 
-const guideOf = (ctx: ShapesContext): ViewNode<ShapesIntent>[] => [
-  guideNode(
+const guideOf = (ctx: ShapesContext): Guide<ShapesIntent> =>
+  composeGuide(
     turnFlow({
       plan: SHAPE_TURN_PLAN,
       turn: ctx.state.turn,
@@ -264,8 +265,7 @@ const guideOf = (ctx: ShapesContext): ViewNode<ShapesIntent>[] => [
       wrap: wrapTurn,
     }),
     tailOf(ctx),
-  ),
-];
+  );
 
 const startNewGame = (ctx: ShapesContext): Op[] => [
   ctx.setState({ ...emptyShapesState(), enforcement: ctx.state.enforcement }),
@@ -321,7 +321,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     },
   ],
   views: {
-    guide: guideOf,
+    guide: (ctx) => [guideNode(guideOf(ctx))],
     boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {
       const team = teamIndex + 1;

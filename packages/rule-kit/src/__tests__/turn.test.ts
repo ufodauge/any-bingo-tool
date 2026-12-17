@@ -116,7 +116,6 @@ describe("操作と画面", () => {
     const turn = toggleDraft(plan, declareWinner(plan, emptyTurnState(), 1), TEAMS, entry(1, 4));
     const result = applyTurnIntent(plan, turn, { kind: "confirm-draft" });
     expect(result.confirmed).toEqual([entry(1, 4)]);
-    expect(applyTurnIntent(plan, turn, { kind: "discard-draft" }).turn.draft).toEqual([]);
   });
 
   test("下書きのマスには下書きの印を付ける", () => {

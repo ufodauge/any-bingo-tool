@@ -46,7 +46,7 @@ describe("ルールの段の帯", () => {
   test("オセロ風を選ぶと、盤面の上に帯が出て、勝者を選ぶ段が今の段になる", () => {
     openOthello();
     expect(bandOf().querySelectorAll("li")).toHaveLength(6);
-    expect(currentStepLabels()).toEqual(["勝者を選ぶ"]);
+    expect(currentStepLabels()).toEqual(["勝った方のチームを選ぶ"]);
   });
 
   test("勝者を待っている間は、盤面のマスが idle で弱まる", () => {
@@ -57,9 +57,74 @@ describe("ルールの段の帯", () => {
   test("勝者を選ぶと、置く段が今の段になり、置けるマスに candidate が付く", () => {
     const app = openOthello();
     pressButton("チーム 1 の勝ち");
-    expect(currentStepLabels()).toEqual(["チーム 1 が置く"]);
+    expect(currentStepLabels()).toEqual(["チーム 1 が 2 マス置く"]);
     expect(marksOf(app.tile(0, 24))).toContain("candidate");
     expect(marksOf(app.tile(0, 24))).not.toContain("idle");
+  });
+});
+
+describe("帯の押せるものと押せないもの", () => {
+  const buttonNamed = (name: string): HTMLElement | null =>
+    within(document.body).queryByRole("button", { name });
+
+  test("段の印は押せず、押せるのは右端の操作のボタンだけ", () => {
+    openOthello();
+    expect(bandOf().querySelectorAll("button")).toHaveLength(0);
+    expect(buttonNamed("チーム 1 の勝ち")).not.toBeNull();
+    expect(bandOf().contains(buttonNamed("チーム 1 の勝ち"))).toBe(false);
+  });
+
+  test("勝者を選ぶ操作は 2 チームのボタンで、同じ強さで並ぶ", () => {
+    openOthello();
+    const strengths = ["チーム 1 の勝ち", "チーム 2 の勝ち"].map((name) =>
+      buttonNamed(name)?.getAttribute("data-variant"),
+    );
+    expect(strengths).toEqual(["default", "default"]);
+  });
+
+  test("置く間は確定のボタンだけが残り、使い切ると確定が目立つ", () => {
+    const app = openOthello();
+    pressButton("チーム 1 の勝ち");
+    expect(buttonNamed("チーム 1 の勝ち")).toBeNull();
+    expect(buttonNamed("確定")?.getAttribute("data-variant")).toBe("quiet");
+    clickOn(app.tile(0, 24));
+    clickOn(app.tile(0, 25));
+    expect(buttonNamed("確定")?.getAttribute("data-variant")).toBe("default");
+  });
+
+  test("下書きを消すボタン (消しゴム) は、どの段にも無い", () => {
+    const app = openOthello();
+    pressButton("チーム 1 の勝ち");
+    clickOn(app.tile(0, 24));
+    expect(buttonNamed("下書きを消す")).toBeNull();
+  });
+
+  test("段の印には、押せるボタンのアイコン (王冠・チェック) を使わない", () => {
+    openOthello();
+    expect(document.querySelectorAll("svg.lucide-crown")).not.toHaveLength(0);
+    expect(bandOf().querySelectorAll("svg.lucide-crown, svg.lucide-check")).toHaveLength(0);
+  });
+});
+
+describe("下書きを外す", () => {
+  const draftedTile = (app: RenderedApp): HTMLElement => {
+    pressButton("チーム 1 の勝ち");
+    clickOn(app.tile(0, 24));
+    return app.tile(0, 24);
+  };
+
+  test("下書きのマスをもう一度押すと、下書きから外れる", () => {
+    const app = openOthello();
+    const tile = draftedTile(app);
+    clickOn(tile);
+    expect(marksOf(tile)).not.toContain("draft");
+  });
+
+  test("元に戻すで、まとめて外した下書きの前の状態に戻る", () => {
+    const app = openOthello();
+    const tile = draftedTile(app);
+    pressButton("元に戻す");
+    expect(marksOf(tile)).not.toContain("draft");
   });
 });
 
@@ -103,7 +168,7 @@ describe("Enter での確定", () => {
     draftOneTile(app);
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(marksOf(app.tile(0, 24))).not.toContain("draft");
-    expect(currentStepLabels()).toEqual(["チーム 2 が置く"]);
+    expect(currentStepLabels()).toEqual(["チーム 2 が 1 マス置く"]);
   });
 
   test("ボタンにフォーカスがあるときの Enter は、帯のキーとしては扱わない", () => {

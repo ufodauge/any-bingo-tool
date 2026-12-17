@@ -6,7 +6,6 @@ import { commandFor } from "@any-bingo/contract/port.ts";
 import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, teamsPort, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
-import type { ViewNode } from "@any-bingo/contract/view.ts";
 import { flippedTileKeys } from "@any-bingo/rule-kit/board/flanking.ts";
 import {
   enforcementOfInput,
@@ -33,9 +32,11 @@ import {
 } from "@any-bingo/rule-kit/turn/flow.ts";
 import {
   clearPaintCommands,
-  finishedStep,
+  composeGuide,
+  finishedTail,
   guideNode,
   turnFlow,
+  type Guide,
 } from "@any-bingo/rule-kit/turn/guide.ts";
 import { OTHELLO_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
@@ -144,8 +145,8 @@ const tileMarksOf = (ctx: OthelloContext, key: number): TileMark[] => {
   ];
 };
 
-const guideOf = (ctx: OthelloContext): ViewNode<OthelloIntent>[] => [
-  guideNode(
+const guideOf = (ctx: OthelloContext): Guide<OthelloIntent> =>
+  composeGuide(
     turnFlow({
       plan: OTHELLO_TURN_PLAN,
       turn: ctx.state.turn,
@@ -153,13 +154,13 @@ const guideOf = (ctx: OthelloContext): ViewNode<OthelloIntent>[] => [
       wrap: (intent): OthelloIntent => intent,
     }),
     [
-      {
-        step: finishedStep({ label: othelloMessages.noPlacementsLeft, newGame: NEW_GAME }),
+      finishedTail({
+        label: othelloMessages.noPlacementsLeft,
         reached: hasNoPlacementsLeft(ctx),
-      },
+        newGame: NEW_GAME,
+      }),
     ],
-  ),
-];
+  );
 
 export const othelloPlugin = definePlugin<OthelloShape>({
   id: "rule-othello",
@@ -206,7 +207,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
     },
   ],
   views: {
-    guide: guideOf,
+    guide: (ctx) => [guideNode(guideOf(ctx))],
     settings: {
       group: "rule",
       render: (ctx) => [enforcementSetting(ctx.state.enforcement, CHOOSE_ENFORCEMENT)],
@@ -222,7 +223,6 @@ export const othelloPlugin = definePlugin<OthelloShape>({
         return startNewGame(ctx);
       case "declare-winner":
       case "confirm-draft":
-      case "discard-draft":
         return confirmTurnIntent(ctx, intent);
     }
   },

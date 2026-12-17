@@ -59,6 +59,13 @@ const stepQuotaCodec: Codec<StepQuota> = struct({
   left: indexCodec,
 });
 
+const stepCodec: Codec<FlowStep> = struct({
+  icon: iconNameCodec,
+  label: labelCodec,
+  tint: optionalColorRefCodec,
+  quotas: list(stepQuotaCodec, { max: WIRE_CHOICES_MAX }),
+});
+
 export const wireInputValueCodec: Codec<InputValue> = union({
   none: {},
   boolean: { value: bool },
@@ -143,20 +150,12 @@ export const wireViewNodeCodec = <I>(intent: Codec<I>): Codec<ViewNode<I>> => {
     steps: {
       label: labelCodec,
       current: indexCodec,
-      steps: list(stepCodec(nodes), { max: WIRE_STEPS_MAX }),
+      steps: list(stepCodec, { max: WIRE_STEPS_MAX }),
+      actions: nodes,
     },
   }) as unknown as Codec<ViewNode<I>>;
   return node;
 };
-
-const stepCodec = <I>(actions: Codec<ViewNode<I>[]>): Codec<FlowStep<I>> =>
-  struct({
-    icon: iconNameCodec,
-    label: labelCodec,
-    tint: optionalColorRefCodec,
-    quotas: list(stepQuotaCodec, { max: WIRE_CHOICES_MAX }),
-    actions,
-  });
 
 function lazy<T>(resolve: () => Codec<T>): Codec<T> {
   return {

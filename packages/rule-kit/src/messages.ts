@@ -1,3 +1,5 @@
+export type PlaceShare = { readonly subject: string; readonly limit: number };
+
 export const ruleKitMessages = {
   enforcement: "強制",
   enforcementHint: "表示だけ",
@@ -5,11 +7,12 @@ export const ruleKitMessages = {
   declareWinner: (team: number) => `チーム ${team} の勝ち`,
   placementsLeft: (team: number) => `チーム ${team} の残り`,
   guide: "進め方",
-  declareWinnerStep: "勝者を選ぶ",
-  placeStep: (teams: readonly number[]) => `チーム ${teams.join("・")} が置く`,
-  placeStepOfRoles: (roles: readonly ("winner" | "loser")[]) =>
-    roles.map((role) => (role === "winner" ? "勝者" : "敗者")).join("・") + "が置く",
+  declareWinnerStep: "勝った方のチームを選ぶ",
+  teamSubject: (team: number) => `チーム ${team} が`,
+  roleSubject: (role: "winner" | "loser") => (role === "winner" ? "勝者が" : "敗者が"),
+  placeStep: (shares: readonly PlaceShare[]) =>
+    `${shares.map(({ subject, limit }) => `${subject} ${limit} マス`).join("、")}置く`,
+  confirmStep: "置いたマスを確定する",
   newGame: "新しいゲーム",
   confirmDraft: "確定",
-  discardDraft: "下書きを消す",
 } as const;
