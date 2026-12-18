@@ -60,6 +60,10 @@ export const moveTilesPlugin = definePlugin<MoveTilesShape>({
       label: moveTilesMessages.tool,
       icon: "grab",
       listensTo: ["tile"],
+      grabbable: (ctx, target) => {
+        const tile = tileOf(target);
+        return tile !== undefined && isOccupied(ctx, tile);
+      },
       press: (ctx, target) => {
         const grab = tileOf(target);
         const grabbed = grab !== undefined && isOccupied(ctx, grab);

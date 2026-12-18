@@ -30,6 +30,14 @@
     scale: 0.92;
   }
 
+  &[data-grabbable] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
   &:is(:hover, :focus-within) > [data-cell-menu-trigger] {
     opacity: 0.6;
   }
@@ -100,6 +108,14 @@
   &[data-interactive] {
     pointer-events: auto;
     cursor: pointer;
+  }
+
+  &[data-grabbable] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 
   & > img {

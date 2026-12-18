@@ -178,6 +178,7 @@ export const piecesPlugin = definePlugin<PiecesShape>({
       label: piecesMessages.placeTool,
       icon: "user",
       listensTo: ["tile", "badge"],
+      grabbable: (_ctx, target) => target.kind === "badge",
       options: optionNodes,
       press: (ctx, target) => {
         if (target.kind === "tile")

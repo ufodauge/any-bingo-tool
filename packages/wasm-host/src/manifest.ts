@@ -15,6 +15,7 @@ export const ENTRY_OF_TOOL_HANDLE: Readonly<Record<ToolHandle, number>> = {
   press: WIRE_ENTRIES.toolPress.number,
   enter: WIRE_ENTRIES.toolEnter.number,
   release: WIRE_ENTRIES.toolRelease.number,
+  grabbable: WIRE_ENTRIES.toolGrabbable.number,
 };
 
 const duplicatesOf = <T>(values: readonly T[]): T[] =>

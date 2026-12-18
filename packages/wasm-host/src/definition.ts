@@ -125,6 +125,17 @@ const toolOf = (
             ) ?? { ops: NO_OPS, memo },
         }
       : {}),
+    ...(handles.has("grabbable")
+      ? {
+          grabbable: (ctx, target) =>
+            call(
+              WIRE_ENTRIES.toolGrabbable,
+              ctx,
+              { tool: index, target },
+              (grabbable) => grabbable,
+            ) ?? false,
+        }
+      : {}),
     ...(handles.has("release")
       ? {
           release: (ctx, target, memo) =>

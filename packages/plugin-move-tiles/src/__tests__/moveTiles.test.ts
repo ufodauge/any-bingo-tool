@@ -71,6 +71,16 @@ describe("つかむ", () => {
   });
 });
 
+describe("つかめるか", () => {
+  const ctx = contextOf([row({ 4: 1 })]);
+
+  test("占められたマスだけ、つかめる", () => {
+    expect(move.grabbable?.(ctx, tile(4))).toBe(true);
+    expect(move.grabbable?.(ctx, tile(5))).toBe(false);
+    expect(move.grabbable?.(ctx, { kind: "edge", boardIndex: 0, edge: 0 })).toBe(false);
+  });
+});
+
 describe("離す", () => {
   const rows = [row({ 4: 1 })];
 

@@ -65,9 +65,9 @@ describe("説明の文書の codec", () => {
 });
 
 describe("ABI の値の codec", () => {
-  test("entry の番号は 1 から 19 まで重ならない", () => {
+  test("entry の番号は 1 から 20 まで重ならない", () => {
     expect([...WIRE_ENTRY_NUMBERS].sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 19 }, (_, i) => i + 1),
+      Array.from({ length: 20 }, (_, i) => i + 1),
     );
     expect(WIRE_ENTRIES.judge.number).toBe(14);
   });
@@ -120,6 +120,12 @@ describe("ABI の値の codec", () => {
       key: 80,
     });
     expect(roundTrip(stateOccupies.response, true)).toBe(true);
+    const grab = {
+      tool: 1,
+      target: { kind: "badge" as const, boardIndex: 0, key: 2, badgeId: "p" },
+    };
+    expect(roundTrip(WIRE_ENTRIES.toolGrabbable.request, grab)).toEqual(grab);
+    expect(roundTrip(WIRE_ENTRIES.toolGrabbable.response, false)).toBe(false);
     const move = { boardIndex: 0, from: 2, to: 7 };
     expect(roundTrip(stateRelocate.request, move)).toEqual(move);
     expect(roundTrip(stateRelocate.response, Uint8Array.of(1, 2))).toEqual(Uint8Array.of(1, 2));

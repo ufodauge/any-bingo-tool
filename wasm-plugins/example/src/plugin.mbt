@@ -23,6 +23,9 @@ const ENTRY_HANDLE_INTENT : Int = 13
 const ENTRY_JUDGE : Int = 14
 
 ///|
+const ENTRY_TOOL_GRABBABLE : Int = 20
+
+///|
 const ENTRY_STATE_OCCUPIES : Int = 18
 
 ///|
@@ -96,7 +99,7 @@ pub fn manifest() -> Int {
   out.put_varint(0)
   out.put_byte(1)
   out.put_byte(3)
-  out.put_varint(7)
+  out.put_varint(8)
   out.put_byte(ENTRY_DECORATE_TILE)
   out.put_byte(ENTRY_TOOL_CLICK)
   out.put_byte(ENTRY_TOOL_OPTIONS)
@@ -104,6 +107,7 @@ pub fn manifest() -> Int {
   out.put_byte(ENTRY_JUDGE)
   out.put_byte(ENTRY_STATE_OCCUPIES)
   out.put_byte(ENTRY_STATE_RELOCATE)
+  out.put_byte(ENTRY_TOOL_GRABBABLE)
   out.put_varint(1)
   out.put_sized(b"check")
   out.put_sized(LABEL)
@@ -113,9 +117,10 @@ pub fn manifest() -> Int {
   out.put_byte(TARGET_TILE)
   out.put_byte(0)
   out.put_byte(0)
-  out.put_varint(2)
+  out.put_varint(3)
   out.put_byte(0)
   out.put_byte(1)
+  out.put_byte(5)
   out.put_byte(0)
   out.pos
 }
@@ -261,6 +266,20 @@ fn judge(cursor : Cursor) -> Int {
 }
 
 ///|
+fn tool_grabbable(cursor : Cursor) -> Int {
+  let _tool = cursor.varint()
+  let kind = cursor.byte()
+  let board = cursor.varint()
+  let key = cursor.varint()
+  let out = Cursor::new(0)
+  match bit_index(board, key) {
+    Some(index) if kind == TARGET_TILE && is_set(state, index) => out.put_byte(1)
+    _ => out.put_byte(0)
+  }
+  out.pos
+}
+
+///|
 fn state_occupies(cursor : Cursor) -> Int {
   let board = cursor.varint()
   let key = cursor.varint()
@@ -300,6 +319,7 @@ pub fn call(entry : Int, request_length : Int) -> Int {
     ENTRY_TOOL_OPTIONS => tool_options()
     ENTRY_HANDLE_INTENT => handle_intent(cursor)
     ENTRY_JUDGE => judge(cursor)
+    ENTRY_TOOL_GRABBABLE => tool_grabbable(cursor)
     ENTRY_STATE_OCCUPIES => state_occupies(cursor)
     ENTRY_STATE_RELOCATE => state_relocate(cursor)
     _ => NO_RESULT

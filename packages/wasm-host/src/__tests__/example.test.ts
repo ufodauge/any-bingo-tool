@@ -109,6 +109,16 @@ describe("道具", () => {
   });
 });
 
+describe("つかめるか", () => {
+  test("チェックしたマスだけ、つかめる", async () => {
+    const plugin = await loadExample();
+    const tool = plugin.tools?.[0];
+    const ctx = contextOf(plugin, stateWithChecked(4));
+    expect(tool?.grabbable?.(ctx, { kind: "tile", boardIndex: 0, key: 4 })).toBe(true);
+    expect(tool?.grabbable?.(ctx, { kind: "tile", boardIndex: 0, key: 3 })).toBe(false);
+  });
+});
+
 describe("マスに付く状態", () => {
   test("チェックしたマスを、占められているマスとして答える", async () => {
     const plugin = await loadExample();

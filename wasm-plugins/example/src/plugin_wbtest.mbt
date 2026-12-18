@@ -23,7 +23,7 @@ test "abi_version は 2、io_capacity は交換用の領域の大きさ" {
 }
 
 ///|
-test "マニフェストは、タグ 64 と 7 つの entry を宣言する" {
+test "マニフェストは、タグ 64 と 8 つの entry を宣言する" {
   let length = manifest()
   assert_true(length > 0)
   let cursor = Cursor::new(0)
@@ -118,4 +118,22 @@ test "チェックを別のマスへ動かすと、元は外れ、先が付く�
   assert_eq(call(19, blocked.pos), STATE_BYTES + 1)
   assert_eq(is_set(state, 4), true)
   assert_eq(is_set(state, 7), true)
+}
+
+///|
+test "チェックしたマスだけ、つかめると答える" {
+  let request = begin_request([4])
+  request.put_varint(0)
+  request.put_byte(0)
+  request.put_varint(0)
+  request.put_varint(4)
+  assert_eq(call(20, request.pos), 1)
+  assert_eq(response_bytes(1), [1])
+  let other = begin_request([4])
+  other.put_varint(0)
+  other.put_byte(0)
+  other.put_varint(0)
+  other.put_varint(3)
+  assert_eq(call(20, other.pos), 1)
+  assert_eq(response_bytes(1), [0])
 }

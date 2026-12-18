@@ -114,6 +114,7 @@ export const WIRE_ENTRIES = {
     wireViewNodesCodec(wireIntentCodec),
   ),
   viewHandout: entry<Record<string, never>, DocBlock[]>(17, noRequest, wireDocBlocksCodec),
+  toolGrabbable: entry<Gesture, boolean>(20, gestureCodec, bool),
   stateOccupies: entry<{ boardIndex: number; key: number }, boolean>(
     18,
     struct({ boardIndex: boardIndexCodec, key: tileKeyCodec }),

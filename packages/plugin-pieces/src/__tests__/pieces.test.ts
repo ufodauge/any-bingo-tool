@@ -116,6 +116,14 @@ describe("キャラの並びの書き換え", () => {
 describe("キャラを置く道具", () => {
   const place = piecesPlugin.tools?.find((tool) => tool.id === "place");
 
+  test("バッジだけ、つかめる", () => {
+    const ctx = piecesContext([[piece(0)]]);
+    expect(
+      place?.grabbable?.(ctx, { kind: "badge", boardIndex: 0, key: 0, badgeId: "piece:0" }),
+    ).toBe(true);
+    expect(place?.grabbable?.(ctx, { kind: "tile", boardIndex: 0, key: 0 })).toBe(false);
+  });
+
   test("タイルを押すと、選んだアイコンと色のキャラを置く", () => {
     const ctx = piecesContext([[piece(0)]], { icon: 1, color: 2 });
     const step = place?.press?.(ctx, { kind: "tile", boardIndex: 0, key: 4 });

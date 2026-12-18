@@ -115,6 +115,13 @@ describe("マスを動かす", () => {
     expect(pieceKeys(app)).toEqual([FROM]);
   });
 
+  test("つかめるマスだけ、つかめる印が付く", () => {
+    const app = withMovableTile();
+
+    expect(app.tile(0, FROM).hasAttribute("data-grabbable")).toBe(true);
+    expect(app.tile(0, OTHER).hasAttribute("data-grabbable")).toBe(false);
+  });
+
   test("つかんでいる間は、空いたマスに候補の印が付く", () => {
     const app = withMovableTile();
 
