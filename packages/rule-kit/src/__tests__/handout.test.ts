@@ -6,34 +6,30 @@ import {
   diagramOfPattern,
   flowListOf,
   handoutOf,
-  paragraphOf,
   teamColorsOf,
+  turnGmBlocks,
 } from "#/handout/handout.ts";
+import { NO_SLOTS } from "#/handout/markdown.ts";
 
 describe("ハンドアウトの見出し", () => {
-  test("見出しは、中身のある節だけを、決まった順で並べる", () => {
-    const blocks = handoutOf({
-      title: "ルール",
-      icon: "hash",
-      sections: {
-        gm: [paragraphOf("GM")],
-        goal: [paragraphOf("目的")],
-        flow: [],
-      },
-    });
-    expect(blocks.map((block) => (block.kind === "heading" ? block.text : block.kind))).toEqual([
-      "ルール",
-      "目的",
-      "paragraph",
-      "GM がすること",
-      "paragraph",
+  test("先頭は、ルールの名前とアイコンを持つ大見出しで、続きに md の本文が並ぶ", () => {
+    expect(
+      handoutOf({
+        title: "ルール",
+        icon: "hash",
+        markdown: "## 目的\n\n勝つ。\n",
+        slots: NO_SLOTS,
+      }),
+    ).toEqual([
+      { kind: "heading", level: 1, text: "ルール", icon: "hash" },
+      { kind: "heading", level: 2, text: "目的" },
+      { kind: "paragraph", text: "勝つ。" },
     ]);
   });
 
-  test("先頭は、ルールの名前とアイコンを持つ大見出し", () => {
-    expect(handoutOf({ title: "ルール", icon: "hash", sections: {} })).toEqual([
-      { kind: "heading", level: 1, text: "ルール", icon: "hash" },
-    ]);
+  test("手番のあるルール共通の GM の節は、5 つの項目の箇条書きになる", () => {
+    const [list] = turnGmBlocks();
+    expect(list?.kind === "list" && list.items).toHaveLength(5);
   });
 });
 

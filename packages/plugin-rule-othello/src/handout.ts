@@ -2,18 +2,16 @@ import type { DocBlock } from "@any-bingo/contract/doc.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import type { Enforcement } from "@any-bingo/rule-kit/enforcement.ts";
 import {
-  bulletsOf,
   flowListOf,
   handoutOf,
-  paragraphOf,
   teamColorsOf,
-  turnGmBullets,
+  turnGmBlocks,
 } from "@any-bingo/rule-kit/handout/handout.ts";
+import type { HandoutSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 import type { Guide } from "@any-bingo/rule-kit/turn/guide.ts";
 
+import markdown from "#/handout.md" with { type: "text" };
 import { othelloMessages } from "#/messages.ts";
-
-const { handout } = othelloMessages;
 
 export type OthelloHandoutFacts = {
   readonly label: string;
@@ -24,6 +22,12 @@ export type OthelloHandoutFacts = {
   readonly enforcement: Enforcement;
   readonly hasBigTiles: boolean;
 };
+
+export type OthelloHandoutSlots = HandoutSlots<
+  "size" | "sizes",
+  "bigTiles" | "blocking",
+  "teamColors" | "flow" | "turnGm"
+>;
 
 export const othelloHandout = ({
   label,
@@ -37,27 +41,14 @@ export const othelloHandout = ({
   handoutOf({
     title: label,
     icon: "replace",
-    sections: {
-      goal: [paragraphOf(handout.goal)],
-      setup: [bulletsOf([handout.board(size, sizes), handout.teams]), teamColorsOf(teams)],
-      flow: [paragraphOf(handout.flow), flowListOf(guide), paragraphOf(handout.flowEnd)],
-      placement: [
-        bulletsOf([
-          handout.vacantOnly,
-          handout.firstTurn,
-          handout.laterTurns,
-          ...(hasBigTiles ? [handout.bigTiles] : []),
-          handout.marks(enforcement),
-        ]),
-      ],
-      scoring: [
-        bulletsOf([
-          handout.flipping,
-          handout.flippingSimultaneous,
-          ...(hasBigTiles ? [handout.flippingBigTiles] : []),
-        ]),
-      ],
-      ending: [paragraphOf(handout.ending)],
-      gm: [turnGmBullets()],
-    },
+    markdown,
+    slots: {
+      values: { size, sizes: othelloMessages.sizeList(sizes) },
+      flags: { bigTiles: hasBigTiles, blocking: enforcement === "block" },
+      fragments: {
+        teamColors: [teamColorsOf(teams)],
+        flow: [flowListOf(guide)],
+        turnGm: turnGmBlocks(),
+      },
+    } satisfies OthelloHandoutSlots,
   });

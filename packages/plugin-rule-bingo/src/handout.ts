@@ -1,15 +1,9 @@
 import type { DocBlock } from "@any-bingo/contract/doc.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
-import {
-  bulletsOf,
-  handoutOf,
-  paragraphOf,
-  teamColorsOf,
-} from "@any-bingo/rule-kit/handout/handout.ts";
+import { handoutOf, teamColorsOf } from "@any-bingo/rule-kit/handout/handout.ts";
+import type { HandoutSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 
-import { bingoMessages } from "#/messages.ts";
-
-const { handout } = bingoMessages;
+import markdown from "#/handout.md" with { type: "text" };
 
 export type BingoHandoutFacts = {
   readonly label: string;
@@ -17,16 +11,16 @@ export type BingoHandoutFacts = {
   readonly teams: TeamsQuery;
 };
 
+export type BingoHandoutSlots = HandoutSlots<"size", never, "teamColors">;
+
 export const bingoHandout = ({ label, size, teams }: BingoHandoutFacts): DocBlock[] =>
   handoutOf({
     title: label,
     icon: "grid-3x3",
-    sections: {
-      goal: [paragraphOf(handout.goal)],
-      setup: [bulletsOf([handout.board(size), handout.teams]), teamColorsOf(teams)],
-      placement: [paragraphOf(handout.placement)],
-      scoring: [paragraphOf(handout.scoring)],
-      ending: [paragraphOf(handout.ending)],
-      gm: [paragraphOf(handout.gm)],
-    },
+    markdown,
+    slots: {
+      values: { size },
+      flags: {},
+      fragments: { teamColors: [teamColorsOf(teams)] },
+    } satisfies BingoHandoutSlots,
   });

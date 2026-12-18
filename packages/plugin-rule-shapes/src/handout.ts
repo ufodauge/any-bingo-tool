@@ -2,17 +2,17 @@ import type { DocBlock, DocCell } from "@any-bingo/contract/doc.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import type { Enforcement } from "@any-bingo/rule-kit/enforcement.ts";
 import {
-  bulletsOf,
   diagramOfPattern,
   flowListOf,
   handoutOf,
-  paragraphOf,
   teamColorsOf,
-  turnGmBullets,
+  turnGmBlocks,
 } from "@any-bingo/rule-kit/handout/handout.ts";
+import type { HandoutSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 import type { Guide } from "@any-bingo/rule-kit/turn/guide.ts";
 
 import { SIDE_MIN } from "#/grid.ts";
+import markdown from "#/handout.md" with { type: "text" };
 import { shapesMessages } from "#/messages.ts";
 import { RESET_SCORE, WIN_SCORE } from "#/milestones.ts";
 import { PLUS_TAKES, SHAPE_IDS, SHAPE_PATTERNS, SHAPE_POINTS, type ShapeId } from "#/shapes.ts";
@@ -53,6 +53,12 @@ const rotatedShapeNames = (): string[] =>
     (id) => shapesMessages.shapeNames[id],
   );
 
+export type ShapesHandoutSlots = HandoutSlots<
+  "size" | "sizeMin" | "winScore" | "resetScore" | "rotatedShapes",
+  "blocking",
+  "teamColors" | "flow" | "shapeTable" | "turnGm"
+>;
+
 export const shapesHandout = ({
   label,
   size,
@@ -63,25 +69,21 @@ export const shapesHandout = ({
   handoutOf({
     title: label,
     icon: "shapes",
-    sections: {
-      goal: [paragraphOf(handout.goal(WIN_SCORE))],
-      setup: [bulletsOf([handout.board(size, SIDE_MIN), handout.teams]), teamColorsOf(teams)],
-      flow: [paragraphOf(handout.flow), flowListOf(guide), paragraphOf(handout.flowEnd)],
-      placement: [bulletsOf([handout.placing, handout.obstacle, handout.marks(enforcement)])],
-      scoring: [
-        shapeTableOf(),
-        bulletsOf([
-          handout.rotated(rotatedShapeNames()),
-          handout.countOnce,
-          handout.plusChain,
-          handout.invincible,
-          handout.vacancy,
-          handout.order,
-          handout.random,
-          handout.reset(RESET_SCORE),
-        ]),
-      ],
-      ending: [paragraphOf(handout.ending(WIN_SCORE))],
-      gm: [turnGmBullets(), bulletsOf([handout.gmPick, handout.gmReset])],
-    },
+    markdown,
+    slots: {
+      values: {
+        size,
+        sizeMin: SIDE_MIN,
+        winScore: WIN_SCORE,
+        resetScore: RESET_SCORE,
+        rotatedShapes: shapesMessages.nameList(rotatedShapeNames()),
+      },
+      flags: { blocking: enforcement === "block" },
+      fragments: {
+        teamColors: [teamColorsOf(teams)],
+        flow: [flowListOf(guide)],
+        shapeTable: [shapeTableOf()],
+        turnGm: turnGmBlocks(),
+      },
+    } satisfies ShapesHandoutSlots,
   });

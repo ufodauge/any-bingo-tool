@@ -2,6 +2,7 @@ import type { DocBlock } from "@any-bingo/contract/doc.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { contextOf, stateOf } from "#/__tests__/support.ts";
+import { othelloHandout, type OthelloHandoutFacts } from "#/handout.ts";
 import { othelloPlugin } from "#/plugin.ts";
 
 const handoutOf = (scene: Parameters<typeof contextOf>[0] = {}): readonly DocBlock[] =>
@@ -65,5 +66,26 @@ describe("オセロ風のハンドアウト", () => {
     for (const phrase of ["「勝ち」のボタン", "「確定」", "もう一度押すと外れる", "元に戻す"]) {
       expect(text).toContain(phrase);
     }
+  });
+});
+
+describe("オセロ風のハンドアウトの設定による出し分け", () => {
+  const facts = {
+    label: "オセロ風",
+    size: 8,
+    sizes: [6, 8],
+    teams: { teamCount: 2, colorOwners: [1, 2] },
+    guide: { steps: [], current: 0, actions: [] },
+    enforcement: "hint",
+    hasBigTiles: false,
+  } satisfies OthelloHandoutFacts;
+
+  test("大きいマスがあるときだけ、その項目を書く", () => {
+    expect(textsOf(othelloHandout(facts))).not.toContain("大きさの違うマス");
+    expect(textsOf(othelloHandout({ ...facts, hasBigTiles: true }))).toContain("大きさの違うマス");
+  });
+
+  test("大きさの候補を、すべて書く", () => {
+    expect(textsOf(othelloHandout(facts))).toContain("6・8 のどれか");
   });
 });

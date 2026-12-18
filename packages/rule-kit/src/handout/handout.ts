@@ -5,36 +5,29 @@ import { ownerOf, type TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import type { FlowStep } from "@any-bingo/contract/view.ts";
 
 import type { Pattern } from "#/board/patterns.ts";
+import { blocksOfMarkdown, NO_SLOTS, type HandoutSlots } from "#/handout/markdown.ts";
+import turnGmMarkdown from "#/handout/turnGm.md" with { type: "text" };
 import { ruleKitMessages } from "#/messages.ts";
 
-export const HANDOUT_SECTION_IDS = [
-  "goal",
-  "setup",
-  "flow",
-  "placement",
-  "scoring",
-  "ending",
-  "gm",
-] as const;
-
-export type HandoutSectionId = (typeof HANDOUT_SECTION_IDS)[number];
-
-export type HandoutSections = { readonly [Id in HandoutSectionId]?: readonly DocBlock[] };
-
-export type HandoutInput = {
+export type HandoutInput<
+  Value extends string = never,
+  Flag extends string = never,
+  Fragment extends string = never,
+> = {
   readonly title: string;
   readonly icon: IconName;
-  readonly sections: HandoutSections;
+  readonly markdown: string;
+  readonly slots: HandoutSlots<Value, Flag, Fragment>;
 };
 
-export const handoutOf = ({ title, icon, sections }: HandoutInput): DocBlock[] => [
+export const handoutOf = <Value extends string, Flag extends string, Fragment extends string>({
+  title,
+  icon,
+  markdown,
+  slots,
+}: HandoutInput<Value, Flag, Fragment>): DocBlock[] => [
   { kind: "heading", level: 1, text: title, icon },
-  ...HANDOUT_SECTION_IDS.flatMap((id): DocBlock[] => {
-    const blocks = sections[id] ?? [];
-    return blocks.length === 0
-      ? []
-      : [{ kind: "heading", level: 2, text: ruleKitMessages.handoutHeadings[id] }, ...blocks];
-  }),
+  ...blocksOfMarkdown(markdown, slots),
 ];
 
 export const paragraphOf = (text: string): DocBlock => ({ kind: "paragraph", text });
@@ -73,11 +66,4 @@ export const diagramOfPattern = ({ width, cells }: Pattern, label: string): DocD
   cells: cells.flat(),
 });
 
-export const turnGmBullets = (): DocBlock =>
-  bulletsOf([
-    ruleKitMessages.gmDeclareWinner,
-    ruleKitMessages.gmConfirm,
-    ruleKitMessages.gmUndoDraft,
-    ruleKitMessages.gmOverride,
-    ruleKitMessages.gmNewGame,
-  ]);
+export const turnGmBlocks = (): DocBlock[] => blocksOfMarkdown(turnGmMarkdown, NO_SLOTS);
