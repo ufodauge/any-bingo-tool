@@ -92,13 +92,16 @@ const menuChildren = (
           intent: { kind: "pick-random", ...address },
           disabled: matches.length === 0,
         },
-        {
-          kind: "button",
-          icon: "undo-2",
-          label: replaceContentMessages.clear,
-          intent: { kind: "clear", ...address },
-          disabled: value === 0,
-        },
+        ...(value === 0
+          ? []
+          : [
+              {
+                kind: "button",
+                icon: "undo-2",
+                label: replaceContentMessages.clear,
+                intent: { kind: "clear", ...address },
+              } satisfies ViewNode<ReplaceContentIntent>,
+            ]),
       ],
     },
     {

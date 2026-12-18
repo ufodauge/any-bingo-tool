@@ -123,14 +123,17 @@ const menuNodesOf = (
             } satisfies ViewNode<FillActionsIntent>,
           ]
         : []),
-      {
-        kind: "button",
-        icon: "brush",
-        label: fillActionsMessages.run,
-        disabled: candidateCount === 0,
-        closesMenu: true,
-        intent: { kind: "run", boardIndex: at.boardIndex, key: at.tile.key },
-      },
+      ...(candidateCount > 0
+        ? [
+            {
+              kind: "button",
+              icon: "brush",
+              label: fillActionsMessages.run,
+              closesMenu: true,
+              intent: { kind: "run", boardIndex: at.boardIndex, key: at.tile.key },
+            } satisfies ViewNode<FillActionsIntent>,
+          ]
+        : []),
     ],
   },
 ];

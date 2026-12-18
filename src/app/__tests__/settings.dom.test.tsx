@@ -14,6 +14,7 @@ import {
 import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
 import { withRuleTag } from "#/app/statusEdits.ts";
+import { commonMessages } from "#/messages/common.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -165,5 +166,20 @@ describe("色の持ち主", () => {
     pressButton("元に戻す");
 
     expect(app.store.get(gameStatusAtom).core.palette[0]?.owner).toBe(before);
+  });
+});
+
+describe("塗りの色の削除", () => {
+  test("色が 2 つ以上あるときだけ、色ごとの削除を出す", () => {
+    const app = openApp();
+    openSettings();
+    const removes = () => settings().queryAllByRole("button", { name: commonMessages.remove });
+    const colorCount = app.store.get(gameStatusAtom).core.palette.length;
+
+    expect(removes()).toHaveLength(colorCount);
+
+    for (let left = colorCount; left > 1; left -= 1) fireEvent.click(removes()[0]!);
+
+    expect(removes()).toHaveLength(0);
   });
 });

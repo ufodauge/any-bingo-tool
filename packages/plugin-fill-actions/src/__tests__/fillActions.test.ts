@@ -63,7 +63,7 @@ describe("マスのメニュー", () => {
       kind: "group",
       children: [
         { kind: "toggle", icon: "layers", pressed: false },
-        { kind: "button", icon: "brush", closesMenu: true, intent: RUN, disabled: false },
+        { kind: "button", icon: "brush", closesMenu: true, intent: RUN },
       ],
     });
   });
@@ -79,9 +79,10 @@ describe("マスのメニュー", () => {
     });
   });
 
-  test("候補がないとき、実行は押せない", () => {
+  test("候補がないとき、実行を出さない", () => {
     const [, , row] = menuChildren({ target: "self" }, [[0, 0, 0, 0, 1]]);
-    expect(row).toMatchObject({ children: [{}, { kind: "button", disabled: true }] });
+    expect(row).toMatchObject({ children: [{ kind: "toggle" }] });
+    expect(JSON.stringify(row)).not.toContain('"brush"');
   });
 
   test("盤面にないマスには出さない", () => {

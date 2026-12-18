@@ -25,21 +25,24 @@ export const IconConfigRow = ({ config, setConfig }: Props) => (
       checked={config.enabled}
       onChange={(e) => setEnabledWithRequired(setConfig, e.currentTarget.checked)}
     />
-    <Checkbox
-      aria-label={iconsMessages.columns.required}
-      checked={config.required}
-      disabled={!config.enabled}
-      onChange={(e) => setRequiredWithEnabled(setConfig, e.currentTarget.checked)}
-    />
-    <TextInput
-      type="number"
-      aria-label={iconsMessages.columns.weight}
-      className={styles.weight}
-      value={config.weight}
-      min={0}
-      step={0.1}
-      disabled={!config.enabled}
-      onChange={(e) => setConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))}
-    />
+    {config.enabled && (
+      <>
+        <Checkbox
+          aria-label={iconsMessages.columns.required}
+          className={styles.required}
+          checked={config.required}
+          onChange={(e) => setRequiredWithEnabled(setConfig, e.currentTarget.checked)}
+        />
+        <TextInput
+          type="number"
+          aria-label={iconsMessages.columns.weight}
+          className={styles.weight}
+          value={config.weight}
+          min={0}
+          step={0.1}
+          onChange={(e) => setConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))}
+        />
+      </>
+    )}
   </div>
 );

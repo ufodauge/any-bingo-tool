@@ -66,21 +66,20 @@ describe("中身の差し替えのメニュー", () => {
           { kind: "resource-image", resource: 1 },
           { kind: "search", value: "cat" },
           { kind: "button", icon: "dice-5", disabled: false },
-          { kind: "button", icon: "undo-2", disabled: false },
+          { kind: "button", icon: "undo-2" },
         ],
       },
       { kind: "resource-choices", items: [0, 2], selected: 1, presentation: "inline" },
     ]);
   });
 
-  test("候補が無ければランダムは押せず、差し替えが無ければ外すは押せない", () => {
+  test("候補が無ければランダムは押せず、差し替えが無ければ外す操作を出さない", () => {
     const menu = section([[]], "zzz");
     expect(menu?.children[0]).toMatchObject({
       children: [
         { kind: "resource-image", resource: undefined },
         { kind: "search" },
-        { disabled: true },
-        { disabled: true },
+        { icon: "dice-5", disabled: true },
       ],
     });
   });

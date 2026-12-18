@@ -25,6 +25,11 @@
   font-size: var(--text-sm);
 }
 
+.required {
+  grid-column: 4;
+}
+
 .weight {
+  grid-column: 5;
   inline-size: calc(var(--control-size) * 2.5);
 }

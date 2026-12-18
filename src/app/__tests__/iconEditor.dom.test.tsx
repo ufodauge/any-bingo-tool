@@ -63,4 +63,20 @@ describe("出現するアイコンの編集", () => {
 
     expect(shown(iconsMessages.clearRequired)).toBe(false);
   });
+
+  test("リスト表示では、出ないアイコンの行に必須と重みの欄を出さない", () => {
+    openEditor();
+    fireEvent.click(editor().getByRole("radio", { name: iconsMessages.view.list }));
+    const rows = () =>
+      editor().queryAllByRole("checkbox", { name: iconsMessages.columns.required });
+    const before = rows().length;
+    const enabled = editor().getAllByRole("checkbox", { name: iconsMessages.columns.enabled });
+
+    fireEvent.click(enabled[0]!);
+
+    expect(rows()).toHaveLength(before - 1);
+    expect(
+      editor().queryAllByRole("spinbutton", { name: iconsMessages.columns.weight }),
+    ).toHaveLength(before - 1);
+  });
 });

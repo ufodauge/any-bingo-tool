@@ -64,12 +64,13 @@ export const MarkerColorSetters = () => {
                   setMarkerColors({ action: "try-set-owner", index, owner: next })
                 }
               />
-              <IconButton
-                Icon={Trash2}
-                label={commonMessages.remove}
-                onClick={() => removeColor(index)}
-                disabled={markerColors.length <= 1}
-              />
+              {markerColors.length > 1 && (
+                <IconButton
+                  Icon={Trash2}
+                  label={commonMessages.remove}
+                  onClick={() => removeColor(index)}
+                />
+              )}
             </div>
           </ViewTransition>
         ))}
