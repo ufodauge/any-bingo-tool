@@ -158,7 +158,7 @@ motion:
 
 状態は hover (薄い灰)、active (やや濃い灰・少し縮む)、focus-visible (accent のリング)、選ばれている・押されている、選べない、の 5 つ。次の 2 つは、明度や透明度だけに頼らず、2 つ以上の手がかりを重ねる。
 
-- **選ばれている** (`aria-pressed`・選択中のセグメント・色見本・設定の格子): accent の文字 + `--color-accent-soft` の地の塗り + 下端の accent の線 (`--selected-mark`)。色見本は accent の輪と少し大きい形。全部品で同じ見た目。
+- **選ばれている** (`aria-pressed`・選択中のセグメント・色見本・設定の格子): accent の文字 + `--color-accent-soft` の地の塗り。色見本は accent の輪と少し大きい形。全部品で同じ見た目。
 - **選べない** (`disabled`・オフの項目): 一般的な無効の見た目。地を `--color-disabled-surface` (ライトは薄い灰、ダークは暗い灰) にし、不透明度 0.45 + 影を消して平らにする + 色を抜く (`--filter-disabled`)。模様は使わない。「押されていて選べない」は、灰色の地の上に塗りと下端の線が残る。
 
 ## Tile Marks

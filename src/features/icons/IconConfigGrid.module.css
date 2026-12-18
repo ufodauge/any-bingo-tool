@@ -32,7 +32,6 @@
 
   &[aria-pressed="true"] {
     background-size: var(--pressed-fill-size);
-    box-shadow: var(--selected-mark);
   }
 
   &[data-enabled="false"] {

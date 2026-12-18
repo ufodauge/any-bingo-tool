@@ -26,7 +26,6 @@
 
   &:has(:checked) {
     background-size: var(--pressed-fill-size);
-    box-shadow: var(--selected-mark);
     color: var(--color-accent);
   }
 

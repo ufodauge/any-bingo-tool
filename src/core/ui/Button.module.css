@@ -45,7 +45,6 @@
     box-shadow: none;
 
     &[aria-pressed="true"] {
-      box-shadow: var(--selected-mark);
     }
 
     &:hover:not(:disabled) {
@@ -63,7 +62,6 @@
 
   &[aria-pressed="true"] {
     background-size: var(--pressed-fill-size);
-    box-shadow: var(--selected-mark);
     color: var(--color-accent);
 
     &:disabled {
