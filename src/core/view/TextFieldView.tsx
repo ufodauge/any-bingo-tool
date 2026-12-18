@@ -8,12 +8,19 @@ type Props = { node: Extract<ViewNode<unknown>, { kind: "text-field" }> };
 
 export const TextFieldView = ({ node }: Props): ReactNode => {
   const send = useIntentSink();
+  const commit = (typed: string): void => {
+    if (typed !== node.value) send(node.intent, { kind: "text", value: typed });
+  };
   return (
     <TextInput
+      key={node.value}
       aria-label={node.label}
       title={node.label}
-      value={node.value}
-      onChange={(e) => send(node.intent, { kind: "text", value: e.currentTarget.value })}
+      defaultValue={node.value}
+      onBlur={(e) => commit(e.currentTarget.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") commit(e.currentTarget.value);
+      }}
     />
   );
 };

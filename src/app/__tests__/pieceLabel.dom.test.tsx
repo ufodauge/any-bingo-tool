@@ -28,7 +28,9 @@ const labelFieldOf = (app: RenderedApp): HTMLElement =>
   within(openMenuOf(app, KEY)).getByLabelText(LABEL_FIELD);
 
 const typeLabel = (app: RenderedApp, text: string): void => {
-  fireEvent.change(labelFieldOf(app), { target: { value: text } });
+  const field = labelFieldOf(app);
+  fireEvent.change(field, { target: { value: text } });
+  fireEvent.blur(field);
 };
 
 const badgeTextOf = (app: RenderedApp): string | undefined =>
@@ -53,15 +55,28 @@ describe("キャラの文字", () => {
     expect(badgeTextOf(app)).toBe("ひとり");
   });
 
-  test("続けて入力した文字は、元に戻す 1 手にまとまる", () => {
+  test("入力しただけでは書き込まれず、確定 (フォーカスが外れる) で 1 手になる", () => {
     const app = withPiece();
 
     const field = labelFieldOf(app);
     for (const value of ["ひ", "ひと", "ひとり"]) fireEvent.change(field, { target: { value } });
+    expect(badgeTextOf(app)).toBeUndefined();
+    fireEvent.blur(field);
+    expect(badgeTextOf(app)).toBe("ひとり");
     pressButton("元に戻す");
 
     expect(badgeTextOf(app)).toBeUndefined();
     expect(app.badge(0, KEY)).toBeTruthy();
+  });
+
+  test("Enter でも確定し、値が変わっていなければ書き込まない", () => {
+    const app = withPiece();
+    const field = labelFieldOf(app);
+    fireEvent.change(field, { target: { value: "あ" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(badgeTextOf(app)).toBe("あ");
+    pressButton("元に戻す");
+    expect(badgeTextOf(app)).toBeUndefined();
   });
 
   test("盤面を伏せているマスでは、文字を出さない", () => {

@@ -308,8 +308,8 @@ describe("キャラの文字", () => {
     expect(step?.ops).toEqual(setState([[piece(2)]]));
   });
 
-  test("文字の入力は rapid write として 1 手にまとめる", () => {
-    expect(piecesState.coalesceRapidWrites).toBe(true);
+  test("キャラの書き込みは、まとめずに 1 回ごと別の手にする", () => {
+    expect(piecesState.coalesceRapidWrites).toBeUndefined();
   });
 });
 

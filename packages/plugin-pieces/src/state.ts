@@ -30,7 +30,6 @@ export type PieceRows = Infer<typeof piecesCodec>;
 export const piecesState: SharedStateDecl<PieceRows> = {
   codec: piecesCodec,
   lifetime: "round",
-  coalesceRapidWrites: true,
   empty: () => [],
   reset: (rows, scope) =>
     resetsEveryBoard(scope) ? [] : rows.map((pieces, i) => (resetsBoard(scope, i) ? [] : pieces)),

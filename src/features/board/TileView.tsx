@@ -38,8 +38,6 @@ type BadgesProps = {
   showText: boolean;
 };
 
-const BADGE_TEXT_SIZE_CQW = 15;
-
 const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): ReactNode => {
   const resources = useIconResources();
   const gesture = useToolGesture();
@@ -109,11 +107,7 @@ const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): Rea
           {boardMessages.hiddenTileCount(rest)}
         </span>
       )}
-      {text !== "" && (
-        <span className={styles.badgeText} style={{ fontSize: `${BADGE_TEXT_SIZE_CQW}cqw` }}>
-          {text}
-        </span>
-      )}
+      {text !== "" && <span className={styles.badgeText}>{text}</span>}
     </div>
   );
 };
