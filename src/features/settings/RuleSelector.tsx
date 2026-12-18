@@ -11,7 +11,6 @@ import { IconField } from "#/core/ui/IconField.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { iconOf } from "#/core/view/icons.ts";
 import { PluginPlanDialog } from "#/features/settings/PluginPlanDialog.tsx";
-import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
 import { usePluginPlan } from "#/features/settings/usePluginPlan.ts";
 import { SettingsViews } from "#/features/views/SettingsViews.tsx";
 import { ruleMessages } from "#/messages/rules.ts";
@@ -56,7 +55,6 @@ export const RuleSelector = (): ReactNode => {
           <IconButton
             Icon={TriangleAlert}
             label={ruleMessages.blocked}
-            hint={requirementHintOf(requirementOf(chosen))}
             variant="default"
             onClick={() =>
               ask({
