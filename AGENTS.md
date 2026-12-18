@@ -56,7 +56,7 @@ React は `toggle` のように DOM では泡立たないイベントも、親�
 
 # 文言
 
-画面に出る文字列 (JSX の文字・`aria-label`・`label`・`title`・`placeholder`・`alt`・定義の `label` など、日本語の文字列リテラル) は `src/messages/` にだけ書き、使う側は参照する (lint: `text/no-hardcoded-text`。テストは対象外)。ファイルは領域ごとに分ける (共通・画面・プラグインごと)。用語は `docs/ui-terms.md` の表にそろえる。数や名前を含む文言は関数にする。ユーザーのデータ (チーム名・数値) は文言にしない。
+画面に出る文字列 (JSX の文字・`aria-label`・`label`・`title`・`placeholder`・`alt`・定義の `label` など、日本語の文字列リテラル) は `src/messages/` にだけ書き、使う側は参照する (lint: `text/no-hardcoded-text`。テストは対象外)。ファイルは領域ごとに分ける (共通・画面・プラグインごと)。数や名前を含む文言は関数にする。ユーザーのデータ (チーム名・数値) は文言にしない。
 
 # プラグイン
 

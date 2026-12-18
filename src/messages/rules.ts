@@ -20,6 +20,6 @@ export const ruleMessages = {
     unitCells: "大きさがそろったマス",
     teamCount: (count: number) => `チーム ${count}`,
     perBoardSeed: "盤面ごとに別のシード",
-    emptyContents: "アイコンを出さない",
+    emptyContents: "アイコンなしで始める",
   },
 } as const;

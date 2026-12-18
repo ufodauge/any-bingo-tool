@@ -34,7 +34,7 @@ export const settingsMessages = {
   seedScope: "盤面ごとに別のシード",
   keepMarksOnSeedChange: "シードを変えても塗りを残す",
   sampleRandomizedCopy: "同じアイコンを重複して出す",
-  emptyContents: "アイコンを出さない",
+  emptyContents: "アイコンなしで始める",
   markers: {
     group: "塗りの色",
     color: "色",
