@@ -98,7 +98,7 @@
       transparent 0
     )
     0 0 / 0.5rem 0.5rem;
-  --selected-mark: inset 0 calc(var(--border-width) * -2) 0 var(--color-accent);
+  --selected-mark: inset -1 var(--color-accent);
 
   --pressed-fill: radial-gradient(circle, var(--color-accent-soft) 0 70%, transparent 71%) center /
     0% 0% no-repeat;

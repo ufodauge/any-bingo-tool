@@ -52,8 +52,8 @@
   }
 
   &[aria-current="step"] {
-    background: var(--color-accent-soft);
-    box-shadow: var(--selected-mark);
+    color: var(--color-accent);
+    font-weight: bold;
   }
 }
 
