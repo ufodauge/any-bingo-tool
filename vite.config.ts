@@ -1,5 +1,32 @@
+import { readFile } from "node:fs/promises";
+
 import react from "@vitejs/plugin-react";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
+
+/**
+ * @example "src/handout.md"
+ * @example "packages/rule-bingo/src/handout.md?import"
+ * @example "C:/work/rules.md?v=1"
+ */
+const TEXT_MODULE_ID = /\.md(?:\?.*)?$/;
+
+/**
+ * @example "?import"
+ * @example "?v=1"
+ * @example "?raw&import"
+ */
+const MODULE_ID_QUERY = /\?.*$/;
+
+const textModules = (): Plugin => ({
+  name: "text-modules",
+  load: {
+    filter: { id: TEXT_MODULE_ID },
+    handler: async (id) => {
+      const text = await readFile(id.replace(MODULE_ID_QUERY, ""), "utf8");
+      return `export default ${JSON.stringify(text)};`;
+    },
+  },
+});
 
 const EFFECT_DIRECTORIES = { directories: ["src/core/effects"] };
 
@@ -109,7 +136,7 @@ export default defineConfig(({ command }) => {
       ],
     },
     css: { modules: { localsConvention: "camelCaseOnly" } },
-    plugins: lazyPlugins(() => [react({ compiler: true })]),
+    plugins: [textModules(), lazyPlugins(() => [react({ compiler: true })])],
     base: command === "serve" ? "/" : "/any-bingo-tool",
   };
 });
