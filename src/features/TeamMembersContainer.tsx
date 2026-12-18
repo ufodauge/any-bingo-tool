@@ -136,6 +136,7 @@ export const TeamMembersContainer = () => {
           <IconButton
             Icon={Minus}
             label={teamsMessages.fewer}
+            tooltip={false}
             disabled={teamsCount <= MIN_TEAMS_COUNT}
             onClick={() => startTransition(() => changeTeamsCount("-"))}
           />
@@ -148,6 +149,7 @@ export const TeamMembersContainer = () => {
           <IconButton
             Icon={Plus}
             label={teamsMessages.more}
+            tooltip={false}
             disabled={teamsCount >= MAX_TEAMS_COUNT}
             onClick={() => startTransition(() => changeTeamsCount("+"))}
           />
