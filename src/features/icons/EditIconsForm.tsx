@@ -27,6 +27,7 @@ import { iconResourceStatusAtom } from "#/features/store/iconResource.ts";
 import {
   iconConfigsAtom,
   iconConfigsWithResourceAtom,
+  isDefaultIconConfig,
   resetIconConfigsAtom,
 } from "#/features/store/icons.ts";
 import { commonMessages } from "#/messages/common.ts";
@@ -48,6 +49,10 @@ export const EditIconsForm = () => {
   const resetIconConfigs = useSetAtom(resetIconConfigsAtom);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const resetDialogRef = useRef<HTMLDialogElement>(null);
+  const hasDisabled = iconConfigs.some((c) => !c.enabled);
+  const hasEnabled = iconConfigs.some((c) => c.enabled);
+  const hasRequired = iconConfigs.some((c) => c.required);
+  const isCustomized = !iconConfigs.every(isDefaultIconConfig);
 
   return (
     <div className={styles.form}>
@@ -78,33 +83,47 @@ export const EditIconsForm = () => {
               onChange={setViewMode}
             />
             <div className={styles.actions}>
-              <IconButton
-                Icon={SquareCheckBig}
-                label={iconsMessages.enableAll}
-                onClick={() => setIconConfigs((prev) => prev.map((c) => ({ ...c, enabled: true })))}
-              />
-              <IconButton
-                Icon={SquareX}
-                label={iconsMessages.disableAll}
-                onClick={() =>
-                  setIconConfigs((prev) =>
-                    prev.map((c) => ({ ...c, enabled: false, required: false })),
-                  )
-                }
-              />
-              <IconButton
-                Icon={StarOff}
-                label={iconsMessages.clearRequired}
-                onClick={() =>
-                  setIconConfigs((prev) => prev.map((c) => ({ ...c, required: false })))
-                }
-              />
-              <IconButton
-                Icon={RotateCcw}
-                label={iconsMessages.reset}
-                variant="danger"
-                onClick={() => resetDialogRef.current?.showModal()}
-              />
+              {hasDisabled && (
+                <IconButton
+                  className={styles.enableAll}
+                  Icon={SquareCheckBig}
+                  label={iconsMessages.enableAll}
+                  onClick={() =>
+                    setIconConfigs((prev) => prev.map((c) => ({ ...c, enabled: true })))
+                  }
+                />
+              )}
+              {hasEnabled && (
+                <IconButton
+                  className={styles.disableAll}
+                  Icon={SquareX}
+                  label={iconsMessages.disableAll}
+                  onClick={() =>
+                    setIconConfigs((prev) =>
+                      prev.map((c) => ({ ...c, enabled: false, required: false })),
+                    )
+                  }
+                />
+              )}
+              {hasRequired && (
+                <IconButton
+                  className={styles.clearRequired}
+                  Icon={StarOff}
+                  label={iconsMessages.clearRequired}
+                  onClick={() =>
+                    setIconConfigs((prev) => prev.map((c) => ({ ...c, required: false })))
+                  }
+                />
+              )}
+              {isCustomized && (
+                <IconButton
+                  className={styles.reset}
+                  Icon={RotateCcw}
+                  label={iconsMessages.reset}
+                  variant="danger"
+                  onClick={() => resetDialogRef.current?.showModal()}
+                />
+              )}
             </div>
           </div>
 

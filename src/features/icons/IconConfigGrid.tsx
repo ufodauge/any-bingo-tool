@@ -77,48 +77,46 @@ export const IconConfigGrid = ({ iconConfigs, setConfigForSelection }: Props) =>
         ))}
       </div>
 
-      <div className={styles.panel}>
-        <span className={styles.count}>{selectedConfigs.length}</span>
-        <IconField Icon={SquareCheckBig} label={iconsMessages.columns.enabled}>
-          <Checkbox
-            aria-label={iconsMessages.columns.enabled}
-            checked={hasSelection && allEnabled}
-            disabled={!hasSelection}
-            ref={enabledRef}
-            onChange={(e) => setEnabledWithRequired(setSelectionConfig, e.currentTarget.checked)}
+      {hasSelection && (
+        <div className={styles.panel}>
+          <span className={styles.count}>{selectedConfigs.length}</span>
+          <IconField Icon={SquareCheckBig} label={iconsMessages.columns.enabled}>
+            <Checkbox
+              aria-label={iconsMessages.columns.enabled}
+              checked={allEnabled}
+              ref={enabledRef}
+              onChange={(e) => setEnabledWithRequired(setSelectionConfig, e.currentTarget.checked)}
+            />
+          </IconField>
+          <IconField Icon={Star} label={iconsMessages.columns.required}>
+            <Checkbox
+              aria-label={iconsMessages.columns.required}
+              checked={allRequired}
+              ref={requiredRef}
+              onChange={(e) => setRequiredWithEnabled(setSelectionConfig, e.currentTarget.checked)}
+            />
+          </IconField>
+          <IconField Icon={Scale} label={iconsMessages.columns.weight}>
+            <TextInput
+              type="number"
+              aria-label={iconsMessages.columns.weight}
+              className={styles.weight}
+              value={weightMixed ? "" : (selectedConfigs[0]?.weight ?? "")}
+              placeholder={weightMixed ? iconsMessages.mixedWeight : undefined}
+              min={0}
+              step={0.1}
+              onChange={(e) =>
+                setSelectionConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))
+              }
+            />
+          </IconField>
+          <IconButton
+            Icon={X}
+            label={iconsMessages.clearSelection}
+            onClick={() => setSelectedPaths([])}
           />
-        </IconField>
-        <IconField Icon={Star} label={iconsMessages.columns.required}>
-          <Checkbox
-            aria-label={iconsMessages.columns.required}
-            checked={hasSelection && allRequired}
-            disabled={!hasSelection}
-            ref={requiredRef}
-            onChange={(e) => setRequiredWithEnabled(setSelectionConfig, e.currentTarget.checked)}
-          />
-        </IconField>
-        <IconField Icon={Scale} label={iconsMessages.columns.weight}>
-          <TextInput
-            type="number"
-            aria-label={iconsMessages.columns.weight}
-            className={styles.weight}
-            disabled={!hasSelection}
-            value={weightMixed ? "" : (selectedConfigs[0]?.weight ?? "")}
-            placeholder={weightMixed ? iconsMessages.mixedWeight : undefined}
-            min={0}
-            step={0.1}
-            onChange={(e) =>
-              setSelectionConfig("weight", nonNegativeWeightOf(e.currentTarget.valueAsNumber))
-            }
-          />
-        </IconField>
-        <IconButton
-          Icon={X}
-          label={iconsMessages.clearSelection}
-          disabled={!hasSelection}
-          onClick={() => setSelectedPaths([])}
-        />
-      </div>
+        </div>
+      )}
     </div>
   );
 };

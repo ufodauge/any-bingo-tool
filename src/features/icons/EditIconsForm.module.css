@@ -23,9 +23,26 @@
 }
 
 .actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, var(--control-size));
   align-items: center;
   gap: var(--space-1);
+}
+
+.enable-all {
+  grid-column: 1;
+}
+
+.disable-all {
+  grid-column: 2;
+}
+
+.clear-required {
+  grid-column: 3;
+}
+
+.reset {
+  grid-column: 4;
 }
 
 .list {

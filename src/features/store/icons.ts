@@ -24,6 +24,9 @@ const createDefaultIconConfig = (pathImage: string): IconConfig => ({
   weight: DEFAULT_WEIGHT,
 });
 
+export const isDefaultIconConfig = (config: IconConfig): boolean =>
+  config.enabled && !config.required && config.weight === DEFAULT_WEIGHT;
+
 const storedIconConfigsAtom = atomWithStorage<IconConfig[]>("icons:config", [], undefined, {
   getOnInit: true,
 });
