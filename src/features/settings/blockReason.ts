@@ -2,6 +2,7 @@ import type { Condition } from "@any-bingo/contract/condition.ts";
 import type { BlockReason } from "@any-bingo/engine/enabling.ts";
 
 import { ruleMessages } from "#/messages/rules.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 export const conditionLabelOf = (condition: Condition): string => {
   switch (condition.kind) {
@@ -25,7 +26,7 @@ export const conditionLabelOf = (condition: Condition): string => {
 export const blockReasonLabelOf = (reason: BlockReason): string => {
   switch (reason.kind) {
     case "missing-port":
-      return ruleMessages.missingPort(reason.port);
+      return settingsMessages.requirements.needs([ruleMessages.missingPort(reason.port)]);
     case "unmet-conditions":
       return reason.conditions.map(conditionLabelOf).join(", ");
   }

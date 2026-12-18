@@ -1,17 +1,17 @@
 export const iconsMessages = {
-  open: "出現要素を編集",
-  title: "出現する要素",
+  open: "出現するアイコンを編集",
+  title: "出現するアイコン",
   loadFailedShowingPrevious: (reason: string) =>
     `読み込みに失敗したため、前回の内容を表示しています (${reason})`,
   empty: "アイコンがありません",
   view: { label: "表示", list: "リスト表示", grid: "グリッド表示" },
-  enableAll: "すべて候補にする",
-  disableAll: "すべて候補から外す",
+  enableAll: "すべて出現させる",
+  disableAll: "すべて出現させない",
   clearRequired: "必須をすべて解除",
   reset: "初期設定に戻す",
   columns: {
-    element: "要素",
-    enabled: "候補",
+    element: "アイコン",
+    enabled: "出現",
     required: "必須",
     weight: "出現率",
     enabledHint: "外すと盤面に出現しない",
@@ -23,7 +23,7 @@ export const iconsMessages = {
   resetDialog: {
     confirm: "戻す",
     cancel: "キャンセル",
-    body: "すべての要素の設定（候補・必須・出現率）を初期状態に戻します。よろしいですか？",
+    body: "すべてのアイコンの設定（出現・必須・出現率）を初期状態に戻します。よろしいですか？",
   },
   resource: {
     source: "読み込み元",
@@ -31,7 +31,7 @@ export const iconsMessages = {
     resetUrl: "既定に戻す",
     count: (count: number) => `${count}件`,
     invalidFormat: '形式が不正です（"icons" が配列ではありません）',
-    missingUrl: (index: number) => `${index}番目の要素に "url" がありません`,
+    missingUrl: (index: number) => `${index}番目のアイコンに "url" がありません`,
     noIcons: "アイコンが1件もありません",
     fetchFailed: (status: number) => `リソースの取得に失敗しました（HTTP ${status}）`,
   },

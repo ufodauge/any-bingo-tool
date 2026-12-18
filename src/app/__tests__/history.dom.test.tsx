@@ -1,3 +1,4 @@
+import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vite-plus/test";
@@ -22,7 +23,7 @@ afterEach(() => {
 const paintingApp = (): RenderedApp => {
   const app = openApp();
   stops.push(app.stopShortcuts);
-  pressButton("ペイント");
+  pressButton(fillMessages.paintTool);
   pressButton("色 1");
   return app;
 };

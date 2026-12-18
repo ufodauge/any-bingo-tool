@@ -192,7 +192,9 @@ describe("帯の終わり", () => {
   test("終わりに着いたら、今の段が終わりの段になり、操作は新しいゲームだけになる", () => {
     const guide = composeGuide(flow, [tailEnd(true)]);
     expect(guide.current).toBe(3);
-    expect(guide.actions).toMatchObject([{ icon: "play", label: "新しいゲーム", intent: newGame }]);
+    expect(guide.actions).toMatchObject([
+      { icon: "play", label: ruleKitMessages.newGame, intent: newGame },
+    ]);
   });
 
   test("終わりの段などに着いたら、手番の段の残りは使い切ったことにする", () => {

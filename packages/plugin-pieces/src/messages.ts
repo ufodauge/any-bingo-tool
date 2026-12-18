@@ -1,8 +1,8 @@
 export const piecesMessages = {
   label: "キャラ",
-  placeTool: "キャラ",
+  placeTool: "キャラを置く",
   section: "キャラ",
-  options: "キャラ",
+  options: "キャラの絵柄",
   colorChoices: "キャラの色",
   remove: "外す",
   labelField: "キャラの文字",

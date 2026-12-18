@@ -1,3 +1,5 @@
+import { concealMessages } from "@any-bingo/plugin-conceal/messages.ts";
+import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -39,8 +41,8 @@ const badgeTextOf = (app: RenderedApp): string | undefined =>
 
 const withPiece = (): RenderedApp => {
   const app = openApp();
-  enablePlugin("キャラ");
-  pressButton("キャラ");
+  enablePlugin(piecesMessages.label);
+  pressButton(piecesMessages.placeTool);
   clickOn(app.tile(0, KEY));
   return app;
 };
@@ -86,7 +88,7 @@ describe("キャラの文字", () => {
     expect(badgeTextOf(app)).toBe("ひとり");
 
     openSettings();
-    pressButton("アイコンを隠す (左)");
+    pressButton(concealMessages.hideIconsLeft);
     closeSettings();
 
     expect(badgeTextOf(app)).toBeUndefined();

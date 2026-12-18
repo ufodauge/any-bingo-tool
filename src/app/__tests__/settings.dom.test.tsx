@@ -18,6 +18,7 @@ import {
 import { gameStatusAtom } from "#/app/status.ts";
 import { startExternalPluginLoading } from "#/features/store/externalPlugins.ts";
 import { ruleMessages } from "#/messages/rules.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
@@ -87,7 +88,7 @@ describe("色の持ち主", () => {
   test("色の持ち主の選択肢を変えると、その色の持ち主がチームに変わる", () => {
     const app = openApp();
     openSettings();
-    const owners = settings().getAllByRole("combobox", { name: "色の持ち主" });
+    const owners = settings().getAllByRole("combobox", { name: settingsMessages.markers.owner });
     const before = app.store.get(gameStatusAtom).core.palette.map(({ owner }) => owner);
 
     fireEvent.change(owners[1]!, { target: { value: "2" } });
@@ -104,9 +105,12 @@ describe("色の持ち主", () => {
     const app = openApp();
     const before = app.store.get(gameStatusAtom).core.palette[0]!.owner;
     openSettings();
-    fireEvent.change(settings().getAllByRole("combobox", { name: "色の持ち主" })[0]!, {
-      target: { value: String(before + 1) },
-    });
+    fireEvent.change(
+      settings().getAllByRole("combobox", { name: settingsMessages.markers.owner })[0]!,
+      {
+        target: { value: String(before + 1) },
+      },
+    );
     closeSettings();
 
     pressButton("元に戻す");
@@ -141,9 +145,12 @@ describe("外部プラグイン", () => {
   const registerUrl = (app: ReturnType<typeof openApp>, url: string) => {
     stops.push(startExternalPluginLoading(app.store));
     openSettings();
-    fireEvent.change(settings().getByRole("textbox", { name: "外部プラグインの URL" }), {
-      target: { value: url },
-    });
+    fireEvent.change(
+      settings().getByRole("textbox", { name: settingsMessages.externalPlugin.url }),
+      {
+        target: { value: url },
+      },
+    );
     fireEvent.click(settings().getByRole("button", { name: "追加" }));
   };
 

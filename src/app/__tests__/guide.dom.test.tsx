@@ -1,3 +1,4 @@
+import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
 import { ruleKitMessages } from "@any-bingo/rule-kit/messages.ts";
 // @vitest-environment jsdom
 import { act, fireEvent, within } from "@testing-library/react";
@@ -60,7 +61,7 @@ describe("ルールの段の帯", () => {
 
   test("勝者を選ぶと、置く段が今の段になり、置けるマスに candidate が付く", () => {
     const app = openOthello();
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     expect(currentStepLabels()).toEqual([placeStepOf(1, 2)]);
     expect(marksOf(app.tile(0, 24))).toContain("candidate");
     expect(marksOf(app.tile(0, 24))).not.toContain("idle");
@@ -74,31 +75,31 @@ describe("帯の押せるものと押せないもの", () => {
   test("段の印は押せず、押せるのは右端の操作のボタンだけ", () => {
     openOthello();
     expect(bandOf().querySelectorAll("button")).toHaveLength(0);
-    expect(buttonNamed("チーム 1 の勝ち")).not.toBeNull();
-    expect(bandOf().contains(buttonNamed("チーム 1 の勝ち"))).toBe(false);
+    expect(buttonNamed(ruleKitMessages.declareWinner(1))).not.toBeNull();
+    expect(bandOf().contains(buttonNamed(ruleKitMessages.declareWinner(1)))).toBe(false);
   });
 
   test("勝者を選ぶ操作は 2 チームのボタンで、同じ強さで並ぶ", () => {
     openOthello();
-    const strengths = ["チーム 1 の勝ち", "チーム 2 の勝ち"].map((name) =>
-      buttonNamed(name)?.getAttribute("data-variant"),
+    const strengths = [ruleKitMessages.declareWinner(1), ruleKitMessages.declareWinner(2)].map(
+      (name) => buttonNamed(name)?.getAttribute("data-variant"),
     );
     expect(strengths).toEqual(["default", "default"]);
   });
 
   test("置く間は確定のボタンだけが残り、使い切ると確定が目立つ", () => {
     const app = openOthello();
-    pressButton("チーム 1 の勝ち");
-    expect(buttonNamed("チーム 1 の勝ち")).toBeNull();
-    expect(buttonNamed("確定")?.getAttribute("data-variant")).toBe("quiet");
+    pressButton(ruleKitMessages.declareWinner(1));
+    expect(buttonNamed(ruleKitMessages.declareWinner(1))).toBeNull();
+    expect(buttonNamed(ruleKitMessages.confirmDraft)?.getAttribute("data-variant")).toBe("quiet");
     clickOn(app.tile(0, 24));
     clickOn(app.tile(0, 25));
-    expect(buttonNamed("確定")?.getAttribute("data-variant")).toBe("default");
+    expect(buttonNamed(ruleKitMessages.confirmDraft)?.getAttribute("data-variant")).toBe("default");
   });
 
   test("下書きを消すボタン (消しゴム) は、どの段にも無い", () => {
     const app = openOthello();
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     clickOn(app.tile(0, 24));
     expect(buttonNamed("下書きを消す")).toBeNull();
   });
@@ -112,7 +113,7 @@ describe("帯の押せるものと押せないもの", () => {
 
 describe("下書きを外す", () => {
   const draftedTile = (app: RenderedApp): HTMLElement => {
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     clickOn(app.tile(0, 24));
     return app.tile(0, 24);
   };
@@ -135,7 +136,7 @@ describe("下書きを外す", () => {
 describe("置く道具の自動の切り替え", () => {
   test("道具を選ばなくても、ルールの置く道具でマスが下書きになる", () => {
     const app = openOthello();
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     clickOn(app.tile(0, 24));
     expect(marksOf(app.tile(0, 24))).toContain("draft");
     expect(app.tile(0, 24).hasAttribute("data-preview")).toBe(true);
@@ -143,8 +144,8 @@ describe("置く道具の自動の切り替え", () => {
 
   test("利用者がペイントを選ぶと、そちらが優先され、マスは下書きにならず塗られる", () => {
     const app = openOthello();
-    pressButton("チーム 1 の勝ち");
-    pressButton("ペイント");
+    pressButton(ruleKitMessages.declareWinner(1));
+    pressButton(fillMessages.paintTool);
     pressButton("色 2");
     clickOn(app.tile(0, 24));
     expect(paletteIndexOf(app.tile(0, 24))).toBe(2);
@@ -153,17 +154,17 @@ describe("置く道具の自動の切り替え", () => {
 
   test("ルールの選択が変わると、利用者の道具の選択が消える", () => {
     const app = openOthello();
-    pressButton("ペイント");
-    expect(isPressed("ペイント")).toBe(true);
+    pressButton(fillMessages.paintTool);
+    expect(isPressed(fillMessages.paintTool)).toBe(true);
     act(() => app.store.set(chooseRuleAtom, 0));
     expect(app.store.get(activeToolSelectionAtom)).toBeUndefined();
-    expect(isPressed("ペイント")).toBe(false);
+    expect(isPressed(fillMessages.paintTool)).toBe(false);
   });
 });
 
 describe("Enter での確定", () => {
   const draftOneTile = (app: RenderedApp): void => {
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     clickOn(app.tile(0, 24));
   };
 
@@ -178,9 +179,12 @@ describe("Enter での確定", () => {
   test("ボタンにフォーカスがあるときの Enter は、帯のキーとしては扱わない", () => {
     const app = openOthello();
     draftOneTile(app);
-    fireEvent.keyDown(within(document.body).getByRole("button", { name: "確定" }), {
-      key: "Enter",
-    });
+    fireEvent.keyDown(
+      within(document.body).getByRole("button", { name: ruleKitMessages.confirmDraft }),
+      {
+        key: "Enter",
+      },
+    );
     expect(marksOf(app.tile(0, 24))).toContain("draft");
   });
 });

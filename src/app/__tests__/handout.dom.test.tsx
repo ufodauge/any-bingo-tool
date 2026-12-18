@@ -82,7 +82,7 @@ describe("ルールの説明のパネル", () => {
     const opened = openHandout();
     expect(currentItems(opened)).toEqual([ruleKitMessages.declareWinnerStep]);
 
-    pressButton("チーム 1 の勝ち");
+    pressButton(ruleKitMessages.declareWinner(1));
     expect(panel()).not.toBeNull();
     expect(currentItems(panel()!)).toEqual([
       ruleKitMessages.placeStep([{ subject: ruleKitMessages.teamSubject(1), limit: 2 }]),

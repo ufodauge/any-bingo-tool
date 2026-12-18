@@ -1,3 +1,6 @@
+import { fillActionsMessages } from "@any-bingo/plugin-fill-actions/messages.ts";
+import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
+import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -19,6 +22,7 @@ import {
 } from "#/app/__tests__/domSupport.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
 import { withRuleTag } from "#/app/statusEdits.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
@@ -40,8 +44,8 @@ describe("塗る", () => {
 
   test("ペイントの道具で色を選び、マスを押すと、その色に塗られる", () => {
     const app = openApp();
-    pressButton("ペイント");
-    expect(isPressed("ペイント")).toBe(true);
+    pressButton(fillMessages.paintTool);
+    expect(isPressed(fillMessages.paintTool)).toBe(true);
     pressButton("色 2");
     expect(isPressed("色 2")).toBe(true);
 
@@ -52,7 +56,7 @@ describe("塗る", () => {
 
   test("ペイントの道具でマスをなぞると、通ったマスが連続して塗られる", () => {
     const app = openApp();
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     pressButton("色 3");
 
     dragAcross([app.tile(0, 0), app.tile(0, 1), app.tile(0, 2), app.tile(0, 9)]);
@@ -63,7 +67,7 @@ describe("塗る", () => {
 
   test("「未塗り」の色でなぞると、塗られたマスが消える", () => {
     const app = openApp();
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     pressButton("色 1");
     dragAcross([app.tile(0, 0), app.tile(0, 1)]);
     pressButton("未塗り");
@@ -75,7 +79,7 @@ describe("塗る", () => {
 
   test("ボタンを押さずに通っただけのマスは、塗られない", () => {
     const app = openApp();
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     pressButton("色 1");
 
     dragOver(app.tile(0, 5), { buttons: 0 });
@@ -136,9 +140,9 @@ describe("壁", () => {
 describe("キャラ", () => {
   const withPieces = (): RenderedApp => {
     const app = openApp();
-    enablePlugin("キャラ");
-    enablePlugin("中身なし");
-    pressButton("キャラ");
+    enablePlugin(piecesMessages.label);
+    enablePlugin(settingsMessages.emptyContents);
+    pressButton(piecesMessages.placeTool);
     return app;
   };
 
@@ -206,7 +210,7 @@ describe("キャラ", () => {
     const app = openApp();
     expect(app.board(0).querySelectorAll("img").length).toBeGreaterThan(0);
 
-    enablePlugin("中身なし");
+    enablePlugin(settingsMessages.emptyContents);
 
     expect(app.board(0).querySelectorAll("img").length).toBe(0);
   });
@@ -216,7 +220,7 @@ describe("形の編集", () => {
   const withShapeLayout = (): RenderedApp => {
     const app = openApp();
     openSettings();
-    chooseRadio("自由な形");
+    chooseRadio(settingsMessages.layoutMode.shape);
     closeSettings();
     pressButton("形を編集");
     return app;
@@ -290,32 +294,38 @@ describe("マスのメニュー", () => {
     const popover = openMenuOf(app, 12);
 
     expect(popover.hasAttribute("data-popover-open")).toBe(true);
-    expect(within(popover).getByRole("button", { name: "塗る" })).toBeDefined();
+    expect(within(popover).getByRole("button", { name: fillActionsMessages.run })).toBeDefined();
   });
 
   test("メニューを開く前には、中身が描かれない", () => {
     const app = openApp();
 
-    expect(within(app.tile(0, 12)).queryByRole("button", { name: "塗る" })).toBeNull();
+    expect(
+      within(app.tile(0, 12)).queryByRole("button", { name: fillActionsMessages.run }),
+    ).toBeNull();
   });
 
   test("色を選んで「塗る」を押すと、そのマスが塗られ、メニューが閉じる", () => {
     const app = openApp();
     const popover = openMenuOf(app, 12);
-    fireEvent.click(within(popover).getByRole("button", { name: "2" }));
+    fireEvent.click(
+      within(popover).getByRole("button", { name: fillActionsMessages.colorNumber(2) }),
+    );
 
-    fireEvent.click(within(popover).getByRole("button", { name: "塗る" }));
+    fireEvent.click(within(popover).getByRole("button", { name: fillActionsMessages.run }));
 
     expect(paletteIndexOf(app.tile(0, 12))).toBe(2);
     expect(popover.hasAttribute("data-popover-open")).toBe(false);
-    expect(within(popover).queryByRole("button", { name: "塗る" })).toBeNull();
+    expect(within(popover).queryByRole("button", { name: fillActionsMessages.run })).toBeNull();
   });
 
   test("メニューの中の操作は、盤面の道具のクリックとして扱われない", () => {
     const app = openApp();
     const popover = openMenuOf(app, 12);
 
-    fireEvent.click(within(popover).getByRole("button", { name: "1" }));
+    fireEvent.click(
+      within(popover).getByRole("button", { name: fillActionsMessages.colorNumber(1) }),
+    );
 
     expect(paintedTiles(app, 0)).toEqual([]);
   });

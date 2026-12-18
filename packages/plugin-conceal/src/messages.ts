@@ -1,6 +1,7 @@
 export const concealMessages = {
   label: "盤面を伏せる",
-  defaultColor: "デフォルト色",
-  hideIconsLeft: "アイコンを隠す (左)",
-  hideIconsRight: "アイコンを隠す (右)",
+  boards: "伏せる盤面",
+  concealedColor: "伏せた色",
+  hideIconsLeft: "左の盤面を伏せる",
+  hideIconsRight: "右の盤面を伏せる",
 } as const;

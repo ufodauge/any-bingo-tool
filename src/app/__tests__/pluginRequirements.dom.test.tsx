@@ -1,3 +1,4 @@
+import { moveTilesMessages } from "@any-bingo/plugin-move-tiles/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -9,6 +10,8 @@ import {
   pressButton,
   stubBrowserBetweenTests,
 } from "#/app/__tests__/domSupport.tsx";
+import { ruleMessages } from "#/messages/rules.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
@@ -16,12 +19,16 @@ const openDialogs = (): HTMLElement[] =>
   Array.from(document.querySelectorAll<HTMLElement>("dialog[open]"));
 
 const openPlanDialog = (): HTMLElement | undefined =>
-  openDialogs().find((dialog) => within(dialog).queryByText("やめる") !== null);
+  openDialogs().find(
+    (dialog) => within(dialog).queryByText(settingsMessages.requirements.cancel) !== null,
+  );
 
 const planDialog = (): HTMLElement => openPlanDialog()!;
 
 const pluginToggle = (name: string): HTMLElement =>
-  within(within(document.body).getByRole("group", { name: "機能" })).getByRole("button", {
+  within(
+    within(document.body).getByRole("group", { name: settingsMessages.features.group }),
+  ).getByRole("button", {
     name,
   });
 
@@ -41,36 +48,36 @@ describe("前提がそろわないプラグインを有効にする", () => {
     openApp();
     openSettings();
 
-    pressToggle("マスを動かす");
+    pressToggle(moveTilesMessages.label);
 
     const dialog = within(planDialog());
-    expect(dialog.getByText("有効にするプラグイン")).toBeTruthy();
-    expect(dialog.getByText("マスを動かす")).toBeTruthy();
-    expect(dialog.getByText("合わせる設定")).toBeTruthy();
-    expect(dialog.getByText("中身なし")).toBeTruthy();
-    expect(isOn("マスを動かす")).toBe(false);
+    expect(dialog.getByText(settingsMessages.requirements.enableTitle)).toBeTruthy();
+    expect(dialog.getByText(moveTilesMessages.label)).toBeTruthy();
+    expect(dialog.getByText(settingsMessages.requirements.settingsTitle)).toBeTruthy();
+    expect(dialog.getByText(settingsMessages.emptyContents)).toBeTruthy();
+    expect(isOn(moveTilesMessages.label)).toBe(false);
   });
 
   test("まとめて有効にすると、プラグインと設定が一緒に有効になる", () => {
     openApp();
     openSettings();
-    pressToggle("マスを動かす");
+    pressToggle(moveTilesMessages.label);
 
-    pressButton("まとめて有効にする");
+    pressButton(settingsMessages.requirements.enableAll);
 
-    expect(isOn("マスを動かす")).toBe(true);
-    expect(settingToggleOn("中身なし")).toBe(true);
+    expect(isOn(moveTilesMessages.label)).toBe(true);
+    expect(settingToggleOn(settingsMessages.emptyContents)).toBe(true);
   });
 
   test("やめると、何も変わらない", () => {
     openApp();
     openSettings();
-    pressToggle("マスを動かす");
+    pressToggle(moveTilesMessages.label);
 
-    pressButton("やめる");
+    pressButton(settingsMessages.requirements.cancel);
 
-    expect(isOn("マスを動かす")).toBe(false);
-    expect(settingToggleOn("中身なし")).toBe(false);
+    expect(isOn(moveTilesMessages.label)).toBe(false);
+    expect(settingToggleOn(settingsMessages.emptyContents)).toBe(false);
   });
 
   test("前提がそろっていれば、尋ねずに有効になる", () => {
@@ -89,7 +96,9 @@ describe("前提がそろわないプラグインを有効にする", () => {
 
     const tips = within(document.body).getAllByRole("tooltip", { hidden: true });
 
-    expect(tips.map((tip) => tip.textContent)).toContain("マスを動かす: 必要: 中身なし");
+    expect(tips.map((tip) => tip.textContent)).toContain(
+      `${moveTilesMessages.label}: ${settingsMessages.requirements.needs([ruleMessages.conditions.emptyContents])}`,
+    );
   });
 });
 
@@ -102,9 +111,9 @@ describe("他のプラグインが使う機能を切る", () => {
     pressToggle("塗り");
 
     const dialog = within(planDialog());
-    expect(dialog.getByText("一緒に使えなくなるプラグイン")).toBeTruthy();
+    expect(dialog.getByText(settingsMessages.requirements.disableTitle)).toBeTruthy();
     expect(dialog.getByText("塗るメニュー")).toBeTruthy();
-    pressButton("まとめて無効にする");
+    pressButton(settingsMessages.requirements.disableAll);
 
     expect(isOn("塗り")).toBe(false);
     expect(isOn("塗るメニュー")).toBe(false);
@@ -116,7 +125,7 @@ describe("他のプラグインが使う機能を切る", () => {
     openSettings();
     pressToggle("塗り");
 
-    pressButton("やめる");
+    pressButton(settingsMessages.requirements.cancel);
 
     expect(isOn("塗り")).toBe(true);
     expect(isOn("塗るメニュー")).toBe(true);
@@ -138,40 +147,42 @@ describe("選ばれているが前提がそろわないプラグイン", () => {
   const openBlocked = (): void => {
     openApp();
     openSettings();
-    pressToggle("マスを動かす");
-    pressButton("まとめて有効にする");
-    fireEvent.click(within(document.body).getAllByRole("button", { name: "中身なし" })[0]!);
-    expect(isOn("マスを動かす")).toBe(false);
-    pressToggle("マスを動かす");
+    pressToggle(moveTilesMessages.label);
+    pressButton(settingsMessages.requirements.enableAll);
+    fireEvent.click(
+      within(document.body).getAllByRole("button", { name: settingsMessages.emptyContents })[0]!,
+    );
+    expect(isOn(moveTilesMessages.label)).toBe(false);
+    pressToggle(moveTilesMessages.label);
   };
 
   test("まとめて有効にすると、前提をそろえて使える", () => {
     openBlocked();
 
-    pressButton("まとめて有効にする");
+    pressButton(settingsMessages.requirements.enableAll);
 
-    expect(isOn("マスを動かす")).toBe(true);
-    expect(settingToggleOn("中身なし")).toBe(true);
+    expect(isOn(moveTilesMessages.label)).toBe(true);
+    expect(settingToggleOn(settingsMessages.emptyContents)).toBe(true);
   });
 
   test("選ぶのをやめると、選んだ状態だけが消え、設定は変わらない", () => {
     openBlocked();
 
-    pressButton("選ぶのをやめる");
-    pressToggle("マスを動かす");
+    pressButton(settingsMessages.requirements.deselect);
+    pressToggle(moveTilesMessages.label);
 
-    expect(planDialog().textContent).not.toContain("選ぶのをやめる");
-    expect(settingToggleOn("中身なし")).toBe(false);
+    expect(planDialog().textContent).not.toContain(settingsMessages.requirements.deselect);
+    expect(settingToggleOn(settingsMessages.emptyContents)).toBe(false);
   });
 
   test("閉じると、何も変わらない", () => {
     openBlocked();
 
-    pressButton("やめる");
+    pressButton(settingsMessages.requirements.cancel);
 
-    expect(isOn("マスを動かす")).toBe(false);
-    expect(settingToggleOn("中身なし")).toBe(false);
-    pressToggle("マスを動かす");
-    expect(planDialog().textContent).toContain("選ぶのをやめる");
+    expect(isOn(moveTilesMessages.label)).toBe(false);
+    expect(settingToggleOn(settingsMessages.emptyContents)).toBe(false);
+    pressToggle(moveTilesMessages.label);
+    expect(planDialog().textContent).toContain(settingsMessages.requirements.deselect);
   });
 });

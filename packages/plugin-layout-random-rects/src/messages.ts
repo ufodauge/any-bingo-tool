@@ -1,3 +1,3 @@
 export const layoutRandomRectsMessages = {
-  label: "可変サイズのマス",
+  label: "ランダムな大きさのマス",
 } as const;

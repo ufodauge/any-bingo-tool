@@ -1,3 +1,6 @@
+import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
+import { moveTilesMessages } from "@any-bingo/plugin-move-tiles/messages.ts";
+import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -12,6 +15,7 @@ import {
   stubBrowserBetweenTests,
   type RenderedApp,
 } from "#/app/__tests__/domSupport.tsx";
+import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
@@ -26,20 +30,20 @@ const pieceKeys = (app: RenderedApp): number[] =>
 
 const toolButtons = (): HTMLElement[] =>
   within(document.body)
-    .queryAllByRole("button", { name: "マスを動かす" })
+    .queryAllByRole("button", { name: moveTilesMessages.tool })
     .filter((button) => button.closest("dialog") === null);
 
 const withMovableTile = (): RenderedApp => {
   const app = openApp();
-  enablePlugin("中身なし");
-  enablePlugin("キャラ");
-  enablePlugin("マスを動かす");
-  pressButton("ペイント");
+  enablePlugin(settingsMessages.emptyContents);
+  enablePlugin(piecesMessages.label);
+  enablePlugin(moveTilesMessages.label);
+  pressButton(fillMessages.paintTool);
   pressButton("色 2");
   clickOn(app.tile(0, FROM));
-  pressButton("キャラ");
+  pressButton(piecesMessages.placeTool);
   clickOn(app.tile(0, FROM));
-  pressButton("マスを動かす");
+  pressButton(moveTilesMessages.tool);
   return app;
 };
 
@@ -48,11 +52,11 @@ describe("マスを動かす", () => {
     openApp();
 
     expect(toolButtons()).toHaveLength(0);
-    enablePlugin("マスを動かす");
+    enablePlugin(moveTilesMessages.label);
     expect(toolButtons()).toHaveLength(0);
 
-    enablePlugin("中身なし");
-    enablePlugin("マスを動かす");
+    enablePlugin(settingsMessages.emptyContents);
+    enablePlugin(moveTilesMessages.label);
 
     expect(toolButtons()).toHaveLength(1);
   });
@@ -69,9 +73,9 @@ describe("マスを動かす", () => {
 
   test("動かす先が占められているときは、動かせない", () => {
     const app = withMovableTile();
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     clickOn(app.tile(0, OTHER));
-    pressButton("マスを動かす");
+    pressButton(moveTilesMessages.tool);
 
     dragAcross([app.tile(0, FROM), app.tile(0, OTHER)]);
 
@@ -81,18 +85,18 @@ describe("マスを動かす", () => {
 
   test("先のマスを空にすると、動かせるようになる", () => {
     const app = withMovableTile();
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     pressButton("色 1");
     clickOn(app.tile(0, OTHER));
     pressButton("色 2");
-    pressButton("マスを動かす");
+    pressButton(moveTilesMessages.tool);
     dragAcross([app.tile(0, FROM), app.tile(0, OTHER)]);
     expect(pieceKeys(app)).toEqual([FROM]);
 
-    pressButton("ペイント");
+    pressButton(fillMessages.paintTool);
     pressButton("未塗り");
     clickOn(app.tile(0, OTHER));
-    pressButton("マスを動かす");
+    pressButton(moveTilesMessages.tool);
     dragAcross([app.tile(0, FROM), app.tile(0, OTHER)]);
 
     expect(pieceKeys(app)).toEqual([OTHER]);

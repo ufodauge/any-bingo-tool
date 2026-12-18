@@ -3,7 +3,7 @@ export const teamsMessages = {
   fewer: "チームを減らす",
   more: "チームを増やす",
   teamCount: "チーム数",
-  memberCount: "人数",
+  memberCount: "1 チームの人数",
   teamName: (teamNumber: number) => `チーム ${teamNumber}`,
   shuffle: "チーム分けをシャッフル",
   editMembers: "メンバーを編集",
@@ -12,7 +12,7 @@ export const teamsMessages = {
   memberName: "メンバー名",
   dragMember: "ドラッグして移動",
   memberPlaceholder: "member?",
-  participating: "参加",
+  participating: "チーム分けに入れる",
   defaultMemberNames: [
     "アネモネ",
     "ヘリオトロープ",
