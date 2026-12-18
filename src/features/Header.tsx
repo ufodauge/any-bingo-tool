@@ -1,8 +1,7 @@
-import { isBoardCount } from "@any-bingo/engine/status.ts";
 import { primaryTool } from "@any-bingo/engine/tools.ts";
 import { toolOptionViews } from "@any-bingo/engine/views.ts";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Columns2, PanelLeft, PanelRight, Redo2, Square, Undo2 } from "lucide-react";
+import { Columns2, PanelLeft, PanelRight, Redo2, Undo2 } from "lucide-react";
 import { Fragment, memo, startTransition } from "react";
 
 import { activeToolAtom, selectToolAtom } from "#/app/activeTool.ts";
@@ -11,7 +10,7 @@ import { redoAtom, undoAtom } from "#/app/status.ts";
 import { canRedoAtom, canUndoAtom } from "#/core/state/queryParams.ts";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { IconLabel } from "#/core/ui/IconLabel.tsx";
-import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
+import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { iconOf } from "#/core/view/icons.ts";
 import { OpenSettingsButton } from "#/features/OpenSettingsButton.tsx";
 import { SeedInput } from "#/features/settings/SeedInput.tsx";
@@ -23,11 +22,6 @@ import { headerMessages } from "#/messages/header.ts";
 import styles from "#/features/Header.module.css";
 
 const BOARD_ICONS = [PanelLeft, PanelRight] as const;
-
-const BOARD_COUNT_OPTIONS = [
-  { value: 1, Icon: Square },
-  { value: 2, Icon: Columns2 },
-] as const;
 
 export const Header = memo(function Header() {
   const seedScope = useAtomValue(seedScopeAtom);
@@ -83,11 +77,11 @@ export const Header = memo(function Header() {
               />
             );
           })}
-        <SegmentedControl
-          label={headerMessages.boardCount}
-          options={BOARD_COUNT_OPTIONS}
-          value={boardCount}
-          onChange={(value) => isBoardCount(value) && startTransition(() => setBoardCount(value))}
+        <IconToggle
+          Icon={Columns2}
+          label={headerMessages.twoBoards}
+          pressed={boardCount === 2}
+          onPressedChange={(pressed) => startTransition(() => setBoardCount(pressed ? 2 : 1))}
         />
       </div>
       <div className={styles.seeds}>
