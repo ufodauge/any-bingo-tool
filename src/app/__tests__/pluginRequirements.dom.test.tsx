@@ -54,7 +54,7 @@ describe("前提がそろわないプラグインを有効にする", () => {
     expect(dialog.getByText(settingsMessages.requirements.enableTitle)).toBeTruthy();
     expect(dialog.getByText(moveTilesMessages.label)).toBeTruthy();
     expect(dialog.getByText(settingsMessages.requirements.settingsTitle)).toBeTruthy();
-    expect(dialog.getByText(settingsMessages.emptyContents)).toBeTruthy();
+    expect(dialog.getByText(ruleMessages.conditions.emptyContents)).toBeTruthy();
     expect(isOn(moveTilesMessages.label)).toBe(false);
   });
 
