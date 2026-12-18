@@ -75,6 +75,7 @@ export type PluginDefinition<X extends PluginShape = PluginShape> = {
   readonly slot?: Slot;
   readonly enabledByDefault?: true;
   readonly conditions?: readonly Condition[];
+  readonly allows?: readonly PluginId[];
   readonly state?: SharedStateDecl<StateOf<X>>;
   readonly local?: LocalStateDecl<LocalOf<X>>;
   readonly consumes?: PortsOf<X>;

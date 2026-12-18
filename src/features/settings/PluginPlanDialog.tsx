@@ -79,6 +79,11 @@ const EnableBody = ({
         <TextList items={requirement.fixes.map(({ condition }) => conditionStepOf(condition))} />
       </Section>
     )}
+    {requirement.disables.length > 0 && (
+      <Section title={settingsMessages.requirements.disableTitle}>
+        <PluginList plugins={requirement.disables} />
+      </Section>
+    )}
     {!isFixable(requirement) && (
       <Section title={settingsMessages.requirements.missingTitle}>
         <TextList items={[ruleMessages.missingProvider]} />

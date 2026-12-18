@@ -36,6 +36,7 @@ export const bingoPlugin = definePlugin<BingoShape>({
     { kind: "unit-cells" },
     { kind: "team-count", equals: 2 },
   ],
+  allows: ["fill-actions", "conceal"],
   consumes: [tileColorPort],
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) =>

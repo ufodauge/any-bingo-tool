@@ -22,6 +22,10 @@ export const applyRequirementAtom = atom(
         ids: switchablePluginsOf([plugin, ...requirement.plugins]),
         enabled: true,
       });
+      set(setPluginsEnabledAtom, {
+        ids: switchablePluginsOf(requirement.disables),
+        enabled: false,
+      });
       set(
         applyRemediesAtom,
         requirement.fixes.map(({ remedy }) => remedy),

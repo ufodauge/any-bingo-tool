@@ -1,5 +1,5 @@
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
-import { dependentsOf, isMet } from "@any-bingo/engine/requirements.ts";
+import { dependentsOf, isMet, usableUnderRuleOf } from "@any-bingo/engine/requirements.ts";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 
@@ -11,15 +11,23 @@ import { FeatureSettings } from "#/features/settings/FeatureSettings.tsx";
 import { PluginPlanDialog } from "#/features/settings/PluginPlanDialog.tsx";
 import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
 import { usePluginPlan } from "#/features/settings/usePluginPlan.ts";
+import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/PluginToggles.module.css";
 
 export const PluginToggles = (): ReactNode => {
   const { plugins } = useAtomValue(registryAtom);
-  const { availability, active } = useAtomValue(resolutionAtom);
+  const { availability, active, registered, slots } = useAtomValue(resolutionAtom);
   const toggle = useSetAtom(togglePluginAtom);
   const { requirementOf, ask, dialogProps } = usePluginPlan();
+
+  const rule = registered.find((plugin) => plugin.id === slots.ruleId);
+  const usableUnderRule = rule === undefined ? undefined : usableUnderRuleOf(registered, rule);
+
+  const hintOf = (plugin: AnyPluginDefinition): string | undefined =>
+    requirementHintOf(requirementOf(plugin)) ??
+    (usableUnderRule?.has(plugin.id) === false ? ruleMessages.unusedByRule : undefined);
 
   const press = (plugin: AnyPluginDefinition): void => {
     if (availability.get(plugin.id)?.kind === "on") {
@@ -57,7 +65,7 @@ export const PluginToggles = (): ReactNode => {
                     ? settingsMessages.features.locked
                     : isOn
                       ? undefined
-                      : requirementHintOf(requirementOf(plugin))
+                      : hintOf(plugin)
                 }
                 pressed={isOn}
                 disabled={state.kind === "locked"}
