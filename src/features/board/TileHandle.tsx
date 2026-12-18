@@ -1,7 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 
-import { IconButton } from "#/core/ui/IconButton.tsx";
-import { iconOf } from "#/core/view/icons.ts";
+import { DragHandle } from "#/core/ui/DragHandle.tsx";
 import { keepsPopoverGestureOut, keepsTileGestureOut } from "#/features/board/tileControl.ts";
 import { CarryToggles } from "#/features/tileMove/CarryToggles.tsx";
 import { tileMoveMessages } from "#/messages/tileMove.ts";
@@ -15,13 +14,7 @@ export const TileHandle = (): ReactNode => {
   return (
     <>
       <span data-tile-control className={styles.handle} {...keepsTileGestureOut}>
-        <IconButton
-          data-tile-handle=""
-          variant="default"
-          Icon={iconOf("grab")}
-          label={tileMoveMessages.handle}
-          popoverTarget={popoverId}
-        />
+        <DragHandle data-tile-handle="" label={tileMoveMessages.handle} popoverTarget={popoverId} />
       </span>
       <div
         id={popoverId}

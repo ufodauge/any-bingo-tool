@@ -1,13 +1,19 @@
 import { GripVertical } from "lucide-react";
-import type { ComponentProps } from "react";
 
+import { Button, type ButtonProps } from "#/core/ui/Button.tsx";
 import { cx } from "#/core/ui/cx.ts";
-import { IconButton } from "#/core/ui/IconButton.tsx";
 
 import styles from "#/core/ui/DragHandle.module.css";
 
-type Props = Omit<ComponentProps<typeof IconButton>, "Icon">;
+type Props = Omit<ButtonProps, "children" | "aria-label" | "variant"> & { label: string };
 
-export const DragHandle = ({ className, ...rest }: Props) => (
-  <IconButton Icon={GripVertical} className={cx(styles.dragHandle, className)} {...rest} />
+export const DragHandle = ({ label, className, ...rest }: Props) => (
+  <Button
+    variant="handle"
+    aria-label={label}
+    className={cx(styles.dragHandle, className)}
+    {...rest}
+  >
+    <GripVertical />
+  </Button>
 );

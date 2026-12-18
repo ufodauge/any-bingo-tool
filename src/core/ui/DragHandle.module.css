@@ -1,9 +1,4 @@
 .drag-handle {
-  color: var(--color-text-muted);
-  cursor: grab;
-  touch-action: none;
-
-  &:active {
-    cursor: grabbing;
-  }
+  inline-size: var(--control-size);
+  padding: 0;
 }

@@ -52,6 +52,24 @@
     }
   }
 
+  &[data-variant="handle"] {
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-muted);
+    cursor: grab;
+    touch-action: none;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background-color: transparent;
+      scale: none;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
   &[data-variant="danger"] {
     color: var(--color-danger);
 
