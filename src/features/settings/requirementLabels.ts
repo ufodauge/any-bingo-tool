@@ -1,8 +1,6 @@
 import type { Condition } from "@any-bingo/contract/condition.ts";
-import { isMet, type Requirement } from "@any-bingo/engine/requirements.ts";
 
 import { ruleMessages } from "#/messages/rules.ts";
-import { settingsMessages } from "#/messages/settings.ts";
 
 export const conditionStepOf = (condition: Condition): string => {
   switch (condition.kind) {
@@ -20,14 +18,3 @@ export const conditionStepOf = (condition: Condition): string => {
       return ruleMessages.conditions.perBoardSeed;
   }
 };
-
-export const requirementStepsOf = (requirement: Requirement): readonly string[] => [
-  ...requirement.plugins.map(({ label }) => ruleMessages.turnOn(label)),
-  ...requirement.fixes.map(({ condition }) => conditionStepOf(condition)),
-  ...(requirement.missingPorts.length > 0 ? [ruleMessages.loadMissingProvider] : []),
-];
-
-export const requirementHintOf = (requirement: Requirement): string | undefined =>
-  isMet(requirement)
-    ? undefined
-    : settingsMessages.requirements.toUse(requirementStepsOf(requirement));

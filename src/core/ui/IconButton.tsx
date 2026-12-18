@@ -26,7 +26,7 @@ export const IconButton = ({
   <Tooltip
     label={
       tooltip
-        ? [shortcut ? `${label} (${shortcut})` : label, hint].filter(Boolean).join(": ")
+        ? [shortcut ? `${label} (${shortcut})` : label, hint].filter(Boolean).join("\n")
         : undefined
     }
   >

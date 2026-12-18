@@ -7,7 +7,6 @@ import { Dialog } from "#/core/ui/Dialog.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { iconOf } from "#/core/view/icons.ts";
 import { conditionStepOf } from "#/features/settings/requirementLabels.ts";
-import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 import styles from "#/features/settings/PluginPlanDialog.module.css";
@@ -82,11 +81,6 @@ const EnableBody = ({
     {requirement.disables.length > 0 && (
       <Section title={settingsMessages.requirements.disableTitle}>
         <PluginList plugins={requirement.disables} />
-      </Section>
-    )}
-    {!isFixable(requirement) && (
-      <Section title={settingsMessages.requirements.missingTitle}>
-        <TextList items={[ruleMessages.missingProvider]} />
       </Section>
     )}
   </>

@@ -3,14 +3,14 @@ import { useRef, type ReactNode } from "react";
 import styles from "#/core/ui/Tooltip.module.css";
 
 type Props = {
-  label: string | undefined;
+  label: ReactNode | undefined;
   children: ReactNode;
 };
 
 export const Tooltip = ({ label, children }: Props) =>
   label === undefined ? children : <ShownTooltip label={label}>{children}</ShownTooltip>;
 
-const ShownTooltip = ({ label, children }: { label: string; children: ReactNode }) => {
+const ShownTooltip = ({ label, children }: { label: ReactNode; children: ReactNode }) => {
   const tipRef = useRef<HTMLSpanElement>(null);
   const show = () => tipRef.current?.togglePopover(true);
   const hide = () => tipRef.current?.togglePopover(false);

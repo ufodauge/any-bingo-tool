@@ -1,6 +1,6 @@
 export const handoutMessages = {
-  open: "ルールの説明",
-  panel: "ルールの説明",
+  open: "ルール説明",
+  panel: "ルール説明",
   print: "印刷",
   close: "閉じる",
 } as const;

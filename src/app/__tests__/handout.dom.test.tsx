@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { bingoMessages } from "@any-bingo/plugin-rule-bingo/messages.ts";
 import { othelloMessages } from "@any-bingo/plugin-rule-othello/messages.ts";
 import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
 import { SHAPE_IDS, SHAPE_PATTERNS } from "@any-bingo/plugin-rule-shapes/shapes.ts";
@@ -14,6 +15,7 @@ import {
   type RenderedApp,
 } from "#/app/__tests__/domSupport.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
+import { handoutMessages } from "#/messages/handout.ts";
 
 stubBrowserBetweenTests();
 
@@ -46,10 +48,10 @@ const openBingo = (): RenderedApp =>
   }));
 
 const panel = (): HTMLElement | null =>
-  within(document.body).queryByRole("complementary", { name: "ルールの説明" });
+  within(document.body).queryByRole("complementary", { name: handoutMessages.panel });
 
 const openHandout = (): HTMLElement => {
-  pressButton("ルールの説明");
+  pressButton(handoutMessages.open);
   return panel()!;
 };
 
@@ -60,20 +62,20 @@ describe("ルールの説明のパネル", () => {
   test("ルールを選ぶと帯にルールの説明のボタンが出て、押すとパネルが開き、もう一度押すと閉じる", () => {
     openOthello();
     expect(panel()).toBeNull();
-    expect(isPressed("ルールの説明")).toBe(false);
+    expect(isPressed(handoutMessages.open)).toBe(false);
 
     openHandout();
     expect(panel()).not.toBeNull();
-    expect(isPressed("ルールの説明")).toBe(true);
+    expect(isPressed(handoutMessages.open)).toBe(true);
 
-    pressButton("ルールの説明");
+    pressButton(handoutMessages.open);
     expect(panel()).toBeNull();
   });
 
   test("閉じるボタンでも閉じる", () => {
     openOthello();
     openHandout();
-    pressButton("閉じる");
+    pressButton(handoutMessages.close);
     expect(panel()).toBeNull();
   });
 
@@ -107,7 +109,7 @@ describe("ルールの説明のパネル", () => {
     openOthello();
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     const opened = openHandout();
-    pressButton("印刷");
+    pressButton(handoutMessages.print);
     expect(print).toHaveBeenCalledTimes(1);
     const area = opened.querySelector("[data-print-area]")!;
     expect(within(area as HTMLElement).queryAllByRole("button")).toHaveLength(0);
@@ -118,14 +120,14 @@ describe("ルールの説明のパネル", () => {
 
   test("帯を持たないビンゴでも、説明のボタンだけが帯に出る", () => {
     openBingo();
-    expect(within(document.body).queryByRole("list", { name: "進め方" })).toBeNull();
+    expect(within(document.body).queryByRole("list", { name: ruleKitMessages.guide })).toBeNull();
     const opened = openHandout();
-    expect(within(opened).getByRole("heading", { name: "ビンゴ" })).toBeTruthy();
+    expect(within(opened).getByRole("heading", { name: bingoMessages.label })).toBeTruthy();
   });
 
   test("ルールを選んでいないときは、説明のボタンを出さない", () => {
     openApp();
-    expect(within(document.body).queryByRole("button", { name: "ルールの説明" })).toBeNull();
+    expect(within(document.body).queryByRole("button", { name: handoutMessages.open })).toBeNull();
   });
 
   test("形づくりの形の図は、形の定義のマスと同じ", () => {

@@ -9,10 +9,9 @@ import { applyRemediesAtom } from "#/app/remedies.ts";
 import { boardsQueryAtom, resolutionAtom, teamsQueryAtom, togglePluginAtom } from "#/app/scope.ts";
 import { editStatusAtom, gameStatusAtom, undoAtom } from "#/app/status.ts";
 import { withLayoutMode, withRuleTag } from "#/app/statusEdits.ts";
-import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
+import { conditionStepOf } from "#/features/settings/requirementLabels.ts";
 import { teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { ruleMessages } from "#/messages/rules.ts";
-import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowser();
 
@@ -53,9 +52,10 @@ describe("ルールの選択", () => {
     const { registered, active } = store.get(resolutionAtom);
     const facts = { boards: store.get(boardsQueryAtom), teams: store.get(teamsQueryAtom) };
     const bingo = builtinRegistry.pluginById(BINGO)!;
-    expect(requirementHintOf(requirementsOf(registered, active, facts, bingo))).toBe(
-      settingsMessages.requirements.toUse([ruleMessages.conditions.boardCount(2)]),
-    );
+    const { fixes } = requirementsOf(registered, active, facts, bingo);
+    expect(fixes.map(({ condition }) => conditionStepOf(condition))).toEqual([
+      ruleMessages.conditions.boardCount(2),
+    ]);
     expect(isActive(store, BINGO)).toBe(false);
   });
 

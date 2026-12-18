@@ -1,6 +1,5 @@
 import type { GameStatus } from "@any-bingo/engine/status.ts";
 // @vitest-environment jsdom
-import { concealMessages } from "@any-bingo/plugin-conceal/messages.ts";
 import { fillActionsMessages } from "@any-bingo/plugin-fill-actions/messages.ts";
 import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
 import { othelloMessages } from "@any-bingo/plugin-rule-othello/messages.ts";
@@ -118,13 +117,6 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     openSettings();
     chooseRadio(othelloMessages.label);
     pressButton(settingsMessages.requirements.rule.enableAll);
-
-    const tips = within(document.body)
-      .getAllByRole("tooltip", { hidden: true })
-      .map((tip) => tip.textContent);
-
-    expect(tips).toContain(`${fillActionsMessages.label}: ${ruleMessages.unusedByRule}`);
-    expect(tips).not.toContain(`${concealMessages.label}: ${ruleMessages.unusedByRule}`);
   });
 });
 

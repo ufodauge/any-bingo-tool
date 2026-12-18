@@ -59,7 +59,7 @@ export const EditIconsForm = () => {
       <DialogTitle>
         {iconsMessages.title}
         {resourceStatus.status === "error" && (
-          <Tooltip label={iconsMessages.loadFailedShowingPrevious(resourceStatus.message)}>
+          <Tooltip label={iconsMessages.loadFailed}>
             <span className={styles.warning}>
               <Icon Icon={CircleAlert} />
             </span>
@@ -132,18 +132,12 @@ export const EditIconsForm = () => {
               <div className={styles.head}>
                 <span />
                 <IconLabel Icon={Shapes} label={iconsMessages.columns.element} />
-                <IconLabel
-                  Icon={SquareCheckBig}
-                  label={`${iconsMessages.columns.enabled}: ${iconsMessages.columns.enabledHint}`}
-                />
+                <IconLabel Icon={SquareCheckBig} label={iconsMessages.columns.enabled} />
                 <IconLabel
                   Icon={Star}
                   label={`${iconsMessages.columns.required}: ${iconsMessages.columns.requiredHint}`}
                 />
-                <IconLabel
-                  Icon={Scale}
-                  label={`${iconsMessages.columns.weight}: ${iconsMessages.columns.weightHint}`}
-                />
+                <IconLabel Icon={Scale} label={iconsMessages.columns.weight} />
               </div>
               {iconConfigs.map((config) => (
                 <IconConfigRow
@@ -176,17 +170,15 @@ export const EditIconsForm = () => {
       <ConfirmDialog
         ref={resetDialogRef}
         selectees={[
-          [iconsMessages.resetDialog.confirm, "reset"],
-          [iconsMessages.resetDialog.cancel, "cancel"],
+          [iconsMessages.reset, "reset"],
+          [iconsMessages.cancelReset, "cancel"],
         ]}
         onConfirmed={(result) => {
           if (result === "reset") {
             resetIconConfigs();
           }
         }}
-      >
-        <p>{iconsMessages.resetDialog.body}</p>
-      </ConfirmDialog>
+      />
     </div>
   );
 };

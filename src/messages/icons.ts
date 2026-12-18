@@ -1,10 +1,13 @@
 export const iconsMessages = {
   open: "出現するアイコンを編集",
   title: "出現するアイコン",
-  loadFailedShowingPrevious: (reason: string) =>
-    `読み込みに失敗したため、前回の内容を表示しています (${reason})`,
+  loadFailed: "読み込みに失敗しました",
   empty: "アイコンがありません",
-  view: { label: "表示", list: "リスト表示", grid: "グリッド表示" },
+  view: {
+    label: "表示",
+    list: "リスト表示",
+    grid: "グリッド表示",
+  },
   enableAll: "すべて出現させる",
   disableAll: "すべて出現させない",
   clearRequired: "必須をすべて解除",
@@ -13,18 +16,12 @@ export const iconsMessages = {
     element: "アイコン",
     enabled: "出現",
     required: "必須",
-    weight: "出現率",
-    enabledHint: "外すと盤面に出現しない",
+    weight: "抽選確率",
     requiredHint: "付けると盤面に必ず 1 つ出現する",
-    weightHint: "候補の中での選ばれやすさの比率",
   },
   mixedWeight: "複数",
   clearSelection: "選択を解除",
-  resetDialog: {
-    confirm: "戻す",
-    cancel: "キャンセル",
-    body: "すべてのアイコンの設定（出現・必須・出現率）を初期状態に戻します。よろしいですか？",
-  },
+  cancelReset: "キャンセル",
   resource: {
     source: "読み込み元",
     urlPlaceholder: "アイコンセットの JSON URL",

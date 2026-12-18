@@ -1,5 +1,5 @@
 export const teamsMessages = {
-  panel: "チーム一覧",
+  panel: "チーム",
   fewer: "チームを減らす",
   more: "チームを増やす",
   teamCount: "チーム数",

@@ -27,7 +27,6 @@ export const SeedInput = ({ boardIndex, label }: Props) => {
         type="number"
         className={styles.input}
         data-concealed={!seedVisible}
-        placeholder={settingsMessages.seed.placeholder}
         value={seed}
         aria-label={label ? settingsMessages.seed.labelOfBoard(label) : settingsMessages.seed.label}
         onChange={(e) =>
