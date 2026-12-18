@@ -10,6 +10,7 @@ export type Op =
       readonly boardIndex: number;
       readonly from: TileKey;
       readonly to: TileKey;
+      readonly features: readonly number[];
     };
 
 export type Verdict =

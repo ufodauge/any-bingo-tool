@@ -62,11 +62,31 @@ export const mergeTileAppearance = (
     : {}),
 });
 
-export const tileAppearanceOf = (scope: EngineScope, at: TileRef): TileAppearance =>
-  inLayerOrder(scope.resolution.active.plugins).reduce((appearance, plugin) => {
+const layeredTileAppearance = (
+  scope: EngineScope,
+  plugins: readonly AnyPluginDefinition[],
+  at: TileRef,
+): TileAppearance =>
+  inLayerOrder(plugins).reduce((appearance, plugin) => {
     const decoration = plugin.decorateTile?.(contextOfPlugin(scope, plugin), at);
     return decoration === undefined ? appearance : mergeTileAppearance(appearance, decoration);
   }, EMPTY_TILE_APPEARANCE);
+
+export const tileAppearanceOf = (scope: EngineScope, at: TileRef): TileAppearance =>
+  layeredTileAppearance(scope, scope.resolution.active.plugins, at);
+
+export const featureTileAppearanceOf = (
+  scope: EngineScope,
+  at: TileRef,
+  features: readonly number[],
+): TileAppearance =>
+  layeredTileAppearance(
+    scope,
+    scope.resolution.active.plugins.filter(
+      ({ tag }) => tag !== undefined && features.includes(tag),
+    ),
+    at,
+  );
 
 export const edgeAppearanceOf = (
   scope: EngineScope,

@@ -1,5 +1,5 @@
 import { createDefaultGameStatus, type GameStatus } from "@any-bingo/engine/status.ts";
-import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
 import { afterEach, beforeEach } from "vite-plus/test";
 
@@ -54,8 +54,77 @@ const installDialogApi = (): void => {
   };
 };
 
+const TILE_PX = 50;
+
+const rectAt = (left: number, top: number, size = TILE_PX): DOMRect =>
+  ({
+    x: left,
+    y: top,
+    left,
+    top,
+    right: left + size,
+    bottom: top + size,
+    width: size,
+    height: size,
+    toJSON: () => ({}),
+  }) as DOMRect;
+
+const numberStyle = (element: HTMLElement, name: string): number =>
+  Number.parseFloat(element.style.getPropertyValue(name)) || 0;
+
+const overlayRectOf = (overlay: HTMLElement): DOMRect => {
+  const [dx = 0, dy = 0] = overlay.style
+    .getPropertyValue("--dnd-translate")
+    .split(" ")
+    .map((value) => Number.parseFloat(value) || 0);
+  return rectAt(numberStyle(overlay, "--dnd-left") + dx, numberStyle(overlay, "--dnd-top") + dy);
+};
+
+const layoutRectOf = (element: Element): DOMRect => {
+  const overlay = element.closest<HTMLElement>("[data-dnd-overlay]");
+  if (overlay !== null) return overlayRectOf(overlay);
+  const tile = element.closest<HTMLElement>("[data-tile]");
+  const board = element.closest("[data-board]");
+  if (tile === null || board === null) return rectAt(0, 0, 0);
+  const columns = Math.sqrt(board.querySelectorAll("[data-tile]").length);
+  const key = Number(tile.dataset.tile);
+  return rectAt((key % columns) * TILE_PX, Math.floor(key / columns) * TILE_PX);
+};
+
+const installDragEnvironment = (): void => {
+  class InertObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): [] {
+      return [];
+    }
+  }
+  const inert = InertObserver as unknown as typeof IntersectionObserver;
+  globalThis.IntersectionObserver ??= inert;
+  globalThis.ResizeObserver ??= InertObserver as unknown as typeof ResizeObserver;
+  const stubs = {
+    getAnimations: () => [],
+    elementFromPoint: () => null,
+    getBoundingClientRect(this: Element) {
+      return layoutRectOf(this);
+    },
+  };
+  for (const [name, value] of Object.entries(stubs)) {
+    Object.defineProperty(name === "elementFromPoint" ? document : Element.prototype, name, {
+      configurable: true,
+      value,
+    });
+  }
+  Object.defineProperty(document, "getAnimations", {
+    configurable: true,
+    value: stubs.getAnimations,
+  });
+};
+
 installPopoverApi();
 installDialogApi();
+installDragEnvironment();
 
 const pageUrlOf = (status: GameStatus): string => `/?s=${statusCodec.encodeToBase64Url(status)}`;
 
@@ -146,6 +215,67 @@ export const dragAcross = (elements: readonly Element[]): void => {
   pressOn(first);
   for (const element of rest) dragOver(element);
   releaseOn(elements.at(-1)!);
+};
+
+const POINTER = { pointerId: 1, isPrimary: true, pointerType: "mouse", button: 0 } as const;
+const SETTLE_MS = 40;
+const ACTIVATION_NUDGE_PX = 8;
+const OUTSIDE_BOARD = { clientX: -500, clientY: -500 } as const;
+
+const settle = (): Promise<void> =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+  });
+
+const centerOf = (element: Element): { clientX: number; clientY: number } => {
+  const { left, top, width, height } = layoutRectOf(element);
+  return { clientX: left + width / 2, clientY: top + height / 2 };
+};
+
+export type Held = {
+  moveOver(element: Element): Promise<void>;
+  moveOutsideBoard(): Promise<void>;
+  drop(): Promise<void>;
+  cancelWithEscape(): Promise<void>;
+};
+
+export const grabWithPointer = async (source: Element): Promise<Held> => {
+  const start = centerOf(source);
+  await act(async () => {
+    fireEvent.pointerDown(source, { ...POINTER, ...start, buttons: 1 });
+  });
+  const move = async (position: { clientX: number; clientY: number }) => {
+    await act(async () => {
+      fireEvent.pointerMove(document, { ...POINTER, ...position, buttons: 1 });
+    });
+    await settle();
+  };
+  await move({ clientX: start.clientX + ACTIVATION_NUDGE_PX, clientY: start.clientY });
+  return {
+    moveOver: async (element) => {
+      await move(centerOf(element));
+      await move(centerOf(element));
+    },
+    moveOutsideBoard: () => move(OUTSIDE_BOARD),
+    drop: async () => {
+      await act(async () => {
+        fireEvent.pointerUp(document, { ...POINTER, buttons: 0 });
+      });
+      await settle();
+    },
+    cancelWithEscape: async () => {
+      await act(async () => {
+        fireEvent.keyDown(document.body, { key: "Escape" });
+      });
+      await settle();
+    },
+  };
+};
+
+export const grabAndDrop = async (source: Element, over: Element): Promise<void> => {
+  const held = await grabWithPointer(source);
+  await held.moveOver(over);
+  await held.drop();
 };
 
 export const clickOn = (element: Element): void => {

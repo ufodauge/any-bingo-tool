@@ -179,6 +179,18 @@ export const piecesPlugin = definePlugin<PiecesShape>({
       icon: "user",
       listensTo: ["tile", "badge"],
       grabbable: (_ctx, target) => target.kind === "badge",
+      ghost: () => ({ kind: "badge" }),
+      droppable: (ctx, target, memo) => {
+        const drop = dropKeyOf(target);
+        const piece = memo === undefined ? undefined : ctx.state[memo.boardIndex]?.[memo.index];
+        return (
+          drop !== undefined &&
+          memo !== undefined &&
+          piece !== undefined &&
+          drop.boardIndex === memo.boardIndex &&
+          drop.key !== piece.key
+        );
+      },
       options: optionNodes,
       press: (ctx, target) => {
         if (target.kind === "tile")

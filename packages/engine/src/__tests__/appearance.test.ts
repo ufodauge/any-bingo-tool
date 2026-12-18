@@ -5,7 +5,7 @@ import { definePlugin, erasePlugin } from "@any-bingo/contract/plugin.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { scopeOf } from "#/__tests__/support.ts";
-import { edgeAppearanceOf, tileAppearanceOf } from "#/appearance.ts";
+import { edgeAppearanceOf, featureTileAppearanceOf, tileAppearanceOf } from "#/appearance.ts";
 
 const AT = { boardIndex: 0, tile: { key: 0, x: 0, y: 0, width: 1, height: 1 }, tileIndex: 0 };
 
@@ -20,6 +20,44 @@ const decorator = (id: string, layer: DecorationLayer | undefined, decoration: T
       decorateTile: () => decoration,
     }),
   );
+
+describe("機能を絞った見た目", () => {
+  const tagged = (id: string, tag: number, decoration: TileDecoration) =>
+    erasePlugin(
+      definePlugin({
+        id,
+        tag,
+        label: id,
+        icon: "hash",
+        enabledByDefault: true,
+        decorateTile: () => decoration,
+      }),
+    );
+  const scope = scopeOf({
+    plugins: [
+      tagged("paint", 10, { background: paletteColor(1) }),
+      tagged("ring", 20, { ring: paletteColor(2) }),
+      tagged("badge", 22, { badges: [{ id: "b" }] }),
+    ],
+  });
+
+  test("選んだ tag の機能の層だけを重ねる", () => {
+    expect(featureTileAppearanceOf(scope, AT, [10, 22])).toEqual({
+      background: paletteColor(1),
+      badges: [{ id: "b" }],
+      marks: [],
+    });
+    expect(featureTileAppearanceOf(scope, AT, [20]).background).toBeUndefined();
+  });
+
+  test("何も選ばなければ、何も重ならない", () => {
+    expect(featureTileAppearanceOf(scope, AT, [])).toEqual({ badges: [], marks: [] });
+  });
+
+  test("全部を選ぶと、全体の見た目と同じになる", () => {
+    expect(featureTileAppearanceOf(scope, AT, [10, 20, 22])).toEqual(tileAppearanceOf(scope, AT));
+  });
+});
 
 describe("見た目の合成", () => {
   test("後のものが、背景・輪・中身の欄ごとに勝つ", () => {

@@ -7,6 +7,7 @@ import { activeToolAtom } from "#/app/activeTool.ts";
 import { applyIntentAtom } from "#/app/run.ts";
 import { engineScopeAtom } from "#/app/scope.ts";
 import { BOARD_GAP_PX as GAP_PX } from "#/core/board/EdgeBar.tsx";
+import { BoardDrag } from "#/features/board/BoardDrag.tsx";
 import { EdgeLayer } from "#/features/board/EdgeLayer.tsx";
 import { TileView } from "#/features/board/TileView.tsx";
 import { UnitTargets } from "#/features/board/UnitTargets.tsx";
@@ -56,46 +57,48 @@ export const BoardView = memo(function BoardView({ board, boardIndex, scale }: P
       }
     >
       <div className={styles.stack}>
-        <div className={styles.layer}>
-          <div {...gridProps}>
-            {topology.tiles.map((tile, i) => {
-              const prompt = prompts.find(({ value }) => value.candidates.includes(tile.key));
-              return (
-                <TileView
-                  key={`cell-${i}`}
-                  boardIndex={boardIndex}
-                  tile={tile}
-                  tileIndex={i}
-                  defaultResource={board.contents[i]}
-                  entry={entry}
-                  promptPick={
-                    prompt && {
-                      label: prompt.value.label,
-                      pick: () =>
-                        applyIntent(prompt.pluginId, prompt.value.intent, {
-                          kind: "number",
-                          value: tile.key,
-                        }),
+        <BoardDrag topology={topology} boardIndex={boardIndex}>
+          <div className={styles.layer}>
+            <div {...gridProps}>
+              {topology.tiles.map((tile, i) => {
+                const prompt = prompts.find(({ value }) => value.candidates.includes(tile.key));
+                return (
+                  <TileView
+                    key={`cell-${i}`}
+                    boardIndex={boardIndex}
+                    tile={tile}
+                    tileIndex={i}
+                    defaultResource={board.contents[i]}
+                    entry={entry}
+                    promptPick={
+                      prompt && {
+                        label: prompt.value.label,
+                        pick: () =>
+                          applyIntent(prompt.pluginId, prompt.value.intent, {
+                            kind: "number",
+                            value: tile.key,
+                          }),
+                      }
                     }
-                  }
-                />
-              );
-            })}
+                  />
+                );
+              })}
+            </div>
           </div>
-        </div>
-        <div className={styles.overlay}>
-          <EdgeLayer boardIndex={boardIndex} topology={topology} entry={entry} />
-        </div>
-        {entry?.tool.listensTo.includes("unit") === true && (
           <div className={styles.overlay}>
-            <UnitTargets
-              boardIndex={boardIndex}
-              topology={topology}
-              entry={entry}
-              gridProps={gridProps}
-            />
+            <EdgeLayer boardIndex={boardIndex} topology={topology} entry={entry} />
           </div>
-        )}
+          {entry?.tool.listensTo.includes("unit") === true && (
+            <div className={styles.overlay}>
+              <UnitTargets
+                boardIndex={boardIndex}
+                topology={topology}
+                entry={entry}
+                gridProps={gridProps}
+              />
+            </div>
+          )}
+        </BoardDrag>
       </div>
     </div>
   );
