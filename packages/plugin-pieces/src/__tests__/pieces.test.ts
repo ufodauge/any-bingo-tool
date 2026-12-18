@@ -1,6 +1,5 @@
-import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { paletteColor } from "@any-bingo/contract/color.ts";
-import { PIECES_PER_BOARD_MAX, PIECE_LABEL_BYTES_MAX } from "@any-bingo/contract/limits.ts";
+import { PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
@@ -10,16 +9,11 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { badgeIdOf, pieceIndexOf } from "#/badge.ts";
 import { piecesPlugin } from "#/plugin.ts";
-import { canPlace, movePiece, placePiece, relabelPiece, removePiece } from "#/rows.ts";
+import { canPlace, movePiece, placePiece, removePiece } from "#/rows.ts";
 import { piecesState, type Piece, type PieceRows } from "#/state.ts";
 
 const PIECES_TAG = 22;
-const piece = (key: number, icon = 0, color = 0, label = ""): Piece => ({
-  key,
-  icon,
-  color,
-  label,
-});
+const piece = (key: number, icon = 0, color = 0): Piece => ({ key, icon, color });
 const unitTile = (key: number): Tile => ({
   key,
   x: key % 3,
@@ -228,11 +222,6 @@ describe("キャラのマスのメニュー", () => {
             kind: "group",
             children: [
               { kind: "resource-image", resource: 0, ring: paletteColor(2) },
-              {
-                kind: "text-field",
-                value: "",
-                intent: { kind: "relabel", boardIndex: 0, index: 0 },
-              },
               { kind: "button", icon: "x", intent: { kind: "remove", boardIndex: 0, index: 0 } },
             ],
           },
@@ -268,46 +257,8 @@ describe("キャラのマスのメニュー", () => {
   });
 });
 
-describe("キャラの文字", () => {
-  const labeled: PieceRows = [[piece(1, 0, 2, "ひとり"), piece(1, 1)]];
-
-  test("文字はバッジの text になり、空の文字は出さない", () => {
-    const badges = piecesPlugin.decorateTile?.(piecesContext(labeled), at(0, 1))?.badges;
-    expect(badges?.map((badge) => badge.text)).toEqual(["ひとり", undefined]);
-  });
-
-  test("入力した文字をそのキャラに書く。同じ文字・範囲外は書かない", () => {
-    const ctx = piecesContext(labeled);
-    const relabel = (index: number, value: string) =>
-      piecesPlugin.handleIntent?.(
-        ctx,
-        { kind: "relabel", boardIndex: 0, index },
-        { kind: "text", value },
-      );
-    expect(relabel(1, "ふたり")).toEqual(
-      setState([[piece(1, 0, 2, "ひとり"), piece(1, 1, 0, "ふたり")]]),
-    );
-    expect(relabel(0, "ひとり")).toEqual([]);
-    expect(relabel(5, "x")).toEqual([]);
-    expect(
-      piecesPlugin.handleIntent?.(ctx, { kind: "relabel", boardIndex: 0, index: 0 }, NO_INPUT),
-    ).toEqual([]);
-  });
-
-  test("長すぎる文字は上限のバイト数で切り、状態の codec に書ける", () => {
-    const next = relabelPiece([[piece(0)]], 0, 0, "あ".repeat(40));
-    const label = next[0]?.[0]?.label ?? "";
-    expect(new TextEncoder().encode(label).length).toBeLessThanOrEqual(PIECE_LABEL_BYTES_MAX);
-    expect(label.length).toBe(21);
-    const bytes = Uint8Array.from(encodeToBytes(piecesState.codec, next));
-    expect(decodeFromBytes(piecesState.codec, bytes)).toEqual(next);
-  });
-
-  test("動かしても文字はついてくる", () => {
-    expect(movePiece([[piece(0, 1, 2, "あ")]], 0, 0, 5)).toEqual([[piece(5, 1, 2, "あ")]]);
-  });
-
-  test("置いたときの文字は空", () => {
+describe("キャラの書き込み", () => {
+  test("置くと選んだ絵柄と色のキャラが 1 つ増える", () => {
     const step = piecesPlugin.tools?.[0]?.press?.(piecesContext([]), {
       kind: "tile",
       boardIndex: 0,
@@ -332,10 +283,10 @@ describe("マスに付くキャラ", () => {
     expect(tileBound?.occupies(rows, { boardIndex: 5, key: 2 })).toBe(false);
   });
 
-  test("マスを動かすと、そのマスのキャラが全員、順番と文字を保ったまま先へ移る", () => {
-    const rows: PieceRows = [[piece(1, 0, 1, "あ"), piece(2), piece(1, 1, 0, "い")], [piece(1)]];
+  test("マスを動かすと、そのマスのキャラが全員、順番を保ったまま先へ移る", () => {
+    const rows: PieceRows = [[piece(1, 0, 1), piece(2), piece(1, 1, 0)], [piece(1)]];
     expect(tileBound?.relocate(rows, { boardIndex: 0, from: 1, to: 6 })).toEqual([
-      [piece(6, 0, 1, "あ"), piece(2), piece(6, 1, 0, "い")],
+      [piece(6, 0, 1), piece(2), piece(6, 1, 0)],
       [piece(1)],
     ]);
   });

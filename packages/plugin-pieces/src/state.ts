@@ -1,11 +1,10 @@
-import { list, struct, uint, utf8, type Infer } from "@any-bingo/contract/codec/codec.ts";
+import { list, struct, uint, type Infer } from "@any-bingo/contract/codec/codec.ts";
 import {
   BOARD_COUNT_MAX,
   COLORS_MAX,
   MARK_CELLS_MAX,
   PIECES_PER_BOARD_MAX,
   PIECE_ICON_MAX,
-  PIECE_LABEL_BYTES_MAX,
 } from "@any-bingo/contract/limits.ts";
 import { resetsBoard, resetsEveryBoard, type SharedStateDecl } from "@any-bingo/contract/state.ts";
 
@@ -15,7 +14,6 @@ const pieceCodec = struct({
   key: uint({ max: MARK_CELLS_MAX - 1 }),
   icon: uint({ max: PIECE_ICON_MAX }),
   color: uint({ max: COLORS_MAX }),
-  label: utf8({ maxBytes: PIECE_LABEL_BYTES_MAX }),
 });
 
 const piecesCodec = list(list(pieceCodec, { max: PIECES_PER_BOARD_MAX }), {

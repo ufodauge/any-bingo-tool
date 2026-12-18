@@ -282,6 +282,9 @@ importers:
       '@any-bingo/plugin-layout-shape':
         specifier: workspace:*
         version: link:packages/plugin-layout-shape
+      '@any-bingo/plugin-memo':
+        specifier: workspace:*
+        version: link:packages/plugin-memo
       '@any-bingo/plugin-move-tiles':
         specifier: workspace:*
         version: link:packages/plugin-move-tiles
@@ -438,6 +441,16 @@ importers:
         version: link:../contract
 
   packages/plugin-layout-shape:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-memo:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*

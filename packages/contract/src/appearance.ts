@@ -20,7 +20,6 @@ export type Badge = {
   readonly id: string;
   readonly resource?: IconResourceIndex;
   readonly ring?: ColorRef;
-  readonly text?: string;
 };
 
 export type TileContent =
@@ -34,8 +33,9 @@ export type TileDecoration = {
   readonly preview?: ColorRef;
   readonly content?: TileContent;
   readonly badges?: readonly Badge[];
+  readonly note?: string;
   readonly marks?: readonly TileMark[];
-  readonly hidesBadgeText?: true;
+  readonly hidesNote?: true;
 };
 
 export type EdgeDecoration = { readonly color?: ColorRef };

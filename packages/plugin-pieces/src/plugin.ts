@@ -7,11 +7,11 @@ import { iconsPort } from "@any-bingo/contract/ports/icons.ts";
 import { colorCountOf, teamsPort } from "@any-bingo/contract/ports/teams.ts";
 import type { Target } from "@any-bingo/contract/target.ts";
 import { clamp } from "@any-bingo/contract/util/number.ts";
-import { numberInputOf, textInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
+import { numberInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
 
 import { badgeIdOf, pieceIndexOf } from "#/badge.ts";
 import { piecesMessages } from "#/messages.ts";
-import { canPlace, movePiece, placePiece, relabelPiece, removePiece } from "#/rows.ts";
+import { canPlace, movePiece, placePiece, removePiece } from "#/rows.ts";
 import { piecesLocal, type PiecesLocal } from "#/selection.ts";
 import { piecesState, type PieceRows } from "#/state.ts";
 
@@ -21,8 +21,7 @@ type PiecesIntent =
   | { readonly kind: "choose-icon" }
   | { readonly kind: "choose-color" }
   | ({ readonly kind: "place" } & TileAddress)
-  | { readonly kind: "remove"; readonly boardIndex: number; readonly index: number }
-  | { readonly kind: "relabel"; readonly boardIndex: number; readonly index: number };
+  | { readonly kind: "remove"; readonly boardIndex: number; readonly index: number };
 
 const CHOOSE_ICON: PiecesIntent = { kind: "choose-icon" };
 const CHOOSE_COLOR: PiecesIntent = { kind: "choose-color" };
@@ -57,7 +56,7 @@ const placeSelectedPiece = (
     min: 0,
     max: colorCountOf(ctx.read(teamsPort)),
   });
-  const next = placePiece(ctx.state, boardIndex, { key, icon, color, label: "" });
+  const next = placePiece(ctx.state, boardIndex, { key, icon, color });
   return next === ctx.state ? NO_OPS : [ctx.setState(next)];
 };
 
@@ -103,12 +102,6 @@ const menuChildren = (
             kind: "resource-image",
             resource: resourceOf(ctx, piece.icon),
             ring: ringOf(ctx, piece.color),
-          },
-          {
-            kind: "text-field",
-            label: piecesMessages.labelField,
-            value: piece.label,
-            intent: { kind: "relabel", boardIndex: address.boardIndex, index },
           },
           {
             kind: "button",
@@ -168,7 +161,6 @@ export const piecesPlugin = definePlugin<PiecesShape>({
       id: badgeIdOf(index),
       resource: resourceOf(ctx, piece.icon),
       ring: ringOf(ctx, piece.color),
-      text: piece.label === "" ? undefined : piece.label,
     }));
     return badges.length === 0 ? undefined : { badges };
   },
@@ -225,12 +217,6 @@ export const piecesPlugin = definePlugin<PiecesShape>({
         return placeSelectedPiece(ctx, intent);
       case "remove":
         return removeOps(ctx, intent.boardIndex, intent.index);
-      case "relabel": {
-        const label = textInputOf(input);
-        if (label === undefined) return NO_OPS;
-        const next = relabelPiece(ctx.state, intent.boardIndex, intent.index, label);
-        return next === ctx.state ? NO_OPS : [ctx.setState(next)];
-      }
     }
   },
 });

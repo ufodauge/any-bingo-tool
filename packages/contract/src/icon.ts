@@ -48,6 +48,7 @@ export const ICON_NAMES = [
   "square-dashed",
   "square-dashed-mouse-pointer",
   "square-plus",
+  "sticky-note",
   "trophy",
   "undo-2",
   "user",
