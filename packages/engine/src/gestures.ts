@@ -2,6 +2,7 @@ import type { Op, Verdict } from "@any-bingo/contract/op.ts";
 import { ALLOW, deny } from "@any-bingo/contract/op.ts";
 import type { PluginId } from "@any-bingo/contract/plugin.ts";
 import type { Target } from "@any-bingo/contract/target.ts";
+import type { Ghost } from "@any-bingo/contract/tool.ts";
 import { err, ok, type Result } from "@any-bingo/contract/util/result.ts";
 import type { InputValue } from "@any-bingo/contract/view.ts";
 
@@ -69,6 +70,20 @@ export const enterTool = (
 export const isGrabbable = (scope: EngineScope, entry: ToolEntry, target: Target): boolean =>
   listensTo(entry, target) &&
   entry.tool.grabbable?.(contextOfPlugin(scope, entry.plugin), target) === true;
+
+export const ghostOf = (scope: EngineScope, entry: ToolEntry, target: Target): Ghost | undefined =>
+  isGrabbable(scope, entry, target)
+    ? entry.tool.ghost?.(contextOfPlugin(scope, entry.plugin), target)
+    : undefined;
+
+export const isDroppable = (
+  scope: EngineScope,
+  entry: ToolEntry,
+  target: Target,
+  memo: unknown,
+): boolean =>
+  listensTo(entry, target) &&
+  entry.tool.droppable?.(contextOfPlugin(scope, entry.plugin), target, memo) === true;
 
 export const releaseTool = (
   scope: EngineScope,

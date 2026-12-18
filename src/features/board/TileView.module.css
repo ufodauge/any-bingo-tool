@@ -32,10 +32,15 @@
 
   &[data-grabbable] {
     cursor: grab;
+    touch-action: none;
 
     &:active {
       cursor: grabbing;
     }
+  }
+
+  &[data-grabbed] {
+    opacity: var(--opacity-discouraged);
   }
 
   &:is(:hover, :focus-within) > [data-cell-menu-trigger] {
@@ -112,10 +117,15 @@
 
   &[data-grabbable] {
     cursor: grab;
+    touch-action: none;
 
     &:active {
       cursor: grabbing;
     }
+  }
+
+  &[data-grabbed] {
+    opacity: var(--opacity-discouraged);
   }
 
   & > img {

@@ -17,6 +17,8 @@ import {
   applyIntent,
   clickTool,
   enterTool,
+  ghostOf,
+  isDroppable,
   pressTool,
   previewPress,
   releaseTool,
@@ -69,6 +71,26 @@ const clicker = erasePlugin(
   }),
 );
 
+const grabber = erasePlugin(
+  definePlugin<{ readonly memo: number }>({
+    id: "grabber",
+    label: "g",
+    icon: "hash",
+    enabledByDefault: true,
+    tools: [
+      {
+        id: "carry",
+        label: "carry",
+        icon: "hash",
+        listensTo: ["tile"],
+        grabbable: (_ctx, target) => target.kind === "tile" && target.key < 5,
+        ghost: () => ({ kind: "tile", features: [10] }),
+        droppable: (_ctx, target, memo) => target.kind === "tile" && target.key === memo,
+      },
+    ],
+  }),
+);
+
 const limiter = erasePlugin(
   definePlugin({
     id: "limiter",
@@ -83,7 +105,7 @@ const limiter = erasePlugin(
   }),
 );
 
-const scope = scopeOf({ plugins: [erasePlugin(counterProvider), clicker, limiter] });
+const scope = scopeOf({ plugins: [erasePlugin(counterProvider), clicker, limiter, grabber] });
 const entryOf = (id: string) => collectTools(scope.resolution).find((entry) => entry.id === id)!;
 const total = (execution: { after: { sections: Record<number, unknown> } }) =>
   execution.after.sections[COUNTER_TAG];
@@ -128,6 +150,23 @@ describe("身ぶり", () => {
     expect(unwrapErr(applyIntent(scope, "ghost", {}, NO_INPUT)).problem.kind).toBe(
       "unknown-origin",
     );
+  });
+});
+
+describe("つかんで落とす", () => {
+  const carry = () => entryOf("grabber.carry");
+
+  test("つかめる対象のときだけ、つかんだ姿を返す", () => {
+    expect(ghostOf(scope, carry(), tile(2))).toEqual({ kind: "tile", features: [10] });
+    expect(ghostOf(scope, carry(), tile(7))).toBeUndefined();
+    expect(ghostOf(scope, carry(), edge)).toBeUndefined();
+  });
+
+  test("落とせるかは、道具の宣言と memo で決め、聞いていない対象と宣言のない道具は落とせない", () => {
+    expect(isDroppable(scope, carry(), tile(3), 3)).toBe(true);
+    expect(isDroppable(scope, carry(), tile(3), 4)).toBe(false);
+    expect(isDroppable(scope, carry(), edge, 3)).toBe(false);
+    expect(isDroppable(scope, entryOf("clicker.drag"), tile(3), 3)).toBe(false);
   });
 });
 

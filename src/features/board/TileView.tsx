@@ -6,11 +6,12 @@ import { isGrabbable, previewPress } from "@any-bingo/engine/gestures.ts";
 import type { EngineScope } from "@any-bingo/engine/scope.ts";
 import type { ToolEntry } from "@any-bingo/engine/tools.ts";
 import { useAtomValue } from "jotai";
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import { engineScopeAtom } from "#/app/scope.ts";
 import { cssColorOf } from "#/core/view/color.ts";
 import { useIconResources } from "#/core/view/context.ts";
+import { useDropCandidate, useGrabSource } from "#/features/board/boardDrag.ts";
 import { CellMenu } from "#/features/board/CellMenu.tsx";
 import {
   isDragging,
@@ -38,9 +39,45 @@ type BadgesProps = {
   showText: boolean;
 };
 
-const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): ReactNode => {
+type BadgeButtonProps = {
+  badge: TileAppearance["badges"][number];
+  target: Target;
+  grabs: boolean;
+  style: CSSProperties;
+};
+
+const BadgeButton = ({ badge, target, grabs, style }: BadgeButtonProps): ReactNode => {
   const resources = useIconResources();
-  const gesture = useToolGesture();
+  const ref = useRef<HTMLButtonElement>(null);
+  const { isGrabbed } = useGrabSource({ ref, target, grabbable: grabs });
+  const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
+  return (
+    <button
+      type="button"
+      ref={ref}
+      data-badge={badge.id}
+      data-interactive={grabs ? "" : undefined}
+      data-grabbable={grabs ? "" : undefined}
+      data-grabbed={isGrabbed ? "" : undefined}
+      tabIndex={grabs ? 0 : -1}
+      className={styles.badge}
+      style={style}
+      onPointerDown={(e) => {
+        if (grabs) e.stopPropagation();
+      }}
+      onPointerUp={(e) => {
+        if (grabs) e.stopPropagation();
+      }}
+      onClick={(e) => {
+        if (grabs) e.stopPropagation();
+      }}
+    >
+      {url === undefined ? "?" : <img draggable={false} src={url} alt="" />}
+    </button>
+  );
+};
+
+const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): ReactNode => {
   const shown = badges.slice(0, BADGES_VISIBLE_MAX);
   const rest = badges.length - shown.length;
   const chipShift = (shown.length - 1) * BADGE_STEP_CQW + BADGE_SIZE_CQW - REST_CHIP_SIZE_CQW / 2;
@@ -58,16 +95,12 @@ const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): Rea
     <div className={styles.badges}>
       {shown.map((badge, i) => {
         const grabs = entry !== undefined && isGrabbable(scope, entry, targetOf(badge.id));
-        const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
         return (
-          <button
-            type="button"
+          <BadgeButton
             key={badge.id}
-            data-badge={badge.id}
-            data-interactive={grabs ? "" : undefined}
-            data-grabbable={grabs ? "" : undefined}
-            tabIndex={grabs ? 0 : -1}
-            className={styles.badge}
+            badge={badge}
+            target={targetOf(badge.id)}
+            grabs={grabs}
             style={
               {
                 ...shiftedLeft(i * BADGE_STEP_CQW),
@@ -77,23 +110,7 @@ const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): Rea
                 ...(badge.ring && { "--badge-ring": cssColorOf(badge.ring) }),
               } as CSSProperties
             }
-            onPointerDown={(e) => {
-              if (!grabs || entry === undefined || !isPrimaryButton(e)) return;
-              e.stopPropagation();
-              releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);
-              gesture.press(entry, targetOf(badge.id));
-            }}
-            onPointerUp={(e) => {
-              if (!grabs || entry === undefined) return;
-              e.stopPropagation();
-              gesture.release(entry, targetOf(badge.id));
-            }}
-            onClick={(e) => {
-              if (grabs) e.stopPropagation();
-            }}
-          >
-            {url === undefined ? "?" : <img draggable={false} src={url} alt="" />}
-          </button>
+          />
         );
       })}
       {rest > 0 && (
@@ -169,15 +186,21 @@ export const TileView = ({
       : undefined;
   const ringed = appearance.ring !== undefined;
   const grabbable = listens && entry !== undefined && isGrabbable(scope, entry, target);
+  const ref = useRef<HTMLDivElement>(null);
+  const { isGrabbed } = useGrabSource({ ref, target, grabbable });
+  const { isCandidate } = useDropCandidate({ ref, target });
+  const marks = isCandidate ? [...appearance.marks, "candidate"] : appearance.marks;
 
   return (
     <div
+      ref={ref}
       className={styles.tile}
       data-tile={tile.key}
       data-ringed={ringed ? "" : undefined}
-      data-marks={appearance.marks.length > 0 ? appearance.marks.join(" ") : undefined}
+      data-marks={marks.length > 0 ? marks.join(" ") : undefined}
       data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
       data-grabbable={grabbable ? "" : undefined}
+      data-grabbed={isGrabbed ? "" : undefined}
       data-prompt={promptPick === undefined ? undefined : ""}
       data-preview={appearance.preview === undefined ? undefined : ""}
       title={promptPick?.label}
@@ -186,7 +209,7 @@ export const TileView = ({
         else if (listens && entry !== undefined) gesture.click(entry, target);
       }}
       onPointerDown={(e) => {
-        if (!listens || entry === undefined || !isPrimaryButton(e)) return;
+        if (!listens || entry === undefined || grabbable || !isPrimaryButton(e)) return;
         releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);
         gesture.press(entry, target);
       }}

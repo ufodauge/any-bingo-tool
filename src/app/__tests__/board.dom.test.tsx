@@ -12,6 +12,8 @@ import {
   dragAcross,
   dragOver,
   enablePlugin,
+  grabAndDrop,
+  grabWithPointer,
   isPressed,
   openApp,
   openSettings,
@@ -159,23 +161,39 @@ describe("キャラ", () => {
     expect(pieceKeys(app)).toEqual([24]);
   });
 
-  test("キャラのバッジを別のマスへドラッグして離すと、キャラがそのマスへ動く", () => {
+  test("キャラのバッジを別のマスへドラッグして離すと、キャラがそのマスへ動く", async () => {
     const app = withPieces();
     clickOn(app.tile(0, 24));
 
-    dragAcross([app.badge(0, 24), app.tile(0, 25)]);
+    await grabAndDrop(app.badge(0, 24), app.tile(0, 25));
 
     expect(pieceKeys(app)).toEqual([25]);
   });
 
-  test("キャラを別のキャラの上にドラッグしても、2 つとも残る", () => {
+  test("キャラを別のキャラの上にドラッグしても、2 つとも残る", async () => {
     const app = withPieces();
     clickOn(app.tile(0, 24));
     clickOn(app.tile(0, 25));
 
-    dragAcross([app.badge(0, 24), app.badge(0, 25)]);
+    await grabAndDrop(app.badge(0, 24), app.badge(0, 25));
 
     expect(pieceKeys(app)).toHaveLength(2);
+  });
+
+  test("バッジをつかむと、そのバッジの姿がポインタに付き、別のマスに重なると候補の印が付く", async () => {
+    const app = withPieces();
+    clickOn(app.tile(0, 24));
+
+    const held = await grabWithPointer(app.badge(0, 24));
+    const overlay = document.querySelector<HTMLElement>("[data-dnd-overlay]")!;
+    expect(overlay.querySelectorAll("img")).toHaveLength(1);
+    await held.moveOver(app.tile(0, 25));
+
+    expect(app.tile(0, 25).dataset.marks).toContain("candidate");
+    await held.moveOutsideBoard();
+    await held.drop();
+    expect(pieceKeys(app)).toEqual([24]);
+    expect(app.board(0).querySelector('[data-marks~="candidate"]')).toBeNull();
   });
 
   test("キャラのバッジは、つかめる印が付く", () => {
@@ -185,19 +203,19 @@ describe("キャラ", () => {
     expect(app.badge(0, 24).hasAttribute("data-grabbable")).toBe(true);
   });
 
-  test("バッジをつかんで、元のマスで離すと、キャラが外れる", () => {
+  test("バッジをつかんで、元のマスで離すと、キャラが外れる", async () => {
     const app = withPieces();
     clickOn(app.tile(0, 24));
 
-    dragAcross([app.badge(0, 24), app.tile(0, 24)]);
+    await grabAndDrop(app.badge(0, 24), app.tile(0, 24));
 
     expect(pieceKeys(app)).toEqual([]);
   });
 
-  test("キャラを置く操作と動かす操作は、それぞれ別の履歴の 1 歩になる", () => {
+  test("キャラを置く操作と動かす操作は、それぞれ別の履歴の 1 歩になる", async () => {
     const app = withPieces();
     clickOn(app.tile(0, 24));
-    dragAcross([app.badge(0, 24), app.tile(0, 25)]);
+    await grabAndDrop(app.badge(0, 24), app.tile(0, 25));
 
     pressButton("元に戻す");
     expect(pieceKeys(app)).toEqual([24]);

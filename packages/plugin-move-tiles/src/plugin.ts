@@ -8,33 +8,29 @@ import {
   type FeatureTag,
 } from "@any-bingo/contract/ports/occupancy.ts";
 import type { Target } from "@any-bingo/contract/target.ts";
+import type { TileKey } from "@any-bingo/contract/topology/topology.ts";
 import { booleanInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
 
-import { moveTilesLocal, type GrabbedTile, type MoveTilesLocal } from "#/grab.ts";
 import { keptFeaturesState, withCarried, type KeptFeatures } from "#/kept.ts";
 import { moveTilesMessages } from "#/messages.ts";
+
+export type GrabbedTile = { readonly boardIndex: number; readonly key: TileKey };
 
 type MoveTilesIntent = { readonly kind: "carry"; readonly tag: FeatureTag };
 
 type MoveTilesShape = {
   readonly state: KeptFeatures;
-  readonly local: MoveTilesLocal;
   readonly intent: MoveTilesIntent;
   readonly memo: GrabbedTile | undefined;
 };
 
 type MoveTilesContext = ContextOf<MoveTilesShape>;
 
-const NOT_GRABBED: MoveTilesLocal = { grab: null };
-
 const movingOf = (ctx: MoveTilesContext): readonly FeatureTag[] =>
   movingTagsOf(ctx.read(occupancyPort), ctx.state);
 
 const isOccupied = (ctx: MoveTilesContext, { boardIndex, key }: GrabbedTile): boolean =>
   isTileOccupied(ctx.read(occupancyPort), movingOf(ctx), boardIndex, key);
-
-const releaseGrab = (ctx: MoveTilesContext): readonly Op[] =>
-  ctx.local.grab === null ? NO_OPS : [ctx.setLocal(NOT_GRABBED)];
 
 const tileOf = (target: Target): GrabbedTile | undefined =>
   target.kind === "tile" ? { boardIndex: target.boardIndex, key: target.key } : undefined;
@@ -83,18 +79,6 @@ export const moveTilesPlugin = definePlugin<MoveTilesShape>({
   icon: "grab",
   conditions: [{ kind: "unit-cells" }, { kind: "empty-contents" }],
   state: keptFeaturesState,
-  local: moveTilesLocal,
-  layer: "mark",
-  decorateTile: (ctx, { boardIndex, tile }) => {
-    const { grab } = ctx.local;
-    const isCandidate =
-      grab !== null &&
-      grab.boardIndex === boardIndex &&
-      grab.key !== tile.key &&
-      isOccupied(ctx, grab) &&
-      !isOccupied(ctx, { boardIndex, key: tile.key });
-    return isCandidate ? { marks: ["candidate"] } : undefined;
-  },
   tools: [
     {
       id: "move",
@@ -105,17 +89,18 @@ export const moveTilesPlugin = definePlugin<MoveTilesShape>({
         const tile = tileOf(target);
         return tile !== undefined && isOccupied(ctx, tile);
       },
+      ghost: (ctx) => ({ kind: "tile", features: movingOf(ctx) }),
+      droppable: (ctx, target, memo) =>
+        memo !== undefined && relocationOps(ctx, memo, tileOf(target)).length > 0,
       press: (ctx, target) => {
         const grab = tileOf(target);
-        const grabbed = grab !== undefined && isOccupied(ctx, grab);
-        return grabbed
-          ? { ops: [ctx.setLocal({ grab })], memo: grab }
-          : { ops: releaseGrab(ctx), memo: undefined };
+        return {
+          ops: NO_OPS,
+          memo: grab !== undefined && isOccupied(ctx, grab) ? grab : undefined,
+        };
       },
-      release: (ctx, target, memo) => [
-        ...releaseGrab(ctx),
-        ...(memo === undefined ? NO_OPS : relocationOps(ctx, memo, tileOf(target))),
-      ],
+      release: (ctx, target, memo) =>
+        memo === undefined ? NO_OPS : relocationOps(ctx, memo, tileOf(target)),
     },
   ],
   views: {
