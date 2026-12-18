@@ -1,10 +1,10 @@
-// GameStatus をバイナリへ変換する (形式 v7)
+// GameStatus をバイナリへ変換する (形式 v8)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
 // プラグインごとのセクション (tag・長さ・本体) を並べる。
 //
 // レイアウト:
-//   byte 0   バージョン (= 7)
+//   byte 0   バージョン (= 8)
 //   byte 1   core のフラグ (下位 bit から)
 //     bit 0     boardCount - 1
 //     bit 1     allowSameElementOccurrence
@@ -55,7 +55,7 @@ import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import type { Registry } from "#/registry.ts";
 import { NO_RULE_TAG, type CoreStatus, type GameStatus, type PaletteEntry } from "#/status.ts";
 
-export const FORMAT_VERSION = 7;
+export const FORMAT_VERSION = 8;
 
 const COUNT_MAX = 255;
 const BOARD_SIZE_MIN = 3;
@@ -121,12 +121,6 @@ export const CHANGE_KIND_SEPARATOR = "+";
 
 const sectionKind = (tag: number): string => `s${tag}`;
 
-const opaqueEqual = (a: unknown, b: unknown): boolean =>
-  elementsEqual(
-    a instanceof Uint8Array ? a : new Uint8Array(),
-    b instanceof Uint8Array ? b : new Uint8Array(),
-  );
-
 type SectionState = NonNullable<AnyPluginDefinition["state"]>;
 
 type StatefulSection = { readonly tag: number; readonly state: SectionState };
@@ -155,10 +149,6 @@ const statefulSectionsOf = (plugins: readonly AnyPluginDefinition[]): StatefulSe
 export const createStatusCodec = ({ plugins }: Registry) => {
   const stateful = statefulSectionsOf(plugins);
   const byTag = new Map(stateful.map((section) => [section.tag, section.state]));
-  const opaqueEntries = ({ sections }: GameStatus): [number, Uint8Array][] =>
-    Object.entries(sections).flatMap(([tag, value]) =>
-      value instanceof Uint8Array && !byTag.has(Number(tag)) ? [[Number(tag), value]] : [],
-    );
   const emptyBodies = new Map(
     stateful.map(({ tag, state }) => [tag, encodeToBytes(state.codec, state.empty())] as const),
   );
@@ -171,18 +161,11 @@ export const createStatusCodec = ({ plugins }: Registry) => {
       return elementsEqual(body, emptyBodies.get(tag)!) ? [] : [{ tag, body }];
     });
 
-  const opaqueSectionBodies = (status: GameStatus): SectionBody[] =>
-    opaqueEntries(status)
-      .filter(([, body]) => body.length > 0)
-      .map(([tag, body]) => ({ tag, body: Array.from(body) }));
-
   const encode = (status: GameStatus): Uint8Array => {
     const out = createByteWriter();
     out.byte(FORMAT_VERSION);
     coreCodec.encode(status.core, out);
-    const sections = [...knownSectionBodies(status), ...opaqueSectionBodies(status)].toSorted(
-      (a, b) => a.tag - b.tag,
-    );
+    const sections = knownSectionBodies(status);
     for (const { tag, body } of sections) {
       out.varint(tag);
       out.varint(body.length);
@@ -209,8 +192,7 @@ export const createStatusCodec = ({ plugins }: Registry) => {
       const body = input.bytes(input.varint());
       const state = byTag.get(tag);
       if (state === undefined) {
-        sections[tag] = body;
-        continue;
+        throw new Error(`Unknown section: ${tag}`);
       }
       const decoded = decodeKnownSection(state, body);
       if (decoded.kind === "decoded") {
@@ -230,15 +212,7 @@ export const createStatusCodec = ({ plugins }: Registry) => {
           !jsonEqual(prev.sections[tag] ?? state.empty(), next.sections[tag] ?? state.empty()),
       )
       .map(({ tag }) => sectionKind(tag));
-    const opaqueTags = new Set([
-      ...opaqueEntries(prev).map(([tag]) => tag),
-      ...opaqueEntries(next).map(([tag]) => tag),
-    ]);
-    const changedOpaque = [...opaqueTags]
-      .toSorted((a, b) => a - b)
-      .filter((tag) => !opaqueEqual(prev.sections[tag], next.sections[tag]))
-      .map(sectionKind);
-    return [...changedCore, ...changedKnown, ...changedOpaque].join(CHANGE_KIND_SEPARATOR);
+    return [...changedCore, ...changedKnown].join(CHANGE_KIND_SEPARATOR);
   };
 
   const coalescingKeys: ReadonlySet<string> = new Set([

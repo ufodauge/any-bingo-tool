@@ -103,19 +103,6 @@ describe("v6 のセクション (TLV)", () => {
     expect(codec.decode(codec.encode(status)).sections).toEqual({});
   });
 
-  test("知らない tag は Uint8Array のまま残り、他のセクションも読める", () => {
-    const bytes = withSections(
-      section(TAG_TILE, [1, 1, 3, 1, 1, 2]),
-      section(50, [9, 9, 9, 9]),
-      section(TAG_NUM, [7]),
-    );
-    expect(codec.decode(bytes).sections).toEqual({
-      [TAG_TILE]: [[0, 3, 0]],
-      50: Uint8Array.of(9, 9, 9, 9),
-      [TAG_NUM]: 7,
-    });
-  });
-
   test("同じ tag が 2 回出たら URL 全体を不正とする (知らない tag でも)", () => {
     expect(() =>
       codec.decode(withSections(section(TAG_NUM, [1]), section(TAG_NUM, [2]))),
@@ -148,9 +135,9 @@ describe("v6 のセクション (TLV)", () => {
     }
   });
 
-  test("v7 以外のバージョンは読めない", () => {
+  test("v8 以外のバージョンは読めない", () => {
     const bytes = codec.encode(baseStatus());
-    for (const version of [0, 1, 4, 5, 6, 8]) {
+    for (const version of [0, 1, 4, 5, 6, 7, 9]) {
       expect(() => codec.decode(Uint8Array.from([version, ...bytes.slice(1)]))).toThrow();
     }
   });
@@ -222,47 +209,12 @@ describe("登録簿との関係", () => {
   });
 });
 
-describe("知らない tag のセクション (opaque)", () => {
-  const OPAQUE_LOW = 64;
-  const OPAQUE_HIGH = 100;
-  const OPAQUE_BELOW_KNOWN = 2;
+describe("知らない tag のセクション", () => {
+  const UNKNOWN_TAG = 100;
 
-  test("decode して encode すると同じ byte になり、知っている tag と昇順に混ざる", () => {
-    const bytes = withSections(
-      section(OPAQUE_BELOW_KNOWN, [8]),
-      section(TAG_TILE, [1, 3, 3, 0b100001]),
-      section(TAG_NUM, [4]),
-      section(OPAQUE_LOW, [1, 2, 3]),
-      section(OPAQUE_HIGH, [255]),
-    );
-    const status = codec.decode(bytes);
-    expect(status.sections[OPAQUE_LOW]).toEqual(Uint8Array.of(1, 2, 3));
-    expect(Array.from(codec.encode(status))).toEqual(Array.from(bytes));
-  });
-
-  test("本体は元の buffer のコピーで、書き換えても元に影響しない", () => {
-    const bytes = withSections(section(OPAQUE_LOW, [1, 2, 3]));
-    const status = codec.decode(bytes);
-    (status.sections[OPAQUE_LOW] as Uint8Array)[0] = 99;
-    expect(bytes[headerLength + 2]).toBe(1);
-  });
-
-  test("長さ 0 の本体は書かない", () => {
-    const status = baseStatus();
-    status.sections[OPAQUE_LOW] = new Uint8Array();
-    expect(codec.encode(status).length).toBe(headerLength);
-  });
-
-  test("changeKind は opaque セクションの変化を s<tag> で返す", () => {
-    const a = baseStatus();
-    const b = baseStatus();
-    a.sections[OPAQUE_LOW] = Uint8Array.of(1);
-    b.sections[OPAQUE_LOW] = Uint8Array.of(1);
-    expect(codec.changeKind(a, b)).toBe("");
-    b.sections[OPAQUE_LOW] = Uint8Array.of(2);
-    b.sections[OPAQUE_HIGH] = Uint8Array.of(3);
-    b.sections[TAG_NUM] = 1;
-    expect(codec.changeKind(a, b)).toBe(`s${TAG_NUM}+s${OPAQUE_LOW}+s${OPAQUE_HIGH}`);
+  test("登録簿にない tag のセクションは読めない", () => {
+    const bytes = withSections(section(TAG_NUM, [4]), section(UNKNOWN_TAG, [255]));
+    expect(() => codec.decode(bytes)).toThrow();
   });
 });
 
