@@ -35,18 +35,14 @@ type BadgesProps = {
   boardIndex: number;
   tile: Tile;
   entry: ToolEntry | undefined;
-  showText: boolean;
 };
 
-const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): ReactNode => {
+const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => {
   const resources = useIconResources();
   const gesture = useToolGesture();
   const shown = badges.slice(0, BADGES_VISIBLE_MAX);
   const rest = badges.length - shown.length;
   const chipShift = (shown.length - 1) * BADGE_STEP_CQW + BADGE_SIZE_CQW - REST_CHIP_SIZE_CQW / 2;
-  const text = showText
-    ? shown.flatMap((badge) => (badge.text === undefined ? [] : [badge.text])).join(" ")
-    : "";
   const targetOf = (badgeId: string): Target => ({
     kind: "badge",
     boardIndex,
@@ -109,7 +105,6 @@ const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): Rea
           {boardMessages.hiddenTileCount(rest)}
         </span>
       )}
-      {text !== "" && <span className={styles.badgeText}>{text}</span>}
     </div>
   );
 };
@@ -212,13 +207,7 @@ export const TileView = ({
         <TileContent appearance={appearance} defaultResource={defaultResource} />
       </div>
       {appearance.badges.length > 0 && (
-        <Badges
-          badges={appearance.badges}
-          boardIndex={boardIndex}
-          tile={tile}
-          entry={entry}
-          showText={appearance.hidesBadgeText !== true}
-        />
+        <Badges badges={appearance.badges} boardIndex={boardIndex} tile={tile} entry={entry} />
       )}
       <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
     </div>

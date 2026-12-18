@@ -32,7 +32,6 @@ describe("伏せる見た目", () => {
     expect(decorate(0b01, 0)).toEqual({
       background: tokenColor("concealed"),
       content: { kind: "concealed", label: "7" },
-      hidesBadgeText: true,
     });
   });
 
