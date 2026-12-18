@@ -44,7 +44,7 @@ const VERDICT_DENY : Int = 1
 const STRENGTH_HINT : Int = 1
 
 ///|
-const RING_PALETTE_DECORATION : Bytes = b"\x00\x01\x00\x00\x00\x00\x00\x00"
+const RING_PALETTE_DECORATION : Bytes = b"\x00\x01\x00\x00\x00\x00\x00\x00\x00"
 
 ///|
 const LABEL : Bytes = b"\xe3\x83\x81\xe3\x82\xa7\xe3\x83\x83\xe3\x82\xaf"

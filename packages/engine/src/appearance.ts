@@ -21,6 +21,7 @@ export type TileAppearance = {
   readonly content?: TileContent;
   readonly badges: readonly Badge[];
   readonly marks: readonly TileMark[];
+  readonly hidesBadgeText?: true;
 };
 
 export type EdgeAppearance = { readonly color?: ColorRef };
@@ -56,6 +57,9 @@ export const mergeTileAppearance = (
   }),
   badges: [...base.badges, ...(next.badges ?? [])],
   marks: uniqueInOrder([...base.marks, ...(next.marks ?? [])]),
+  ...(base.hidesBadgeText === true || next.hidesBadgeText === true
+    ? { hidesBadgeText: true as const }
+    : {}),
 });
 
 export const tileAppearanceOf = (scope: EngineScope, at: TileRef): TileAppearance =>

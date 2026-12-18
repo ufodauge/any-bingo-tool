@@ -1,5 +1,6 @@
+import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { paletteColor } from "@any-bingo/contract/color.ts";
-import { PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
+import { PIECES_PER_BOARD_MAX, PIECE_LABEL_BYTES_MAX } from "@any-bingo/contract/limits.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
@@ -9,11 +10,16 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { badgeIdOf, pieceIndexOf } from "#/badge.ts";
 import { piecesPlugin } from "#/plugin.ts";
-import { canPlace, movePiece, placePiece, removePiece } from "#/rows.ts";
+import { canPlace, movePiece, placePiece, relabelPiece, removePiece } from "#/rows.ts";
 import { piecesState, type Piece, type PieceRows } from "#/state.ts";
 
 const PIECES_TAG = 22;
-const piece = (key: number, icon = 0, color = 0): Piece => ({ key, icon, color });
+const piece = (key: number, icon = 0, color = 0, label = ""): Piece => ({
+  key,
+  icon,
+  color,
+  label,
+});
 const unitTile = (key: number): Tile => ({
   key,
   x: key % 3,
@@ -214,6 +220,11 @@ describe("キャラのマスのメニュー", () => {
             kind: "group",
             children: [
               { kind: "resource-image", resource: 0, ring: paletteColor(2) },
+              {
+                kind: "text-field",
+                value: "",
+                intent: { kind: "relabel", boardIndex: 0, index: 0 },
+              },
               { kind: "button", icon: "x", intent: { kind: "remove", boardIndex: 0, index: 0 } },
             ],
           },
@@ -246,6 +257,59 @@ describe("キャラのマスのメニュー", () => {
     expect(
       piecesPlugin.handleIntent?.(ctx, { kind: "remove", boardIndex: 0, index: 7 }, NO_INPUT),
     ).toEqual([]);
+  });
+});
+
+describe("キャラの文字", () => {
+  const labeled: PieceRows = [[piece(1, 0, 2, "ひとり"), piece(1, 1)]];
+
+  test("文字はバッジの text になり、空の文字は出さない", () => {
+    const badges = piecesPlugin.decorateTile?.(piecesContext(labeled), at(0, 1))?.badges;
+    expect(badges?.map((badge) => badge.text)).toEqual(["ひとり", undefined]);
+  });
+
+  test("入力した文字をそのキャラに書く。同じ文字・範囲外は書かない", () => {
+    const ctx = piecesContext(labeled);
+    const relabel = (index: number, value: string) =>
+      piecesPlugin.handleIntent?.(
+        ctx,
+        { kind: "relabel", boardIndex: 0, index },
+        { kind: "text", value },
+      );
+    expect(relabel(1, "ふたり")).toEqual(
+      setState([[piece(1, 0, 2, "ひとり"), piece(1, 1, 0, "ふたり")]]),
+    );
+    expect(relabel(0, "ひとり")).toEqual([]);
+    expect(relabel(5, "x")).toEqual([]);
+    expect(
+      piecesPlugin.handleIntent?.(ctx, { kind: "relabel", boardIndex: 0, index: 0 }, NO_INPUT),
+    ).toEqual([]);
+  });
+
+  test("長すぎる文字は上限のバイト数で切り、状態の codec に書ける", () => {
+    const next = relabelPiece([[piece(0)]], 0, 0, "あ".repeat(40));
+    const label = next[0]?.[0]?.label ?? "";
+    expect(new TextEncoder().encode(label).length).toBeLessThanOrEqual(PIECE_LABEL_BYTES_MAX);
+    expect(label.length).toBe(21);
+    const bytes = Uint8Array.from(encodeToBytes(piecesState.codec, next));
+    expect(decodeFromBytes(piecesState.codec, bytes)).toEqual(next);
+  });
+
+  test("動かしても文字はついてくる", () => {
+    expect(movePiece([[piece(0, 1, 2, "あ")]], 0, 0, 5)).toEqual([[piece(5, 1, 2, "あ")]]);
+  });
+
+  test("置いたときの文字は空", () => {
+    const step = piecesPlugin.tools?.[0]?.press?.(piecesContext([]), {
+      kind: "tile",
+      boardIndex: 0,
+      key: 2,
+    });
+    expect(step?.ops).toEqual(setState([[piece(2)]]));
+  });
+
+  test("文字の入力は rapid write として 1 手にまとめる", () => {
+    expect(piecesState.coalesceRapidWrites).toBe(true);
   });
 });
 

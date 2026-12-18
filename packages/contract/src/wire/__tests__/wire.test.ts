@@ -146,11 +146,17 @@ describe("ABI の値の codec", () => {
       background: paletteColor(3),
       ring: tokenColor("concealed"),
       content: { kind: "concealed" as const, label: "?" },
-      badges: [{ id: "b", resource: 4, ring: paletteColor(1) }],
+      badges: [{ id: "b", resource: 4, ring: paletteColor(1), text: "ひとり" }],
       marks: ["highlight" as const, "obstacle" as const, "idle" as const],
       preview: paletteColor(2),
+      hidesBadgeText: true as const,
     };
     expect(roundTrip(wireTileDecorationCodec, decoration)).toEqual(decoration);
+  });
+
+  test("バッジの文字は無くても往復する", () => {
+    const decoration = { badges: [{ id: "b" }], marks: [] };
+    expect(roundTrip(wireTileDecorationCodec, decoration)).toMatchObject(decoration);
   });
 
   test("タイルと対象", () => {
@@ -241,6 +247,14 @@ describe("ABI の値の codec", () => {
           },
         ],
       },
+    ];
+    const codec = wireViewNodesCodec(wireIntentCodec);
+    expect(roundTrip(codec, nodes)).toMatchObject(nodes);
+  });
+
+  test("文字の入力欄は、文字の値を含めて往復する", () => {
+    const nodes = [
+      { kind: "text-field" as const, label: "文字", value: "ひとり", intent: Uint8Array.of(4) },
     ];
     const codec = wireViewNodesCodec(wireIntentCodec);
     expect(roundTrip(codec, nodes)).toMatchObject(nodes);

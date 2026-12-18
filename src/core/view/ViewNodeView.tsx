@@ -13,6 +13,7 @@ import { SidesView } from "#/core/view/SidesView.tsx";
 import { StepsView } from "#/core/view/StepsView.tsx";
 import { SwatchesView } from "#/core/view/SwatchesView.tsx";
 import { SwatchView } from "#/core/view/SwatchView.tsx";
+import { TextFieldView } from "#/core/view/TextFieldView.tsx";
 import { ToggleGridView } from "#/core/view/ToggleGridView.tsx";
 import { ToggleView } from "#/core/view/ToggleView.tsx";
 
@@ -34,6 +35,8 @@ export const ViewNodeView = ({ node }: Props): ReactNode => {
       return <NumberView node={node} />;
     case "search":
       return <SearchView node={node} />;
+    case "text-field":
+      return <TextFieldView node={node} />;
     case "resource-choices":
       return <ResourceChoicesView node={node} />;
     case "resource-image":

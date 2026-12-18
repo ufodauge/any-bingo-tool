@@ -153,6 +153,11 @@ export const wireViewNodeCodec = <I>(intent: Codec<I>): Codec<ViewNode<I>> => {
       steps: list(stepCodec, { max: WIRE_STEPS_MAX }),
       actions: nodes,
     },
+    "text-field": {
+      label: labelCodec,
+      value: utf8({ maxBytes: WIRE_TEXT_BYTES_MAX }),
+      intent,
+    },
   }) as unknown as Codec<ViewNode<I>>;
   return node;
 };
