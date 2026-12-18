@@ -41,6 +41,11 @@ export const bingoPlugin = definePlugin<BingoShape>({
   decorateTile: (ctx, { boardIndex, tile }) =>
     completedKeysOnBoard(ctx, boardIndex).has(tile.key) ? { marks: ["highlight"] } : undefined,
   views: {
-    handout: () => bingoHandout({ label: bingoMessages.label }),
+    handout: (ctx) =>
+      bingoHandout({
+        label: bingoMessages.label,
+        size: ctx.read(boardPort).size,
+        teams: ctx.read(teamsPort),
+      }),
   },
 });

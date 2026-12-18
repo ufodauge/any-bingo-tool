@@ -81,7 +81,19 @@ src/ (app)          React と jotai。engine の結果を描き、プラグイ�
 - `{{> teamColors}}`: 行がこれだけのとき、TS が作った `DocBlock` (色の一覧・流れ・表・共通の md) に置き換える
 - `{{#flag}}…{{/flag}}` / `{{^flag}}…{{/flag}}`: 旗が立っている (立っていない) ときだけ残す。タグだけの行は行ごと消える
 
-差し込み口の名前は、ルールの `handout.ts` の `HandoutSlots<値, 旗, 塊>` の型で 1 回だけ宣言する。md に知らない名前があれば例外になる。
+差し込み口の名前は、ルールの `handout.ts` の `HandoutSlots<値, 旗, 塊>` の型で 1 回だけ宣言する。md に知らない名前があれば例外になる。使わない差し込み口があってもよい。ルールは、md が使うかどうかに関係なく、出せるものを全部用意する。
+
+ルールごとに使える差し込み口 (ユーザーが md を書くときの参照用):
+
+| ルール   | 値                                                       | 旗         | 塊                                        |
+| -------- | -------------------------------------------------------- | ---------- | ----------------------------------------- |
+| ビンゴ   | `size`                                                   | なし       | `teamColors`                              |
+| オセロ風 | `size` `sizes`                                           | `bigTiles` | `teamColors` `flow` `turnGm`              |
+| 形づくり | `size` `sizeMin` `winScore` `resetScore` `rotatedShapes` | `blocking` | `teamColors` `flow` `shapeTable` `turnGm` |
+
+- 値: `size` は盤面の一辺、`sizes` は選べる大きさの一覧、`sizeMin` は一辺の最小、`winScore`・`resetScore` は勝ちとリセットの点、`rotatedShapes` は回した形も数える形の名前の一覧
+- 旗: `bigTiles` は大きさの違うマスがあるとき、`blocking` は置けない・塗れないものを拒む設定のとき
+- 塊: `teamColors` は色の持ち主の一覧、`flow` は 1 ラウンドの流れ、`shapeTable` は形の表、`turnGm` は手番のあるルール共通の GM の節
 
 今の壁の描画とマスの形の編集は、辺の色とマスの道具で書き直す。語彙に足りないものが出たら、契約に足す (版を上げる)。
 

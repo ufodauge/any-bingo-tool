@@ -3,7 +3,7 @@ import { valueAt } from "@any-bingo/contract/keyed.ts";
 import { ALLOW, NO_OPS, deny, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { commandFor } from "@any-bingo/contract/port.ts";
-import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
+import { boardPort, isUnitCellBoard, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, teamsPort, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import { flippedTileKeys } from "@any-bingo/rule-kit/board/flanking.ts";
@@ -71,6 +71,11 @@ const placingTeamOf = (ctx: OthelloContext): TeamNumber => {
   const phase = phaseOf(OTHELLO_TURN_PLAN, ctx.state.turn);
   const role = phase.kind === "placing" ? phase.stage[0]?.role : undefined;
   return role === undefined ? NO_TEAM : teamOfRole(ctx.state.turn, ctx.read(teamsPort), role);
+};
+
+const hasBigTiles = (ctx: OthelloContext): boolean => {
+  const board = ctx.read(boardPort).boards[BOARD_INDEX];
+  return board !== undefined && !isUnitCellBoard(board);
 };
 
 const hasNoPlacementsLeft = (ctx: OthelloContext): boolean => {
@@ -196,7 +201,15 @@ export const othelloPlugin = definePlugin<OthelloShape>({
   ],
   views: {
     guide: (ctx) => [guideNode(guideOf(ctx))],
-    handout: (ctx) => othelloHandout({ label: othelloMessages.label, guide: guideOf(ctx) }),
+    handout: (ctx) =>
+      othelloHandout({
+        label: othelloMessages.label,
+        size: ctx.read(boardPort).size,
+        sizes: BOARD_SIZES,
+        teams: ctx.read(teamsPort),
+        guide: guideOf(ctx),
+        hasBigTiles: hasBigTiles(ctx),
+      }),
   },
   handleIntent: (ctx, intent) => {
     switch (intent.kind) {

@@ -327,7 +327,10 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     handout: (ctx) =>
       shapesHandout({
         label: shapesMessages.label,
+        size: ctx.read(boardPort).size,
+        teams: ctx.read(teamsPort),
         guide: guideOf(ctx),
+        enforcement: ctx.state.enforcement,
       }),
     boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {

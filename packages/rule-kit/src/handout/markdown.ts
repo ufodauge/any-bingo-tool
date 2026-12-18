@@ -10,6 +10,19 @@ export type HandoutSlots<
   readonly fragments: Readonly<Record<Fragment, readonly DocBlock[]>>;
 };
 
+export const markdownUsingAllSlots = ({
+  values,
+  flags,
+  fragments,
+}: HandoutSlots<string, string, string>): string =>
+  [
+    ...Object.keys(values).map((name) => `{{${name}}}\n`),
+    ...Object.keys(flags).map(
+      (name) => `{{#${name}}}\nA\n{{/${name}}}\n{{^${name}}}\nB\n{{/${name}}}\n`,
+    ),
+    ...Object.keys(fragments).map((name) => `{{> ${name}}}\n`),
+  ].join("\n");
+
 export const NO_SLOTS: HandoutSlots = { values: {}, flags: {}, fragments: {} };
 
 /**

@@ -3,8 +3,10 @@ import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { fillPlugin } from "@any-bingo/plugin-fill/plugin.ts";
+import { blocksOfMarkdown, markdownUsingAllSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 import { describe, expect, test } from "vite-plus/test";
 
+import { bingoHandout, bingoSlotsOf, type BingoHandoutFacts } from "#/handout.ts";
 import { bingoMessages } from "#/messages.ts";
 import { bingoPlugin } from "#/plugin.ts";
 
@@ -33,5 +35,22 @@ describe("ビンゴのハンドアウト", () => {
 
   test("段の帯は持たない", () => {
     expect(Object.keys(bingoPlugin.views ?? {})).not.toContain("guide");
+  });
+});
+
+describe("ビンゴのハンドアウトの差し込み口", () => {
+  const facts = {
+    label: bingoMessages.label,
+    size: 5,
+    teams: { teamCount: 2, colorOwners: [1, 2] },
+  } satisfies BingoHandoutFacts;
+
+  test("全ての差し込み口を使う md も、例外なく変換できる", () => {
+    const slots = bingoSlotsOf(facts);
+    expect(() => blocksOfMarkdown(markdownUsingAllSlots(slots), slots)).not.toThrow();
+  });
+
+  test("本物の handout.md も、例外なく変換できる", () => {
+    expect(bingoHandout(facts).length).toBeGreaterThan(0);
   });
 });

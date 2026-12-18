@@ -17,6 +17,7 @@ export const shapesMessages = {
     line: "ライン",
     hold: "ホールド",
   } satisfies Record<ShapeId, string>,
+  nameList: (names: readonly string[]) => names.join("・"),
   handout: {
     tableHeader: ["形", "名前", "点", "効果"],
     effects: {

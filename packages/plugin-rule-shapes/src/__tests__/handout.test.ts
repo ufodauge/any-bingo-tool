@@ -5,9 +5,11 @@ import { definePlugin, erasePlugin, provide } from "@any-bingo/contract/plugin.t
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
+import { blocksOfMarkdown, markdownUsingAllSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
+import { shapesHandout, shapesSlotsOf, type ShapesHandoutFacts } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import { SHAPE_IDS, SHAPE_PATTERNS, SHAPE_POINTS } from "#/shapes.ts";
@@ -112,4 +114,29 @@ describe("形づくりのハンドアウト", () => {
     );
     expect(flow).toMatchObject({ current: 3 });
   });
+});
+
+describe("形づくりのハンドアウトの差し込み口", () => {
+  const facts = {
+    label: shapesMessages.label,
+    size: 6,
+    teams: { teamCount: 2, colorOwners: [1, 2] },
+    guide: { steps: [], current: 0, actions: [] },
+    enforcement: "hint",
+  } satisfies ShapesHandoutFacts;
+
+  test.each(["hint", "block"] as const)(
+    "全ての差し込み口を使う md も、例外なく変換できる (%s)",
+    (enforcement) => {
+      const slots = shapesSlotsOf({ ...facts, enforcement });
+      expect(() => blocksOfMarkdown(markdownUsingAllSlots(slots), slots)).not.toThrow();
+    },
+  );
+
+  test.each(["hint", "block"] as const)(
+    "本物の handout.md も、例外なく変換できる (%s)",
+    (enforcement) => {
+      expect(shapesHandout({ ...facts, enforcement }).length).toBeGreaterThan(0);
+    },
+  );
 });

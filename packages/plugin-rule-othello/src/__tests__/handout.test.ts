@@ -1,7 +1,9 @@
 import type { DocBlock } from "@any-bingo/contract/doc.ts";
+import { blocksOfMarkdown, markdownUsingAllSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { contextOf, stateOf } from "#/__tests__/support.ts";
+import { othelloHandout, othelloSlotsOf, type OthelloHandoutFacts } from "#/handout.ts";
 import { othelloMessages } from "#/messages.ts";
 import { othelloPlugin } from "#/plugin.ts";
 
@@ -39,4 +41,30 @@ describe("オセロ風のハンドアウト", () => {
     const flow = flowOf(handoutOf());
     expect(flow?.kind === "list" && flow.current).toBe(0);
   });
+});
+
+describe("オセロ風のハンドアウトの差し込み口", () => {
+  const facts = {
+    label: othelloMessages.label,
+    size: 7,
+    sizes: [5, 7, 9],
+    teams: { teamCount: 2, colorOwners: [1, 2] },
+    guide: { steps: [], current: 0, actions: [] },
+    hasBigTiles: false,
+  } satisfies OthelloHandoutFacts;
+
+  test.each([false, true])(
+    "全ての差し込み口を使う md も、例外なく変換できる (大きいマス %s)",
+    (hasBigTiles) => {
+      const slots = othelloSlotsOf({ ...facts, hasBigTiles });
+      expect(() => blocksOfMarkdown(markdownUsingAllSlots(slots), slots)).not.toThrow();
+    },
+  );
+
+  test.each([false, true])(
+    "本物の handout.md も、例外なく変換できる (大きいマス %s)",
+    (hasBigTiles) => {
+      expect(othelloHandout({ ...facts, hasBigTiles }).length).toBeGreaterThan(0);
+    },
+  );
 });
