@@ -1,4 +1,5 @@
 import { remediesFor } from "@any-bingo/engine/conditions.ts";
+import { requirementsOf } from "@any-bingo/engine/requirements.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { currentStatus, gameWith, stubBrowser, type Store } from "#/app/__tests__/support.tsx";
@@ -8,9 +9,10 @@ import { applyRemediesAtom } from "#/app/remedies.ts";
 import { boardsQueryAtom, resolutionAtom, teamsQueryAtom, togglePluginAtom } from "#/app/scope.ts";
 import { editStatusAtom, gameStatusAtom, undoAtom } from "#/app/status.ts";
 import { withLayoutMode, withRuleTag } from "#/app/statusEdits.ts";
-import { blockReasonLabelOf } from "#/features/settings/blockReason.ts";
+import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
 import { teamsCountAtom } from "#/features/store/teamMembers.ts";
 import { ruleMessages } from "#/messages/rules.ts";
+import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowser();
 
@@ -48,8 +50,11 @@ describe("ルールの選択", () => {
     const availability = availabilityOf(store, BINGO);
 
     expect(availability?.kind).toBe("blocked");
-    expect(availability?.kind === "blocked" && blockReasonLabelOf(availability.reason)).toBe(
-      ruleMessages.conditions.boardCount(2),
+    const { registered, active } = store.get(resolutionAtom);
+    const facts = { boards: store.get(boardsQueryAtom), teams: store.get(teamsQueryAtom) };
+    const bingo = builtinRegistry.pluginById(BINGO)!;
+    expect(requirementHintOf(requirementsOf(registered, active, facts, bingo))).toBe(
+      settingsMessages.requirements.toUse([ruleMessages.conditions.boardCount(2)]),
     );
     expect(isActive(store, BINGO)).toBe(false);
   });

@@ -97,7 +97,7 @@ describe("前提がそろわないプラグインを有効にする", () => {
     const tips = within(document.body).getAllByRole("tooltip", { hidden: true });
 
     expect(tips.map((tip) => tip.textContent)).toContain(
-      `${moveTilesMessages.label}: ${settingsMessages.requirements.needs([ruleMessages.conditions.emptyContents])}`,
+      `${moveTilesMessages.label}: ${settingsMessages.requirements.toUse([ruleMessages.conditions.emptyContents])}`,
     );
   });
 });

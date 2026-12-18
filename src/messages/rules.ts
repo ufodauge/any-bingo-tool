@@ -1,25 +1,25 @@
-const portNames: Readonly<Record<string, string>> = {
-  board: "盤面",
-  icons: "アイコン",
-  occupancy: "マスの使用状況",
-  teams: "チーム",
-  "tile-color": "塗り",
-};
+import { settingsMessages } from "#/messages/settings.ts";
+
+const quoted = (name: string): string => `「${name}」`;
 
 export const ruleMessages = {
   label: "ルール",
   none: "なし",
   fit: "ルールに合わせて設定を変える",
   blocked: "条件を満たしていない",
-  portNames,
-  missingPort: (port: string) => `${portNames[port] ?? port}の機能`,
+  missingProvider: "対応する外部の機能",
+  loadMissingProvider: "対応する外部の機能を読み込む",
+  turnOn: (name: string) => `${quoted(name)}をオン`,
   conditions: {
-    boardCount: (count: number) => `盤面 ${count} 枚`,
-    boardSize: (sizes: readonly number[]) => `マス目 ${sizes.join(" / ")}`,
-    boardSizeAtLeast: (min: number) => `マス目 ${min} 以上`,
-    unitCells: "大きさがそろったマス",
-    teamCount: (count: number) => `チーム ${count}`,
-    perBoardSeed: "盤面ごとに別のシード",
-    emptyContents: "アイコンなしで始める",
+    boardCount: (count: number) => `盤面を ${count} 枚にする`,
+    boardSize: (sizes: readonly number[]) =>
+      sizes.length === 1
+        ? `マス目を ${sizes[0]} にする`
+        : `マス目を ${sizes.join(" / ")} のどれかにする`,
+    boardSizeAtLeast: (min: number) => `マス目を ${min} 以上にする`,
+    unitCells: `${settingsMessages.layoutMode.label}を${quoted(settingsMessages.layoutMode.normal)}にする`,
+    teamCount: (count: number) => `チームを ${count} つにする`,
+    perBoardSeed: `${quoted(settingsMessages.seedScope)}をオン`,
+    emptyContents: `${quoted(settingsMessages.emptyContents)}をオン`,
   },
 } as const;

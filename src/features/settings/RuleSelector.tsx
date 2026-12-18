@@ -13,7 +13,7 @@ import { IconField } from "#/core/ui/IconField.tsx";
 import { SegmentedControl } from "#/core/ui/SegmentedControl.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { iconOf } from "#/core/view/icons.ts";
-import { blockReasonLabelOf } from "#/features/settings/blockReason.ts";
+import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
 import { SettingsViews } from "#/features/views/SettingsViews.tsx";
 import { ruleMessages } from "#/messages/rules.ts";
 
@@ -51,7 +51,12 @@ export const RuleSelector = (): ReactNode => {
         />
         {state?.kind === "blocked" && chosen !== undefined && (
           <span className={styles.blocked}>
-            <Tooltip label={`${ruleMessages.blocked}: ${blockReasonLabelOf(state.reason)}`}>
+            <Tooltip
+              label={
+                requirementHintOf(requirementsOf(registered, active, { boards, teams }, chosen)) ??
+                ruleMessages.blocked
+              }
+            >
               <span role="img" aria-label={ruleMessages.blocked} className={styles.warning}>
                 <Icon Icon={TriangleAlert} />
               </span>

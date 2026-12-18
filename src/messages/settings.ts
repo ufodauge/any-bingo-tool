@@ -58,7 +58,7 @@ export const settingsMessages = {
     disableAll: "まとめて無効にする",
     cancel: "閉じる",
     deselect: "この機能を選ばない",
-    needs: (names: readonly string[]) => `必要: ${names.join(" / ")}`,
+    toUse: (steps: readonly string[]) => `使うには: ${steps.join("・")}`,
   },
   externalPlugin: {
     url: "外部の機能の URL",

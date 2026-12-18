@@ -6,7 +6,7 @@ import { Button } from "#/core/ui/Button.tsx";
 import { Dialog } from "#/core/ui/Dialog.tsx";
 import { Icon } from "#/core/ui/Icon.tsx";
 import { iconOf } from "#/core/view/icons.ts";
-import { conditionLabelOf } from "#/features/settings/blockReason.ts";
+import { conditionStepOf } from "#/features/settings/requirementLabels.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -73,12 +73,12 @@ const EnableBody = ({
     </Section>
     {requirement.fixes.length > 0 && (
       <Section title={settingsMessages.requirements.settingsTitle}>
-        <TextList items={requirement.fixes.map(({ condition }) => conditionLabelOf(condition))} />
+        <TextList items={requirement.fixes.map(({ condition }) => conditionStepOf(condition))} />
       </Section>
     )}
     {!isFixable(requirement) && (
       <Section title={settingsMessages.requirements.missingTitle}>
-        <TextList items={requirement.missingPorts.map(ruleMessages.missingPort)} />
+        <TextList items={[ruleMessages.missingProvider]} />
       </Section>
     )}
   </>
