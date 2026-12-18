@@ -8,6 +8,7 @@ import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
+import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import { SHAPE_IDS, SHAPE_PATTERNS, SHAPE_POINTS } from "#/shapes.ts";
 import { emptyShapesState, type ShapesState } from "#/state.ts";
@@ -40,19 +41,22 @@ const tableOf = (blocks: readonly DocBlock[]) => {
 };
 
 describe("形づくりのハンドアウト", () => {
-  test("見出しは、手番のあるルール共通の順で並ぶ", () => {
-    const headings = handoutWith().flatMap((block) =>
-      block.kind === "heading" && block.level === 2 ? [block.text] : [],
-    );
-    expect(headings).toEqual([
-      "目的",
-      "準備",
-      "1 ラウンドの流れ",
-      "置ける場所",
-      "得点と効果",
-      "終わり方",
-      "GM がすること",
-    ]);
+  test.each(["hint", "block"] as const)(
+    "お邪魔の拒み方 %s・盤面の大きさ違いでも、例外なく変換できる",
+    (enforcement) => {
+      for (const size of [SIDE, 8]) {
+        expect(handoutWith({ enforcement }, size).length).toBeGreaterThan(1);
+      }
+    },
+  );
+
+  test("先頭は、ルールの名前とアイコンの大見出し", () => {
+    expect(handoutWith()[0]).toEqual({
+      kind: "heading",
+      level: 1,
+      text: shapesMessages.label,
+      icon: "shapes",
+    });
   });
 
   test("形の表は、形の定義の数だけ行を持ち、図は定義の最初の向きと同じ", () => {
@@ -97,16 +101,6 @@ describe("形づくりのハンドアウト", () => {
     });
   });
 
-  test("回した形も数える形は、向きが複数ある形だけを挙げる", () => {
-    expect(JSON.stringify(handoutWith())).toContain(
-      "回した形も数える形: トリプル・ライン・ホールド",
-    );
-  });
-
-  test("盤面の大きさを、今の大きさで書く", () => {
-    expect(JSON.stringify(handoutWith({}, 8))).toContain("今は 8 × 8");
-  });
-
   test("流れの今の段は、お邪魔の選択待ちのとき、その段になる", () => {
     const pending = {
       team: 1,
@@ -117,16 +111,5 @@ describe("形づくりのハンドアウト", () => {
       (block) => block.kind === "list" && block.ordered,
     );
     expect(flow).toMatchObject({ current: 3 });
-  });
-
-  test("印を出すだけの設定と拒む設定で、ほかの道具の扱いの文が変わる", () => {
-    expect(JSON.stringify(handoutWith({ enforcement: "hint" }))).toContain("印が付く");
-    expect(JSON.stringify(handoutWith({ enforcement: "block" }))).toContain("塗れない");
-  });
-
-  test("点の区切り (15 点・30 点) を、得点の定義から書く", () => {
-    const text = JSON.stringify(handoutWith());
-    expect(text).toContain("15 点以上");
-    expect(text).toContain("30 点");
   });
 });

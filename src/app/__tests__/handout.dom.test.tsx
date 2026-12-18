@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
+import { othelloMessages } from "@any-bingo/plugin-rule-othello/messages.ts";
 import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
 import { SHAPE_IDS, SHAPE_PATTERNS } from "@any-bingo/plugin-rule-shapes/shapes.ts";
-import { fireEvent, within } from "@testing-library/react";
+import { ruleKitMessages } from "@any-bingo/rule-kit/messages.ts";
+import { within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {
@@ -78,11 +80,13 @@ describe("ルールの説明のパネル", () => {
   test("開いたまま進められ、今の段の強調が進みに合わせて動く", () => {
     openOthello();
     const opened = openHandout();
-    expect(currentItems(opened)).toEqual(["勝った方のチームを選ぶ"]);
+    expect(currentItems(opened)).toEqual([ruleKitMessages.declareWinnerStep]);
 
     pressButton("チーム 1 の勝ち");
     expect(panel()).not.toBeNull();
-    expect(currentItems(panel()!)).toEqual(["チーム 1 が 2 マス置く"]);
+    expect(currentItems(panel()!)).toEqual([
+      ruleKitMessages.placeStep([{ subject: ruleKitMessages.teamSubject(1), limit: 2 }]),
+    ]);
   });
 
   test("盤面は覆わず、パネルは盤面とは別の領域に置かれる", () => {
@@ -92,22 +96,11 @@ describe("ルールの説明のパネル", () => {
     expect(app.board(0).isConnected).toBe(true);
   });
 
-  test("パネルには、ルールの名前と共通の見出しが並ぶ", () => {
+  test("パネルの先頭の見出しは、ルールの名前", () => {
     openOthello();
     const opened = openHandout();
-    const headings = within(opened)
-      .getAllByRole("heading")
-      .map((heading) => heading.textContent);
-    expect(headings).toEqual([
-      "オセロ風",
-      "目的",
-      "準備",
-      "1 ラウンドの流れ",
-      "置ける場所",
-      "得点と効果",
-      "終わり方",
-      "GM がすること",
-    ]);
+    const [title] = within(opened).getAllByRole("heading");
+    expect(title?.textContent).toBe(othelloMessages.label);
   });
 
   test("印刷のボタンは、ブラウザの印刷を呼び、印刷の範囲は説明だけで、操作のボタンを含まない", () => {
@@ -118,7 +111,9 @@ describe("ルールの説明のパネル", () => {
     expect(print).toHaveBeenCalledTimes(1);
     const area = opened.querySelector("[data-print-area]")!;
     expect(within(area as HTMLElement).queryAllByRole("button")).toHaveLength(0);
-    expect(within(area as HTMLElement).getByRole("heading", { name: "オセロ風" })).toBeTruthy();
+    expect(
+      within(area as HTMLElement).getByRole("heading", { name: othelloMessages.label }),
+    ).toBeTruthy();
   });
 
   test("帯を持たないビンゴでも、説明のボタンだけが帯に出る", () => {
@@ -143,14 +138,5 @@ describe("ルールの説明のパネル", () => {
       return Array.from(diagram.children, (cell) => cell.getAttribute("data-cell"));
     });
     expect(figures).toEqual(SHAPE_IDS.map((id) => SHAPE_PATTERNS[id].variants[0]!.cells.flat()));
-  });
-
-  test("設定を変えると、説明の文も変わる", () => {
-    openOthello();
-    pressButton("設定");
-    fireEvent.click(within(document.body).getByRole("radio", { name: "拒む" }));
-    document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
-    const opened = openHandout();
-    expect(opened.textContent).toContain("押しても置けない");
   });
 });

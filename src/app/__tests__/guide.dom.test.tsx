@@ -1,3 +1,4 @@
+import { ruleKitMessages } from "@any-bingo/rule-kit/messages.ts";
 // @vitest-environment jsdom
 import { act, fireEvent, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vite-plus/test";
@@ -40,13 +41,16 @@ const currentStepLabels = (): string[] =>
     mark.getAttribute("aria-label")!,
   );
 
+const placeStepOf = (team: number, limit: number): string =>
+  ruleKitMessages.placeStep([{ subject: ruleKitMessages.teamSubject(team), limit }]);
+
 const marksOf = (tile: HTMLElement): string[] => (tile.dataset.marks ?? "").split(" ");
 
 describe("ルールの段の帯", () => {
   test("オセロ風を選ぶと、盤面の上に帯が出て、勝者を選ぶ段が今の段になる", () => {
     openOthello();
     expect(bandOf().querySelectorAll("li")).toHaveLength(6);
-    expect(currentStepLabels()).toEqual(["勝った方のチームを選ぶ"]);
+    expect(currentStepLabels()).toEqual([ruleKitMessages.declareWinnerStep]);
   });
 
   test("勝者を待っている間は、盤面のマスが idle で弱まる", () => {
@@ -57,7 +61,7 @@ describe("ルールの段の帯", () => {
   test("勝者を選ぶと、置く段が今の段になり、置けるマスに candidate が付く", () => {
     const app = openOthello();
     pressButton("チーム 1 の勝ち");
-    expect(currentStepLabels()).toEqual(["チーム 1 が 2 マス置く"]);
+    expect(currentStepLabels()).toEqual([placeStepOf(1, 2)]);
     expect(marksOf(app.tile(0, 24))).toContain("candidate");
     expect(marksOf(app.tile(0, 24))).not.toContain("idle");
   });
@@ -168,7 +172,7 @@ describe("Enter での確定", () => {
     draftOneTile(app);
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(marksOf(app.tile(0, 24))).not.toContain("draft");
-    expect(currentStepLabels()).toEqual(["チーム 2 が 1 マス置く"]);
+    expect(currentStepLabels()).toEqual([placeStepOf(2, 1)]);
   });
 
   test("ボタンにフォーカスがあるときの Enter は、帯のキーとしては扱わない", () => {

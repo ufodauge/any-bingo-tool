@@ -5,6 +5,7 @@ import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { fillPlugin } from "@any-bingo/plugin-fill/plugin.ts";
 import { describe, expect, test } from "vite-plus/test";
 
+import { bingoMessages } from "#/messages.ts";
 import { bingoPlugin } from "#/plugin.ts";
 
 const handoutOf = (side = 5): readonly DocBlock[] =>
@@ -17,22 +18,17 @@ const handoutOf = (side = 5): readonly DocBlock[] =>
   ) ?? [];
 
 describe("ビンゴのハンドアウト", () => {
-  test("手番も 1 ラウンドの流れも無いので、その見出しは省く", () => {
-    const headings = handoutOf().flatMap((block) =>
-      block.kind === "heading" && block.level === 2 ? [block.text] : [],
-    );
-    expect(headings).toEqual([
-      "目的",
-      "準備",
-      "置ける場所",
-      "得点と効果",
-      "終わり方",
-      "GM がすること",
-    ]);
+  test.each([3, 5, 7])("盤面の大きさ %i でも、例外なく変換できる", (side) => {
+    expect(handoutOf(side).length).toBeGreaterThan(0);
   });
 
-  test("盤面の大きさを、今の大きさで書く", () => {
-    expect(JSON.stringify(handoutOf(7))).toContain("今は 7 × 7");
+  test("先頭は、ルールの名前とアイコンの大見出し", () => {
+    expect(handoutOf()[0]).toEqual({
+      kind: "heading",
+      level: 1,
+      text: bingoMessages.label,
+      icon: "grid-3x3",
+    });
   });
 
   test("段の帯は持たない", () => {

@@ -10,6 +10,7 @@ import {
   turnGmBlocks,
 } from "#/handout/handout.ts";
 import { NO_SLOTS } from "#/handout/markdown.ts";
+import { ruleKitMessages } from "#/messages.ts";
 
 describe("ハンドアウトの見出し", () => {
   test("先頭は、ルールの名前とアイコンを持つ大見出しで、続きに md の本文が並ぶ", () => {
@@ -56,9 +57,9 @@ describe("ハンドアウトの部品", () => {
   test("色の持ち主は、色ごとに 1 行で、持ち主のいない色も書く", () => {
     const list = teamColorsOf({ teamCount: 2, colorOwners: [1, 2, 0] });
     expect(list.kind === "list" && list.items.map(({ text }) => text)).toEqual([
-      "色 1: チーム 1",
-      "色 2: チーム 2",
-      "色 3: どのチームでもない",
+      ruleKitMessages.colorOwner(1, 1),
+      ruleKitMessages.colorOwner(2, 2),
+      ruleKitMessages.colorOwner(3, 0),
     ]);
   });
 

@@ -3,6 +3,7 @@ import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import type { FlowStep } from "@any-bingo/contract/view.ts";
 import { describe, expect, test } from "vite-plus/test";
 
+import { ruleKitMessages } from "#/messages.ts";
 import type { TurnIntent } from "#/turn/controls.ts";
 import { confirmDraft, declareWinner, toggleDraft } from "#/turn/flow.ts";
 import {
@@ -27,6 +28,9 @@ const iconsOf = (flow: Guide<TurnIntent>) => flow.steps.map(({ icon }) => icon);
 
 const labelsOf = (flow: Guide<TurnIntent>) => flow.steps.map(({ label }) => label);
 
+const placeStepOf = (subject: string, limit: number): string =>
+  ruleKitMessages.placeStep([{ subject, limit }]);
+
 describe("オセロ風の段の列", () => {
   const plan = OTHELLO_TURN_PLAN;
 
@@ -44,15 +48,19 @@ describe("オセロ風の段の列", () => {
   test("段の名前は、その段ですることを 1 行で言う", () => {
     const won = declareWinner(plan, emptyTurnState(), 2);
     expect(labelsOf(flowOf(plan))).toEqual([
-      "勝った方のチームを選ぶ",
-      "勝者が 2 マス置く",
-      "置いたマスを確定する",
-      "敗者が 1 マス置く",
-      "置いたマスを確定する",
+      ruleKitMessages.declareWinnerStep,
+      placeStepOf(ruleKitMessages.roleSubject("winner"), 2),
+      ruleKitMessages.confirmStep,
+      placeStepOf(ruleKitMessages.roleSubject("loser"), 1),
+      ruleKitMessages.confirmStep,
     ]);
-    expect(labelsOf(flowOf(plan, won)).filter((label) => label.endsWith("置く"))).toEqual([
-      "チーム 2 が 2 マス置く",
-      "チーム 1 が 1 マス置く",
+    expect(
+      labelsOf(flowOf(plan, won))
+        .filter((label) => label !== ruleKitMessages.confirmStep)
+        .slice(1),
+    ).toEqual([
+      placeStepOf(ruleKitMessages.teamSubject(2), 2),
+      placeStepOf(ruleKitMessages.teamSubject(1), 1),
     ]);
   });
 
