@@ -1,5 +1,8 @@
 .tile {
   --ring-width: max(var(--space-1), calc(var(--cell-size, 0px) * 0.08));
+  --tile-ink: oklch(from var(--tile-bg) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+
+  background-color: var(--tile-bg);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);

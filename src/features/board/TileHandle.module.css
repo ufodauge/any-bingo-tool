@@ -1,4 +1,5 @@
 .handle {
+  --handle-ink: var(--tile-ink);
   --control-size: var(--space-6);
   --icon-size: var(--icon-size-sm);
 

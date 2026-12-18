@@ -268,9 +268,7 @@ export const TileView = ({
       }}
       style={
         {
-          backgroundColor: cssColorOf(
-            appearance.background ?? { kind: "token", token: "unpainted" },
-          ),
+          "--tile-bg": cssColorOf(appearance.background ?? { kind: "token", token: "unpainted" }),
           ...(appearance.ring && { "--tile-ring": cssColorOf(appearance.ring) }),
           ...(appearance.preview && { "--tile-preview": cssColorOf(appearance.preview) }),
           gridColumn: `${tile.x + 1} / span ${tile.width}`,

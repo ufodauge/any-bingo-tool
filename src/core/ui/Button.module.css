@@ -55,7 +55,12 @@
   &[data-variant="handle"] {
     background-color: transparent;
     box-shadow: none;
-    color: var(--color-text-muted);
+    color: var(--handle-ink, var(--color-text-muted));
+
+    & svg {
+      fill: currentColor;
+    }
+
     cursor: grab;
     touch-action: none;
 
