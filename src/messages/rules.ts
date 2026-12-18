@@ -5,7 +5,6 @@ const quoted = (name: string): string => `「${name}」`;
 export const ruleMessages = {
   label: "ルール",
   none: "なし",
-  fit: "ルールに合わせて設定を変える",
   blocked: "条件を満たしていない",
   missingProvider: "対応する外部の機能",
   loadMissingProvider: "対応する外部の機能を読み込む",

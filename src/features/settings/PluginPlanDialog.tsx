@@ -32,6 +32,9 @@ type Props = {
   onDeselect: (plugin: AnyPluginDefinition) => void;
 };
 
+const messagesOf = (plugin: AnyPluginDefinition) =>
+  plugin.slot === "rule" ? settingsMessages.requirements.rule : settingsMessages.requirements;
+
 const PluginList = ({ plugins }: { plugins: readonly AnyPluginDefinition[] }): ReactNode => (
   <ul className={styles.list}>
     {plugins.map(({ id, icon, label }) => (
@@ -68,7 +71,7 @@ const EnableBody = ({
   requirement: Requirement;
 }): ReactNode => (
   <>
-    <Section title={settingsMessages.requirements.enableTitle}>
+    <Section title={messagesOf(plugin).enableTitle}>
       <PluginList plugins={[plugin, ...requirement.plugins]} />
     </Section>
     {requirement.fixes.length > 0 && (
@@ -101,7 +104,7 @@ export const PluginPlanDialog = ({ dialogRef, plan, onConfirm, onDeselect }: Pro
       {plan?.kind === "enable" && plan.isChosen && (
         <form method="dialog">
           <Button type="submit" variant="quiet" onClick={() => onDeselect(plan.plugin)}>
-            {settingsMessages.requirements.deselect}
+            {messagesOf(plan.plugin).deselect}
           </Button>
         </form>
       )}
@@ -114,7 +117,7 @@ export const PluginPlanDialog = ({ dialogRef, plan, onConfirm, onDeselect }: Pro
             onClick={() => onConfirm(plan)}
           >
             {plan.kind === "enable"
-              ? settingsMessages.requirements.enableAll
+              ? messagesOf(plan.plugin).enableAll
               : settingsMessages.requirements.disableAll}
           </Button>
         </form>

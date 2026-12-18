@@ -15,7 +15,9 @@ import {
   pressButton,
   stubBrowserBetweenTests,
 } from "#/app/__tests__/domSupport.tsx";
+import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
+import { withRuleTag } from "#/app/statusEdits.ts";
 import { startExternalPluginLoading } from "#/features/store/externalPlugins.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
@@ -24,63 +26,115 @@ stubBrowserBetweenTests();
 
 const settings = () => within(document.querySelector<HTMLElement>("dialog[open]")!);
 
+const BINGO_TAG = builtinRegistry.pluginById("rule-bingo")!.tag!;
+
+const planDialog = () => within(document.querySelector<HTMLElement>("dialog[open]")!);
+
+const chosenRuleTag = (app: ReturnType<typeof openApp>): number =>
+  app.store.get(gameStatusAtom).core.ruleTag;
+
 describe("ルールの選択", () => {
-  test("盤面が 1 枚のときにビンゴを選ぶと、条件を満たしていない印と「合わせる」が出る", () => {
-    openApp();
-    openSettings();
-
-    chooseRadio("ビンゴ");
-
-    expect(settings().getByRole("img", { name: ruleMessages.blocked })).toBeDefined();
-    expect(settings().getByRole("button", { name: ruleMessages.fit })).toBeDefined();
-  });
-
-  test("ルールを選んだだけでは、盤面の枚数や大きさは変わらない", () => {
+  test("条件に合わないルールを選ぶと、ルールは選ばずに確認のダイアログが出る", () => {
     const app = openApp();
-    const before = app.store.get(gameStatusAtom).core;
+    const before = chosenRuleTag(app);
     openSettings();
 
     chooseRadio("ビンゴ");
 
-    const { ruleTag, ...after } = app.store.get(gameStatusAtom).core;
-    const { ruleTag: _, ...rest } = before;
-    expect(ruleTag).not.toBe(before.ruleTag);
-    expect(after).toEqual(rest);
+    expect(planDialog().getByText(settingsMessages.requirements.rule.enableTitle)).toBeDefined();
+    expect(planDialog().getByText(ruleMessages.conditions.boardCount(2))).toBeDefined();
+    expect(chosenRuleTag(app)).toBe(before);
   });
 
-  test("「合わせる」を押すと、足りない条件が直り、止まった印と「合わせる」が消える", () => {
+  test("承認すると、ルールが選ばれ、足りない条件が直る", () => {
     const app = openApp();
     openSettings();
     chooseRadio("ビンゴ");
 
-    pressButton(ruleMessages.fit);
+    pressButton(settingsMessages.requirements.rule.enableAll);
 
+    expect(chosenRuleTag(app)).toBe(BINGO_TAG);
     expect(app.store.get(gameStatusAtom).core.boardCount).toBe(2);
-    expect(settings().queryByRole("img", { name: ruleMessages.blocked })).toBeNull();
-    expect(settings().queryByRole("button", { name: ruleMessages.fit })).toBeNull();
+    expect(settings().queryByRole("button", { name: ruleMessages.blocked })).toBeNull();
   });
 
-  test("「合わせる」で直した設定は、元に戻すボタン 1 回で全部戻る", () => {
+  test("承認で変えた設定とルールは、元に戻すボタン 1 回で全部戻る", () => {
     const app = openApp();
     openSettings();
     chooseRadio("ビンゴ");
     const before = app.store.get(gameStatusAtom);
-
-    pressButton(ruleMessages.fit);
+    pressButton(settingsMessages.requirements.rule.enableAll);
     closeSettings();
+
     pressButton("元に戻す");
 
     expect(app.store.get(gameStatusAtom)).toEqual(before);
   });
 
-  test("条件を満たしているルールには、止まった印も「合わせる」も出ない", () => {
-    openApp((status) => ({ ...status, core: { ...status.core, boardCount: 2 } }));
+  test("閉じると、何も変わらない", () => {
+    const app = openApp();
+    const before = app.store.get(gameStatusAtom);
+    openSettings();
+    chooseRadio("ビンゴ");
+
+    pressButton(settingsMessages.requirements.cancel);
+
+    expect(app.store.get(gameStatusAtom)).toEqual(before);
+  });
+
+  test("条件に合うルールは、ダイアログなしで選ばれる", () => {
+    const app = openApp((status) => ({ ...status, core: { ...status.core, boardCount: 2 } }));
     openSettings();
 
     chooseRadio("ビンゴ");
 
-    expect(settings().queryByRole("img", { name: ruleMessages.blocked })).toBeNull();
-    expect(settings().queryByRole("button", { name: ruleMessages.fit })).toBeNull();
+    expect(chosenRuleTag(app)).toBe(BINGO_TAG);
+    expect(settings().queryByText(settingsMessages.requirements.cancel)).toBeNull();
+  });
+});
+
+describe("選ばれているが条件に合わなくなったルール", () => {
+  const openBlocked = () => {
+    const app = openApp((status) => withRuleTag(status, BINGO_TAG));
+    openSettings();
+    fireEvent.click(settings().getByRole("button", { name: ruleMessages.blocked }));
+    return app;
+  };
+
+  test("警告のボタンを押すと、確認のダイアログが出る", () => {
+    openBlocked();
+
+    expect(planDialog().getByText(ruleMessages.conditions.boardCount(2))).toBeDefined();
+    expect(planDialog().getByText(settingsMessages.requirements.rule.deselect)).toBeDefined();
+  });
+
+  test("承認すると、条件が直って警告が消える", () => {
+    const app = openBlocked();
+
+    pressButton(settingsMessages.requirements.rule.enableAll);
+
+    expect(chosenRuleTag(app)).toBe(BINGO_TAG);
+    expect(app.store.get(gameStatusAtom).core.boardCount).toBe(2);
+    expect(settings().queryByRole("button", { name: ruleMessages.blocked })).toBeNull();
+  });
+
+  test("ルールを外すと、ルールなしになり設定は変わらない", () => {
+    const app = openBlocked();
+    const boards = app.store.get(gameStatusAtom).core.boardCount;
+
+    pressButton(settingsMessages.requirements.rule.deselect);
+
+    expect(chosenRuleTag(app)).toBe(0);
+    expect(app.store.get(gameStatusAtom).core.boardCount).toBe(boards);
+  });
+
+  test("閉じると、何も変わらない", () => {
+    const app = openBlocked();
+    const before = app.store.get(gameStatusAtom);
+
+    pressButton(settingsMessages.requirements.cancel);
+
+    expect(app.store.get(gameStatusAtom)).toEqual(before);
   });
 });
 

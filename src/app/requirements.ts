@@ -3,6 +3,7 @@ import type { Requirement } from "@any-bingo/engine/requirements.ts";
 import { atom } from "jotai";
 
 import { applyRemediesAtom } from "#/app/remedies.ts";
+import { chooseRuleAtom } from "#/app/rule.ts";
 import { setPluginsEnabledAtom } from "#/app/scope.ts";
 import { runInTransaction } from "#/core/state/queryParams.ts";
 
@@ -25,6 +26,7 @@ export const applyRequirementAtom = atom(
         applyRemediesAtom,
         requirement.fixes.map(({ remedy }) => remedy),
       );
+      if (plugin.slot === "rule") set(chooseRuleAtom, plugin.tag ?? 0);
     });
   },
 );

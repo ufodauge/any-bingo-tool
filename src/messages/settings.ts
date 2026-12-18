@@ -58,6 +58,11 @@ export const settingsMessages = {
     disableAll: "まとめて無効にする",
     cancel: "閉じる",
     deselect: "この機能を選ばない",
+    rule: {
+      enableTitle: "選ぶルールと有効にする機能",
+      enableAll: "まとめて選ぶ",
+      deselect: "ルールを外す",
+    },
     toUse: (steps: readonly string[]) => `使うには: ${steps.join("・")}`,
   },
   externalPlugin: {
