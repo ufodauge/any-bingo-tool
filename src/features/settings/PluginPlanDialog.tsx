@@ -17,6 +17,7 @@ export type PluginPlan =
       readonly kind: "enable";
       readonly plugin: AnyPluginDefinition;
       readonly requirement: Requirement;
+      readonly isChosen: boolean;
     }
   | {
       readonly kind: "disable";
@@ -28,6 +29,7 @@ type Props = {
   dialogRef: Ref<HTMLDialogElement>;
   plan: PluginPlan | undefined;
   onConfirm: (plan: PluginPlan) => void;
+  onDeselect: (plugin: AnyPluginDefinition) => void;
 };
 
 const PluginList = ({ plugins }: { plugins: readonly AnyPluginDefinition[] }): ReactNode => (
@@ -82,7 +84,7 @@ const EnableBody = ({
   </>
 );
 
-export const PluginPlanDialog = ({ dialogRef, plan, onConfirm }: Props): ReactNode => (
+export const PluginPlanDialog = ({ dialogRef, plan, onConfirm, onDeselect }: Props): ReactNode => (
   <Dialog dialogRef={dialogRef}>
     {plan?.kind === "enable" && <EnableBody plugin={plan.plugin} requirement={plan.requirement} />}
     {plan?.kind === "disable" && (
@@ -96,6 +98,13 @@ export const PluginPlanDialog = ({ dialogRef, plan, onConfirm }: Props): ReactNo
           {settingsMessages.requirements.cancel}
         </Button>
       </form>
+      {plan?.kind === "enable" && plan.isChosen && (
+        <form method="dialog">
+          <Button type="submit" variant="quiet" onClick={() => onDeselect(plan.plugin)}>
+            {settingsMessages.requirements.deselect}
+          </Button>
+        </form>
+      )}
       {plan !== undefined && (
         <form method="dialog">
           <Button

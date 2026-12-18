@@ -57,6 +57,7 @@ export const settingsMessages = {
     disableTitle: "一緒に使えなくなるプラグイン",
     disableAll: "まとめて無効にする",
     cancel: "やめる",
+    deselect: "選ぶのをやめる",
     needs: (names: readonly string[]) => `必要: ${names.join(" / ")}`,
   },
   externalPlugin: {

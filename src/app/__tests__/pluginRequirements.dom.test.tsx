@@ -133,3 +133,45 @@ describe("他のプラグインが使う機能を切る", () => {
     expect(openPlanDialog()).toBeUndefined();
   });
 });
+
+describe("選ばれているが前提がそろわないプラグイン", () => {
+  const openBlocked = (): void => {
+    openApp();
+    openSettings();
+    pressToggle("マスを動かす");
+    pressButton("まとめて有効にする");
+    fireEvent.click(within(document.body).getAllByRole("button", { name: "中身なし" })[0]!);
+    expect(isOn("マスを動かす")).toBe(false);
+    pressToggle("マスを動かす");
+  };
+
+  test("まとめて有効にすると、前提をそろえて使える", () => {
+    openBlocked();
+
+    pressButton("まとめて有効にする");
+
+    expect(isOn("マスを動かす")).toBe(true);
+    expect(settingToggleOn("中身なし")).toBe(true);
+  });
+
+  test("選ぶのをやめると、選んだ状態だけが消え、設定は変わらない", () => {
+    openBlocked();
+
+    pressButton("選ぶのをやめる");
+    pressToggle("マスを動かす");
+
+    expect(planDialog().textContent).not.toContain("選ぶのをやめる");
+    expect(settingToggleOn("中身なし")).toBe(false);
+  });
+
+  test("閉じると、何も変わらない", () => {
+    openBlocked();
+
+    pressButton("やめる");
+
+    expect(isOn("マスを動かす")).toBe(false);
+    expect(settingToggleOn("中身なし")).toBe(false);
+    pressToggle("マスを動かす");
+    expect(planDialog().textContent).toContain("選ぶのをやめる");
+  });
+});

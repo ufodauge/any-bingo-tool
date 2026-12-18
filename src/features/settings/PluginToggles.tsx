@@ -43,7 +43,14 @@ export const PluginToggles = (): ReactNode => {
     }
     const requirement = requirementOf(plugin);
     if (isMet(requirement)) toggle(plugin.id);
-    else ask({ kind: "enable", plugin, requirement });
+    else {
+      ask({
+        kind: "enable",
+        plugin,
+        requirement,
+        isChosen: availability.get(plugin.id)?.kind === "blocked",
+      });
+    }
   };
 
   const confirm = (confirmed: PluginPlan): void => {
@@ -79,7 +86,12 @@ export const PluginToggles = (): ReactNode => {
             />
           );
         })}
-      <PluginPlanDialog dialogRef={dialogRef} plan={plan} onConfirm={confirm} />
+      <PluginPlanDialog
+        dialogRef={dialogRef}
+        plan={plan}
+        onConfirm={confirm}
+        onDeselect={(plugin) => disablePlugins([plugin])}
+      />
     </div>
   );
 };
