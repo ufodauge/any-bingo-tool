@@ -7,6 +7,7 @@ import { err, ok, type Result } from "@any-bingo/contract/util/result.ts";
 import { computeBoardsQuery } from "#/boards.ts";
 import { isEnginePort } from "#/context.ts";
 import { ExecutionError } from "#/failures.ts";
+import { canRelocateTile, relocateSections } from "#/occupancy.ts";
 import { sharedStateOf } from "#/pluginState.ts";
 import type { EnabledResolution } from "#/scope.ts";
 import { mixSeed } from "#/seed.ts";
@@ -37,6 +38,7 @@ const rebuildBoards = (
       options: sharedStateOf(layoutPlugin, snapshot),
       size: snapshot.boards.size,
       perBoardSeed: snapshot.boards.perBoardSeed,
+      contents: snapshot.boards.contents,
       seeds,
     }),
   };
@@ -148,5 +150,12 @@ export const applyOp = (
       return applySetLocal(snapshot, origin, op.value);
     case "command":
       return applyCommand(snapshot, resolution, origin, op);
+    case "relocate-tile":
+      return ok({
+        snapshot: canRelocateTile(snapshot, resolution.active.plugins, op)
+          ? relocateSections(snapshot, resolution.active.plugins, op)
+          : snapshot,
+        command: undefined,
+      });
   }
 };

@@ -1,4 +1,5 @@
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
+import type { TileContents } from "@any-bingo/contract/ports/board.ts";
 import type { Lattice } from "@any-bingo/contract/topology/topology.ts";
 import { jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import { randomSeedNumber } from "@any-bingo/contract/util/random.ts";
@@ -121,6 +122,13 @@ export const withBoardCount = (status: GameStatus, count: BoardCount): GameStatu
   ...status,
   core: { ...status.core, boardCount: count },
 });
+
+export const withContents = (status: GameStatus, contents: TileContents): GameStatus => ({
+  ...status,
+  core: { ...status.core, contents },
+});
+
+export const withEmptyContents = (status: GameStatus): GameStatus => withContents(status, "empty");
 
 export const withRuleTag = (status: GameStatus, ruleTag: number): GameStatus => ({
   ...status,

@@ -9,6 +9,7 @@ import {
   type PluginShape,
 } from "@any-bingo/contract/plugin.ts";
 import { definePort } from "@any-bingo/contract/port.ts";
+import type { TileContents } from "@any-bingo/contract/ports/board.ts";
 import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 
 import { unwrapOk } from "#/__tests__/unwrap.ts";
@@ -93,6 +94,7 @@ export type ScopeInput = {
   readonly size?: number;
   readonly boardCount?: number;
   readonly perBoardSeed?: boolean;
+  readonly contents?: TileContents;
   readonly seeds?: readonly number[];
   readonly teams?: TeamsQuery;
 };
@@ -118,6 +120,7 @@ export const scopeOf = (input: ScopeInput): EngineScope => {
     options: input.sections?.[layout.tag!] ?? layout.state?.empty(),
     size: input.size ?? 3,
     perBoardSeed: input.perBoardSeed ?? false,
+    contents: input.contents ?? "seeded",
     seeds: input.seeds ?? Array.from({ length: boardCount }, (_, i) => i + 1),
   });
   const teams = input.teams ?? TWO_TEAMS_WITH_SPARE_COLOR;

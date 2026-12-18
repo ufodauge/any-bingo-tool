@@ -3,7 +3,7 @@ import type { BlockReason } from "@any-bingo/engine/enabling.ts";
 
 import { ruleMessages } from "#/messages/rules.ts";
 
-const conditionLabelOf = (condition: Condition): string => {
+export const conditionLabelOf = (condition: Condition): string => {
   switch (condition.kind) {
     case "board-count":
       return ruleMessages.conditions.boardCount(condition.equals);
@@ -17,6 +17,8 @@ const conditionLabelOf = (condition: Condition): string => {
       return ruleMessages.conditions.teamCount(condition.equals);
     case "per-board-seed":
       return ruleMessages.conditions.perBoardSeed;
+    case "empty-contents":
+      return ruleMessages.conditions.emptyContents;
   }
 };
 

@@ -6,6 +6,7 @@ type Props = Omit<ButtonProps, "children" | "aria-label" | "pressed" | "onClick"
   Icon: IconComponent;
   label: string;
   shortcut?: string;
+  hint?: string;
   pressed: boolean;
   onPressedChange: (pressed: boolean) => void;
 };

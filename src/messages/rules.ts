@@ -11,5 +11,6 @@ export const ruleMessages = {
     unitCells: "1 マスずつのマス",
     teamCount: (count: number) => `チーム ${count}`,
     perBoardSeed: "盤面ごとのシード",
+    emptyContents: "中身なし",
   },
 } as const;

@@ -47,6 +47,7 @@ export const fillState = keyedRowsState({
   lifetime: "round",
   valueMax: COLORS_MAX,
   holdsPaletteNumbers: true,
+  movesWithTile: true,
 });
 
 export const fillPlugin = definePlugin<FillShape>({

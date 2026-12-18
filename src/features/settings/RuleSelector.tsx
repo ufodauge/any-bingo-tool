@@ -1,10 +1,10 @@
-import { remediesFor } from "@any-bingo/engine/conditions.ts";
+import { requirementsOf } from "@any-bingo/engine/requirements.ts";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Ban, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { registryAtom } from "#/app/registry.ts";
-import { applyRemediesAtom } from "#/app/remedies.ts";
+import { applyRequirementAtom } from "#/app/requirements.ts";
 import { chooseRuleAtom } from "#/app/rule.ts";
 import { boardsQueryAtom, resolutionAtom, teamsQueryAtom } from "#/app/scope.ts";
 import { Icon } from "#/core/ui/Icon.tsx";
@@ -23,11 +23,11 @@ const NO_RULE = "";
 
 export const RuleSelector = (): ReactNode => {
   const registry = useAtomValue(registryAtom);
-  const { slots, availability } = useAtomValue(resolutionAtom);
+  const { slots, availability, active, registered } = useAtomValue(resolutionAtom);
   const boards = useAtomValue(boardsQueryAtom);
   const teams = useAtomValue(teamsQueryAtom);
   const chooseRule = useSetAtom(chooseRuleAtom);
-  const applyRemedies = useSetAtom(applyRemediesAtom);
+  const applyRequirement = useSetAtom(applyRequirementAtom);
   const rules = registry.plugins.filter((plugin) => plugin.slot === "rule");
   if (rules.length === 0) return null;
   const chosen = rules.find((plugin) => plugin.id === slots.ruleId);
@@ -60,7 +60,12 @@ export const RuleSelector = (): ReactNode => {
               Icon={SlidersHorizontal}
               label={ruleMessages.fit}
               variant="default"
-              onClick={() => applyRemedies(remediesFor(chosen.conditions ?? [], { boards, teams }))}
+              onClick={() =>
+                applyRequirement({
+                  plugin: chosen,
+                  requirement: requirementsOf(registered, active, { boards, teams }, chosen),
+                })
+              }
             />
           </span>
         )}

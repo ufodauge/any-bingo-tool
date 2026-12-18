@@ -94,6 +94,12 @@ export type ViewNode<I> =
       readonly intent: I;
     }
   | {
+      readonly kind: "text-field";
+      readonly label: string;
+      readonly value: string;
+      readonly intent: I;
+    }
+  | {
       readonly kind: "resource-choices";
       readonly label: string;
       readonly items: readonly IconResourceIndex[];

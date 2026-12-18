@@ -40,6 +40,7 @@ export const replaceContentState = keyedRowsState({
   keySpace: "tile",
   lifetime: "round",
   valueMax: REPLACE_CONTENT_VALUE_MAX,
+  movesWithTile: true,
 });
 
 const replaceTileOp = (

@@ -174,6 +174,13 @@ describe("キャラ", () => {
     expect(pieceKeys(app)).toHaveLength(2);
   });
 
+  test("キャラのバッジは、つかめる印が付く", () => {
+    const app = withPieces();
+    clickOn(app.tile(0, 24));
+
+    expect(app.badge(0, 24).hasAttribute("data-grabbable")).toBe(true);
+  });
+
   test("バッジをつかんで、元のマスで離すと、キャラが外れる", () => {
     const app = withPieces();
     clickOn(app.tile(0, 24));

@@ -34,6 +34,7 @@ export const settingsMessages = {
   seedScope: "ボードごとにシードを持つ",
   keepMarksOnSeedChange: "シード変更時にリセットしない",
   sampleRandomizedCopy: "同じ要素の出現を許す",
+  emptyContents: "中身なし",
   markers: {
     group: "マーカーの色",
     color: "色",
@@ -47,6 +48,17 @@ export const settingsMessages = {
     group: "機能",
     locked: "選んでいる配置が使うため、切り替えられない",
     blocked: "必要な機能がオフのため、使えない",
+  },
+  requirements: {
+    enableTitle: "有効にするプラグイン",
+    settingsTitle: "合わせる設定",
+    missingTitle: "用意できないもの",
+    enableAll: "まとめて有効にする",
+    disableTitle: "一緒に使えなくなるプラグイン",
+    disableAll: "まとめて無効にする",
+    cancel: "やめる",
+    deselect: "選ぶのをやめる",
+    needs: (names: readonly string[]) => `必要: ${names.join(" / ")}`,
   },
   externalPlugin: {
     url: "外部プラグインの URL",

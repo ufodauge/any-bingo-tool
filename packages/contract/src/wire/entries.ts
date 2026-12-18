@@ -1,12 +1,18 @@
 import type { EdgeDecoration, TileDecoration, TileRef } from "#/appearance.ts";
-import { optional, sizedBytes, struct, uint, type Codec } from "#/codec/codec.ts";
+import { bool, optional, sizedBytes, struct, uint, type Codec } from "#/codec/codec.ts";
 import type { DocBlock } from "#/doc.ts";
-import { TEAM_COUNT_MAX } from "#/limits.ts";
+import { EXTERNAL_PLUGIN_STATE_MAX, TEAM_COUNT_MAX } from "#/limits.ts";
 import type { Verdict } from "#/op.ts";
 import type { Target } from "#/target.ts";
 import type { InputValue, MenuSection, Prompt, ViewNode } from "#/view.ts";
 import { wireEdgeDecorationCodec, wireTileDecorationCodec } from "#/wire/appearance.ts";
-import { boardIndexCodec, edgeIdCodec, targetCodec, tileRefCodec } from "#/wire/common.ts";
+import {
+  boardIndexCodec,
+  edgeIdCodec,
+  targetCodec,
+  tileKeyCodec,
+  tileRefCodec,
+} from "#/wire/common.ts";
 import { wireDocBlocksCodec } from "#/wire/doc.ts";
 import { WIRE_INTENT_BYTES_MAX, WIRE_MEMO_BYTES_MAX } from "#/wire/limits.ts";
 import {
@@ -108,6 +114,17 @@ export const WIRE_ENTRIES = {
     wireViewNodesCodec(wireIntentCodec),
   ),
   viewHandout: entry<Record<string, never>, DocBlock[]>(17, noRequest, wireDocBlocksCodec),
+  toolGrabbable: entry<Gesture, boolean>(20, gestureCodec, bool),
+  stateOccupies: entry<{ boardIndex: number; key: number }, boolean>(
+    18,
+    struct({ boardIndex: boardIndexCodec, key: tileKeyCodec }),
+    bool,
+  ),
+  stateRelocate: entry<{ boardIndex: number; from: number; to: number }, Uint8Array>(
+    19,
+    struct({ boardIndex: boardIndexCodec, from: tileKeyCodec, to: tileKeyCodec }),
+    sizedBytes({ max: EXTERNAL_PLUGIN_STATE_MAX }),
+  ),
 } as const;
 
 export const WIRE_ENTRY_NUMBERS: readonly number[] = Object.values(WIRE_ENTRIES).map(

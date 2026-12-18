@@ -15,6 +15,7 @@ export const ENTRY_OF_TOOL_HANDLE: Readonly<Record<ToolHandle, number>> = {
   press: WIRE_ENTRIES.toolPress.number,
   enter: WIRE_ENTRIES.toolEnter.number,
   release: WIRE_ENTRIES.toolRelease.number,
+  grabbable: WIRE_ENTRIES.toolGrabbable.number,
 };
 
 const duplicatesOf = <T>(values: readonly T[]): T[] =>
@@ -41,6 +42,11 @@ const manifestProblemOf = (
   if (entries.has(WIRE_ENTRIES.viewSettings.number) && manifest.settingsGroup === undefined) {
     return "Entry 11 needs settingsGroup";
   }
+  const hasOccupies = entries.has(WIRE_ENTRIES.stateOccupies.number);
+  if (hasOccupies !== entries.has(WIRE_ENTRIES.stateRelocate.number)) {
+    return "Entries 18 and 19 come as a pair";
+  }
+  if (hasOccupies && manifest.state === undefined) return "Entries 18 and 19 need a state";
   return undefined;
 };
 

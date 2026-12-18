@@ -109,6 +109,36 @@ describe("道具", () => {
   });
 });
 
+describe("つかめるか", () => {
+  test("チェックしたマスだけ、つかめる", async () => {
+    const plugin = await loadExample();
+    const tool = plugin.tools?.[0];
+    const ctx = contextOf(plugin, stateWithChecked(4));
+    expect(tool?.grabbable?.(ctx, { kind: "tile", boardIndex: 0, key: 4 })).toBe(true);
+    expect(tool?.grabbable?.(ctx, { kind: "tile", boardIndex: 0, key: 3 })).toBe(false);
+  });
+});
+
+describe("マスに付く状態", () => {
+  test("チェックしたマスを、占められているマスとして答える", async () => {
+    const plugin = await loadExample();
+    const tileBound = plugin.state?.tileBound;
+    const state = stateWithChecked(4);
+    expect(tileBound?.occupies(state, { boardIndex: 0, key: 4 })).toBe(true);
+    expect(tileBound?.occupies(state, { boardIndex: 0, key: 3 })).toBe(false);
+  });
+
+  test("チェックを別のマスへ動かした状態を返す", async () => {
+    const plugin = await loadExample();
+    const moved = plugin.state?.tileBound?.relocate(stateWithChecked(1, 4), {
+      boardIndex: 0,
+      from: 4,
+      to: 7,
+    });
+    expect(moved).toEqual(stateWithChecked(1, 7));
+  });
+});
+
 describe("判定", () => {
   test("チェック済みのマスを塗る命令は、ヒントとして拒み、それ以外は通す", async () => {
     const plugin = await loadExample();

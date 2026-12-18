@@ -9,6 +9,7 @@ import {
 import { enumOf, list, optional, struct, union, utf8, type Codec } from "#/codec/codec.ts";
 import {
   allValuesOf,
+  flagCodec,
   idCodec,
   iconResourceIndexCodec,
   optionalColorRefCodec,
@@ -40,6 +41,7 @@ const badgeCodec: Codec<Badge> = struct({
   id: idCodec,
   resource: optional(iconResourceIndexCodec),
   ring: optionalColorRefCodec,
+  text: optional(utf8({ maxBytes: WIRE_LABEL_BYTES_MAX })),
 });
 
 export const wireTileDecorationCodec: Codec<TileDecoration> = struct({
@@ -49,6 +51,7 @@ export const wireTileDecorationCodec: Codec<TileDecoration> = struct({
   badges: list(badgeCodec, { max: BADGES_MAX }),
   marks: list(enumOf(TILE_MARKS), { max: TILE_MARKS.length }),
   preview: optionalColorRefCodec,
+  hidesBadgeText: flagCodec,
 });
 
 export const wireEdgeDecorationCodec: Codec<EdgeDecoration> = struct({

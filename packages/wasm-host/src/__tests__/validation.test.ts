@@ -21,6 +21,16 @@ describe("読み込みの検証", () => {
     expect(await failureOf(fakeModule({ manifest }))).toBeUndefined();
   });
 
+  test("状態の entry (18・19) は、状態があり、2 つ揃っているときだけ読み込める", async () => {
+    const state = { lifetime: "round" as const, capacity: 32 };
+    const paired = { ...BASE_MANIFEST, state, entries: [18, 19] };
+    expect(await failureOf(fakeModule({ manifest: paired }))).toBeUndefined();
+    const single = { ...BASE_MANIFEST, state, entries: [18] };
+    expect(await failureOf(fakeModule({ manifest: single }))).toBe("manifest");
+    const stateless = { ...BASE_MANIFEST, entries: [18, 19] };
+    expect(await failureOf(fakeModule({ manifest: stateless }))).toBe("manifest");
+  });
+
   test("wasm でないバイト列は compile で失敗する", async () => {
     expect(await failureOf(Uint8Array.of(1, 2, 3))).toBe("compile");
   });

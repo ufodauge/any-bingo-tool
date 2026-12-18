@@ -2,7 +2,7 @@ import type { TileRef } from "@any-bingo/contract/appearance.ts";
 import type { Target } from "@any-bingo/contract/target.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { tileAppearanceOf, type TileAppearance } from "@any-bingo/engine/appearance.ts";
-import { previewPress } from "@any-bingo/engine/gestures.ts";
+import { isGrabbable, previewPress } from "@any-bingo/engine/gestures.ts";
 import type { EngineScope } from "@any-bingo/engine/scope.ts";
 import type { ToolEntry } from "@any-bingo/engine/tools.ts";
 import { useAtomValue } from "jotai";
@@ -35,24 +35,29 @@ type BadgesProps = {
   boardIndex: number;
   tile: Tile;
   entry: ToolEntry | undefined;
+  showText: boolean;
 };
 
-const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => {
+const Badges = ({ badges, boardIndex, tile, entry, showText }: BadgesProps): ReactNode => {
   const resources = useIconResources();
   const gesture = useToolGesture();
   const shown = badges.slice(0, BADGES_VISIBLE_MAX);
   const rest = badges.length - shown.length;
   const chipShift = (shown.length - 1) * BADGE_STEP_CQW + BADGE_SIZE_CQW - REST_CHIP_SIZE_CQW / 2;
-  const grabs = entry?.tool.listensTo.includes("badge") === true;
+  const text = showText
+    ? shown.flatMap((badge) => (badge.text === undefined ? [] : [badge.text])).join(" ")
+    : "";
   const targetOf = (badgeId: string): Target => ({
     kind: "badge",
     boardIndex,
     key: tile.key,
     badgeId,
   });
+  const scope = useAtomValue(engineScopeAtom);
   return (
     <div className={styles.badges}>
       {shown.map((badge, i) => {
+        const grabs = entry !== undefined && isGrabbable(scope, entry, targetOf(badge.id));
         const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
         return (
           <button
@@ -60,6 +65,7 @@ const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => 
             key={badge.id}
             data-badge={badge.id}
             data-interactive={grabs ? "" : undefined}
+            data-grabbable={grabs ? "" : undefined}
             tabIndex={grabs ? 0 : -1}
             className={styles.badge}
             style={
@@ -103,6 +109,7 @@ const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => 
           {boardMessages.hiddenTileCount(rest)}
         </span>
       )}
+      {text !== "" && <span className={styles.badgeText}>{text}</span>}
     </div>
   );
 };
@@ -161,6 +168,7 @@ export const TileView = ({
       ? previewPress(scope, entry, target)
       : undefined;
   const ringed = appearance.ring !== undefined;
+  const grabbable = listens && entry !== undefined && isGrabbable(scope, entry, target);
 
   return (
     <div
@@ -169,6 +177,7 @@ export const TileView = ({
       data-ringed={ringed ? "" : undefined}
       data-marks={appearance.marks.length > 0 ? appearance.marks.join(" ") : undefined}
       data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
+      data-grabbable={grabbable ? "" : undefined}
       data-prompt={promptPick === undefined ? undefined : ""}
       data-preview={appearance.preview === undefined ? undefined : ""}
       title={promptPick?.label}
@@ -203,7 +212,13 @@ export const TileView = ({
         <TileContent appearance={appearance} defaultResource={defaultResource} />
       </div>
       {appearance.badges.length > 0 && (
-        <Badges badges={appearance.badges} boardIndex={boardIndex} tile={tile} entry={entry} />
+        <Badges
+          badges={appearance.badges}
+          boardIndex={boardIndex}
+          tile={tile}
+          entry={entry}
+          showText={appearance.hidesBadgeText !== true}
+        />
       )}
       <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
     </div>

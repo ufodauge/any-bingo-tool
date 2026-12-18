@@ -1,12 +1,12 @@
 import { erasePlugin, type AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import { concealPlugin } from "@any-bingo/plugin-conceal/plugin.ts";
 import { customPointsPlugin } from "@any-bingo/plugin-custom-points/plugin.ts";
-import { emptyContentsPlugin } from "@any-bingo/plugin-empty-contents/plugin.ts";
 import { fillActionsPlugin } from "@any-bingo/plugin-fill-actions/plugin.ts";
 import { fillPlugin } from "@any-bingo/plugin-fill/plugin.ts";
 import { layoutGridPlugin } from "@any-bingo/plugin-layout-grid/plugin.ts";
 import { layoutRandomRectsPlugin } from "@any-bingo/plugin-layout-random-rects/plugin.ts";
 import { layoutShapePlugin } from "@any-bingo/plugin-layout-shape/plugin.ts";
+import { moveTilesPlugin } from "@any-bingo/plugin-move-tiles/plugin.ts";
 import { outlinePlugin } from "@any-bingo/plugin-outline/plugin.ts";
 import { piecesPlugin } from "@any-bingo/plugin-pieces/plugin.ts";
 import { replaceContentPlugin } from "@any-bingo/plugin-replace-content/plugin.ts";
@@ -23,12 +23,12 @@ export const BUILTIN_PLUGINS: readonly AnyPluginDefinition[] = [
   erasePlugin(fillPlugin),
   erasePlugin(fillActionsPlugin),
   erasePlugin(concealPlugin),
-  erasePlugin(emptyContentsPlugin),
   erasePlugin(scorePlugin),
   erasePlugin(customPointsPlugin),
   erasePlugin(outlinePlugin),
   erasePlugin(wallsPlugin),
   erasePlugin(piecesPlugin),
+  erasePlugin(moveTilesPlugin),
   erasePlugin(replaceContentPlugin),
   erasePlugin(bingoPlugin),
   erasePlugin(othelloPlugin),

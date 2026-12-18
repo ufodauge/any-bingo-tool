@@ -30,7 +30,7 @@ const SETTINGS_GROUPS = ["grid", "marker"] as const;
 const SLOTS = ["rule"] as const;
 const BOARD_COUNTS = [1, 2] as const;
 
-export const TOOL_HANDLES = ["options", "click", "press", "enter", "release"] as const;
+export const TOOL_HANDLES = ["options", "click", "press", "enter", "release", "grabbable"] as const;
 
 export type ToolHandle = (typeof TOOL_HANDLES)[number];
 
@@ -41,6 +41,7 @@ export const wireConditionCodec: Codec<Condition> = union({
   "unit-cells": {},
   "team-count": { equals: uint({ max: TEAM_COUNT_MAX }) },
   "per-board-seed": {},
+  "empty-contents": {},
 });
 
 const toolCodec = struct({

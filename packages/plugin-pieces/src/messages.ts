@@ -5,6 +5,7 @@ export const piecesMessages = {
   options: "キャラ",
   colorChoices: "キャラの色",
   remove: "外す",
+  labelField: "キャラの文字",
   place: "キャラを置く",
   noColor: "色なし",
   colorNumber: (value: number) => `色 ${value}`,

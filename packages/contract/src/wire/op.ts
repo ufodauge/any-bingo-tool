@@ -1,7 +1,7 @@
 import { enumOf, list, sizedBytes, struct, union, type Codec } from "#/codec/codec.ts";
 import { EXTERNAL_PLUGIN_STATE_MAX } from "#/limits.ts";
 import type { DenialStrength, Verdict } from "#/op.ts";
-import { allValuesOf, idCodec } from "#/wire/common.ts";
+import { allValuesOf, boardIndexCodec, idCodec, tileKeyCodec } from "#/wire/common.ts";
 import {
   WIRE_COMMAND_BYTES_MAX,
   WIRE_ENVELOPES_MAX,
@@ -14,6 +14,7 @@ export const wireOpCodec = union({
   "set-state": { bytes: sizedBytes({ max: EXTERNAL_PLUGIN_STATE_MAX }) },
   "set-local": { bytes: sizedBytes({ max: WIRE_LOCAL_BYTES_MAX }) },
   command: { port: idCodec, command: sizedBytes({ max: WIRE_COMMAND_BYTES_MAX }) },
+  "relocate-tile": { boardIndex: boardIndexCodec, from: tileKeyCodec, to: tileKeyCodec },
 });
 
 export type WireOp = ReturnType<typeof wireOpCodec.decode>;

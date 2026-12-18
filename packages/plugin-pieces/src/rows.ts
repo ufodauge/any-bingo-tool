@@ -1,4 +1,5 @@
-import { PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
+import { PIECES_PER_BOARD_MAX, PIECE_LABEL_BYTES_MAX } from "@any-bingo/contract/limits.ts";
+import { truncateUtf8 } from "@any-bingo/contract/util/text.ts";
 
 import type { Piece, PieceRows } from "#/state.ts";
 
@@ -28,6 +29,41 @@ export const removePiece = (rows: PieceRows, boardIndex: number, index: number):
     pieces.filter((_, j) => j !== index),
   );
 };
+
+export const relabelPiece = (
+  rows: PieceRows,
+  boardIndex: number,
+  index: number,
+  label: string,
+): PieceRows => {
+  const piece = rows[boardIndex]?.[index];
+  const next = truncateUtf8(label, PIECE_LABEL_BYTES_MAX);
+  if (piece === undefined || piece.label === next) return rows;
+  return withBoardPieces(
+    rows,
+    boardIndex,
+    (rows[boardIndex] ?? []).map((p, i) => (i === index ? { ...p, label: next } : p)),
+  );
+};
+
+export const isPieceAt = (rows: PieceRows, boardIndex: number, key: number): boolean =>
+  rows[boardIndex]?.some((piece) => piece.key === key) ?? false;
+
+export const relocatePieces = (
+  rows: PieceRows,
+  boardIndex: number,
+  from: number,
+  to: number,
+): PieceRows =>
+  isPieceAt(rows, boardIndex, from)
+    ? withBoardPieces(
+        rows,
+        boardIndex,
+        (rows[boardIndex] ?? []).map((piece) =>
+          piece.key === from ? { ...piece, key: to } : piece,
+        ),
+      )
+    : rows;
 
 export const movePiece = (
   rows: PieceRows,

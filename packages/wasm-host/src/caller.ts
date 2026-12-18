@@ -11,9 +11,11 @@ import { NO_RESULT, type WasmModule } from "#/module.ts";
 
 export type ErasedContext = PluginContext<unknown, unknown, readonly AnyPort[]>;
 
+export type CallContext = Pick<ErasedContext, "state" | "local" | "read">;
+
 export type EntryCaller = <Req, Res, T>(
   entry: WireEntry<Req, Res>,
-  ctx: ErasedContext,
+  ctx: CallContext,
   request: Req,
   interpret: (response: Res) => T,
 ) => T | undefined;
@@ -33,7 +35,7 @@ const concatBytes = (head: Uint8Array, tail: Uint8Array): Uint8Array => {
   return joined;
 };
 
-const queryEntryOf = (ctx: ErasedContext, port: AnyPort): WireContext["ports"] => {
+const queryEntryOf = (ctx: CallContext, port: AnyPort): WireContext["ports"] => {
   try {
     return [{ id: port.id, query: Uint8Array.from(encodeToBytes(port.query, ctx.read(port))) }];
   } catch {
@@ -47,9 +49,9 @@ export const createEntryCaller = (
   health: HealthCell,
 ): EntryCaller => {
   const readable = [...ENGINE_PORTS, ...consumed] as readonly AnyPort[];
-  const contexts = new WeakMap<ErasedContext, Uint8Array>();
+  const contexts = new WeakMap<CallContext, Uint8Array>();
 
-  const contextBytesOf = (ctx: ErasedContext): Uint8Array => {
+  const contextBytesOf = (ctx: CallContext): Uint8Array => {
     const cached = contexts.get(ctx);
     if (cached !== undefined) return cached;
     const bytes = Uint8Array.from(

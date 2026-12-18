@@ -66,6 +66,10 @@ export const enterTool = (
     ? ok(ignored(scope, memo))
     : stepOf(scope, entry, entry.tool.enter(contextOfPlugin(scope, entry.plugin), target, memo));
 
+export const isGrabbable = (scope: EngineScope, entry: ToolEntry, target: Target): boolean =>
+  listensTo(entry, target) &&
+  entry.tool.grabbable?.(contextOfPlugin(scope, entry.plugin), target) === true;
+
 export const releaseTool = (
   scope: EngineScope,
   entry: ToolEntry,

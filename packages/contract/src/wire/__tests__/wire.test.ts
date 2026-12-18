@@ -65,9 +65,9 @@ describe("説明の文書の codec", () => {
 });
 
 describe("ABI の値の codec", () => {
-  test("entry の番号は 1 から 17 まで重ならない", () => {
+  test("entry の番号は 1 から 20 まで重ならない", () => {
     expect([...WIRE_ENTRY_NUMBERS].sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 17 }, (_, i) => i + 1),
+      Array.from({ length: 20 }, (_, i) => i + 1),
     );
     expect(WIRE_ENTRIES.judge.number).toBe(14);
   });
@@ -113,6 +113,24 @@ describe("ABI の値の codec", () => {
     expect(roundTrip(wireManifestCodec, manifest)).toEqual(manifest);
   });
 
+  test("状態の entry (18・19) の要求と返事が往復する", () => {
+    const { stateOccupies, stateRelocate } = WIRE_ENTRIES;
+    expect(roundTrip(stateOccupies.request, { boardIndex: 1, key: 80 })).toEqual({
+      boardIndex: 1,
+      key: 80,
+    });
+    expect(roundTrip(stateOccupies.response, true)).toBe(true);
+    const grab = {
+      tool: 1,
+      target: { kind: "badge" as const, boardIndex: 0, key: 2, badgeId: "p" },
+    };
+    expect(roundTrip(WIRE_ENTRIES.toolGrabbable.request, grab)).toEqual(grab);
+    expect(roundTrip(WIRE_ENTRIES.toolGrabbable.response, false)).toBe(false);
+    const move = { boardIndex: 0, from: 2, to: 7 };
+    expect(roundTrip(stateRelocate.request, move)).toEqual(move);
+    expect(roundTrip(stateRelocate.response, Uint8Array.of(1, 2))).toEqual(Uint8Array.of(1, 2));
+  });
+
   test("文脈", () => {
     const context = {
       state: Uint8Array.of(1, 2, 3),
@@ -129,6 +147,8 @@ describe("ABI の値の codec", () => {
       { kind: "command" as const, port: "tile-color", command: Uint8Array.of(0, 1) },
     ];
     expect(roundTrip(wireOpsCodec, ops)).toEqual(ops);
+    const relocation = [{ kind: "relocate-tile" as const, boardIndex: 1, from: 3, to: 80 }];
+    expect(roundTrip(wireOpsCodec, relocation)).toEqual(relocation);
     const envelopes = [{ port: "board", command: Uint8Array.of(0, 0), origin: "x" }];
     expect(roundTrip(wireEnvelopesCodec, envelopes)).toEqual(envelopes);
   });
@@ -146,11 +166,17 @@ describe("ABI の値の codec", () => {
       background: paletteColor(3),
       ring: tokenColor("concealed"),
       content: { kind: "concealed" as const, label: "?" },
-      badges: [{ id: "b", resource: 4, ring: paletteColor(1) }],
+      badges: [{ id: "b", resource: 4, ring: paletteColor(1), text: "ひとり" }],
       marks: ["highlight" as const, "obstacle" as const, "idle" as const],
       preview: paletteColor(2),
+      hidesBadgeText: true as const,
     };
     expect(roundTrip(wireTileDecorationCodec, decoration)).toEqual(decoration);
+  });
+
+  test("バッジの文字は無くても往復する", () => {
+    const decoration = { badges: [{ id: "b" }], marks: [] };
+    expect(roundTrip(wireTileDecorationCodec, decoration)).toMatchObject(decoration);
   });
 
   test("タイルと対象", () => {
@@ -241,6 +267,14 @@ describe("ABI の値の codec", () => {
           },
         ],
       },
+    ];
+    const codec = wireViewNodesCodec(wireIntentCodec);
+    expect(roundTrip(codec, nodes)).toMatchObject(nodes);
+  });
+
+  test("文字の入力欄は、文字の値を含めて往復する", () => {
+    const nodes = [
+      { kind: "text-field" as const, label: "文字", value: "ひとり", intent: Uint8Array.of(4) },
     ];
     const codec = wireViewNodesCodec(wireIntentCodec);
     expect(roundTrip(codec, nodes)).toMatchObject(nodes);

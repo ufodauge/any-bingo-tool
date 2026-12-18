@@ -1,5 +1,5 @@
 import type { LayoutDecl, LayoutResult } from "@any-bingo/contract/layout.ts";
-import type { BoardFacts, BoardsQuery } from "@any-bingo/contract/ports/board.ts";
+import type { BoardFacts, BoardsQuery, TileContents } from "@any-bingo/contract/ports/board.ts";
 import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 
 export type BoardLayoutInput<O> = {
@@ -7,6 +7,7 @@ export type BoardLayoutInput<O> = {
   readonly options: O;
   readonly size: number;
   readonly perBoardSeed: boolean;
+  readonly contents: TileContents;
   readonly seeds: readonly number[];
 };
 
@@ -44,6 +45,7 @@ export const boardsQueryOf = <O>(
 ): BoardsQuery => ({
   size: input.size,
   perBoardSeed: input.perBoardSeed,
+  contents: input.contents,
   boards: layouts.map((layout, boardIndex) =>
     factsOfLayout(layout, seedOfBoard(input, boardIndex)),
   ),
