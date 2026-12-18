@@ -34,10 +34,9 @@ export const unitTile = (side: number, key: number): Tile => ({
 export const paintOf = (side: number, painted: Readonly<Record<number, number>>): number[] =>
   Array.from({ length: side * side }, (_, key) => painted[key] ?? 0);
 
-export const stateOf = (
-  turn: Partial<TurnState> = {},
-  enforcement: OthelloState["enforcement"] = "hint",
-): OthelloState => ({ turn: { ...emptyTurnState(), ...turn }, enforcement });
+export const stateOf = (turn: Partial<TurnState> = {}): OthelloState => ({
+  turn: { ...emptyTurnState(), ...turn },
+});
 
 export type Scene = {
   readonly side?: number;

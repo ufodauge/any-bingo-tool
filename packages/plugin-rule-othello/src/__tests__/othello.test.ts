@@ -65,7 +65,7 @@ describe("置けるマス", () => {
   test("まだ確定していない下書きのマスへの隣接は数えない", () => {
     const draft = [{ team: 1, boardIndex: 0, key: 6 }];
     const state = stateOf({ ...WINNER_PLACING, completedRounds: 1, draft });
-    expect(markAt({ painted: { 12: 1 }, state }, 0)).toEqual(["discouraged"]);
+    expect(markAt({ painted: { 12: 1 }, state }, 0)).toEqual(["unavailable"]);
   });
 
   test("大きさが可変のマスは、外形に接していれば隣接とする", () => {
@@ -119,12 +119,8 @@ describe("置くマスを選ぶ道具", () => {
     expect(click(7, { state: full })).toEqual([]);
   });
 
-  test("拒む設定では、置けないマスを下書きに入れない", () => {
-    expect(click(0, { state: stateOf(WINNER_PLACING, "block") })).toEqual([]);
-  });
-
-  test("表示だけの設定では、置けないマスも下書きに入れられる", () => {
-    expect(click(0, { state: stateOf(WINNER_PLACING, "hint") })).toHaveLength(1);
+  test("置けないマスは、下書きに入れない", () => {
+    expect(click(0, { state: stateOf(WINNER_PLACING) })).toEqual([]);
   });
 
   test("自分のルールが有効なときだけ使える道具として宣言する", () => {
@@ -139,12 +135,8 @@ describe("盤面の見た目", () => {
     expect(markAt({ state }, 12)).toEqual(["draft"]);
   });
 
-  test("表示だけの設定では、置けない空きマスに discouraged を出す", () => {
-    expect(markAt({ state: stateOf(WINNER_PLACING, "hint") }, 0)).toEqual(["discouraged"]);
-  });
-
-  test("拒む設定では、置けない空きマスに unavailable を出す", () => {
-    expect(markAt({ state: stateOf(WINNER_PLACING, "block") }, 0)).toEqual(["unavailable"]);
+  test("置けない空きマスに unavailable を出す", () => {
+    expect(markAt({ state: stateOf(WINNER_PLACING) }, 0)).toEqual(["unavailable"]);
   });
 
   test("置ける空きマスには candidate を出し、塗られたマスには印を出さない", () => {
@@ -292,10 +284,10 @@ describe("新しいゲーム", () => {
   const newGame = (scene: Parameters<typeof contextOf>[0]) =>
     othelloPlugin.handleIntent?.(contextOf(scene), { kind: "new-game" }, NO_INPUT) ?? [];
 
-  test("手番を空に戻し、強制の度合いは残し、塗られたマスを消す", () => {
-    const state = stateOf({ ...WINNER_PLACING, completedRounds: 2 }, "block");
+  test("手番を空に戻し、塗られたマスを消す", () => {
+    const state = stateOf({ ...WINNER_PLACING, completedRounds: 2 });
     const ops = newGame({ painted: { 6: 1, 7: 2 }, state });
-    expect(ops[0]).toEqual({ kind: "set-state", value: stateOf({}, "block") });
+    expect(ops[0]).toEqual({ kind: "set-state", value: stateOf({}) });
     expect(ops.slice(1).map((op) => op.kind === "command" && op.command)).toEqual([
       { kind: "paint", boardIndex: 0, keys: [6, 7], color: 0 },
     ]);
@@ -308,47 +300,23 @@ describe("置く道具の既定", () => {
   });
 });
 
-describe("強制の度合い", () => {
-  test("設定に、ルールの設定として強制の切り替えを出す", () => {
-    expect(othelloPlugin.views?.settings?.group).toBe("rule");
-    const [node] = othelloPlugin.views?.settings?.render(contextOf({})) ?? [];
-    expect(node).toMatchObject({ kind: "segmented", selected: 0 });
-  });
-
-  test("選んだ度合いを状態に保存する", () => {
-    const [op] =
-      othelloPlugin.handleIntent?.(
-        contextOf({}),
-        { kind: "choose-enforcement" },
-        { kind: "number", value: 1 },
-      ) ?? [];
-    expect(op).toEqual({ kind: "set-state", value: stateOf({}, "block") });
-  });
-
-  const judge = (keys: number[], enforcement: "hint" | "block", color = 1, origin = "fill") =>
+describe("ほかのプラグインの塗りの判定", () => {
+  const judge = (keys: number[], color = 1, origin = "fill") =>
     othelloPlugin.judge?.(
-      contextOf({ painted: { 12: 1 }, state: stateOf({ completedRounds: 1 }, enforcement) }),
+      contextOf({ painted: { 12: 1 }, state: stateOf({ completedRounds: 1 }) }),
       paintEnvelope(keys, color, origin),
     );
 
-  test("置けないマスへのほかのプラグインの塗りを、表示だけなら hint で判定する", () => {
-    expect(judge([0], "hint")).toEqual(deny("hint"));
-  });
-
-  test("置けないマスへのほかのプラグインの塗りを、拒むなら block で判定する", () => {
-    expect(judge([0], "block")).toEqual(deny("block"));
+  test("置けないマスへのほかのプラグインの塗りを、block で判定する", () => {
+    expect(judge([0])).toEqual(deny("block"));
   });
 
   test("置けるマスへの塗りと、消す塗りと、塗られたマスの塗り直しは通す", () => {
-    expect([judge([6], "block"), judge([0], "block", 0), judge([12], "block", 2)]).toEqual([
-      ALLOW,
-      ALLOW,
-      ALLOW,
-    ]);
+    expect([judge([6]), judge([0], 0), judge([12], 2)]).toEqual([ALLOW, ALLOW, ALLOW]);
   });
 
   test("自分が出した塗りは判定しない", () => {
-    expect(judge([0], "block", 1, othelloPlugin.id)).toEqual(ALLOW);
+    expect(judge([0], 1, othelloPlugin.id)).toEqual(ALLOW);
   });
 });
 
@@ -364,19 +332,21 @@ describe("宣言", () => {
   });
 
   test("状態はバイト列に書いて読むと同じになる", () => {
-    const state = stateOf(
-      { completedRounds: 2, stage: 1, winner: 2, draft: [{ team: 2, boardIndex: 0, key: 7 }] },
-      "block",
-    );
+    const state = stateOf({
+      completedRounds: 2,
+      stage: 1,
+      winner: 2,
+      draft: [{ team: 2, boardIndex: 0, key: 7 }],
+    });
     const bytes = Uint8Array.from(encodeToBytes(othelloState.codec, state));
     expect(decodeFromBytes(othelloState.codec, bytes)).toEqual(state);
   });
 
-  test("リセットで手番を初めに戻し、強制の度合いは残す", () => {
-    const reset = othelloState.reset?.(stateOf({ completedRounds: 4, winner: 1 }, "block"), {
+  test("リセットで手番を初めに戻す", () => {
+    const reset = othelloState.reset?.(stateOf({ completedRounds: 4, winner: 1 }), {
       kind: "all",
     });
-    expect(reset).toEqual(stateOf({}, "block"));
+    expect(reset).toEqual(stateOf({}));
   });
 
   test("状態の節の番号は tag と一致する", () => {

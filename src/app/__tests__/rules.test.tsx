@@ -104,7 +104,7 @@ describe("オセロ風", () => {
   const othelloGame = (): Store => {
     const store = gameWith((status: GameStatus) => ({
       core: { ...status.core, boardSize: 5, ruleTag: tagOf("rule-othello") },
-      sections: { [FILL]: [rowWith(5, { 11: 2, 12: 1, 14: 1 })] },
+      sections: { [FILL]: [rowWith(5, { 11: 2, 12: 1, 14: 1, 16: 1 })] },
     }));
     chooseTool(store, "rule-othello.place");
     return store;
@@ -147,10 +147,10 @@ describe("オセロ風", () => {
     clickOn(store, "rule-othello.place", tileAt(0, 13));
     pressGuide(store, ruleKitMessages.confirmDraft);
 
-    clickOn(store, "rule-othello.place", tileAt(0, 10));
+    clickOn(store, "rule-othello.place", tileAt(0, 8));
     pressGuide(store, ruleKitMessages.confirmDraft);
 
-    expect(paintRows(store)[0]!.slice(10, 15)).toEqual([1, 1, 1, 1, 1]);
+    expect(paintRows(store)[0]!.slice(10, 15)).toEqual([0, 2, 1, 2, 1]);
   });
 });
 

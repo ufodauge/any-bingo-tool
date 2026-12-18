@@ -1,18 +1,12 @@
 import type { TileMark } from "@any-bingo/contract/appearance.ts";
 import { valueAt } from "@any-bingo/contract/keyed.ts";
-import { ALLOW, NO_OPS, type Op } from "@any-bingo/contract/op.ts";
+import { ALLOW, NO_OPS, deny, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { commandFor } from "@any-bingo/contract/port.ts";
 import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, teamsPort, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import { flippedTileKeys } from "@any-bingo/rule-kit/board/flanking.ts";
-import {
-  enforcementOfInput,
-  enforcementSetting,
-  denialMarkOf,
-  verdictOf,
-} from "@any-bingo/rule-kit/enforcement.ts";
 import { teamOfTile } from "@any-bingo/rule-kit/ownership.ts";
 import {
   applyTurnIntent,
@@ -50,12 +44,7 @@ const BOARD_INDEX = 0;
 const BOARD_SIZES = [5, 7, 9];
 const NO_PAINT = 0;
 
-type OthelloIntent =
-  | TurnIntent
-  | { readonly kind: "choose-enforcement" }
-  | { readonly kind: "new-game" };
-
-const CHOOSE_ENFORCEMENT: OthelloIntent = { kind: "choose-enforcement" };
+type OthelloIntent = TurnIntent | { readonly kind: "new-game" };
 
 const NEW_GAME: OthelloIntent = { kind: "new-game" };
 
@@ -115,7 +104,7 @@ const confirmTurnIntent = (ctx: OthelloContext, intent: TurnIntent): Op[] => {
 };
 
 const startNewGame = (ctx: OthelloContext): Op[] => [
-  ctx.setState({ ...othelloState.empty(), enforcement: ctx.state.enforcement }),
+  ctx.setState(othelloState.empty()),
   ...clearPaintCommands(ctx.read(tileColorPort)).map((command) =>
     ctx.command(tileColorPort, command),
   ),
@@ -128,7 +117,7 @@ const placementMarksAt = (ctx: OthelloContext, key: number): TileMark[] => {
   const board = placementBoardOf(ctx);
   const isPlacing = phaseOf(OTHELLO_TURN_PLAN, ctx.state.turn).kind === "placing";
   if (!isPlacing || board === undefined || board.isPainted(key)) return [];
-  if (!isPlaceable(board, key)) return [denialMarkOf(ctx.state.enforcement)];
+  if (!isPlaceable(board, key)) return ["unavailable"];
   const isDraft = isDrafted(ctx.state.turn, {
     team: placingTeamOf(ctx),
     boardIndex: BOARD_INDEX,
@@ -198,10 +187,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
         if (target.kind !== "tile" || target.boardIndex !== BOARD_INDEX) return NO_OPS;
         if (team === NO_TEAM || board === undefined) return NO_OPS;
         const entry: DraftEntry = { team, boardIndex: BOARD_INDEX, key: target.key };
-        const refused =
-          !isDrafted(ctx.state.turn, entry) &&
-          ctx.state.enforcement === "block" &&
-          !isPlaceable(board, entry.key);
+        const refused = !isDrafted(ctx.state.turn, entry) && !isPlaceable(board, entry.key);
         if (refused) return NO_OPS;
         const turn = toggleDraft(OTHELLO_TURN_PLAN, ctx.state.turn, ctx.read(teamsPort), entry);
         return turn === ctx.state.turn ? NO_OPS : [ctx.setState({ ...ctx.state, turn })];
@@ -211,17 +197,9 @@ export const othelloPlugin = definePlugin<OthelloShape>({
   views: {
     guide: (ctx) => [guideNode(guideOf(ctx))],
     handout: (ctx) => othelloHandout({ label: othelloMessages.label, guide: guideOf(ctx) }),
-    settings: {
-      group: "rule",
-      render: (ctx) => [enforcementSetting(ctx.state.enforcement, CHOOSE_ENFORCEMENT)],
-    },
   },
-  handleIntent: (ctx, intent, input) => {
+  handleIntent: (ctx, intent) => {
     switch (intent.kind) {
-      case "choose-enforcement": {
-        const enforcement = enforcementOfInput(input);
-        return enforcement === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, enforcement })];
-      }
       case "new-game":
         return startNewGame(ctx);
       case "declare-winner":
@@ -236,6 +214,6 @@ export const othelloPlugin = definePlugin<OthelloShape>({
     if (command?.kind !== "paint" || command.boardIndex !== BOARD_INDEX) return ALLOW;
     if (command.color === NO_PAINT || board === undefined) return ALLOW;
     const refused = command.keys.some((key) => !board.isPainted(key) && !isPlaceable(board, key));
-    return verdictOf(ctx.state.enforcement, !refused);
+    return refused ? deny("block") : ALLOW;
   },
 });
