@@ -6,6 +6,7 @@
 
 .pluginContainer {
   display: grid;
+  gap: var(--space-1) var(--space-3);
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;

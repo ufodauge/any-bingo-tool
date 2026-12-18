@@ -7,6 +7,12 @@
   cursor: pointer;
   user-select: none;
 
+  &:not([data-checked]) > :last-child {
+    color: var(--color-text-muted);
+    opacity: var(--opacity-disabled);
+    filter: var(--filter-disabled);
+  }
+
   &[data-disabled] {
     color: var(--color-text-muted);
     filter: var(--filter-disabled);

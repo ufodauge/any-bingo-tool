@@ -15,7 +15,11 @@ type Props = {
 
 export const IconCheckbox = ({ Icon, label, hint, checked, disabled, onCheckedChange }: Props) => (
   <Tooltip label={[label, hint].filter(Boolean).join(": ")}>
-    <label className={styles.iconCheckbox} data-disabled={disabled || undefined}>
+    <label
+      className={styles.iconCheckbox}
+      data-checked={checked || undefined}
+      data-disabled={disabled || undefined}
+    >
       <Checkbox
         aria-label={label}
         checked={checked}
