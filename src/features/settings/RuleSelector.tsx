@@ -70,7 +70,7 @@ export const RuleSelector = (): ReactNode => {
         )}
       </IconField>
       <PluginPlanDialog {...dialogProps} />
-      <SettingsViews group="rule" />
+      <SettingsViews slot="rule" />
     </>
   );
 };

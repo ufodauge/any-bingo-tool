@@ -58,9 +58,7 @@ describe("伏せる見た目", () => {
 
 describe("設定", () => {
   const render = (hiddenBits: number) => {
-    const section = concealPlugin.views?.settings;
-    expect(section?.group).toBe("marker");
-    return section?.render(concealContext(hiddenBits));
+    return concealPlugin.views?.settings?.(concealContext(hiddenBits));
   };
 
   test("伏せているボードがなければ未塗り色、あれば伏せ色の見本を出す", () => {

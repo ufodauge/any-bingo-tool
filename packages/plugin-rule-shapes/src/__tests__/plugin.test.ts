@@ -437,7 +437,7 @@ describe("リセット権と設定", () => {
 
   test("お邪魔のマスを塗らせない設定をトグルで出し、選んだ値を状態に書く", () => {
     const ctx = contextWith();
-    const [setting] = shapesPlugin.views?.settings?.render(ctx) ?? [];
+    const [setting] = shapesPlugin.views?.settings?.(ctx) ?? [];
     expect(setting).toMatchObject({ kind: "toggle", pressed: false });
     const ops = shapesPlugin.handleIntent!(
       ctx,
@@ -445,6 +445,5 @@ describe("リセット権と設定", () => {
       { kind: "boolean", value: true },
     );
     expect(setStateOf(ops).enforcement).toBe("block");
-    expect(shapesPlugin.views?.settings?.group).toBe("rule");
   });
 });

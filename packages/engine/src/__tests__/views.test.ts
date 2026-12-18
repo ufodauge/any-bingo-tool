@@ -10,7 +10,8 @@ import {
   guideViews,
   handoutViews,
   promptViews,
-  settingsViews,
+  featureSettingsViews,
+  slotSettingsViews,
   teamColumnViews,
   toolOptionViews,
 } from "#/views.ts";
@@ -41,7 +42,7 @@ const viewer = (id: string, empty = false) =>
           icon: "hash",
           children: empty ? [] : [button(`${id}-cell-${at.tileIndex}`)],
         }),
-        settings: { group: "marker", render: () => [button(`${id}-settings`)] },
+        settings: () => [button(`${id}-settings`)],
         prompt: () => ({
           kind: "pick-tile",
           label: id,
@@ -84,9 +85,26 @@ describe("画面の語彙の収集", () => {
     ).toEqual([["a", 1]]);
   });
 
-  test("設定は、指定した置き場所のものだけ集める", () => {
-    expect(settingsViews(scope, "marker").map(({ pluginId }) => pluginId)).toEqual(["a", "b"]);
-    expect(settingsViews(scope, "grid")).toEqual([]);
+  test("設定は、スロットを持たない機能ごとに取り出し、スロットを持つものは含めない", () => {
+    const rule = erasePlugin(
+      definePlugin<{ readonly intent: Intent }>({
+        id: "rule-a",
+        tag: 50,
+        label: "rule-a",
+        icon: "hash",
+        slot: "rule",
+        views: { settings: () => [button("rule-a-settings")] },
+      }),
+    );
+    const feature = viewer("a");
+    const withRule = scopeOf({ plugins: [feature, rule], selection: { ruleId: "rule-a" } });
+
+    expect(labelsOf([{ value: featureSettingsViews(withRule, feature)! }])).toEqual([
+      ["a-settings"],
+    ]);
+    expect(featureSettingsViews(withRule, rule)).toBeUndefined();
+    expect(slotSettingsViews(withRule, "rule").map(({ pluginId }) => pluginId)).toEqual(["rule-a"]);
+    expect(slotSettingsViews(withRule, "layout")).toEqual([]);
   });
 
   test("道具のオプションとプロンプトを集める", () => {

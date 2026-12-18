@@ -1,7 +1,7 @@
 import type { TileRef } from "@any-bingo/contract/appearance.ts";
 import type { DocBlock } from "@any-bingo/contract/doc.ts";
-import type { AnyPluginDefinition, PluginId } from "@any-bingo/contract/plugin.ts";
-import type { MenuSection, Prompt, SettingsGroup, ViewNode } from "@any-bingo/contract/view.ts";
+import type { AnyPluginDefinition, PluginId, Slot } from "@any-bingo/contract/plugin.ts";
+import type { MenuSection, Prompt, ViewNode } from "@any-bingo/contract/view.ts";
 
 import { contextOfPlugin, type EngineScope } from "#/scope.ts";
 import type { ToolEntry } from "#/tools.ts";
@@ -64,15 +64,19 @@ export const cellMenuViews = (
     return section === undefined || section.children.length === 0 ? undefined : section;
   });
 
-export const settingsViews = (
+const settingsOf = (scope: EngineScope, plugin: AnyPluginDefinition): ViewNodes | undefined =>
+  nonEmpty(plugin.views?.settings?.(contextOfPlugin(scope, plugin)));
+
+export const featureSettingsViews = (
   scope: EngineScope,
-  group: SettingsGroup,
+  plugin: AnyPluginDefinition,
+): ViewNodes | undefined => (plugin.slot === undefined ? settingsOf(scope, plugin) : undefined);
+
+export const slotSettingsViews = (
+  scope: EngineScope,
+  slot: Slot,
 ): readonly FromPlugin<ViewNodes>[] =>
-  fromPlugins(scope, (plugin) =>
-    plugin.views?.settings?.group === group
-      ? nonEmpty(plugin.views.settings.render(contextOfPlugin(scope, plugin)))
-      : undefined,
-  );
+  fromPlugins(scope, (plugin) => (plugin.slot === slot ? settingsOf(scope, plugin) : undefined));
 
 export const toolOptionViews = (scope: EngineScope, entry: ToolEntry): ViewNodes =>
   entry.tool.options?.(contextOfPlugin(scope, entry.plugin)) ?? [];

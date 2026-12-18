@@ -11,7 +11,7 @@ import type { TeamsQuery } from "#/ports/teams.ts";
 import type { LocalStateDecl, SharedStateDecl } from "#/state.ts";
 import type { ToolDecl } from "#/tool.ts";
 import type { EdgeId } from "#/topology/topology.ts";
-import type { InputValue, MenuSection, Prompt, SettingsGroup, ViewNode } from "#/view.ts";
+import type { InputValue, MenuSection, Prompt, ViewNode } from "#/view.ts";
 
 export type PluginId = string;
 
@@ -39,10 +39,7 @@ export type Views<Ctx, I> = {
   guide?(ctx: Ctx): readonly ViewNode<I>[];
   handout?(ctx: Ctx): readonly DocBlock[];
   cellMenu?(ctx: Ctx, at: TileRef): MenuSection<I> | undefined;
-  readonly settings?: {
-    readonly group: SettingsGroup;
-    render(ctx: Ctx): readonly ViewNode<I>[];
-  };
+  settings?(ctx: Ctx): readonly ViewNode<I>[];
   prompt?(ctx: Ctx): Prompt<I> | undefined;
 };
 

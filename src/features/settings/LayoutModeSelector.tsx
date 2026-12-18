@@ -35,7 +35,7 @@ export const LayoutModeSelector = (): ReactNode => {
           onChange={setMode}
         />
       </IconField>
-      {mode === "shape" && <SettingsViews group="grid" />}
+      {mode === "shape" && <SettingsViews slot="layout" />}
     </>
   );
 };

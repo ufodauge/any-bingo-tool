@@ -164,8 +164,6 @@ export type Prompt<I> = {
   readonly intent: I;
 };
 
-export type SettingsGroup = "grid" | "marker" | "rule";
-
 export const numberInputOf = (input: InputValue): number | undefined =>
   input.kind === "number" ? input.value : undefined;
 

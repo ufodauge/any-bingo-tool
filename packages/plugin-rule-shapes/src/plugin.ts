@@ -344,10 +344,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         },
       ];
     },
-    settings: {
-      group: "rule",
-      render: (ctx) => [enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT)],
-    },
+    settings: (ctx) => [enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT)],
     prompt: (ctx) => {
       const { pending } = ctx.state;
       if (pending === undefined) return undefined;

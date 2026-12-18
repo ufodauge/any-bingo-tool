@@ -130,7 +130,7 @@ export const layoutShapePlugin = definePlugin<LayoutShapeShape>({
     },
   ],
   views: {
-    settings: { group: "grid", render: settingsViewOf },
+    settings: settingsViewOf,
   },
   handleIntent: (ctx, intent, input) => {
     switch (intent.kind) {

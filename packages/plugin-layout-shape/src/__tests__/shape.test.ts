@@ -228,8 +228,7 @@ describe("形を編集する道具", () => {
 });
 
 describe("設定の画面", () => {
-  const nodesOf = (shape: ShapeState) =>
-    layoutShapePlugin.views!.settings!.render(contextWith(shape));
+  const nodesOf = (shape: ShapeState) => layoutShapePlugin.views!.settings!(contextWith(shape));
   const findGrid = (shape: ShapeState) => {
     const [column] = nodesOf(shape);
     if (column?.kind !== "group") throw new Error("column expected");

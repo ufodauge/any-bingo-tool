@@ -79,7 +79,7 @@ export const concealPlugin = definePlugin<ConcealShape>({
         };
   },
   views: {
-    settings: { group: "marker", render: settingsOf },
+    settings: settingsOf,
   },
   handleIntent: (ctx, intent, input) => {
     const hidden = booleanInputOf(input);

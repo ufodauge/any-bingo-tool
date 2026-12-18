@@ -7,6 +7,7 @@ import { registryAtom } from "#/app/registry.ts";
 import { resolutionAtom, togglePluginAtom } from "#/app/scope.ts";
 import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { iconOf } from "#/core/view/icons.ts";
+import { FeatureSettings } from "#/features/settings/FeatureSettings.tsx";
 import { PluginPlanDialog } from "#/features/settings/PluginPlanDialog.tsx";
 import { requirementHintOf } from "#/features/settings/requirementLabels.ts";
 import { usePluginPlan } from "#/features/settings/usePluginPlan.ts";
@@ -47,21 +48,23 @@ export const PluginToggles = (): ReactNode => {
           const state = availability.get(plugin.id) ?? { kind: "off" as const };
           const isOn = state.kind === "on" || state.kind === "locked";
           return (
-            <IconToggle
-              key={plugin.id}
-              Icon={iconOf(plugin.icon)}
-              label={plugin.label}
-              hint={
-                state.kind === "locked"
-                  ? settingsMessages.features.locked
-                  : isOn
-                    ? undefined
-                    : requirementHintOf(requirementOf(plugin))
-              }
-              pressed={isOn}
-              disabled={state.kind === "locked"}
-              onPressedChange={() => press(plugin)}
-            />
+            <div key={plugin.id} className={styles.pluginContainer}>
+              <IconToggle
+                Icon={iconOf(plugin.icon)}
+                label={plugin.label}
+                hint={
+                  state.kind === "locked"
+                    ? settingsMessages.features.locked
+                    : isOn
+                      ? undefined
+                      : requirementHintOf(requirementOf(plugin))
+                }
+                pressed={isOn}
+                disabled={state.kind === "locked"}
+                onPressedChange={() => press(plugin)}
+              />
+              {isOn && <FeatureSettings plugin={plugin} />}
+            </div>
           );
         })}
       <PluginPlanDialog {...dialogProps} />

@@ -7,7 +7,6 @@ import { IconToggle } from "#/core/ui/IconToggle.tsx";
 import { TextInput } from "#/core/ui/TextInput.tsx";
 import { MarkerOwnerSelect } from "#/features/settings/MarkerOwnerSelect.tsx";
 import { useSetMarkerColors, usePaletteEntries } from "#/features/store/colors/colors.ts";
-import { SettingsViews } from "#/features/views/SettingsViews.tsx";
 import { commonMessages } from "#/messages/common.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -40,7 +39,6 @@ export const MarkerColorSetters = () => {
 
   return (
     <>
-      <SettingsViews group="marker" />
       <div role="group" aria-label={settingsMessages.markers.group} className={styles.colors}>
         {markerColors.map(({ color, owner }, index) => (
           <ViewTransition key={index} name={`marker-color-${index}`} enter="pop" exit="pop">
