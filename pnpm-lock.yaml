@@ -312,9 +312,6 @@ importers:
       '@any-bingo/rule-kit':
         specifier: workspace:*
         version: link:packages/rule-kit
-      '@any-bingo/wasm-host':
-        specifier: workspace:*
-        version: link:packages/wasm-host
       '@dnd-kit/helpers':
         specifier: 'catalog:'
         version: 0.5.3
@@ -554,16 +551,6 @@ importers:
       '@any-bingo/contract':
         specifier: workspace:*
         version: link:../contract
-
-  packages/wasm-host:
-    dependencies:
-      '@any-bingo/contract':
-        specifier: workspace:*
-        version: link:../contract
-    devDependencies:
-      '@any-bingo/engine':
-        specifier: workspace:*
-        version: link:../engine
 
 packages:
 

@@ -1,12 +1,11 @@
 import { useAtomValue } from "jotai";
-import { CloudDownload, Palette, Plug, Puzzle, SunMoon, Sprout } from "lucide-react";
+import { CloudDownload, Palette, Puzzle, SunMoon, Sprout } from "lucide-react";
 
 import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
 import { Disclosure } from "#/core/ui/Disclosure.tsx";
 import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
 import { OpenEditIconsButton } from "#/features/icons/OpenEditIconsButton.tsx";
 import { EmptyContentsToggle } from "#/features/settings/EmptyContentsToggle.tsx";
-import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
 import { GridSizeSelector } from "#/features/settings/GridSizeSelector.tsx";
 import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeedChangeToggle.tsx";
 import { LayoutModeSelector } from "#/features/settings/LayoutModeSelector.tsx";
@@ -50,10 +49,6 @@ export const SettingsForm = () => {
 
         <Disclosure Icon={Puzzle} label={settingsMessages.groups.features}>
           <PluginToggles />
-        </Disclosure>
-
-        <Disclosure Icon={Plug} label={settingsMessages.groups.externalPlugins}>
-          <ExternalPluginEditor />
         </Disclosure>
 
         <Disclosure Icon={SunMoon} label={settingsMessages.groups.display}>

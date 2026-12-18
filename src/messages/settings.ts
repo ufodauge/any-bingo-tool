@@ -4,7 +4,6 @@ export const settingsMessages = {
     board: "盤面",
     seed: "シード",
     features: "機能",
-    externalPlugins: "外部の機能",
     display: "テーマ",
     iconSource: "アイコンの読み込み元",
     colors: "色",
@@ -64,11 +63,5 @@ export const settingsMessages = {
       deselect: "ルールを外す",
     },
     toUse: (steps: readonly string[]) => `使うには: ${steps.join("・")}`,
-  },
-  externalPlugin: {
-    url: "外部の機能の URL",
-    urlPlaceholder: ".wasm",
-    ready: "読み込み済み",
-    guide: "機能の作り方 (新しいタブで開く)",
   },
 } as const;

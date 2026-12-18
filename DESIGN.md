@@ -149,7 +149,6 @@ motion:
 - **Button** (default / quiet / danger): default は rest の影、quiet は影なし、danger は赤い文字。`pressed` の間は accent の文字と薄い塗り。
 - **IconButton / IconToggle**: アイコンだけの正方形ボタン。名前はツールチップと `aria-label`。`IconToggle` は `aria-pressed` を持つ。アイコンは操作ごとに別のものを選ぶ。
 - **IconLabel / IconField**: アイコンだけのラベル (名前はツールチップ) と、それを前に付けた入力欄。
-- **IconLink**: IconButton と同じ見た目の外部リンク。新しいタブで開く。
 - **Disclosure**: `<details>` の畳める節。summary はアイコンと短い見出しとシェブロン。既定で閉じる。普段触らない設定を入れる。
 - **Checkbox / Slider / TextInput / Select**: ブラウザ標準の振る舞いを `--control-size` で揃えたもの。ふちは `--border-strong`。
 - **SegmentedControl**: 排他の選択。選択肢はアイコンだけでもよい (名前はツールチップ)。選択中は accent の文字と薄い塗り。
