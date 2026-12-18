@@ -1,7 +1,7 @@
 import type { TileMark } from "@any-bingo/contract/appearance.ts";
 import { enumOf } from "@any-bingo/contract/codec/codec.ts";
 import { ALLOW, deny, type DenialStrength, type Verdict } from "@any-bingo/contract/op.ts";
-import { numberInputOf, type InputValue, type ViewNode } from "@any-bingo/contract/view.ts";
+import { booleanInputOf, type InputValue, type ViewNode } from "@any-bingo/contract/view.ts";
 
 import { ruleKitMessages } from "#/messages.ts";
 
@@ -24,17 +24,14 @@ export const verdictOf = (enforcement: Enforcement, allowed: boolean): Verdict =
 export const denialMarkOf = (enforcement: Enforcement): TileMark => MARK_OF_DENIAL[enforcement];
 
 export const enforcementSetting = <I>(current: Enforcement, intent: I): ViewNode<I> => ({
-  kind: "segmented",
-  label: ruleKitMessages.enforcement,
-  options: [
-    { icon: "eye", label: ruleKitMessages.enforcementHint },
-    { icon: "ban", label: ruleKitMessages.enforcementBlock },
-  ],
-  selected: ENFORCEMENTS.indexOf(current),
+  kind: "toggle",
+  icon: "ban",
+  label: ruleKitMessages.blockObstacles,
+  pressed: current === "block",
   intent,
 });
 
 export const enforcementOfInput = (input: InputValue): Enforcement | undefined => {
-  const index = numberInputOf(input);
-  return index === undefined ? undefined : ENFORCEMENTS[index];
+  const blocking = booleanInputOf(input);
+  return blocking === undefined ? undefined : blocking ? "block" : "hint";
 };

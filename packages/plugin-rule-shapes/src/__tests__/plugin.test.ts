@@ -435,14 +435,14 @@ describe("リセット権と設定", () => {
     expect(setStateOf(ops).reset).toEqual({ status: "granted", holder: 1, rights: [1, 1] });
   });
 
-  test("強制の度合いを設定に出し、選んだ値を状態に書く", () => {
+  test("お邪魔のマスを塗らせない設定をトグルで出し、選んだ値を状態に書く", () => {
     const ctx = contextWith();
     const [setting] = shapesPlugin.views?.settings?.render(ctx) ?? [];
-    expect(setting).toMatchObject({ kind: "segmented", selected: 0 });
+    expect(setting).toMatchObject({ kind: "toggle", pressed: false });
     const ops = shapesPlugin.handleIntent!(
       ctx,
       { kind: "set-enforcement" },
-      { kind: "number", value: 1 },
+      { kind: "boolean", value: true },
     );
     expect(setStateOf(ops).enforcement).toBe("block");
     expect(shapesPlugin.views?.settings?.group).toBe("rule");

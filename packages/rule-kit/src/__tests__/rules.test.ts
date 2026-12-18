@@ -26,11 +26,12 @@ describe("強制の度合い", () => {
     expect(denialMarkOf("block")).toBe("unavailable");
   });
 
-  test("設定は 2 択で、選んだ番号から度合いを読める", () => {
+  test("設定はオンで拒む・オフで表示だけのトグルで、入力から度合いを読める", () => {
     const node = enforcementSetting("block", "intent");
-    expect(node).toMatchObject({ kind: "segmented", selected: 1, intent: "intent" });
-    expect(enforcementOfInput({ kind: "number", value: 0 })).toBe("hint");
-    expect(enforcementOfInput({ kind: "number", value: 5 })).toBeUndefined();
+    expect(node).toMatchObject({ kind: "toggle", pressed: true, intent: "intent" });
+    expect(enforcementOfInput({ kind: "boolean", value: false })).toBe("hint");
+    expect(enforcementOfInput({ kind: "boolean", value: true })).toBe("block");
+    expect(enforcementOfInput({ kind: "number", value: 1 })).toBeUndefined();
     expect(enforcementOfInput({ kind: "none" })).toBeUndefined();
   });
 
