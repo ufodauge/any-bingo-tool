@@ -55,16 +55,16 @@ describe("盤面の見出し", () => {
 
   test("数え方の切り替えは、盤面に 1x1 でないマスがないときは出さない", () => {
     const nodes = scorePlugin.views?.boardHeader?.(scoreContext("count", []), 0) ?? [];
-    expect(nodes.some((node) => node.kind === "button")).toBe(false);
+    expect(nodes.some((node) => node.kind === "segmented")).toBe(false);
   });
 
-  test("1x1 でないマスがあれば、数え方の切り替えを、今の数え方に応じたアイコンで出す", () => {
-    const buttonIcon = (mode: "count" | "size") =>
+  test("1x1 でないマスがあれば、数え方の切り替えを、今の数え方を選んだ状態で出す", () => {
+    const setting = (mode: "count" | "size") =>
       scorePlugin.views
         ?.boardHeader?.(scoreContext(mode, [], WIDE_TILE_BOARDS), 0)
-        .find((node) => node.kind === "button");
-    expect(buttonIcon("count")).toMatchObject({ icon: "square-plus" });
-    expect(buttonIcon("size")).toMatchObject({ icon: "weight" });
+        .find((node) => node.kind === "segmented");
+    expect(setting("count")).toMatchObject({ selected: 0 });
+    expect(setting("size")).toMatchObject({ selected: 1 });
   });
 
   test("面積で数えるときは、タイルの幅 x 高さを足す", () => {
@@ -74,15 +74,16 @@ describe("盤面の見出し", () => {
 });
 
 describe("意図", () => {
-  test("切り替えは数え方を入れ替える", () => {
-    const toggle = (mode: "count" | "size") =>
+  test("選んだ番号の数え方を状態に書き、範囲外は無視する", () => {
+    const choose = (index: number) =>
       scorePlugin.handleIntent?.(
-        scoreContext(mode, []),
-        { kind: "toggle-count-mode" },
-        { kind: "none" },
+        scoreContext("count", []),
+        { kind: "choose-count-mode" },
+        { kind: "number", value: index },
       );
-    expect(toggle("count")).toEqual([{ kind: "set-state", value: "size" }]);
-    expect(toggle("size")).toEqual([{ kind: "set-state", value: "count" }]);
+    expect(choose(1)).toEqual([{ kind: "set-state", value: "size" }]);
+    expect(choose(0)).toEqual([{ kind: "set-state", value: "count" }]);
+    expect(choose(5)).toEqual([]);
   });
 
   test("数え方の初期値はマス数", () => {

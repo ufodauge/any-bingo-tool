@@ -63,7 +63,7 @@ const richGame = () => {
     { kind: "hide-board", boardIndex: 1 },
     { kind: "boolean", value: true },
   );
-  intentTo(store, "score", { kind: "toggle-count-mode" }, { kind: "none" });
+  intentTo(store, "score", { kind: "choose-count-mode" }, { kind: "number", value: 1 });
   return store;
 };
 

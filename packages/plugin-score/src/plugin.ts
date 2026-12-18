@@ -1,18 +1,21 @@
 import { enumOf } from "@any-bingo/contract/codec/codec.ts";
 import { paletteColor, tokenColor, type ColorRef } from "@any-bingo/contract/color.ts";
+import { NO_OPS } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { boardPort, isUnitCellBoard, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { colorCountOf, teamsPort } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import type { SharedStateDecl } from "@any-bingo/contract/state.ts";
-import type { ViewNode } from "@any-bingo/contract/view.ts";
+import { numberInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
 
 import { countColors, type CountMode } from "#/countColors.ts";
 import { scoreMessages } from "#/messages.ts";
 
-type ScoreIntent = { readonly kind: "toggle-count-mode" };
+type ScoreIntent = { readonly kind: "choose-count-mode" };
 
-const TOGGLE_COUNT_MODE: ScoreIntent = { kind: "toggle-count-mode" };
+const CHOOSE_COUNT_MODE: ScoreIntent = { kind: "choose-count-mode" };
+
+const COUNT_MODES: readonly CountMode[] = ["count", "size"];
 
 type ScoreShape = {
   readonly state: CountMode;
@@ -31,20 +34,16 @@ export const scoreState: SharedStateDecl<CountMode> = {
 const hasNonUnitCell = (ctx: ScoreContext): boolean =>
   ctx.read(boardPort).boards.some((board) => !isUnitCellBoard(board));
 
-const countModeToggle = (mode: CountMode): ViewNode<ScoreIntent> =>
-  mode === "size"
-    ? {
-        kind: "button",
-        icon: "weight",
-        label: scoreMessages.countByArea,
-        intent: TOGGLE_COUNT_MODE,
-      }
-    : {
-        kind: "button",
-        icon: "square-plus",
-        label: scoreMessages.countByTiles,
-        intent: TOGGLE_COUNT_MODE,
-      };
+const countModeSetting = (mode: CountMode): ViewNode<ScoreIntent> => ({
+  kind: "segmented",
+  label: scoreMessages.countMode,
+  options: [
+    { icon: "square-plus", label: scoreMessages.countByTiles },
+    { icon: "weight", label: scoreMessages.countByArea },
+  ],
+  selected: COUNT_MODES.indexOf(mode),
+  intent: CHOOSE_COUNT_MODE,
+});
 
 const swatchOf = (colorNumber: number): { mark: ColorRef; label: string } =>
   colorNumber === 0
@@ -73,7 +72,7 @@ export const scorePlugin = definePlugin<ScoreShape>({
   consumes: [tileColorPort],
   views: {
     boardHeader: (ctx, boardIndex) => [
-      ...(hasNonUnitCell(ctx) ? [countModeToggle(ctx.state)] : []),
+      ...(hasNonUnitCell(ctx) ? [countModeSetting(ctx.state)] : []),
       {
         kind: "group",
         arrangement: "wrap",
@@ -81,5 +80,9 @@ export const scorePlugin = definePlugin<ScoreShape>({
       },
     ],
   },
-  handleIntent: (ctx) => [ctx.setState(ctx.state === "size" ? "count" : "size")],
+  handleIntent: (ctx, _intent, input) => {
+    const index = numberInputOf(input);
+    const mode = index === undefined ? undefined : COUNT_MODES[index];
+    return mode === undefined ? NO_OPS : [ctx.setState(mode)];
+  },
 });
