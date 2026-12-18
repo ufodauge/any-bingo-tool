@@ -35,6 +35,29 @@ describe("見た目の合成", () => {
     });
   });
 
+  test("メモを伏せる宣言は、重ねた結果に 1 つでもあれば残る", () => {
+    const scope = (hides: boolean) =>
+      scopeOf({
+        plugins: [
+          decorator("hider", "cover", hides ? { hidesNote: true } : {}),
+          decorator("noter", "mark", { note: "あ" }),
+        ],
+      });
+    expect(tileAppearanceOf(scope(true), AT)).toMatchObject({ note: "あ", hidesNote: true });
+    expect(tileAppearanceOf(scope(false), AT).hidesNote).toBeUndefined();
+  });
+
+  test("メモは、後のものが勝つ", () => {
+    const scope = scopeOf({
+      plugins: [
+        decorator("a", "mark", { note: "あ" }),
+        decorator("b", "mark", { note: "い" }),
+        decorator("c", "mark", {}),
+      ],
+    });
+    expect(tileAppearanceOf(scope, AT).note).toBe("い");
+  });
+
   test("予告の色は、後のものが勝つ", () => {
     const scope = scopeOf({
       plugins: [

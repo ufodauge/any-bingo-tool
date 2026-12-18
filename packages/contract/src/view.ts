@@ -97,6 +97,7 @@ export type ViewNode<I> =
       readonly kind: "text-field";
       readonly label: string;
       readonly value: string;
+      readonly multiline?: true;
       readonly intent: I;
     }
   | {

@@ -33,7 +33,9 @@ export type TileDecoration = {
   readonly preview?: ColorRef;
   readonly content?: TileContent;
   readonly badges?: readonly Badge[];
+  readonly note?: string;
   readonly marks?: readonly TileMark[];
+  readonly hidesNote?: true;
 };
 
 export type EdgeDecoration = { readonly color?: ColorRef };

@@ -30,6 +30,7 @@
     "@any-bingo/plugin-layout-grid": "workspace:*",
     "@any-bingo/plugin-layout-random-rects": "workspace:*",
     "@any-bingo/plugin-layout-shape": "workspace:*",
+    "@any-bingo/plugin-memo": "workspace:*",
     "@any-bingo/plugin-move-tiles": "workspace:*",
     "@any-bingo/plugin-outline": "workspace:*",
     "@any-bingo/plugin-pieces": "workspace:*",

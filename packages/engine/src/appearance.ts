@@ -20,7 +20,9 @@ export type TileAppearance = {
   readonly preview?: ColorRef;
   readonly content?: TileContent;
   readonly badges: readonly Badge[];
+  readonly note?: string;
   readonly marks: readonly TileMark[];
+  readonly hidesNote?: true;
 };
 
 export type EdgeAppearance = { readonly color?: ColorRef };
@@ -53,9 +55,11 @@ export const mergeTileAppearance = (
     ring: next.ring,
     preview: next.preview,
     content: next.content,
+    note: next.note,
   }),
   badges: [...base.badges, ...(next.badges ?? [])],
   marks: uniqueInOrder([...base.marks, ...(next.marks ?? [])]),
+  ...(base.hidesNote === true || next.hidesNote === true ? { hidesNote: true as const } : {}),
 });
 
 export const tileAppearanceOf = (scope: EngineScope, at: TileRef): TileAppearance =>

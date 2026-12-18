@@ -51,7 +51,7 @@ const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => 
   });
   const scope = useAtomValue(engineScopeAtom);
   return (
-    <div className={styles.badges}>
+    <>
       {shown.map((badge, i) => {
         const grabs = entry !== undefined && isGrabbable(scope, entry, targetOf(badge.id));
         const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
@@ -105,7 +105,7 @@ const Badges = ({ badges, boardIndex, tile, entry }: BadgesProps): ReactNode => 
           {boardMessages.hiddenTileCount(rest)}
         </span>
       )}
-    </div>
+    </>
   );
 };
 
@@ -163,6 +163,7 @@ export const TileView = ({
       ? previewPress(scope, entry, target)
       : undefined;
   const ringed = appearance.ring !== undefined;
+  const note = appearance.hidesNote === true ? undefined : appearance.note;
   const grabbable = listens && entry !== undefined && isGrabbable(scope, entry, target);
 
   return (
@@ -206,8 +207,15 @@ export const TileView = ({
       <div className={styles.content} data-ringed={ringed ? "" : undefined}>
         <TileContent appearance={appearance} defaultResource={defaultResource} />
       </div>
-      {appearance.badges.length > 0 && (
-        <Badges badges={appearance.badges} boardIndex={boardIndex} tile={tile} entry={entry} />
+      {(appearance.badges.length > 0 || note !== undefined) && (
+        <div className={styles.attached}>
+          <Badges badges={appearance.badges} boardIndex={boardIndex} tile={tile} entry={entry} />
+          {note !== undefined && (
+            <span className={styles.note} data-note>
+              {note}
+            </span>
+          )}
+        </div>
       )}
       <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
     </div>

@@ -75,6 +75,7 @@ export const concealPlugin = definePlugin<ConcealShape>({
       : {
           background: tokenColor("concealed"),
           content: { kind: "concealed", label: String(tileIndex) },
+          hidesNote: true,
         };
   },
   views: {
