@@ -290,6 +290,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     { kind: "per-board-seed" },
   ],
   state: shapesStateDecl,
+  allows: ["conceal", "score"],
   consumes: [tileColorPort],
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) => {

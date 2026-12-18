@@ -118,3 +118,47 @@ describe("一緒に使えなくなるプラグイン", () => {
     expect(dependentsAfterRemoving("a", plugins)).toEqual([]);
   });
 });
+
+describe("ルールを選ぶときに切る機能", () => {
+  const rule = (id: string, overrides: Partial<PluginDefinition> = {}) =>
+    plain(id, { slot: "rule", tag: 90, ...overrides });
+
+  const on = (id: string) => plain(id, { enabledByDefault: true });
+
+  const disablesOf = (target: string, plugins: ReturnType<typeof plain>[]): string[] =>
+    requirementOf(target, plugins).requirement.disables.map(({ id }) => id);
+
+  test("使ってよいと宣言されていない機能は、切る側に入る", () => {
+    expect(disablesOf("r", [rule("r", { allows: ["a"] }), on("a"), on("b")])).toEqual(["b"]);
+  });
+
+  test("ルールが知らない機能も、切る側に入る", () => {
+    expect(disablesOf("r", [rule("r"), on("new")])).toEqual(["new"]);
+  });
+
+  test("今オフの機能は、切る側に入らない", () => {
+    expect(disablesOf("r", [rule("r"), plain("off")])).toEqual([]);
+  });
+
+  test("ルールが前提にするポートの提供者は、宣言しなくても使ってよい", () => {
+    const needs = consumer("r", { slot: "rule", tag: 90 });
+    expect(disablesOf("r", [needs, { ...provider, enabledByDefault: true }, on("other")])).toEqual([
+      "other",
+    ]);
+  });
+
+  test("使ってよい機能が前提にする提供者も、使ってよい", () => {
+    const user = consumer("user", { enabledByDefault: true });
+    expect(
+      disablesOf("r", [
+        rule("r", { allows: ["user"] }),
+        user,
+        { ...provider, enabledByDefault: true },
+      ]),
+    ).toEqual([]);
+  });
+
+  test("ルールでないものを有効にするときは、何も切らない", () => {
+    expect(disablesOf("p", [plain("p"), on("a")])).toEqual([]);
+  });
+});

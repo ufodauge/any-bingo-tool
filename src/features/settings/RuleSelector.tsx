@@ -1,4 +1,4 @@
-import { isMet } from "@any-bingo/engine/requirements.ts";
+import { needsConfirmation } from "@any-bingo/engine/requirements.ts";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Ban, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
@@ -39,7 +39,7 @@ export const RuleSelector = (): ReactNode => {
     const plugin = rules.find((rule) => rule.id === id);
     if (plugin === undefined) return chooseRule(0);
     const requirement = requirementOf(plugin);
-    if (isMet(requirement)) chooseRule(plugin.tag ?? 0);
+    if (!needsConfirmation(requirement)) chooseRule(plugin.tag ?? 0);
     else ask({ kind: "enable", plugin, requirement, isChosen: plugin.id === chosen?.id });
   };
 
