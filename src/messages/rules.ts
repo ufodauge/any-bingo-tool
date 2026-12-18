@@ -19,6 +19,5 @@ export const ruleMessages = {
     unitCells: `${settingsMessages.layoutMode.label}を${quoted(settingsMessages.layoutMode.normal)}にする`,
     teamCount: (count: number) => `チームを ${count} つにする`,
     perBoardSeed: `${quoted(settingsMessages.seedScope)}をオン`,
-    emptyContents: `${quoted(settingsMessages.emptyContents)}をオン`,
   },
 } as const;

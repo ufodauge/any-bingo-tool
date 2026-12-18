@@ -9,14 +9,13 @@ import { Divider } from "#/core/ui/Divider.tsx";
 import { IconButton } from "#/core/ui/IconButton.tsx";
 import { MenuCloseContext } from "#/core/view/context.ts";
 import { CellMenuSection } from "#/features/board/CellMenuSection.tsx";
+import { keepsPopoverGestureOut, keepsTileGestureOut } from "#/features/board/tileControl.ts";
 import { PluginViewNodes } from "#/features/views/PluginViewNodes.tsx";
 import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/features/board/CellMenu.module.css";
 
 type Props = { boardIndex: number; tile: Tile; tileIndex: number };
-
-const stopPropagation = (e: { stopPropagation: () => void }): void => e.stopPropagation();
 
 const MenuSections = ({ boardIndex, tile, tileIndex }: Props): ReactNode => {
   const scope = useAtomValue(engineScopeAtom);
@@ -47,14 +46,7 @@ export const CellMenu = (props: Props): ReactNode => {
 
   return (
     <>
-      <span
-        data-cell-menu-trigger
-        className={styles.trigger}
-        onClick={stopPropagation}
-        onPointerDown={stopPropagation}
-        onPointerEnter={stopPropagation}
-        onPointerUp={stopPropagation}
-      >
+      <span data-tile-control className={styles.trigger} {...keepsTileGestureOut}>
         <IconButton
           variant="default"
           Icon={Ellipsis}
@@ -71,9 +63,7 @@ export const CellMenu = (props: Props): ReactNode => {
             setOpen(e.newState === "open");
           }
         }}
-        onClick={stopPropagation}
-        onPointerDown={stopPropagation}
-        onPointerUp={stopPropagation}
+        {...keepsPopoverGestureOut}
       >
         {open && (
           <MenuCloseContext value={() => document.getElementById(popoverId)?.hidePopover()}>

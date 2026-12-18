@@ -39,13 +39,6 @@ describe("条件の判定", () => {
     ).toBe(true);
   });
 
-  test("中身を空から始める設定のときだけ empty-contents を満たし、直し方は設定を空にすること", () => {
-    const empty = facts(gridBoards({ size: 5, contents: "empty" }));
-    expect(isSatisfied({ kind: "empty-contents" }, empty)).toBe(true);
-    expect(isSatisfied({ kind: "empty-contents" }, facts())).toBe(false);
-    expect(remedyFor({ kind: "empty-contents" }, facts())).toEqual({ kind: "use-empty-contents" });
-  });
-
   test("満たしていない条件だけを一覧にする", () => {
     const conditions: Condition[] = [
       { kind: "board-count", equals: 1 },

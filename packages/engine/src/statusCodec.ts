@@ -1,10 +1,10 @@
-// GameStatus をバイナリへ変換する (形式 v8)
+// GameStatus をバイナリへ変換する (形式 v9)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
 // プラグインごとのセクション (tag・長さ・本体) を並べる。
 //
 // レイアウト:
-//   byte 0   バージョン (= 8)
+//   byte 0   バージョン (= 9)
 //   byte 1   core のフラグ (下位 bit から)
 //     bit 0     boardCount - 1
 //     bit 1     allowSameElementOccurrence
@@ -18,6 +18,8 @@
 //     持ち主: 0 = なし, 1.. = チームの番号 (TEAM_COUNT_MAX まで)
 //   varint   layoutTag
 //   varint   ruleTag (ルールのプラグインの tag。0 = なし)
+//   varint   keptTags の個数, 続けて各 tag (varint)
+//     マスを動かすとき、動かさずに元のマスに残す機能の tag (昇順)。空 = 全部動かす
 //   --- ここから末尾までセクションの列 ---
 //   varint   tag
 //   varint   本体の byte 数
@@ -55,7 +57,7 @@ import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import type { Registry } from "#/registry.ts";
 import { NO_RULE_TAG, type CoreStatus, type GameStatus, type PaletteEntry } from "#/status.ts";
 
-export const FORMAT_VERSION = 8;
+export const FORMAT_VERSION = 9;
 
 const COUNT_MAX = 255;
 const BOARD_SIZE_MIN = 3;
@@ -100,6 +102,7 @@ const coreCodec: Codec<CoreStatus> = merge(
     palette: list(paletteEntry, { max: COUNT_MAX }),
     layoutTag: uint({ min: PLUGIN_TAG_MIN, max: PLUGIN_TAG_MAX }),
     ruleTag: uint({ min: NO_RULE_TAG, max: PLUGIN_TAG_MAX }),
+    keptTags: list(uint({ max: PLUGIN_TAG_MAX }), { max: PLUGIN_TAG_MAX }),
   }),
 );
 
@@ -115,6 +118,7 @@ const CORE_KEYS = [
   "palette",
   "layoutTag",
   "ruleTag",
+  "keptTags",
 ] as const satisfies readonly (keyof CoreStatus)[];
 
 export const CHANGE_KIND_SEPARATOR = "+";

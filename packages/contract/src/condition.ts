@@ -4,7 +4,6 @@ export type Condition =
   | { readonly kind: "board-size-at-least"; readonly min: number }
   | { readonly kind: "unit-cells" }
   | { readonly kind: "team-count"; readonly equals: number }
-  | { readonly kind: "per-board-seed" }
-  | { readonly kind: "empty-contents" };
+  | { readonly kind: "per-board-seed" };
 
 export type ConditionKind = Condition["kind"];

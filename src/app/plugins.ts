@@ -7,7 +7,6 @@ import { layoutGridPlugin } from "@any-bingo/plugin-layout-grid/plugin.ts";
 import { layoutRandomRectsPlugin } from "@any-bingo/plugin-layout-random-rects/plugin.ts";
 import { layoutShapePlugin } from "@any-bingo/plugin-layout-shape/plugin.ts";
 import { memoPlugin } from "@any-bingo/plugin-memo/plugin.ts";
-import { moveTilesPlugin } from "@any-bingo/plugin-move-tiles/plugin.ts";
 import { outlinePlugin } from "@any-bingo/plugin-outline/plugin.ts";
 import { piecesPlugin } from "@any-bingo/plugin-pieces/plugin.ts";
 import { replaceContentPlugin } from "@any-bingo/plugin-replace-content/plugin.ts";
@@ -30,7 +29,6 @@ export const BUILTIN_PLUGINS: readonly AnyPluginDefinition[] = [
   erasePlugin(wallsPlugin),
   erasePlugin(piecesPlugin),
   erasePlugin(memoPlugin),
-  erasePlugin(moveTilesPlugin),
   erasePlugin(replaceContentPlugin),
   erasePlugin(bingoPlugin),
   erasePlugin(othelloPlugin),

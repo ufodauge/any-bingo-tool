@@ -5,6 +5,7 @@ import {
   tileAppearanceOf,
   type TileAppearance,
 } from "@any-bingo/engine/appearance.ts";
+import { movingTagsOf } from "@any-bingo/engine/tileMove.ts";
 import { useAtomValue } from "jotai";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -61,15 +62,16 @@ const TileFace = ({ appearance }: { appearance: TileAppearance }): ReactNode => 
 
 export const GhostView = ({ grab, topology, boardIndex }: Props): ReactNode => {
   const scope = useAtomValue(engineScopeAtom);
-  const { ghost, target } = grab;
-  if (ghost === undefined || (target.kind !== "tile" && target.kind !== "badge")) return null;
+  const { target } = grab;
+  if (target.kind !== "tile" && target.kind !== "badge") return null;
+  if (grab.kind === "tool" && grab.ghost === undefined) return null;
   const tileIndex = topology.tiles.findIndex(({ key }) => key === target.key);
   const tile = topology.tiles[tileIndex];
   if (tile === undefined) return null;
   const at: TileRef = { boardIndex, tile, tileIndex };
 
-  if (ghost.kind === "tile") {
-    return <TileFace appearance={featureTileAppearanceOf(scope, at, ghost.features)} />;
+  if (grab.kind === "tile-move") {
+    return <TileFace appearance={featureTileAppearanceOf(scope, at, movingTagsOf(scope))} />;
   }
   const badge =
     target.kind === "badge"

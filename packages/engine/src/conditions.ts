@@ -7,8 +7,7 @@ export type Remedy =
   | { readonly kind: "set-board-size"; readonly size: number }
   | { readonly kind: "set-team-count"; readonly count: number }
   | { readonly kind: "use-default-layout" }
-  | { readonly kind: "use-per-board-seed" }
-  | { readonly kind: "use-empty-contents" };
+  | { readonly kind: "use-per-board-seed" };
 
 export const isSatisfied = (condition: Condition, { boards, teams }: ProviderFacts): boolean => {
   switch (condition.kind) {
@@ -24,8 +23,6 @@ export const isSatisfied = (condition: Condition, { boards, teams }: ProviderFac
       return teams.teamCount === condition.equals;
     case "per-board-seed":
       return boards.perBoardSeed;
-    case "empty-contents":
-      return boards.contents === "empty";
   }
 };
 
@@ -54,8 +51,6 @@ export const remedyFor = (condition: Condition, { boards }: ProviderFacts): Reme
       return { kind: "set-team-count", count: condition.equals };
     case "per-board-seed":
       return { kind: "use-per-board-seed" };
-    case "empty-contents":
-      return { kind: "use-empty-contents" };
   }
 };
 

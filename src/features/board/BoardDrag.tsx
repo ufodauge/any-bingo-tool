@@ -5,9 +5,15 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useState, type ReactNode } from "react";
 
 import { activeToolAtom } from "#/app/activeTool.ts";
-import { pressToolAtom, releaseToolAtom } from "#/app/run.ts";
+import { moveTileAtom, pressToolAtom, releaseToolAtom } from "#/app/run.ts";
 import { engineScopeAtom } from "#/app/scope.ts";
-import { GrabContext, targetOfData, type Grab } from "#/features/board/boardDrag.ts";
+import {
+  GrabContext,
+  dragDataOf,
+  targetOfData,
+  tileMoveOf,
+  type Grab,
+} from "#/features/board/boardDrag.ts";
 import { GhostView } from "#/features/board/GhostView.tsx";
 
 import styles from "#/features/board/BoardDrag.module.css";
@@ -19,26 +25,37 @@ export const BoardDrag = ({ topology, boardIndex, children }: Props): ReactNode 
   const scope = useAtomValue(engineScopeAtom);
   const press = useSetAtom(pressToolAtom);
   const release = useSetAtom(releaseToolAtom);
+  const moveTile = useSetAtom(moveTileAtom);
   const [grab, setGrab] = useState<Grab | undefined>();
 
   return (
     <DragDropProvider
       onDragStart={({ operation }) => {
-        const target = targetOfData(operation.source?.data);
-        if (entry === undefined || target === undefined) return;
+        const data = dragDataOf(operation.source?.data);
+        if (data === undefined) return;
+        if (data.kind === "tile-move") {
+          setGrab({ kind: "tile-move", target: data.target });
+          return;
+        }
+        if (entry === undefined) return;
         setGrab({
+          kind: "tool",
           entry,
-          target,
-          memo: press(entry, target),
-          ghost: ghostOf(scope, entry, target),
+          target: data.target,
+          memo: press(entry, data.target),
+          ghost: ghostOf(scope, entry, data.target),
         });
       }}
       onDragEnd={({ canceled, operation }) => {
         setGrab(undefined);
         const dropTarget = targetOfData(operation.target?.data);
-        if (grab !== undefined && !canceled && dropTarget !== undefined) {
+        if (grab === undefined || canceled || dropTarget === undefined) return;
+        if (grab.kind === "tool") {
           release(grab.entry, dropTarget, grab.memo);
+          return;
         }
+        const move = tileMoveOf(grab.target, dropTarget);
+        if (move !== undefined) moveTile(move);
       }}
     >
       <GrabContext value={grab}>{children}</GrabContext>

@@ -4,14 +4,17 @@ import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { tileAppearanceOf, type TileAppearance } from "@any-bingo/engine/appearance.ts";
 import { isGrabbable, previewPress } from "@any-bingo/engine/gestures.ts";
 import type { EngineScope } from "@any-bingo/engine/scope.ts";
+import { isTileMovable } from "@any-bingo/engine/tileMove.ts";
 import type { ToolEntry } from "@any-bingo/engine/tools.ts";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import { engineScopeAtom } from "#/app/scope.ts";
+import { useLongPress } from "#/core/dom/useLongPress.ts";
+import { useTimeout } from "#/core/effects/useTimeout.ts";
 import { cssColorOf } from "#/core/view/color.ts";
 import { useIconResources } from "#/core/view/context.ts";
-import { useDropCandidate, useGrabSource } from "#/features/board/boardDrag.ts";
+import { useDropCandidate, useGrabSource, useTileMoveSource } from "#/features/board/boardDrag.ts";
 import { CellMenu } from "#/features/board/CellMenu.tsx";
 import {
   isDragging,
@@ -19,6 +22,16 @@ import {
   releasePointerCaptureIfHeld,
   useToolGesture,
 } from "#/features/board/gesture.ts";
+import { TileHandle } from "#/features/board/TileHandle.tsx";
+import {
+  hideTouchControlsAtom,
+  isTouchControlsTile,
+  LONG_PRESS_MS,
+  LONG_PRESS_SLOP_PX,
+  showTouchControlsAtom,
+  TOUCH_CONTROLS_SHOWN_MS,
+  touchControlsTileAtom,
+} from "#/features/board/touchControls.ts";
 import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/features/board/TileView.module.css";
@@ -171,8 +184,8 @@ export const TileView = ({
 }: Props): ReactNode => {
   const scope = useAtomValue(engineScopeAtom);
   const gesture = useToolGesture();
-  const at: TileRef = { boardIndex, tile, tileIndex };
-  const appearance = tileAppearanceOf(scope, at);
+  const tileRef: TileRef = { boardIndex, tile, tileIndex };
+  const appearance = tileAppearanceOf(scope, tileRef);
   const target: Target = { kind: "tile", boardIndex, key: tile.key };
   const listens = entry?.tool.listensTo.includes("tile") === true && promptPick === undefined;
   const verdict =
@@ -181,11 +194,32 @@ export const TileView = ({
       : undefined;
   const ringed = appearance.ring !== undefined;
   const note = appearance.hidesNote === true ? undefined : appearance.note;
-  const grabbable = listens && entry !== undefined && isGrabbable(scope, entry, target);
+  const movable = isTileMovable(scope, { boardIndex, key: tile.key });
   const ref = useRef<HTMLDivElement>(null);
-  const { isGrabbed } = useGrabSource({ ref, target, grabbable });
+  const { isGrabbed } = useTileMoveSource({ ref, target, movable });
   const { isCandidate } = useDropCandidate({ ref, target });
   const marks = isCandidate ? [...appearance.marks, "candidate"] : appearance.marks;
+
+  const at = { boardIndex, key: tile.key };
+  const shownTile = useAtomValue(touchControlsTileAtom);
+  const showTouchControls = useSetAtom(showTouchControlsAtom);
+  const hideTouchControls = useSetAtom(hideTouchControlsAtom);
+  const controlsShown = isTouchControlsTile(shownTile, at);
+  const hideTimeout = useTimeout();
+  const longPress = useLongPress({
+    durationMs: LONG_PRESS_MS,
+    slopPx: LONG_PRESS_SLOP_PX,
+    onLongPress: () => {
+      showTouchControls(at);
+      hideTimeout.start(TOUCH_CONTROLS_SHOWN_MS, () => hideTouchControls(at));
+    },
+  });
+  const pressTool = (): void => {
+    if (listens && entry !== undefined) {
+      gesture.press(entry, target);
+      gesture.release(entry, target);
+    }
+  };
 
   return (
     <div
@@ -195,25 +229,42 @@ export const TileView = ({
       data-ringed={ringed ? "" : undefined}
       data-marks={marks.length > 0 ? marks.join(" ") : undefined}
       data-press={verdict?.kind === "deny" ? verdict.strength : undefined}
-      data-grabbable={grabbable ? "" : undefined}
       data-grabbed={isGrabbed ? "" : undefined}
+      data-controls-shown={controlsShown ? "" : undefined}
       data-prompt={promptPick === undefined ? undefined : ""}
       data-preview={appearance.preview === undefined ? undefined : ""}
       title={promptPick?.label}
       onClick={() => {
+        if (longPress.consumeLongPress()) return;
         if (promptPick !== undefined) promptPick.pick();
         else if (listens && entry !== undefined) gesture.click(entry, target);
       }}
       onPointerDown={(e) => {
-        if (!listens || entry === undefined || grabbable || !isPrimaryButton(e)) return;
+        if (e.pointerType === "touch") {
+          if (!controlsShown) hideTouchControls();
+          longPress.begin(e);
+          return;
+        }
+        if (!listens || entry === undefined || !isPrimaryButton(e)) return;
         releasePointerCaptureIfHeld(e.currentTarget, e.pointerId);
         gesture.press(entry, target);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === "touch") longPress.move(e);
       }}
       onPointerEnter={(e) => {
         if (listens && entry !== undefined && isDragging(e)) gesture.enter(entry, target);
       }}
-      onPointerUp={() => {
+      onPointerUp={(e) => {
+        if (e.pointerType === "touch") {
+          if (longPress.finish() === "tap") pressTool();
+          return;
+        }
         if (listens && entry !== undefined) gesture.release(entry, target);
+      }}
+      onPointerCancel={() => longPress.cancel()}
+      onContextMenu={(e) => {
+        if ((e.nativeEvent as Partial<PointerEvent>).pointerType === "touch") e.preventDefault();
       }}
       style={
         {
@@ -240,6 +291,7 @@ export const TileView = ({
           )}
         </div>
       )}
+      {movable && <TileHandle />}
       <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
     </div>
   );

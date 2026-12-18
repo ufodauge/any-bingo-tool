@@ -20,6 +20,7 @@ import { togglePluginAtom } from "#/app/scope.ts";
 import { gameStatusAtom } from "#/app/status.ts";
 import { defaultGameStatus, statusCodec } from "#/app/statusCodec.ts";
 import { withLayoutMode } from "#/app/statusEdits.ts";
+import { setCarriedAtom } from "#/features/store/carried.ts";
 
 stubBrowser();
 
@@ -69,30 +70,27 @@ const richGame = () => {
 
 const reopenedFromUrl = () => createStore().get(gameStatusAtom);
 
-describe("状態の URL (形式 v6)", () => {
+describe("状態の URL (形式 v9)", () => {
   test("マスを動かすときに残す機能の選択が、URL に入って往復できる", () => {
-    const store = gameWith((status) => ({
-      ...status,
-      core: { ...status.core, contents: "empty" },
-    }));
-    store.set(togglePluginAtom, "move-tiles");
-    intentTo(
-      store,
-      "move-tiles",
-      { kind: "carry", tag: tagOf("pieces") },
-      { kind: "boolean", value: false },
-    );
-    intentTo(
-      store,
-      "move-tiles",
-      { kind: "carry", tag: tagOf("fill") },
-      { kind: "boolean", value: false },
-    );
+    const store = gameWith((status) => status);
+    store.set(setCarriedAtom, { tag: tagOf("pieces"), carried: false });
+    store.set(setCarriedAtom, { tag: tagOf("fill"), carried: false });
 
     const status = currentStatus(store);
 
-    expect(status.sections[tagOf("move-tiles")]).toEqual([tagOf("fill"), tagOf("pieces")]);
+    expect(status.core.keptTags).toEqual(
+      [tagOf("fill"), tagOf("pieces")].toSorted((a, b) => a - b),
+    );
     expect(reopenedFromUrl()).toEqual(status);
+  });
+
+  test("残す機能を動かす機能に戻すと、選択から外れる", () => {
+    const store = gameWith((status) => status);
+    store.set(setCarriedAtom, { tag: tagOf("pieces"), carried: false });
+
+    store.set(setCarriedAtom, { tag: tagOf("pieces"), carried: true });
+
+    expect(currentStatus(store).core.keptTags).toEqual([]);
   });
 
   test("core・色の持ち主・ルールの選択・各プラグインの状態をまとめて往復できる", () => {

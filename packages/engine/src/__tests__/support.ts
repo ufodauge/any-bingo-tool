@@ -90,6 +90,7 @@ export type ScopeInput = {
   readonly layouts?: readonly AnyPluginDefinition[];
   readonly selection?: Partial<Selection>;
   readonly sections?: Readonly<Record<number, unknown>>;
+  readonly keptTags?: readonly number[];
   readonly locals?: Readonly<Record<string, unknown>>;
   readonly size?: number;
   readonly boardCount?: number;
@@ -126,6 +127,7 @@ export const scopeOf = (input: ScopeInput): EngineScope => {
   const teams = input.teams ?? TWO_TEAMS_WITH_SPARE_COLOR;
   const snapshot: EngineSnapshot = {
     sections: input.sections ?? {},
+    keptTags: input.keptTags ?? [],
     locals: new Map(Object.entries(input.locals ?? {})),
     boards,
     teams,

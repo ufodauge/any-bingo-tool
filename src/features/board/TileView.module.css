@@ -30,25 +30,27 @@
     scale: 0.92;
   }
 
-  &[data-grabbable] {
-    cursor: grab;
-    touch-action: none;
-
-    &:active {
-      cursor: grabbing;
-    }
-  }
-
   &[data-grabbed] {
     opacity: var(--opacity-discouraged);
   }
 
-  &:is(:hover, :focus-within) > [data-cell-menu-trigger] {
-    opacity: 0.6;
+  -webkit-touch-callout: none;
+
+  @media (hover: hover) {
+    &:is(:hover, :focus-within) > [data-tile-control] {
+      opacity: 0.6;
+      pointer-events: auto;
+    }
   }
 
-  & > [data-cell-menu-trigger]:is(:hover, :focus-within, :has(:popover-open)) {
+  &[data-controls-shown] > [data-tile-control] {
+    opacity: 0.6;
+    pointer-events: auto;
+  }
+
+  & > [data-tile-control]:is(:hover, :focus-within, :has(:popover-open)) {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 

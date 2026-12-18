@@ -1,0 +1,31 @@
+.handle {
+  --control-size: var(--space-6);
+  --icon-size: var(--icon-size-sm);
+
+  grid-area: 1 / 1;
+  place-self: start;
+  margin: var(--space-1);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+  anchor-name: --tile-handle;
+  cursor: grab;
+  touch-action: none;
+}
+
+.popover {
+  position-anchor: --tile-handle;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline;
+  inline-size: max-content;
+  max-inline-size: min(calc(var(--control-size) * 9), calc(100vw - var(--space-4)));
+  margin: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+  cursor: auto;
+}

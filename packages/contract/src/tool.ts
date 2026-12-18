@@ -5,9 +5,7 @@ import type { ViewNode } from "#/view.ts";
 
 export type GestureStep<M> = { readonly ops: readonly Op[]; readonly memo: M };
 
-export type Ghost =
-  | { readonly kind: "tile"; readonly features: readonly number[] }
-  | { readonly kind: "badge" };
+export type Ghost = { readonly kind: "badge" };
 
 export type ToolDecl<Ctx, I, M> = {
   readonly id: string;

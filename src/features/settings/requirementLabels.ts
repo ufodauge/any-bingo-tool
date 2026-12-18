@@ -18,8 +18,6 @@ export const conditionStepOf = (condition: Condition): string => {
       return ruleMessages.conditions.teamCount(condition.equals);
     case "per-board-seed":
       return ruleMessages.conditions.perBoardSeed;
-    case "empty-contents":
-      return ruleMessages.conditions.emptyContents;
   }
 };
 

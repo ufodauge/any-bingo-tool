@@ -7,7 +7,6 @@ import {
   withBoardCount,
   withBoardSize,
   withDefaultLayout,
-  withEmptyContents,
   withSeedScope,
 } from "#/app/statusEdits.ts";
 import { runInTransaction } from "#/core/state/queryParams.ts";
@@ -24,8 +23,6 @@ const applyRemedy = (get: Getter, set: Setter, remedy: Remedy): void => {
       return set(teamsCountAtom, remedy.count);
     case "use-default-layout":
       return set(editStatusAtom, (status) => withDefaultLayout(status, registry));
-    case "use-empty-contents":
-      return set(editStatusAtom, (status) => withEmptyContents(status));
     case "use-per-board-seed":
       return set(editStatusAtom, (status) => withSeedScope(status, "per-board", registry));
   }

@@ -21,6 +21,7 @@ export type HarnessInput = {
   readonly teams?: TeamsQuery;
   readonly icons?: IconsQuery;
   readonly sections?: Readonly<Record<SectionTag, unknown>>;
+  readonly keptTags?: readonly SectionTag[];
   readonly locals?: Readonly<Record<PluginId, unknown>>;
 };
 
@@ -39,6 +40,7 @@ export type Harness = {
 export const createHarness = (input: HarnessInput): Harness => {
   const snapshot: EngineSnapshot = {
     sections: input.sections ?? {},
+    keptTags: input.keptTags ?? [],
     locals: new Map(Object.entries(input.locals ?? {})),
     boards: input.boards ?? gridBoards({ size: 3 }),
     teams: input.teams ?? TWO_TEAMS_WITH_SPARE_COLOR,

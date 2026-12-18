@@ -1,4 +1,5 @@
 import type { PluginId } from "@any-bingo/contract/plugin.ts";
+import type { TileMove } from "@any-bingo/contract/state.ts";
 import type { Target } from "@any-bingo/contract/target.ts";
 import type { Result } from "@any-bingo/contract/util/result.ts";
 import type { InputValue } from "@any-bingo/contract/view.ts";
@@ -12,6 +13,7 @@ import {
   releaseTool,
   type GestureProgress,
 } from "@any-bingo/engine/gestures.ts";
+import { moveTile } from "@any-bingo/engine/tileMove.ts";
 import type { ToolEntry } from "@any-bingo/engine/tools.ts";
 import { atom } from "jotai";
 
@@ -86,3 +88,7 @@ export const applyIntentAtom = atom(
     set(executionOutcomeAtom, applyIntent(get(engineScopeAtom), pluginId, intent, input));
   },
 );
+
+export const moveTileAtom = atom(null, (get, set, move: TileMove): void => {
+  set(commitExecutionAtom, moveTile(get(engineScopeAtom), move));
+});

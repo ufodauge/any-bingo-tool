@@ -84,7 +84,7 @@ const grabber = erasePlugin(
         icon: "hash",
         listensTo: ["tile"],
         grabbable: (_ctx, target) => target.kind === "tile" && target.key < 5,
-        ghost: () => ({ kind: "tile", features: [10] }),
+        ghost: () => ({ kind: "badge" }),
         droppable: (_ctx, target, memo) => target.kind === "tile" && target.key === memo,
       },
     ],
@@ -157,7 +157,7 @@ describe("つかんで落とす", () => {
   const carry = () => entryOf("grabber.carry");
 
   test("つかめる対象のときだけ、つかんだ姿を返す", () => {
-    expect(ghostOf(scope, carry(), tile(2))).toEqual({ kind: "tile", features: [10] });
+    expect(ghostOf(scope, carry(), tile(2))).toEqual({ kind: "badge" });
     expect(ghostOf(scope, carry(), tile(7))).toBeUndefined();
     expect(ghostOf(scope, carry(), edge)).toBeUndefined();
   });

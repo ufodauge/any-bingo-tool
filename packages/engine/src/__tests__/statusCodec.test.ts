@@ -135,9 +135,9 @@ describe("v6 のセクション (TLV)", () => {
     }
   });
 
-  test("v8 以外のバージョンは読めない", () => {
+  test("v9 以外のバージョンは読めない", () => {
     const bytes = codec.encode(baseStatus());
-    for (const version of [0, 1, 4, 5, 6, 7, 9]) {
+    for (const version of [0, 1, 4, 5, 6, 7, 8, 10]) {
       expect(() => codec.decode(Uint8Array.from([version, ...bytes.slice(1)]))).toThrow();
     }
   });
@@ -171,6 +171,7 @@ describe("v6 のセクション (TLV)", () => {
       ],
       layoutTag: 127,
       ruleTag: 50,
+      keptTags: [3, 24],
     };
     expect(codec.decode(codec.encode(status)).core).toEqual(status.core);
   });
@@ -239,6 +240,15 @@ describe("v6 で足した項目", () => {
 
   test("ルールを選んでいない既定の状態は ruleTag が 0", () => {
     expect(codec.decode(codec.encode(baseStatus())).core.ruleTag).toBe(0);
+  });
+
+  test("動かさずに残す機能の tag の並びが往復し、既定は空", () => {
+    const status = baseStatus();
+    expect(codec.decode(codec.encode(status)).core.keptTags).toEqual([]);
+
+    status.core.keptTags = [12, 40];
+
+    expect(codec.decode(codec.encode(status)).core.keptTags).toEqual([12, 40]);
   });
 
   test("色の持ち主が範囲の外なら書き込みで throw する", () => {

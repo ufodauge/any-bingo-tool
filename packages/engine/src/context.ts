@@ -4,12 +4,10 @@ import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import type { AnyPort, QueryOf } from "@any-bingo/contract/port.ts";
 import { boardPort } from "@any-bingo/contract/ports/board.ts";
 import { iconsPort } from "@any-bingo/contract/ports/icons.ts";
-import { occupancyPort } from "@any-bingo/contract/ports/occupancy.ts";
 import { teamsPort } from "@any-bingo/contract/ports/teams.ts";
 import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
 
 import type { ActivePlugins } from "#/activePlugins.ts";
-import { occupancyOf } from "#/occupancy.ts";
 import { localStateOf, sharedStateOf } from "#/pluginState.ts";
 import { mixSeed } from "#/seed.ts";
 import type { EngineSnapshot } from "#/snapshot.ts";
@@ -24,12 +22,7 @@ export class PortAccessError extends Error {
   }
 }
 
-const ENGINE_PORT_IDS: ReadonlySet<string> = new Set([
-  boardPort.id,
-  teamsPort.id,
-  iconsPort.id,
-  occupancyPort.id,
-]);
+const ENGINE_PORT_IDS: ReadonlySet<string> = new Set([boardPort.id, teamsPort.id, iconsPort.id]);
 
 export const isEnginePort = (portId: string): boolean => ENGINE_PORT_IDS.has(portId);
 
@@ -45,7 +38,6 @@ export const createPortReader = (snapshot: EngineSnapshot, active: ActivePlugins
     [boardPort.id, () => snapshot.boards],
     [teamsPort.id, () => snapshot.teams],
     [iconsPort.id, () => snapshot.icons],
-    [occupancyPort.id, () => occupancyOf(snapshot, active.plugins)],
   ]);
   const engineAnswers = new Map<string, unknown>();
   const providedQueries = new Map<string, unknown>();
