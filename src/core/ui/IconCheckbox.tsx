@@ -8,13 +8,22 @@ type Props = {
   Icon: IconComponent;
   label: string;
   hint?: string;
+  tooltip?: boolean;
   checked: boolean;
   disabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
 };
 
-export const IconCheckbox = ({ Icon, label, hint, checked, disabled, onCheckedChange }: Props) => (
-  <Tooltip label={[label, hint].filter(Boolean).join(": ")}>
+export const IconCheckbox = ({
+  Icon,
+  label,
+  hint,
+  tooltip = true,
+  checked,
+  disabled,
+  onCheckedChange,
+}: Props) => (
+  <Tooltip label={tooltip ? [label, hint].filter(Boolean).join(": ") : undefined}>
     <label
       className={styles.iconCheckbox}
       data-checked={checked || undefined}
