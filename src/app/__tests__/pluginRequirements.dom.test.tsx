@@ -26,7 +26,7 @@ const planDialog = (): HTMLElement => openPlanDialog()!;
 const pluginToggle = (name: string): HTMLElement =>
   within(
     within(document.body).getByRole("group", { name: settingsMessages.features.group }),
-  ).getByRole("button", {
+  ).getByRole("checkbox", {
     name,
   });
 
@@ -34,7 +34,7 @@ const pressToggle = (name: string): void => {
   fireEvent.click(pluginToggle(name));
 };
 
-const isOn = (name: string): boolean => pluginToggle(name).getAttribute("aria-pressed") === "true";
+const isOn = (name: string): boolean => (pluginToggle(name) as HTMLInputElement).checked;
 
 describe("前提がそろっているプラグインを有効にする", () => {
   test("前提がそろっていれば、尋ねずに有効になる", () => {

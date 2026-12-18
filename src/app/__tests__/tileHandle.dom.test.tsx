@@ -243,10 +243,10 @@ describe("機能のそばの設定", () => {
       within(featureGroup()).queryAllByRole("button", { name: tileMoveMessages.carry });
     const before = piecesRow().length;
 
-    fireEvent.click(within(featureGroup()).getByRole("button", { name: piecesMessages.label }));
+    fireEvent.click(within(featureGroup()).getByRole("checkbox", { name: piecesMessages.label }));
 
     expect(piecesRow()).toHaveLength(before + 1);
-    fireEvent.click(within(featureGroup()).getByRole("button", { name: piecesMessages.label }));
+    fireEvent.click(within(featureGroup()).getByRole("checkbox", { name: piecesMessages.label }));
     expect(piecesRow()).toHaveLength(before);
   });
 
@@ -257,7 +257,7 @@ describe("機能のそばの設定", () => {
       within(featureGroup()).queryByRole("group", { name: concealMessages.boards }),
     ).toBeNull();
 
-    fireEvent.click(within(featureGroup()).getByRole("button", { name: concealMessages.label }));
+    fireEvent.click(within(featureGroup()).getByRole("checkbox", { name: concealMessages.label }));
 
     expect(
       within(featureGroup()).getByRole("group", { name: concealMessages.boards }),

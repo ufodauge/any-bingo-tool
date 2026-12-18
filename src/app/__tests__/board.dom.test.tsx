@@ -21,6 +21,7 @@ import {
   pressButton,
   stubBrowserBetweenTests,
   type RenderedApp,
+  pressSetting,
 } from "#/app/__tests__/domSupport.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
 import { withRuleTag } from "#/app/statusEdits.ts";
@@ -143,7 +144,7 @@ describe("キャラ", () => {
   const withPieces = (): RenderedApp => {
     const app = openApp();
     enablePlugin(piecesMessages.label);
-    enablePlugin(settingsMessages.emptyContents);
+    pressSetting(settingsMessages.emptyContents);
     pressButton(piecesMessages.placeTool);
     return app;
   };
@@ -228,7 +229,7 @@ describe("キャラ", () => {
     const app = openApp();
     expect(app.board(0).querySelectorAll("img").length).toBeGreaterThan(0);
 
-    enablePlugin(settingsMessages.emptyContents);
+    pressSetting(settingsMessages.emptyContents);
 
     expect(app.board(0).querySelectorAll("img").length).toBe(0);
   });

@@ -286,7 +286,7 @@ export const clickOn = (element: Element): void => {
 const inClosedDialog = (element: Element): boolean =>
   element.closest("dialog:not([open])") !== null;
 
-const shownByRole = (role: "button" | "radio", name: string | RegExp): HTMLElement => {
+const shownByRole = (role: "button" | "radio" | "checkbox", name: string | RegExp): HTMLElement => {
   const found = within(document.body)
     .getAllByRole(role, { name })
     .filter((element) => !inClosedDialog(element));
@@ -302,6 +302,9 @@ export const pressButton = (name: string | RegExp): void => {
 export const chooseRadio = (name: string | RegExp): void => {
   fireEvent.click(shownByRole("radio", name));
 };
+
+export const isChecked = (name: string | RegExp): boolean =>
+  (shownByRole("checkbox", name) as HTMLInputElement).checked;
 
 export const isPressed = (name: string | RegExp): boolean =>
   shownByRole("button", name).getAttribute("aria-pressed") === "true";
@@ -319,7 +322,17 @@ export const closeSettings = (): void => {
   document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
 };
 
+export const toggleFeature = (name: string | RegExp): void => {
+  fireEvent.click(shownByRole("checkbox", name));
+};
+
 export const enablePlugin = (label: string): void => {
+  openSettings();
+  toggleFeature(label);
+  closeSettings();
+};
+
+export const pressSetting = (label: string): void => {
   openSettings();
   pressButton(label);
   closeSettings();

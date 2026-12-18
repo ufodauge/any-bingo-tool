@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { registryAtom } from "#/app/registry.ts";
 import { resolutionAtom, togglePluginAtom } from "#/app/scope.ts";
-import { IconToggle } from "#/core/ui/IconToggle.tsx";
+import { IconCheckbox } from "#/core/ui/IconCheckbox.tsx";
 import { iconOf } from "#/core/view/icons.ts";
 import { FeatureSettings } from "#/features/settings/FeatureSettings.tsx";
 import { PluginPlanDialog } from "#/features/settings/PluginPlanDialog.tsx";
@@ -57,7 +57,7 @@ export const PluginToggles = (): ReactNode => {
           const isOn = state.kind === "on" || state.kind === "locked";
           return (
             <div key={plugin.id} className={styles.pluginContainer}>
-              <IconToggle
+              <IconCheckbox
                 Icon={iconOf(plugin.icon)}
                 label={plugin.label}
                 hint={
@@ -67,9 +67,9 @@ export const PluginToggles = (): ReactNode => {
                       ? undefined
                       : hintOf(plugin)
                 }
-                pressed={isOn}
+                checked={isOn}
                 disabled={state.kind === "locked"}
-                onPressedChange={() => press(plugin)}
+                onCheckedChange={() => press(plugin)}
               />
               {isOn && <FeatureSettings plugin={plugin} />}
             </div>

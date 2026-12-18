@@ -10,7 +10,8 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   chooseRadio,
   closeSettings,
-  isPressed,
+  isChecked,
+  toggleFeature,
   openApp,
   openSettings,
   pressButton,
@@ -58,8 +59,8 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     pressButton(settingsMessages.requirements.rule.enableAll);
 
     expect(chosenRuleTag(app)).toBe(OTHELLO_TAG);
-    expect(isPressed(fillActionsMessages.label)).toBe(false);
-    expect(isPressed(fillMessages.label)).toBe(true);
+    expect(isChecked(fillActionsMessages.label)).toBe(false);
+    expect(isChecked(fillMessages.label)).toBe(true);
   });
 
   test("閉じると、何も変わらない", () => {
@@ -71,7 +72,7 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     pressButton(settingsMessages.requirements.cancel);
 
     expect(app.store.get(gameStatusAtom)).toEqual(before);
-    expect(isPressed(fillActionsMessages.label)).toBe(true);
+    expect(isChecked(fillActionsMessages.label)).toBe(true);
   });
 
   test("元に戻す 1 回で、ルールも切った機能も戻る", () => {
@@ -90,7 +91,7 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
   test("使わない機能が無く前提もそろっていれば、尋ねずに選ぶ", () => {
     const app = openApp(fitsOthello);
     openSettings();
-    pressButton(fillActionsMessages.label);
+    toggleFeature(fillActionsMessages.label);
 
     chooseRadio(othelloMessages.label);
 
@@ -109,7 +110,7 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     chooseRadio(ruleMessages.none);
 
     expect(chosenRuleTag(app)).toBe(0);
-    expect(isPressed(fillActionsMessages.label)).toBe(false);
+    expect(isChecked(fillActionsMessages.label)).toBe(false);
   });
 
   test("ルールが使う機能は切らず、使わない機能のトグルにツールチップで示す", () => {

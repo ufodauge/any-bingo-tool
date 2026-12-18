@@ -1,0 +1,15 @@
+.icon-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-size);
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+
+  &[data-disabled] {
+    color: var(--color-text-muted);
+    filter: var(--filter-disabled);
+    cursor: not-allowed;
+  }
+}
