@@ -9,17 +9,19 @@ type Props = Omit<ButtonProps, "children" | "aria-label"> & {
   Icon: IconComponent;
   label: string;
   shortcut?: string;
+  hint?: string;
 };
 
 export const IconButton = ({
   Icon,
   label,
   shortcut,
+  hint,
   variant = "quiet",
   className,
   ...rest
 }: Props) => (
-  <Tooltip label={shortcut ? `${label} (${shortcut})` : label}>
+  <Tooltip label={[shortcut ? `${label} (${shortcut})` : label, hint].filter(Boolean).join(": ")}>
     <Button
       variant={variant}
       aria-label={label}

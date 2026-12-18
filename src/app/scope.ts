@@ -99,6 +99,16 @@ export const engineScopeAtom = atom((get): EngineScope => ({
 
 export const toolEntriesAtom = atom((get) => collectTools(get(resolutionAtom)));
 
+export const setPluginsEnabledAtom = atom(
+  null,
+  (get, set, { ids, enabled }: { ids: readonly PluginId[]; enabled: boolean }) => {
+    set(pluginOverridesAtom, {
+      ...get(pluginOverridesAtom),
+      ...Object.fromEntries(ids.map((id) => [id, enabled])),
+    });
+  },
+);
+
 export const togglePluginAtom = atom(null, (get, set, id: PluginId) => {
   const plugin = get(registryAtom).pluginById(id);
   if (plugin === undefined) return;

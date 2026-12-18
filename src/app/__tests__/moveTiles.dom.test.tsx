@@ -46,11 +46,13 @@ const withMovableTile = (): RenderedApp => {
 describe("マスを動かす", () => {
   test("中身なしにしないと、道具が出ない", () => {
     openApp();
-    enablePlugin("マスを動かす");
 
+    expect(toolButtons()).toHaveLength(0);
+    enablePlugin("マスを動かす");
     expect(toolButtons()).toHaveLength(0);
 
     enablePlugin("中身なし");
+    enablePlugin("マスを動かす");
 
     expect(toolButtons()).toHaveLength(1);
   });

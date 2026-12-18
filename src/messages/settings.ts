@@ -49,6 +49,16 @@ export const settingsMessages = {
     locked: "選んでいる配置が使うため、切り替えられない",
     blocked: "必要な機能がオフのため、使えない",
   },
+  requirements: {
+    enableTitle: "有効にするプラグイン",
+    settingsTitle: "合わせる設定",
+    missingTitle: "用意できないもの",
+    enableAll: "まとめて有効にする",
+    disableTitle: "一緒に使えなくなるプラグイン",
+    disableAll: "まとめて無効にする",
+    cancel: "やめる",
+    needs: (names: readonly string[]) => `必要: ${names.join(" / ")}`,
+  },
   externalPlugin: {
     url: "外部プラグインの URL",
     urlPlaceholder: ".wasm",
