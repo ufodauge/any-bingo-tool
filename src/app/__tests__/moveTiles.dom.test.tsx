@@ -7,9 +7,11 @@ import { describe, expect, test } from "vite-plus/test";
 
 import {
   clickOn,
+  closeSettings,
   dragAcross,
   enablePlugin,
   openApp,
+  openSettings,
   paletteIndexOf,
   pressButton,
   stubBrowserBetweenTests,
@@ -45,6 +47,13 @@ const withMovableTile = (): RenderedApp => {
   clickOn(app.tile(0, FROM));
   pressButton(moveTilesMessages.tool);
   return app;
+};
+
+const chooseCarried = (label: string): void => {
+  openSettings();
+  const group = within(document.body).getByRole("group", { name: moveTilesMessages.carried });
+  fireEvent.click(within(group).getByRole("button", { name: label }));
+  closeSettings();
 };
 
 describe("マスを動かす", () => {
@@ -118,6 +127,17 @@ describe("マスを動かす", () => {
 
     expect(paletteIndexOf(app.tile(0, FROM))).toBe(2);
     expect(paletteIndexOf(app.tile(0, TO))).toBe(0);
+    expect(pieceKeys(app)).toEqual([FROM]);
+  });
+
+  test("キャラを動かさないものに選ぶと、塗りだけが動き、キャラは元のマスに残る", () => {
+    const app = withMovableTile();
+    chooseCarried(piecesMessages.label);
+
+    dragAcross([app.tile(0, FROM), app.tile(0, TO)]);
+
+    expect(paletteIndexOf(app.tile(0, FROM))).toBe(0);
+    expect(paletteIndexOf(app.tile(0, TO))).toBe(2);
     expect(pieceKeys(app)).toEqual([FROM]);
   });
 

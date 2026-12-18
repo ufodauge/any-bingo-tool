@@ -70,6 +70,31 @@ const richGame = () => {
 const reopenedFromUrl = () => createStore().get(gameStatusAtom);
 
 describe("状態の URL (形式 v6)", () => {
+  test("マスを動かすときに残す機能の選択が、URL に入って往復できる", () => {
+    const store = gameWith((status) => ({
+      ...status,
+      core: { ...status.core, contents: "empty" },
+    }));
+    store.set(togglePluginAtom, "move-tiles");
+    intentTo(
+      store,
+      "move-tiles",
+      { kind: "carry", tag: tagOf("pieces") },
+      { kind: "boolean", value: false },
+    );
+    intentTo(
+      store,
+      "move-tiles",
+      { kind: "carry", tag: tagOf("fill") },
+      { kind: "boolean", value: false },
+    );
+
+    const status = currentStatus(store);
+
+    expect(status.sections[tagOf("move-tiles")]).toEqual([tagOf("fill"), tagOf("pieces")]);
+    expect(reopenedFromUrl()).toEqual(status);
+  });
+
   test("core・色の持ち主・ルールの選択・各プラグインの状態をまとめて往復できる", () => {
     const status = currentStatus(richGame());
 

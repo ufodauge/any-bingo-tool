@@ -46,7 +46,7 @@ const row = (values: Record<number, number>, length = 9): number[] =>
 
 const relocate = (
   sections: Record<number, KeyedRows>,
-  move: { boardIndex?: number; from: number; to: number },
+  move: { boardIndex?: number; from: number; to: number; features?: readonly number[] },
   boardCount = 1,
 ) => {
   const scope = scopeOf({ plugins: plugins(), sections, boardCount });
@@ -54,7 +54,14 @@ const relocate = (
     execute({
       scope,
       origin: MOVER,
-      ops: [{ kind: "relocate-tile", boardIndex: move.boardIndex ?? 0, ...move }],
+      ops: [
+        {
+          kind: "relocate-tile",
+          boardIndex: move.boardIndex ?? 0,
+          features: [BOUND_TAG, OTHER_BOUND_TAG],
+          ...move,
+        },
+      ],
     }),
   );
   return { scope, sections: execution.after.sections };
@@ -118,13 +125,66 @@ describe("マスの移動", () => {
     expect(sections[BOUND_TAG]).toEqual([row({ 1: 3 }), row({ 2: 6 })]);
   });
 
-  test("占められているかを、問い合わせとして読める", () => {
+  test("動かす機能に選んだ状態だけが動き、選ばない状態は元のマスに残る", () => {
+    const start = { [BOUND_TAG]: [row({ 1: 3 })], [OTHER_BOUND_TAG]: [row({ 1: 5 })] };
+    const { sections } = relocate(start, { from: 1, to: 7, features: [BOUND_TAG] });
+    expect(sections[BOUND_TAG]).toEqual([row({ 7: 3 })]);
+    expect(sections[OTHER_BOUND_TAG]).toEqual([row({ 1: 5 })]);
+  });
+
+  test("選んだ機能のどれにも占められていないマスは、元にならない", () => {
+    const start = { [BOUND_TAG]: [row({ 1: 3 })] };
+    expect(relocate(start, { from: 1, to: 7, features: [OTHER_BOUND_TAG] }).sections).toEqual(
+      start,
+    );
+    expect(relocate(start, { from: 1, to: 7, features: [] }).sections).toEqual(start);
+  });
+
+  test("先を占めているのが選ばない機能だけなら、動かせる", () => {
+    const start = { [BOUND_TAG]: [row({ 1: 3 })], [OTHER_BOUND_TAG]: [row({ 7: 5 })] };
+    const { sections } = relocate(start, { from: 1, to: 7, features: [BOUND_TAG] });
+    expect(sections[BOUND_TAG]).toEqual([row({ 7: 3 })]);
+    expect(sections[OTHER_BOUND_TAG]).toEqual([row({ 7: 5 })]);
+  });
+
+  test("無効な機能・マスに付かない機能を選んでも、動かさない", () => {
+    const start = { [BOUND_TAG]: [row({ 1: 3 })], [FREE_TAG]: [row({ 1: 4 })] };
+    expect(relocate(start, { from: 1, to: 7, features: [FREE_TAG, 99] }).sections).toEqual(start);
+  });
+
+  test("占められているかを、機能ごとの問い合わせとして読める", () => {
     const scope = scopeOf({
       plugins: plugins(),
       sections: { [BOUND_TAG]: [row({ 1: 3 })], [OTHER_BOUND_TAG]: [row({ 4: 1 })] },
     });
     const occupancy = contextOfPlugin(scope, mover).read(occupancyPort);
-    const occupied = Array.from({ length: 9 }, (_, key) => isTileOccupied(occupancy, 0, key));
-    expect(occupied).toEqual([false, true, false, false, true, false, false, false, false]);
+    const occupiedBy = (tags: readonly number[]) =>
+      Array.from({ length: 9 }, (_, key) => isTileOccupied(occupancy, tags, 0, key));
+    expect(occupiedBy([BOUND_TAG, OTHER_BOUND_TAG])).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(occupiedBy([OTHER_BOUND_TAG])).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(occupancy.features.map(({ tag, label }) => [tag, label])).toEqual([
+      [BOUND_TAG, "bound"],
+      [OTHER_BOUND_TAG, "other-bound"],
+    ]);
   });
 });
