@@ -1,5 +1,6 @@
 import { BOARD_COUNT_MAX } from "@any-bingo/contract/limits.ts";
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
+import type { TileContents } from "@any-bingo/contract/ports/board.ts";
 import { NO_TEAM, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { randomSeedNumber } from "@any-bingo/contract/util/random.ts";
 
@@ -25,6 +26,7 @@ export type CoreStatus = {
   seedScope: SeedScope;
   keepRoundOnReseed: boolean;
   allowSameElementOccurrence: boolean;
+  contents: TileContents;
   palette: PaletteEntry[];
   layoutTag: number;
   ruleTag: number;
@@ -53,6 +55,7 @@ export const createDefaultGameStatus = (layoutTag: number): GameStatus => ({
     seedScope: "shared",
     keepRoundOnReseed: false,
     allowSameElementOccurrence: false,
+    contents: "seeded",
     palette: DEFAULT_PALETTE.map((entry) => ({ ...entry })),
     layoutTag,
     ruleTag: NO_RULE_TAG,

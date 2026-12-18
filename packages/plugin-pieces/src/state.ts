@@ -9,6 +9,8 @@ import {
 } from "@any-bingo/contract/limits.ts";
 import { resetsBoard, resetsEveryBoard, type SharedStateDecl } from "@any-bingo/contract/state.ts";
 
+import { isPieceAt, relocatePieces } from "#/rows.ts";
+
 const pieceCodec = struct({
   key: uint({ max: MARK_CELLS_MAX - 1 }),
   icon: uint({ max: PIECE_ICON_MAX }),
@@ -32,6 +34,10 @@ export const piecesState: SharedStateDecl<PieceRows> = {
   empty: () => [],
   reset: (rows, scope) =>
     resetsEveryBoard(scope) ? [] : rows.map((pieces, i) => (resetsBoard(scope, i) ? [] : pieces)),
+  tileBound: {
+    occupies: (rows, { boardIndex, key }) => isPieceAt(rows, boardIndex, key),
+    relocate: (rows, { boardIndex, from, to }) => relocatePieces(rows, boardIndex, from, to),
+  },
   remapPalette: (rows, remap) =>
     rows.map((pieces) =>
       pieces.map((piece) => (piece.color === 0 ? piece : { ...piece, color: remap(piece.color) })),

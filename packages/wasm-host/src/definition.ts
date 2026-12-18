@@ -6,7 +6,7 @@ import { ALLOW } from "@any-bingo/contract/op.ts";
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import type { AnyPort } from "@any-bingo/contract/port.ts";
 import type { CommandEnvelope } from "@any-bingo/contract/port.ts";
-import type { LocalStateDecl, SharedStateDecl } from "@any-bingo/contract/state.ts";
+import type { LocalStateDecl, SharedStateDecl, TileBoundDecl } from "@any-bingo/contract/state.ts";
 import type { ToolDecl } from "@any-bingo/contract/tool.ts";
 import { WIRE_ENTRIES } from "@any-bingo/contract/wire/entries.ts";
 import { WIRE_LOCAL_BYTES_MAX } from "@any-bingo/contract/wire/limits.ts";
@@ -16,7 +16,12 @@ import type {
   WireToolManifest,
 } from "@any-bingo/contract/wire/manifest.ts";
 
-import { createEntryCaller, type EntryCaller, type ErasedContext } from "#/caller.ts";
+import {
+  createEntryCaller,
+  type CallContext,
+  type EntryCaller,
+  type ErasedContext,
+} from "#/caller.ts";
 import { compactEdgeDecoration, compactTileDecoration } from "#/decoration.ts";
 import type { HealthCell } from "#/health.ts";
 import type { WasmModule } from "#/module.ts";
@@ -27,7 +32,34 @@ type ErasedToolDecl = NonNullable<AnyPluginDefinition["tools"]>[number];
 
 const EMPTY_BYTES = new Uint8Array(0);
 
-const sharedStateOf = (state: NonNullable<WireManifest["state"]>): SharedStateDecl<Uint8Array> => ({
+const stateOnlyContext = (state: Uint8Array): CallContext => ({
+  state,
+  local: [],
+  read: () => {
+    throw new Error("A state entry reads no port");
+  },
+});
+
+const tileBoundOf = (
+  call: EntryCaller,
+  state: NonNullable<WireManifest["state"]>,
+): TileBoundDecl<Uint8Array> => ({
+  occupies: (bytes, at) =>
+    call(WIRE_ENTRIES.stateOccupies, stateOnlyContext(bytes), at, (occupied) => occupied) ?? false,
+  relocate: (bytes, move) => {
+    const moved = call(WIRE_ENTRIES.stateRelocate, stateOnlyContext(bytes), move, (next) => next);
+    return moved === undefined || moved.length > state.capacity ? bytes : moved;
+  },
+});
+
+const hasTileBound = (manifest: WireManifest): boolean =>
+  manifest.entries.includes(WIRE_ENTRIES.stateOccupies.number);
+
+const sharedStateOf = (
+  call: EntryCaller,
+  manifest: WireManifest,
+  state: NonNullable<WireManifest["state"]>,
+): SharedStateDecl<Uint8Array> => ({
   codec: refine(
     restBytes,
     (bytes) => bytes.length <= state.capacity,
@@ -35,6 +67,7 @@ const sharedStateOf = (state: NonNullable<WireManifest["state"]>): SharedStateDe
   ),
   lifetime: state.lifetime,
   empty: () => EMPTY_BYTES,
+  ...(hasTileBound(manifest) ? { tileBound: tileBoundOf(call, state) } : {}),
 });
 
 const localStateOf = (local: NonNullable<WireManifest["local"]>): LocalStateDecl<number[]> => ({
@@ -179,7 +212,9 @@ export const definitionOf = ({
     ...(manifest.slot === undefined ? {} : { slot: manifest.slot }),
     ...(manifest.enabledByDefault === true ? { enabledByDefault: true as const } : {}),
     ...(manifest.conditions.length === 0 ? {} : { conditions: manifest.conditions }),
-    ...(manifest.state === undefined ? {} : { state: sharedStateOf(manifest.state) }),
+    ...(manifest.state === undefined
+      ? {}
+      : { state: sharedStateOf(call, manifest, manifest.state) }),
     ...(manifest.local === undefined ? {} : { local: localStateOf(manifest.local) }),
     ...(consumed.length === 0 ? {} : { consumes: consumed }),
     ...(manifest.layer === undefined ? {} : { layer: manifest.layer }),

@@ -20,6 +20,7 @@ export type BoardData = {
 
 export const boardsAtom = atom((get): BoardData[] => {
   const { query, contentSlots } = get(boardLayoutsAtom);
+  const isEmpty = query.contents === "empty";
   const drawn = drawContents({
     iconConfigs: get(iconConfigsAtom),
     boardCount: query.boards.length,
@@ -32,6 +33,8 @@ export const boardsAtom = atom((get): BoardData[] => {
   const indexById = new Map(get(iconResourceItemsAtom).map((item, index) => [item.id, index]));
   return query.boards.map((board, boardIndex) => ({
     topology: topologyOf(board),
-    contents: topologyOf(board).tiles.map((_, i) => indexById.get(drawn[boardIndex]?.[i] ?? "")),
+    contents: topologyOf(board).tiles.map((_, i) =>
+      isEmpty ? undefined : indexById.get(drawn[boardIndex]?.[i] ?? ""),
+    ),
   }));
 });

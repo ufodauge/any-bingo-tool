@@ -5,6 +5,7 @@ import { DialogTitle } from "#/core/ui/DialogTitle.tsx";
 import { Disclosure } from "#/core/ui/Disclosure.tsx";
 import { IconResourceUrlInput } from "#/features/icons/IconResourceUrlInput.tsx";
 import { OpenEditIconsButton } from "#/features/icons/OpenEditIconsButton.tsx";
+import { EmptyContentsToggle } from "#/features/settings/EmptyContentsToggle.tsx";
 import { ExternalPluginEditor } from "#/features/settings/ExternalPluginEditor.tsx";
 import { GridSizeSelector } from "#/features/settings/GridSizeSelector.tsx";
 import { KeepMarksOnSeedChangeToggle } from "#/features/settings/KeepMarksOnSeedChangeToggle.tsx";
@@ -34,6 +35,7 @@ export const SettingsForm = () => {
         <RuleSelector />
         <div className={styles.toggles}>
           <SampleRandomizedCopyToggle />
+          <EmptyContentsToggle />
           <OpenEditIconsButton />
         </div>
       </section>

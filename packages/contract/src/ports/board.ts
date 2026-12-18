@@ -1,4 +1,4 @@
-import { bool, list, struct, uint, union, sizedBytes, type Infer } from "#/codec/codec.ts";
+import { bool, enumOf, list, struct, uint, union, sizedBytes, type Infer } from "#/codec/codec.ts";
 import { BOARD_COUNT_MAX, MARK_CELLS_MAX } from "#/limits.ts";
 import { definePort } from "#/port.ts";
 import { buildTopology, type Topology } from "#/topology/topology.ts";
@@ -23,9 +23,14 @@ const boardFactsCodec = struct({
   seed: uint({ max: SEED_MAX }),
 });
 
+export const TILE_CONTENTS = ["seeded", "empty"] as const;
+
+export type TileContents = (typeof TILE_CONTENTS)[number];
+
 const boardsQueryCodec = struct({
   size: uint({ min: 1, max: LATTICE_SIDE_MAX }),
   perBoardSeed: bool,
+  contents: enumOf(TILE_CONTENTS),
   boards: list(boardFactsCodec, { max: BOARD_COUNT_MAX }),
 });
 

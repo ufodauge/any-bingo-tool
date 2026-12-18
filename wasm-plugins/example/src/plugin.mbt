@@ -23,6 +23,12 @@ const ENTRY_HANDLE_INTENT : Int = 13
 const ENTRY_JUDGE : Int = 14
 
 ///|
+const ENTRY_STATE_OCCUPIES : Int = 18
+
+///|
+const ENTRY_STATE_RELOCATE : Int = 19
+
+///|
 const INTENT_CLEAR : Int = 1
 
 ///|
@@ -90,12 +96,14 @@ pub fn manifest() -> Int {
   out.put_varint(0)
   out.put_byte(1)
   out.put_byte(3)
-  out.put_varint(5)
+  out.put_varint(7)
   out.put_byte(ENTRY_DECORATE_TILE)
   out.put_byte(ENTRY_TOOL_CLICK)
   out.put_byte(ENTRY_TOOL_OPTIONS)
   out.put_byte(ENTRY_HANDLE_INTENT)
   out.put_byte(ENTRY_JUDGE)
+  out.put_byte(ENTRY_STATE_OCCUPIES)
+  out.put_byte(ENTRY_STATE_RELOCATE)
   out.put_varint(1)
   out.put_sized(b"check")
   out.put_sized(LABEL)
@@ -253,6 +261,35 @@ fn judge(cursor : Cursor) -> Int {
 }
 
 ///|
+fn state_occupies(cursor : Cursor) -> Int {
+  let board = cursor.varint()
+  let key = cursor.varint()
+  let out = Cursor::new(0)
+  match bit_index(board, key) {
+    Some(index) if is_set(state, index) => out.put_byte(1)
+    _ => out.put_byte(0)
+  }
+  out.pos
+}
+
+///|
+fn state_relocate(cursor : Cursor) -> Int {
+  let board = cursor.varint()
+  let from = cursor.varint()
+  let to = cursor.varint()
+  match (bit_index(board, from), bit_index(board, to)) {
+    (Some(source), Some(target)) if is_set(state, source) && !is_set(state, target) => {
+      toggle(state, source)
+      toggle(state, target)
+    }
+    _ => ()
+  }
+  let out = Cursor::new(0)
+  out.put_fixed_sized(state)
+  out.pos
+}
+
+///|
 pub fn call(entry : Int, request_length : Int) -> Int {
   ignore(request_length)
   let cursor = Cursor::new(0)
@@ -263,6 +300,8 @@ pub fn call(entry : Int, request_length : Int) -> Int {
     ENTRY_TOOL_OPTIONS => tool_options()
     ENTRY_HANDLE_INTENT => handle_intent(cursor)
     ENTRY_JUDGE => judge(cursor)
+    ENTRY_STATE_OCCUPIES => state_occupies(cursor)
+    ENTRY_STATE_RELOCATE => state_relocate(cursor)
     _ => NO_RESULT
   }
 }

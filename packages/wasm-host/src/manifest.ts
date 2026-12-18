@@ -41,6 +41,11 @@ const manifestProblemOf = (
   if (entries.has(WIRE_ENTRIES.viewSettings.number) && manifest.settingsGroup === undefined) {
     return "Entry 11 needs settingsGroup";
   }
+  const hasOccupies = entries.has(WIRE_ENTRIES.stateOccupies.number);
+  if (hasOccupies !== entries.has(WIRE_ENTRIES.stateRelocate.number)) {
+    return "Entries 18 and 19 come as a pair";
+  }
+  if (hasOccupies && manifest.state === undefined) return "Entries 18 and 19 need a state";
   return undefined;
 };
 

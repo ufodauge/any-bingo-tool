@@ -41,6 +41,7 @@ export const wireConditionCodec: Codec<Condition> = union({
   "unit-cells": {},
   "team-count": { equals: uint({ max: TEAM_COUNT_MAX }) },
   "per-board-seed": {},
+  "empty-contents": {},
 });
 
 const toolCodec = struct({

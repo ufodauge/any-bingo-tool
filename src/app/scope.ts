@@ -33,6 +33,7 @@ const layoutInputAtom = selectAtom(
     options: sections[core.layoutTag],
     size: core.boardSize,
     perBoardSeed: core.seedScope === "per-board",
+    contents: core.contents,
     seeds: deriveBoardSeeds(core),
   }),
   jsonEqual,

@@ -148,19 +148,21 @@ describe("v6 のセクション (TLV)", () => {
     }
   });
 
-  test("v6 以外のバージョンは読めない", () => {
+  test("v7 以外のバージョンは読めない", () => {
     const bytes = codec.encode(baseStatus());
-    for (const version of [0, 1, 4, 5, 7]) {
+    for (const version of [0, 1, 4, 5, 6, 8]) {
       expect(() => codec.decode(Uint8Array.from([version, ...bytes.slice(1)]))).toThrow();
     }
   });
 
-  test("予約 bit は書き込みで 0、読み込みで無視する", () => {
-    const bytes = codec.encode(baseStatus());
-    expect(bytes[1]! & 0b10000000).toBe(0);
-    const dirty = Uint8Array.from(bytes);
-    dirty[1]! |= 0b10000000;
-    expect(codec.decode(dirty)).toEqual(codec.decode(bytes));
+  test("中身の設定は bit 7 に入り、空から始める設定が往復する", () => {
+    const seeded = baseStatus();
+    expect(codec.encode(seeded)[1]! & 0b10000000).toBe(0);
+    const empty = baseStatus();
+    empty.core.contents = "empty";
+    const bytes = codec.encode(empty);
+    expect(bytes[1]! & 0b10000000).toBe(0b10000000);
+    expect(codec.decode(bytes).core.contents).toBe("empty");
   });
 
   test("core のフィールドが往復する", () => {
@@ -173,6 +175,7 @@ describe("v6 のセクション (TLV)", () => {
       seedScope: "per-board",
       keepRoundOnReseed: true,
       allowSameElementOccurrence: true,
+      contents: "empty",
       palette: [
         { color: "#ff0000", owner: 1 },
         { color: "#00ff00", owner: 2 },

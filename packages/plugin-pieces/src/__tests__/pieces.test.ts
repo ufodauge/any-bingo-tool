@@ -313,6 +313,31 @@ describe("キャラの文字", () => {
   });
 });
 
+describe("マスに付くキャラ", () => {
+  const tileBound = piecesState.tileBound;
+
+  test("キャラがいるマスを、占められているマスとして答える", () => {
+    const rows: PieceRows = [[piece(1)], [piece(2)]];
+    expect(tileBound?.occupies(rows, { boardIndex: 0, key: 1 })).toBe(true);
+    expect(tileBound?.occupies(rows, { boardIndex: 0, key: 2 })).toBe(false);
+    expect(tileBound?.occupies(rows, { boardIndex: 1, key: 2 })).toBe(true);
+    expect(tileBound?.occupies(rows, { boardIndex: 5, key: 2 })).toBe(false);
+  });
+
+  test("マスを動かすと、そのマスのキャラが全員、順番と文字を保ったまま先へ移る", () => {
+    const rows: PieceRows = [[piece(1, 0, 1, "あ"), piece(2), piece(1, 1, 0, "い")], [piece(1)]];
+    expect(tileBound?.relocate(rows, { boardIndex: 0, from: 1, to: 6 })).toEqual([
+      [piece(6, 0, 1, "あ"), piece(2), piece(6, 1, 0, "い")],
+      [piece(1)],
+    ]);
+  });
+
+  test("元にキャラがいなければ、同じ参照を返す", () => {
+    const rows: PieceRows = [[piece(2)]];
+    expect(tileBound?.relocate(rows, { boardIndex: 0, from: 1, to: 6 })).toBe(rows);
+  });
+});
+
 describe("キャラの状態", () => {
   test("色の削除: 消した色は 0 (色なし)、後ろの色は番号を詰める、色なしは 0 のまま", () => {
     const remap = (n: number) => (n === 2 ? 0 : n > 2 ? n - 1 : n);

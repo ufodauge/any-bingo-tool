@@ -34,6 +34,7 @@ export const settingsMessages = {
   seedScope: "ボードごとにシードを持つ",
   keepMarksOnSeedChange: "シード変更時にリセットしない",
   sampleRandomizedCopy: "同じ要素の出現を許す",
+  emptyContents: "中身なし",
   markers: {
     group: "マーカーの色",
     color: "色",

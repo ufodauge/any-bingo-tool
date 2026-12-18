@@ -19,7 +19,13 @@ import { assertInRange, encodeToBytes, list, uint, type Codec } from "#/codec/co
 //   (core がそのセクションだけ empty にして続ける)
 import { bitLength } from "#/codec/io.ts";
 import { BOARD_COUNT_MAX, EDGE_KEYS_MAX } from "#/limits.ts";
-import { resetsBoard, resetsEveryBoard, type Lifetime, type SharedStateDecl } from "#/state.ts";
+import {
+  resetsBoard,
+  resetsEveryBoard,
+  type Lifetime,
+  type SharedStateDecl,
+  type TileBoundDecl,
+} from "#/state.ts";
 import { edgeCountOf } from "#/topology/edgeId.ts";
 import type { Lattice } from "#/topology/topology.ts";
 
@@ -141,12 +147,27 @@ const isAllZero = (row: readonly number[]): boolean => row.every((value) => valu
 export const keyedRowsCodec = (valueMax: number): Codec<KeyedRows> =>
   list(keyedRowCodec(valueMax), { max: BOARD_COUNT_MAX, omitTrailing: isAllZero });
 
-export type KeyedStateOptions = {
-  readonly keySpace: KeySpace;
+type KeyedStateBase = {
   readonly lifetime: Lifetime;
   readonly valueMax: number;
   readonly holdsPaletteNumbers?: true;
   readonly coalesceRapidWrites?: true;
+};
+
+export type KeyedStateOptions = KeyedStateBase &
+  (
+    | { readonly keySpace: "tile"; readonly movesWithTile?: true }
+    | { readonly keySpace: "edge"; readonly movesWithTile?: undefined }
+  );
+
+const tileBoundRows: TileBoundDecl<KeyedRows> = {
+  occupies: (rows, { boardIndex, key }) => valueAt(rows, boardIndex, key) !== 0,
+  relocate: (rows, { boardIndex, from, to }) =>
+    rows.map((row, i) => {
+      if (i !== boardIndex || (row[from] ?? 0) === 0) return row;
+      const moved = rowOf(rows, i, Math.max(row.length, from + 1, to + 1));
+      return moved.map((value, key) => (key === to ? moved[from]! : key === from ? 0 : value));
+    }),
 };
 
 export type KeyedStateDecl = SharedStateDecl<KeyedRows> & { readonly keySpace: KeySpace };
@@ -159,6 +180,7 @@ export const keyedRowsState = ({
   valueMax,
   holdsPaletteNumbers,
   coalesceRapidWrites,
+  movesWithTile,
 }: KeyedStateOptions): KeyedStateDecl => ({
   codec: keyedRowsCodec(valueMax),
   keySpace,
@@ -172,4 +194,5 @@ export const keyedRowsState = ({
   remapPalette: holdsPaletteNumbers
     ? (rows, remap) => rows.map((row) => row.map((v) => (v === 0 ? 0 : remap(v))))
     : undefined,
+  tileBound: movesWithTile === true ? tileBoundRows : undefined,
 });

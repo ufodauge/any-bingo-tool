@@ -46,6 +46,25 @@ export const relabelPiece = (
   );
 };
 
+export const isPieceAt = (rows: PieceRows, boardIndex: number, key: number): boolean =>
+  rows[boardIndex]?.some((piece) => piece.key === key) ?? false;
+
+export const relocatePieces = (
+  rows: PieceRows,
+  boardIndex: number,
+  from: number,
+  to: number,
+): PieceRows =>
+  isPieceAt(rows, boardIndex, from)
+    ? withBoardPieces(
+        rows,
+        boardIndex,
+        (rows[boardIndex] ?? []).map((piece) =>
+          piece.key === from ? { ...piece, key: to } : piece,
+        ),
+      )
+    : rows;
+
 export const movePiece = (
   rows: PieceRows,
   boardIndex: number,

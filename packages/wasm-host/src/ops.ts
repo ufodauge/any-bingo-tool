@@ -32,6 +32,13 @@ export const opOf = (rules: OpRules, op: WireOp): Op => {
     case "set-local":
       if (!rules.hasLocal) throw new Error("set-local without a local state");
       return { kind: "set-local", value: Array.from(op.bytes) };
+    case "relocate-tile":
+      return {
+        kind: "relocate-tile",
+        boardIndex: op.boardIndex,
+        from: op.from,
+        to: op.to,
+      };
     case "command": {
       const port = commandPortOf(rules, op.port);
       return {

@@ -267,9 +267,6 @@ importers:
       '@any-bingo/plugin-custom-points':
         specifier: workspace:*
         version: link:packages/plugin-custom-points
-      '@any-bingo/plugin-empty-contents':
-        specifier: workspace:*
-        version: link:packages/plugin-empty-contents
       '@any-bingo/plugin-fill':
         specifier: workspace:*
         version: link:packages/plugin-fill
@@ -285,6 +282,9 @@ importers:
       '@any-bingo/plugin-layout-shape':
         specifier: workspace:*
         version: link:packages/plugin-layout-shape
+      '@any-bingo/plugin-move-tiles':
+        specifier: workspace:*
+        version: link:packages/plugin-move-tiles
       '@any-bingo/plugin-outline':
         specifier: workspace:*
         version: link:packages/plugin-outline
@@ -408,16 +408,6 @@ importers:
         specifier: workspace:*
         version: link:../engine
 
-  packages/plugin-empty-contents:
-    dependencies:
-      '@any-bingo/contract':
-        specifier: workspace:*
-        version: link:../contract
-    devDependencies:
-      '@any-bingo/engine':
-        specifier: workspace:*
-        version: link:../engine
-
   packages/plugin-fill:
     dependencies:
       '@any-bingo/contract':
@@ -451,6 +441,16 @@ importers:
         version: link:../contract
 
   packages/plugin-layout-shape:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-move-tiles:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*

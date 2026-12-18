@@ -15,6 +15,7 @@ const input = (overrides: Partial<Parameters<typeof computeBoardsQuery<undefined
   options: undefined,
   size: 3,
   perBoardSeed: false,
+  contents: "seeded" as const,
   seeds: [11, 11],
   ...overrides,
 });
@@ -24,6 +25,7 @@ describe("盤面の事実の計算", () => {
     const query = computeBoardsQuery(input());
     expect(query.size).toBe(3);
     expect(query.perBoardSeed).toBe(false);
+    expect(query.contents).toBe("seeded");
     expect(query.boards).toHaveLength(2);
     expect(query.boards[0]).toMatchObject({ lattice: { width: 3, height: 3 }, seed: 11 });
     expect(query.boards[0]?.rects).toHaveLength(9);

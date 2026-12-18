@@ -1,17 +1,17 @@
-// GameStatus をバイナリへ変換する (形式 v6)
+// GameStatus をバイナリへ変換する (形式 v7)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
 // プラグインごとのセクション (tag・長さ・本体) を並べる。
 //
 // レイアウト:
-//   byte 0   バージョン (= 6)
+//   byte 0   バージョン (= 7)
 //   byte 1   core のフラグ (下位 bit から)
 //     bit 0     boardCount - 1
 //     bit 1     allowSameElementOccurrence
 //     bit 2     seedScope (0=shared, 1=per-board)
 //     bit 3     keepRoundOnReseed
 //     bit 4-6   boardSize - 3
-//     bit 7     予約 (書き込みは 0、読み込みは無視)
+//     bit 7     contents (0=seeded 種から決めた中身, 1=empty 空から始める)
 //   varint   seed
 //   varint   extraBoardSeeds の個数, 続けて各 seed (varint)
 //   varint   palette の個数, 続けて各色 (RGB 3 byte, 持ち主のチーム 1 byte)
@@ -49,12 +49,13 @@ import { colorToRgb, rgbToColor } from "@any-bingo/contract/codec/color.ts";
 import { createByteReader, createByteWriter } from "@any-bingo/contract/codec/io.ts";
 import { PLUGIN_TAG_MAX, PLUGIN_TAG_MIN, TEAM_COUNT_MAX } from "@any-bingo/contract/limits.ts";
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
+import { TILE_CONTENTS } from "@any-bingo/contract/ports/board.ts";
 import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
 
 import type { Registry } from "#/registry.ts";
 import { NO_RULE_TAG, type CoreStatus, type GameStatus, type PaletteEntry } from "#/status.ts";
 
-export const FORMAT_VERSION = 6;
+export const FORMAT_VERSION = 7;
 
 const COUNT_MAX = 255;
 const BOARD_SIZE_MIN = 3;
@@ -91,6 +92,7 @@ const coreCodec: Codec<CoreStatus> = merge(
     seedScope: bitEnum(["shared", "per-board"] as const),
     keepRoundOnReseed: bitBool,
     boardSize: bitUint({ min: BOARD_SIZE_MIN, max: BOARD_SIZE_MAX }),
+    contents: bitEnum(TILE_CONTENTS),
   }),
   struct({
     seed,
@@ -109,6 +111,7 @@ const CORE_KEYS = [
   "seedScope",
   "keepRoundOnReseed",
   "allowSameElementOccurrence",
+  "contents",
   "palette",
   "layoutTag",
   "ruleTag",

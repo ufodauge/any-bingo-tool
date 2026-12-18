@@ -38,6 +38,7 @@ export const outlineState = keyedRowsState({
   lifetime: "tiles",
   valueMax: COLORS_MAX,
   holdsPaletteNumbers: true,
+  movesWithTile: true,
 });
 
 const outlineTileOp = (

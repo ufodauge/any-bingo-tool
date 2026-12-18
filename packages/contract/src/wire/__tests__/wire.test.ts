@@ -65,9 +65,9 @@ describe("説明の文書の codec", () => {
 });
 
 describe("ABI の値の codec", () => {
-  test("entry の番号は 1 から 17 まで重ならない", () => {
+  test("entry の番号は 1 から 19 まで重ならない", () => {
     expect([...WIRE_ENTRY_NUMBERS].sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 17 }, (_, i) => i + 1),
+      Array.from({ length: 19 }, (_, i) => i + 1),
     );
     expect(WIRE_ENTRIES.judge.number).toBe(14);
   });
@@ -113,6 +113,18 @@ describe("ABI の値の codec", () => {
     expect(roundTrip(wireManifestCodec, manifest)).toEqual(manifest);
   });
 
+  test("状態の entry (18・19) の要求と返事が往復する", () => {
+    const { stateOccupies, stateRelocate } = WIRE_ENTRIES;
+    expect(roundTrip(stateOccupies.request, { boardIndex: 1, key: 80 })).toEqual({
+      boardIndex: 1,
+      key: 80,
+    });
+    expect(roundTrip(stateOccupies.response, true)).toBe(true);
+    const move = { boardIndex: 0, from: 2, to: 7 };
+    expect(roundTrip(stateRelocate.request, move)).toEqual(move);
+    expect(roundTrip(stateRelocate.response, Uint8Array.of(1, 2))).toEqual(Uint8Array.of(1, 2));
+  });
+
   test("文脈", () => {
     const context = {
       state: Uint8Array.of(1, 2, 3),
@@ -129,6 +141,8 @@ describe("ABI の値の codec", () => {
       { kind: "command" as const, port: "tile-color", command: Uint8Array.of(0, 1) },
     ];
     expect(roundTrip(wireOpsCodec, ops)).toEqual(ops);
+    const relocation = [{ kind: "relocate-tile" as const, boardIndex: 1, from: 3, to: 80 }];
+    expect(roundTrip(wireOpsCodec, relocation)).toEqual(relocation);
     const envelopes = [{ port: "board", command: Uint8Array.of(0, 0), origin: "x" }];
     expect(roundTrip(wireEnvelopesCodec, envelopes)).toEqual(envelopes);
   });
