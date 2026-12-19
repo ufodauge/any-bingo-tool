@@ -10,10 +10,9 @@ import { NO_OPS, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { boardPort } from "@any-bingo/contract/ports/board.ts";
 import { iconsPort } from "@any-bingo/contract/ports/icons.ts";
-import { numberInputOf, textInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
+import { numberInputOf, type ViewNode } from "@any-bingo/contract/view.ts";
 
-import { matchingIcons, pickRandomReplacement } from "#/filter.ts";
-import { replaceContentLocal, type ReplaceContentLocal } from "#/filterText.ts";
+import { candidatesOf, pickRandomReplacement } from "#/candidates.ts";
 import { replaceContentMessages } from "#/messages.ts";
 
 export const REPLACE_CONTENT_VALUE_MAX = PIECE_ICON_MAX + 1;
@@ -21,16 +20,12 @@ export const REPLACE_CONTENT_VALUE_MAX = PIECE_ICON_MAX + 1;
 type TileAddress = { readonly boardIndex: number; readonly key: number };
 
 type ReplaceContentIntent =
-  | { readonly kind: "filter" }
   | ({ readonly kind: "choose" } & TileAddress)
   | ({ readonly kind: "pick-random" } & TileAddress)
   | ({ readonly kind: "clear" } & TileAddress);
 
-// const FILTER: ReplaceContentIntent = { kind: "filter" };
-
 type ReplaceContentShape = {
   readonly state: KeyedRows;
-  readonly local: ReplaceContentLocal;
   readonly intent: ReplaceContentIntent;
 };
 
@@ -71,26 +66,19 @@ const menuChildren = (
   address: TileAddress,
 ): readonly ViewNode<ReplaceContentIntent>[] => {
   const value = valueAt(ctx.state, address.boardIndex, address.key);
-  const matches = matchingIcons(ctx.read(iconsPort).items, ctx.local.filter);
+  const candidates = candidatesOf(ctx.read(iconsPort).items);
   return [
     {
       kind: "group",
       arrangement: "row",
       children: [
         { kind: "resource-image", resource: resourceOf(value) },
-        // {
-        //   kind: "search",
-        //   icon: "search",
-        //   label: replaceContentMessages.filter,
-        //   value: ctx.local.filter,
-        //   intent: FILTER,
-        // },
         {
           kind: "button",
           icon: "dice-5",
           label: replaceContentMessages.random,
           intent: { kind: "pick-random", ...address },
-          disabled: matches.length === 0,
+          disabled: candidates.length === 0,
         },
         ...(value === 0
           ? []
@@ -107,7 +95,7 @@ const menuChildren = (
     {
       kind: "resource-choices",
       label: replaceContentMessages.choices,
-      items: matches.map(({ index }) => index),
+      items: candidates.map(({ index }) => index),
       selected: resourceOf(value),
       presentation: "inline",
       intent: { kind: "choose", ...address },
@@ -121,7 +109,6 @@ export const replaceContentPlugin = definePlugin<ReplaceContentShape>({
   label: replaceContentMessages.label,
   icon: "replace",
   state: replaceContentState,
-  local: replaceContentLocal,
   layer: "content",
   decorateTile: (ctx, { boardIndex, tile }) => {
     const index = resourceOf(valueAt(ctx.state, boardIndex, tile.key));
@@ -137,10 +124,6 @@ export const replaceContentPlugin = definePlugin<ReplaceContentShape>({
   },
   handleIntent: (ctx, intent, input) => {
     switch (intent.kind) {
-      case "filter": {
-        const filter = textInputOf(input);
-        return filter === undefined ? NO_OPS : [ctx.setLocal({ filter })];
-      }
       case "choose": {
         const resource = numberInputOf(input);
         return resource !== undefined && isValueInRange(ctx, resource + 1)
@@ -152,10 +135,8 @@ export const replaceContentPlugin = definePlugin<ReplaceContentShape>({
       case "pick-random": {
         const current = valueAt(ctx.state, intent.boardIndex, intent.key);
         const random = ctx.random(intent.boardIndex, intent.key, current);
-        const picked = pickRandomReplacement(
-          matchingIcons(ctx.read(iconsPort).items, ctx.local.filter),
-          current,
-          () => random.next(),
+        const picked = pickRandomReplacement(candidatesOf(ctx.read(iconsPort).items), current, () =>
+          random.next(),
         );
         return picked === undefined ? NO_OPS : [replaceTileOp(ctx, intent, picked)];
       }

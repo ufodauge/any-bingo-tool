@@ -8,7 +8,6 @@ import { LogView } from "#/core/view/LogView.tsx";
 import { NumberView } from "#/core/view/NumberView.tsx";
 import { ResourceChoicesView } from "#/core/view/ResourceChoicesView.tsx";
 import { ResourceImageView } from "#/core/view/ResourceImageView.tsx";
-import { SearchView } from "#/core/view/SearchView.tsx";
 import { SegmentedView } from "#/core/view/SegmentedView.tsx";
 import { SidesView } from "#/core/view/SidesView.tsx";
 import { StepsView } from "#/core/view/StepsView.tsx";
@@ -36,8 +35,6 @@ export const ViewNodeView = ({ node }: Props): ReactNode => {
       return <SwatchesView node={node} />;
     case "number":
       return <NumberView node={node} />;
-    case "search":
-      return <SearchView node={node} />;
     case "text-field":
       return <TextFieldView node={node} />;
     case "resource-choices":

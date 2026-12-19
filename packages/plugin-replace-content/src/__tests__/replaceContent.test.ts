@@ -6,7 +6,7 @@ import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts"
 import { nodeOfKind } from "@any-bingo/engine/testing/viewNodes.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { matchingIcons, pickRandomReplacement } from "#/filter.ts";
+import { candidatesOf, pickRandomReplacement } from "#/candidates.ts";
 import { REPLACE_CONTENT_VALUE_MAX, replaceContentPlugin, replaceContentState } from "#/plugin.ts";
 
 const REPLACE_CONTENT_TAG = 23;
@@ -18,13 +18,12 @@ const unitTile = (key: number): Tile => ({
   width: 1,
   height: 1,
 });
-const replaceContext = (rows: number[][], filter = "", labels = ICON_LABELS) =>
+const replaceContext = (rows: number[][], labels = ICON_LABELS) =>
   createHarness({
     plugins: [erasePlugin(replaceContentPlugin)],
     boards: gridBoards({ size: 3, count: 1 }),
     icons: iconsNamed(labels),
     sections: { [REPLACE_CONTENT_TAG]: rows },
-    locals: { "replace-content": { filter } },
   }).contextFor(replaceContentPlugin);
 
 const emptyRow = () => Array.from({ length: 9 }, () => 0);
@@ -55,34 +54,32 @@ describe("中身の差し替えの見た目", () => {
 });
 
 describe("中身の差し替えのメニュー", () => {
-  const section = (rows: number[][], filter = "") =>
-    replaceContentPlugin.views?.cellMenu?.(replaceContext(rows, filter), at(1));
+  const menuOf = (rows: number[][], labels = ICON_LABELS) =>
+    replaceContentPlugin.views?.cellMenu?.(replaceContext(rows, labels), at(1))?.children;
+  const buttonWithIcon = (rows: number[][], icon: string, labels = ICON_LABELS) =>
+    nodeOfKind(menuOf(rows, labels), "group")?.children.find(
+      (node) => node.kind === "button" && node.icon === icon,
+    );
 
-  test("今の差し替えを見せ、絞り込みの文字と、絞った候補を出す", () => {
-    const menu = section([[0, 2]], "cat");
-    expect(menu?.children).toMatchObject([
-      {
-        kind: "group",
-        children: [
-          { kind: "resource-image", resource: 1 },
-          { kind: "search", value: "cat" },
-          { kind: "button", icon: "dice-5", disabled: false },
-          { kind: "button", icon: "undo-2" },
-        ],
-      },
-      { kind: "resource-choices", items: [0, 2], selected: 1, presentation: "inline" },
-    ]);
+  test("今の差し替えを見せ、全てのアイコンを候補に出す", () => {
+    const menu = menuOf([[0, 2]]);
+    expect(nodeOfKind(nodeOfKind(menu, "group")?.children, "resource-image")).toMatchObject({
+      resource: 1,
+    });
+    expect(nodeOfKind(menu, "resource-choices")).toMatchObject({
+      items: ICON_LABELS.map((_, index) => index),
+      selected: 1,
+    });
   });
 
-  test("候補が無ければランダムは押せず、差し替えが無ければ外す操作を出さない", () => {
-    const menu = section([[]], "zzz");
-    expect(nodeOfKind(menu?.children, "group")).toMatchObject({
-      children: [
-        { kind: "resource-image", resource: undefined },
-        { kind: "search" },
-        { icon: "dice-5", disabled: true },
-      ],
-    });
+  test("アイコンが無ければランダムは押せない", () => {
+    expect(buttonWithIcon([[]], "dice-5")).toMatchObject({ disabled: false });
+    expect(buttonWithIcon([[]], "dice-5", [])).toMatchObject({ disabled: true });
+  });
+
+  test("差し替えが無ければ、元に戻す操作を出さない", () => {
+    expect(buttonWithIcon([[0, 2]], "undo-2")).toBeDefined();
+    expect(buttonWithIcon([[]], "undo-2")).toBeUndefined();
   });
 });
 
@@ -91,8 +88,8 @@ describe("中身の差し替えの操作", () => {
     rows: number[][],
     intent: Parameters<NonNullable<typeof replaceContentPlugin.handleIntent>>[1],
     input = NO_INPUT,
-    filter = "",
-  ) => replaceContentPlugin.handleIntent?.(replaceContext(rows, filter), intent, input);
+    labels = ICON_LABELS,
+  ) => replaceContentPlugin.handleIntent?.(replaceContext(rows, labels), intent, input);
   const address = { boardIndex: 0, key: 4 };
 
   test("候補を選ぶと、そのマスに資源の番号 + 1 を書く。範囲外は無視する", () => {
@@ -109,23 +106,15 @@ describe("中身の差し替えの操作", () => {
     ]);
   });
 
-  test("絞り込みの文字は端末の状態ではなく、そのセッションの状態に書く", () => {
-    expect(handle([], { kind: "filter" }, { kind: "text", value: "ca" })).toEqual([
-      { kind: "set-local", value: { filter: "ca" } },
-    ]);
-    expect(handle([], { kind: "filter" }, NO_INPUT)).toEqual([]);
-  });
-
-  test("ランダムは絞り込んだ候補から、今の差し替え以外を、状態から決まる乱数で選ぶ", () => {
-    const pick = () =>
-      handle([rowWith({ 4: 1 })], { kind: "pick-random", ...address }, NO_INPUT, "cat");
+  test("ランダムは、今の差し替え以外を、状態から決まる乱数で選ぶ", () => {
+    const pick = () => handle([rowWith({ 4: 1 })], { kind: "pick-random", ...address });
     const [op] = pick() ?? [];
-    expect(op).toEqual(setState(rowWith({ 4: 3 })));
+    expect(op).not.toEqual(setState(rowWith({ 4: 1 })));
     expect(pick()).toEqual([op]);
   });
 
-  test("候補が無ければランダムは何もしない", () => {
-    expect(handle([[]], { kind: "pick-random", ...address }, NO_INPUT, "zzz")).toEqual([]);
+  test("アイコンが無ければランダムは何もしない", () => {
+    expect(handle([[]], { kind: "pick-random", ...address }, NO_INPUT, [])).toEqual([]);
   });
 });
 
@@ -140,17 +129,12 @@ describe("中身の差し替えの状態", () => {
   });
 });
 
-describe("matchingIcons", () => {
-  const items = [{ label: "Cat" }, { label: "dog" }, { label: "Cattle" }];
-
-  test("ラベルに含むものを、資源の番号つきで残す", () => {
-    expect(matchingIcons(items, "cat").map(({ index }) => index)).toEqual([0, 2]);
-    expect(matchingIcons(items, "DO").map(({ index }) => index)).toEqual([1]);
-  });
-
-  test("空の入力は全て残す。前後の空白は無視する", () => {
-    expect(matchingIcons(items, "")).toHaveLength(3);
-    expect(matchingIcons(items, "  cattle ").map(({ index }) => index)).toEqual([2]);
+describe("candidatesOf", () => {
+  test("全てのアイコンを、資源の番号つきで候補にする", () => {
+    expect(candidatesOf([{ label: "Cat" }, { label: "dog" }])).toEqual([
+      { index: 0 },
+      { index: 1 },
+    ]);
   });
 });
 
@@ -171,7 +155,7 @@ describe("pickRandomReplacement", () => {
     expect(pickRandomReplacement([], 0, () => 0)).toBeUndefined();
   });
 
-  test("未設定のときは、絞り込まれた候補全てから選ぶ", () => {
+  test("未設定のときは、候補全てから選ぶ", () => {
     expect(pickRandomReplacement(matches, 0, () => 0)).toBe(1);
     expect(pickRandomReplacement(matches, 0, () => 0.99)).toBe(3);
   });

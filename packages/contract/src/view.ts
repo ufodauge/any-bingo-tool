@@ -101,13 +101,6 @@ export type ViewNode<I> =
       readonly intent: I;
     }
   | {
-      readonly kind: "search";
-      readonly icon: IconName;
-      readonly label: string;
-      readonly value: string;
-      readonly intent: I;
-    }
-  | {
       readonly kind: "text-field";
       readonly label: string;
       readonly value: string;
