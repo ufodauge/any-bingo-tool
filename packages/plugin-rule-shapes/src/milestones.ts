@@ -2,9 +2,9 @@ import type { TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 
 import { scoreOf, type ShapesState } from "#/state.ts";
 
-export const RESET_SCORE = 15;
+export const WIN_SCORE = 15;
 
-export const WIN_SCORE = 30;
+export const RESET_SCORE = Math.ceil(WIN_SCORE / 2);
 
 /**
  * @example lowestScoringTeams({ ...emptyShapesState(), scores: [20, 14] }, [1, 2]) // => [2]

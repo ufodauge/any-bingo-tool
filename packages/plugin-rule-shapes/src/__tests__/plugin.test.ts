@@ -14,6 +14,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
 import { shapesMessages } from "#/messages.ts";
+import { WIN_SCORE } from "#/milestones.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts";
 
@@ -390,7 +391,7 @@ describe("段の帯", () => {
 
 describe("新しいゲーム", () => {
   test("状態を空に戻し、強制の度合いは残し、塗られたマスを消す", () => {
-    const ctx = contextWith({ champion: 1, scores: [30, 4], enforcement: "block" }, [
+    const ctx = contextWith({ champion: 1, scores: [WIN_SCORE, 4], enforcement: "block" }, [
       rowWith({ 4: 1 }),
       rowWith({ 2: 2 }),
     ]);

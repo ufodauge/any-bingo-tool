@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { blank, drawn, positionOf, rulesWith, shown, SIDE } from "#/__tests__/support.ts";
 import { keyAt } from "#/grid.ts";
-import { lowestScoringTeams } from "#/milestones.ts";
+import { lowestScoringTeams, RESET_SCORE, WIN_SCORE } from "#/milestones.ts";
 import { resumeAfterPick, settleRound } from "#/settle.ts";
 import { findShapes, SHAPE_POINTS, type ShapeCells } from "#/shapes.ts";
 import { keysOnBoard, scoreOf } from "#/state.ts";
@@ -258,18 +258,22 @@ describe("得点の節目", () => {
   const oneTriple = ["#", ".#", "..#"];
 
   test("点の低いチームが、両方の盤面のリセット権を得る", () => {
-    const settled = settleRound(rulesWith(), positionOf([oneTriple, []], scored(14, 3)), [1, 2]);
+    const settled = settleRound(
+      rulesWith(),
+      positionOf([oneTriple, []], scored(RESET_SCORE - 1, 3)),
+      [1, 2],
+    );
     expect(settled.state.reset).toEqual({ status: "granted", holder: 2, rights: [1, 1] });
   });
 
   test("リセット権は 1 度だけ配る", () => {
     const given = { status: "granted", holder: 2, rights: [0, 0] } as const;
-    const settled = settleTeamOne(oneTriple, [], { ...scored(14, 3), reset: given });
+    const settled = settleTeamOne(oneTriple, [], { ...scored(RESET_SCORE - 1, 3), reset: given });
     expect(settled.state.reset).toEqual(given);
   });
 
   test("同点なら権利を自動で配らず、GM の判断を待つ", () => {
-    const settled = settleTeamOne(oneTriple, [], scored(14, 15));
+    const settled = settleTeamOne(oneTriple, [], scored(RESET_SCORE - 1, RESET_SCORE));
     expect(settled.state.reset.status).toBe("awaiting-gm");
   });
 
@@ -278,10 +282,10 @@ describe("得点の節目", () => {
     expect(lowestScoringTeams(state, [1, 2])).toEqual([1, 2]);
   });
 
-  test("30 点に届いたら優勝で、あとから処理するチームの処理は行わない", () => {
+  test("勝ち点に届いたら優勝で、あとから処理するチームの処理は行わない", () => {
     const settled = settleRound(
       rulesWith(),
-      positionOf([oneTriple, ["##", "##"]], scored(29, 0)),
+      positionOf([oneTriple, ["##", "##"]], scored(WIN_SCORE - 1, 0)),
       [1, 2],
     );
     expect(settled.state.champion).toBe(1);
@@ -296,7 +300,7 @@ describe("得点の節目", () => {
           ["##", "##"],
           ["##", "##"],
         ],
-        scored(28, 29),
+        scored(WIN_SCORE - 2, WIN_SCORE - 1),
       ),
       [2, 1],
     );
