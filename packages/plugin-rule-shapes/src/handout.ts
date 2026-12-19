@@ -14,8 +14,8 @@ import type { Guide } from "@any-bingo/rule-kit/turn/guide.ts";
 import { SIDE_MIN } from "#/grid.ts";
 import markdown from "#/handout.md" with { type: "text" };
 import { shapesMessages } from "#/messages.ts";
-import { RESET_SCORE, WIN_SCORE } from "#/milestones.ts";
-import { PLUS_TAKES, SHAPE_IDS, SHAPE_PATTERNS, SHAPE_POINTS, type ShapeId } from "#/shapes.ts";
+import { pointsOfShape, type Scoring } from "#/scoring.ts";
+import { PLUS_TAKES, SHAPE_IDS, SHAPE_PATTERNS, type ShapeId } from "#/shapes.ts";
 
 const { handout } = shapesMessages;
 
@@ -25,6 +25,7 @@ export type ShapesHandoutFacts = {
   readonly teams: TeamsQuery;
   readonly guide: Guide<unknown>;
   readonly enforcement: Enforcement;
+  readonly scoring: Scoring;
 };
 
 const effectOf = (id: ShapeId): string =>
@@ -32,20 +33,20 @@ const effectOf = (id: ShapeId): string =>
 
 const textCell = (text: string): DocCell => ({ kind: "text", text });
 
-const shapeRowOf = (id: ShapeId): DocCell[] => [
+const shapeRowOf = (scoring: Scoring, id: ShapeId): DocCell[] => [
   {
     kind: "diagram",
     diagram: diagramOfPattern(SHAPE_PATTERNS[id].variants[0]!, shapesMessages.shapeNames[id]),
   },
   textCell(shapesMessages.shapeNames[id]),
-  textCell(String(SHAPE_POINTS[id])),
+  textCell(String(pointsOfShape(scoring, id))),
   textCell(effectOf(id)),
 ];
 
-export const shapeTableOf = (): DocBlock => ({
+export const shapeTableOf = (scoring: Scoring): DocBlock => ({
   kind: "table",
   header: handout.tableHeader,
-  rows: SHAPE_IDS.map(shapeRowOf),
+  rows: SHAPE_IDS.map((id) => shapeRowOf(scoring, id)),
 });
 
 const rotatedShapeNames = (): string[] =>
@@ -64,19 +65,20 @@ export const shapesSlotsOf = ({
   teams,
   guide,
   enforcement,
+  scoring,
 }: ShapesHandoutFacts): ShapesHandoutSlots => ({
   values: {
     size,
     sizeMin: SIDE_MIN,
-    winScore: WIN_SCORE,
-    resetScore: RESET_SCORE,
+    winScore: scoring.winScore,
+    resetScore: scoring.resetScore,
     rotatedShapes: shapesMessages.nameList(rotatedShapeNames()),
   },
   flags: { blocking: enforcement === "block" },
   fragments: {
     teamColors: [teamColorsOf(teams)],
     flow: [flowListOf(guide)],
-    shapeTable: [shapeTableOf()],
+    shapeTable: [shapeTableOf(scoring)],
     turnGm: turnGmBlocks(),
   },
 });

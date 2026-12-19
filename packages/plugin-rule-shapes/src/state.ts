@@ -12,6 +12,7 @@ import { type SharedStateDecl } from "@any-bingo/contract/state.ts";
 import { enforcementCodec, DEFAULT_ENFORCEMENT } from "@any-bingo/rule-kit/enforcement.ts";
 import { emptyTurnState, turnStateCodec } from "@any-bingo/rule-kit/turn/state.ts";
 
+import { DEFAULT_SCORING, scoringCodec } from "#/scoring.ts";
 import { SHAPE_IDS } from "#/shapes.ts";
 
 export const SCORE_MAX = 999;
@@ -60,6 +61,7 @@ const resetCodec = struct({
 export const shapesStateCodec = struct({
   turn: turnStateCodec,
   enforcement: enforcementCodec,
+  scoring: scoringCodec,
   scores: list(uint({ max: SCORE_MAX }), { max: TEAM_COUNT_MAX }),
   obstacles: keyListsPerBoardCodec,
   invincible: keyListsPerBoardCodec,
@@ -90,6 +92,7 @@ export const NO_EFFECTS: Effects = {
 export const emptyShapesState = (): ShapesState => ({
   turn: emptyTurnState(),
   enforcement: DEFAULT_ENFORCEMENT,
+  scoring: DEFAULT_SCORING,
   scores: [],
   obstacles: [],
   invincible: [],

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ButtonView } from "#/core/view/ButtonView.tsx";
 import { CounterView } from "#/core/view/CounterView.tsx";
+import { DisclosureView } from "#/core/view/DisclosureView.tsx";
 import { GroupView } from "#/core/view/GroupView.tsx";
 import { LogView } from "#/core/view/LogView.tsx";
 import { NumberView } from "#/core/view/NumberView.tsx";
@@ -47,6 +48,8 @@ export const ViewNodeView = ({ node }: Props): ReactNode => {
       return <ToggleGridView node={node} />;
     case "group":
       return <GroupView node={node} />;
+    case "disclosure":
+      return <DisclosureView node={node} />;
     case "sides":
       return <SidesView node={node} />;
     case "steps":

@@ -2,6 +2,7 @@ import type { TeamNumber, TeamsQuery } from "@any-bingo/contract/ports/teams.ts"
 import { ownerOf, representativeColorOf } from "@any-bingo/contract/ports/teams.ts";
 import { shuffleArrayWith, SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import { keyAt } from "@any-bingo/plugin-rule-shapes/grid.ts";
+import type { Scoring } from "@any-bingo/plugin-rule-shapes/scoring.ts";
 import {
   resumeAfterPick,
   settleRound,
@@ -45,6 +46,7 @@ export type GameSetup = {
   readonly firstTeamObstacleStart: number;
   readonly obstacleStartNearCenter: boolean;
   readonly tripleJam: boolean;
+  readonly scoring: Scoring;
   readonly policies: readonly [Policy, Policy];
   readonly seed: number;
 };
@@ -60,12 +62,14 @@ export type RoundRecord = {
 const opponentOf = (team: TeamNumber): TeamNumber => (team === 1 ? 2 : 1);
 
 const emptyPosition = (
+  scoring: Scoring,
   side: number,
   invincibleStart: readonly number[],
   obstacleStart: readonly number[],
 ): Position => ({
   state: {
     ...emptyShapesState(),
+    scoring,
     invincible: [[...invincibleStart], []],
     obstacles: withKeysOnBoard(emptyShapesState().obstacles, 0, obstacleStart),
   },
@@ -262,7 +266,7 @@ export function* playRounds(setup: GameSetup): Generator<RoundRecord> {
   const obstacleStart = obstacleCandidates(side, seed, setup.obstacleStartNearCenter)
     .filter((key) => !invincibleStart.includes(key))
     .slice(0, setup.firstTeamObstacleStart);
-  let position = emptyPosition(side, invincibleStart, obstacleStart);
+  let position = emptyPosition(setup.scoring, side, invincibleStart, obstacleStart);
   for (let round = 1; round <= cap; round++) {
     const outerWinner: TeamNumber = chance(rng, firstTeamOuterWinRate) ? 1 : 2;
     const order = [outerWinner, opponentOf(outerWinner)];

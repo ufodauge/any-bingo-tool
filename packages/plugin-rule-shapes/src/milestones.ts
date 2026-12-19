@@ -2,10 +2,6 @@ import type { TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 
 import { scoreOf, type ShapesState } from "#/state.ts";
 
-export const WIN_SCORE = 15;
-
-export const RESET_SCORE = Math.ceil(WIN_SCORE / 2);
-
 /**
  * @example lowestScoringTeams({ ...emptyShapesState(), scores: [20, 14] }, [1, 2]) // => [2]
  * @example lowestScoringTeams({ ...emptyShapesState(), scores: [16, 16] }, [1, 2]) // => [1, 2]
@@ -28,7 +24,7 @@ export const grantResetRights = (
 });
 
 const reachesResetScore = (state: ShapesState, teams: readonly TeamNumber[]): boolean =>
-  teams.some((team) => scoreOf(state, team) >= RESET_SCORE);
+  teams.some((team) => scoreOf(state, team) >= state.scoring.resetScore);
 
 const settledResetOf = (state: ShapesState, teams: readonly TeamNumber[]): ShapesState => {
   if (state.reset.status !== "dormant" || !reachesResetScore(state, teams)) return state;
@@ -45,6 +41,7 @@ export const recordMilestones = (
   settled: TeamNumber,
 ): ShapesState => {
   const settledReset = settledResetOf(state, teams);
-  const wins = settledReset.champion === 0 && scoreOf(settledReset, settled) >= WIN_SCORE;
+  const wins =
+    settledReset.champion === 0 && scoreOf(settledReset, settled) >= settledReset.scoring.winScore;
   return wins ? { ...settledReset, champion: settled } : settledReset;
 };

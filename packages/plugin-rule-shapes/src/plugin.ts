@@ -1,5 +1,6 @@
 import type { Afterimage, TileMark } from "@any-bingo/contract/appearance.ts";
 import { paletteColorOrNone } from "@any-bingo/contract/color.ts";
+import type { IconName } from "@any-bingo/contract/icon.ts";
 import { rowOf, valueAt } from "@any-bingo/contract/keyed.ts";
 import { NO_OPS, ALLOW, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
@@ -55,7 +56,20 @@ import { shapesHandout } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { grantResetRights } from "#/milestones.ts";
 import { paintDiffCommands } from "#/paintDiff.ts";
+import {
+  resetScoreMaxOf,
+  RESET_SCORE_MIN,
+  SHAPE_POINTS_MAX,
+  SHAPE_POINTS_MIN,
+  WIN_SCORE_MAX,
+  WIN_SCORE_MIN,
+  withResetScore,
+  withShapePoints,
+  withWinScore,
+  type Scoring,
+} from "#/scoring.ts";
 import { resumeAfterPick, settleRound, type Position, type Rules } from "#/settle.ts";
+import { SHAPE_IDS, type ShapeId } from "#/shapes.ts";
 import {
   isAwaitingPick,
   isFinished,
@@ -71,6 +85,9 @@ import {
 type ShapesIntent =
   | { readonly kind: "turn"; readonly intent: TurnIntent }
   | { readonly kind: "set-enforcement" }
+  | { readonly kind: "set-win-score" }
+  | { readonly kind: "set-reset-score" }
+  | { readonly kind: "set-shape-points"; readonly shape: ShapeId }
   | { readonly kind: "pick-obstacle" }
   | { readonly kind: "new-game" }
   | { readonly kind: "use-reset"; readonly boardIndex: number }
@@ -85,6 +102,10 @@ type ShapesShape = {
 type ShapesContext = ContextOf<ShapesShape>;
 
 const SET_ENFORCEMENT: ShapesIntent = { kind: "set-enforcement" };
+
+const SET_WIN_SCORE: ShapesIntent = { kind: "set-win-score" };
+
+const SET_RESET_SCORE: ShapesIntent = { kind: "set-reset-score" };
 
 const PICK_OBSTACLE: ShapesIntent = { kind: "pick-obstacle" };
 
@@ -305,8 +326,59 @@ const guideOf = (ctx: ShapesContext): Guide<ShapesIntent> =>
     tailOf(ctx),
   );
 
+const SHAPE_ICONS: Readonly<Record<ShapeId, IconName>> = {
+  triple: "dot",
+  cube: "square",
+  diamond: "hexagon",
+  plus: "plus",
+  line: "minus",
+  hold: "shield-check",
+};
+
+const scoringSettingsOf = (scoring: Scoring): ViewNode<ShapesIntent>[] => [
+  {
+    kind: "number",
+    icon: "trophy",
+    label: shapesMessages.winScore,
+    value: scoring.winScore,
+    min: WIN_SCORE_MIN,
+    max: WIN_SCORE_MAX,
+    intent: SET_WIN_SCORE,
+  },
+  {
+    kind: "number",
+    icon: "shuffle",
+    label: shapesMessages.resetScore,
+    value: scoring.resetScore,
+    min: RESET_SCORE_MIN,
+    max: resetScoreMaxOf(scoring),
+    intent: SET_RESET_SCORE,
+  },
+  {
+    kind: "disclosure",
+    icon: "shapes",
+    label: shapesMessages.shapePoints,
+    children: SHAPE_IDS.map((shape) => ({
+      kind: "number",
+      icon: SHAPE_ICONS[shape],
+      label: shapesMessages.shapeNames[shape],
+      value: scoring.shapePoints[shape],
+      min: SHAPE_POINTS_MIN,
+      max: SHAPE_POINTS_MAX,
+      intent: { kind: "set-shape-points", shape },
+    })),
+  },
+];
+
+const withScoring = (ctx: ShapesContext, scoring: Scoring | undefined): readonly Op[] =>
+  scoring === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, scoring })];
+
 const startNewGame = (ctx: ShapesContext): Op[] => [
-  ctx.setState({ ...emptyShapesState(), enforcement: ctx.state.enforcement }),
+  ctx.setState({
+    ...emptyShapesState(),
+    enforcement: ctx.state.enforcement,
+    scoring: ctx.state.scoring,
+  }),
   ...clearPaintCommands(ctx.read(tileColorPort)).map((command) =>
     ctx.command(tileColorPort, command),
   ),
@@ -371,6 +443,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         teams: ctx.read(teamsPort),
         guide: guideOf(ctx),
         enforcement: ctx.state.enforcement,
+        scoring: ctx.state.scoring,
       }),
     boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {
@@ -390,7 +463,10 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         },
       ];
     },
-    settings: (ctx) => [enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT)],
+    settings: (ctx) => [
+      enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT),
+      ...scoringSettingsOf(ctx.state.scoring),
+    ],
     prompt: (ctx) => {
       const { pending } = ctx.state;
       if (pending === undefined) return undefined;
@@ -411,6 +487,29 @@ export const shapesPlugin = definePlugin<ShapesShape>({
       case "set-enforcement": {
         const enforcement = enforcementOfInput(input);
         return enforcement === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, enforcement })];
+      }
+      case "set-win-score": {
+        const winScore = numberInputOf(input);
+        return withScoring(
+          ctx,
+          winScore === undefined ? undefined : withWinScore(ctx.state.scoring, winScore),
+        );
+      }
+      case "set-reset-score": {
+        const resetScore = numberInputOf(input);
+        return withScoring(
+          ctx,
+          resetScore === undefined ? undefined : withResetScore(ctx.state.scoring, resetScore),
+        );
+      }
+      case "set-shape-points": {
+        const points = numberInputOf(input);
+        return withScoring(
+          ctx,
+          points === undefined
+            ? undefined
+            : withShapePoints(ctx.state.scoring, intent.shape, points),
+        );
       }
       case "pick-obstacle": {
         const picked = numberInputOf(input);

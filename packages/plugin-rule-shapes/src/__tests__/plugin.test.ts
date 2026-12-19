@@ -14,8 +14,17 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
 import { shapesMessages } from "#/messages.ts";
-import { WIN_SCORE } from "#/milestones.ts";
 import { shapesPlugin } from "#/plugin.ts";
+import {
+  DEFAULT_SCORING,
+  resetScoreMaxOf,
+  scoringCodec,
+  SHAPE_POINTS_MAX,
+  withResetScore,
+  withShapePoints,
+  withWinScore,
+} from "#/scoring.ts";
+import { SHAPE_IDS } from "#/shapes.ts";
 import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts";
 
 const PAINT_TAG = 10;
@@ -390,13 +399,14 @@ describe("段の帯", () => {
 });
 
 describe("新しいゲーム", () => {
-  test("状態を空に戻し、強制の度合いは残し、塗られたマスを消す", () => {
-    const ctx = contextWith({ champion: 1, scores: [WIN_SCORE, 4], enforcement: "block" }, [
-      rowWith({ 4: 1 }),
-      rowWith({ 2: 2 }),
-    ]);
+  test("状態を空に戻し、強制の度合いと点の設定は残し、塗られたマスを消す", () => {
+    const scoring = withWinScore(DEFAULT_SCORING, 9);
+    const ctx = contextWith(
+      { champion: 1, scores: [scoring.winScore, 4], enforcement: "block", scoring },
+      [rowWith({ 4: 1 }), rowWith({ 2: 2 })],
+    );
     const ops = shapesPlugin.handleIntent!(ctx, { kind: "new-game" }, NO_INPUT);
-    expect(setStateOf(ops)).toEqual({ ...emptyShapesState(), enforcement: "block" });
+    expect(setStateOf(ops)).toEqual({ ...emptyShapesState(), enforcement: "block", scoring });
     expect(paintCommandsOf(ops)).toEqual([
       { kind: "paint", boardIndex: 0, keys: [4], color: 0 },
       { kind: "paint", boardIndex: 1, keys: [2], color: 0 },
@@ -498,5 +508,74 @@ describe("リセット権と設定", () => {
       { kind: "boolean", value: true },
     );
     expect(setStateOf(ops).enforcement).toBe("block");
+  });
+
+  const numberNodesOf = (ctx: ReturnType<typeof contextWith>) =>
+    (shapesPlugin.views?.settings?.(ctx) ?? []).flatMap((node) =>
+      node.kind === "disclosure" ? node.children : [node],
+    );
+
+  const inputOf = (ctx: ReturnType<typeof contextWith>, label: string) => {
+    const node = numberNodesOf(ctx).find(
+      (candidate) => candidate.kind === "number" && candidate.label === label,
+    );
+    if (node?.kind !== "number") throw new Error(`${label} is missing`);
+    return node;
+  };
+
+  const write = (ctx: ReturnType<typeof contextWith>, label: string, value: number) =>
+    setStateOf(
+      shapesPlugin.handleIntent!(ctx, inputOf(ctx, label).intent, { kind: "number", value }),
+    );
+
+  test("勝ち点とリセット点と形ごとの点を数の入力で出し、値は今の設定になる", () => {
+    const scoring = withShapePoints(withWinScore(DEFAULT_SCORING, 30), "hold", 6);
+    const ctx = contextWith({ scoring });
+    expect(inputOf(ctx, shapesMessages.winScore).value).toBe(scoring.winScore);
+    expect(inputOf(ctx, shapesMessages.resetScore)).toMatchObject({
+      value: scoring.resetScore,
+      max: resetScoreMaxOf(scoring),
+    });
+    expect(inputOf(ctx, shapesMessages.shapeNames.hold).value).toBe(6);
+    expect(
+      SHAPE_IDS.every((id) => inputOf(ctx, shapesMessages.shapeNames[id]).max === SHAPE_POINTS_MAX),
+    ).toBe(true);
+  });
+
+  test("勝ち点を書くと状態に入り、リセット点は勝ち点より小さい値に収まる", () => {
+    const ctx = contextWith();
+    expect(write(ctx, shapesMessages.winScore, 30).scoring.winScore).toBe(30);
+    const lowered = write(ctx, shapesMessages.winScore, 4).scoring;
+    expect(lowered).toMatchObject({ winScore: 4, resetScore: 3 });
+    expect(() => encodeToBytes(scoringCodec, lowered)).not.toThrow();
+  });
+
+  test("リセット点を書くと状態に入り、勝ち点以上にはならない", () => {
+    const ctx = contextWith();
+    expect(write(ctx, shapesMessages.resetScore, 4).scoring.resetScore).toBe(4);
+    expect(write(ctx, shapesMessages.resetScore, 99).scoring).toEqual(
+      withResetScore(DEFAULT_SCORING, DEFAULT_SCORING.winScore),
+    );
+  });
+
+  test("形の点を書くと、その形だけが変わる", () => {
+    const ctx = contextWith();
+    expect(write(ctx, shapesMessages.shapeNames.plus, 5).scoring).toEqual(
+      withShapePoints(DEFAULT_SCORING, "plus", 5),
+    );
+  });
+
+  test("設定の点は、状態をバイト列に書いて読むと同じになる", () => {
+    const scoring = withShapePoints(withWinScore(DEFAULT_SCORING, 40), "cube", 9);
+    const state: ShapesState = { ...emptyShapesState(), scoring };
+    const bytes = Uint8Array.from(encodeToBytes(shapesStateCodec, state));
+    expect(decodeFromBytes(shapesStateCodec, bytes)).toEqual(state);
+  });
+
+  test("リセット点が勝ち点以上の状態は、書くときも読むときも受け付けない", () => {
+    const invalid = { ...DEFAULT_SCORING, resetScore: DEFAULT_SCORING.winScore };
+    expect(() =>
+      encodeToBytes(shapesStateCodec, { ...emptyShapesState(), scoring: invalid }),
+    ).toThrow();
   });
 });

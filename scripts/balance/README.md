@@ -9,11 +9,13 @@ vpx scripts/balance/run.ts [--games 1000] [--seed 1] [--side 7] [--win-rate 0.5]
   [--policies random,greedy,hold,plus,lookahead,jam,hold+jam]
   [--sections matchups,rounds,shapes,comeback,milestone,invincible,obstacle,triple-jam]
   [--sweep-rates 0.5,0.55,0.6,0.7] [--invincible-starts 0,1,2,3] [--obstacle-starts 0,1,2,3]
-  [--jam-weight 1] [--snapshot-round 10] [--workers 16]
+  [--jam-weight 1] [--win-score 15] [--reset-score 8] [--points triple=1,cube=2,diamond=2,plus=3,line=3,hold=2]
+  [--snapshot-round 10] [--workers 16]
 vpx scripts/balance/check.ts
 ```
 
 - 同じ引数なら同じ結果になる (乱数は `--seed` と試合の番号から決める)。`--workers` を変えても結果は変わらない。
+- `--win-score`・`--reset-score`・`--points` は、ルールの設定 (勝ち点・リセットの点・形ごとの点) と同じ値で、省くと既定値になる。`--reset-score` を省くと勝ち点の半分 (切り上げ)。`--points` は変えたい形だけ書く。方針の見積もりも、この点で数える。
 - `--win-rate` は 1 番のチームが外のゲームで勝つ確率。表 4 は `--sweep-rates` の値で回す。
 - 7 方針で、`--sections` ごとに分けて回す。各対戦 1000 試合なら `matchups,rounds,shapes,milestone` と `comeback` が 5 分前後、500 試合なら `invincible,obstacle` と `triple-jam` が 7〜10 分 (16 スレッド)。`--sections` を省いて全部を一度に回すと、30 分以上かかる。
 - `check.ts` は、置き方の得点の見積もりが `findShapes` と一致することを、ランダムな盤面 3 万回の試行 (形がまだ無い盤面だけが対象で、270 件。うち 174 件は得点あり) で確かめる。
@@ -34,8 +36,8 @@ vpx scripts/balance/check.ts
 
 ## 前提と限界
 
-- 盤面は 7x7 (エンジンの既定。ルールの下限は 6x6)。1 ラウンドは、外のゲームの勝者が 2 マス、敗者が 1 マス置き、勝者から処理する。勝ち点は 15 (`WIN_SCORE`)。200 ラウンドで打ち切り。
-- リセット権は盤面の点に効かないので、使わない。リセット権の点は勝ち点の半分 (切り上げて 8 点。`RESET_SCORE`)。表 5 は、ルールが記録した「8 点に先に届いたチーム」だけを使う。
+- 盤面は 7x7 (エンジンの既定。ルールの下限は 6x6)。1 ラウンドは、外のゲームの勝者が 2 マス、敗者が 1 マス置き、勝者から処理する。勝ち点は既定で 15 (`DEFAULT_SCORING`)。200 ラウンドで打ち切り。
+- リセット権は盤面の点に効かないので、使わない。リセット権の点は既定で勝ち点の半分 (切り上げて 8 点。`DEFAULT_SCORING`)。表 5 は、ルールが記録した「8 点に先に届いたチーム」だけを使う。
 - 精算は、勝者・敗者の順に、`settleRound` をチーム 1 つずつ呼ぶ。2 チームを 1 回で渡したときと結果は同じで、お邪魔が置かれた数を、チームの精算ごとに数えるため。
 - `random`・`greedy`・`hold`・`plus`・`lookahead` の見積もりは、置いた直後の形だけを数え、相手の盤面を読まない。`jam` と `hold+jam` だけが、相手の盤面を読む。方針の強さは、この見積もりの作りに依存する。強い方針を探した結果ではない。
 - 同じ方針どうしの対戦は、1 番・2 番のチームが対等なので、1 番の勝率が 50% からずれた分は誤差 (1000 試合で ±3% 程度)。

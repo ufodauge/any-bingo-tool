@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
-import { findShapes, SHAPE_POINTS } from "@any-bingo/plugin-rule-shapes/shapes.ts";
+import { DEFAULT_SCORING } from "@any-bingo/plugin-rule-shapes/scoring.ts";
+import { findShapes } from "@any-bingo/plugin-rule-shapes/shapes.ts";
 
 import {
   candidateGainOf,
@@ -25,7 +26,7 @@ const pointsOf = (view: BoardView, obstacles: ReadonlySet<number>, colors: reado
     findShapes(
       { side: SIDE, colors, obstacles, invincible: view.invincible },
       (color) => color === 1,
-    ).map(({ id }) => SHAPE_POINTS[id]),
+    ).map(({ id }) => DEFAULT_SCORING.shapePoints[id]),
   );
 
 const placements = placementsOf(SIDE);

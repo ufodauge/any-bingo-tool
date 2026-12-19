@@ -9,15 +9,6 @@ import type { UnitPoint } from "@any-bingo/rule-kit/board/unitGrid.ts";
 
 import { keyAt } from "#/grid.ts";
 
-export const SHAPE_POINTS: Readonly<Record<ShapeId, number>> = {
-  triple: 1,
-  cube: 2,
-  diamond: 2,
-  plus: 3,
-  line: 3,
-  hold: 2,
-};
-
 export const PLUS_TAKES = 2;
 
 export const SHAPE_IDS = ["triple", "cube", "diamond", "plus", "line", "hold"] as const;

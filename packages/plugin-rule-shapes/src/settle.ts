@@ -10,14 +10,8 @@ import { boardOfTeam } from "@any-bingo/rule-kit/ownership.ts";
 
 import { keyAt } from "#/grid.ts";
 import { recordMilestones } from "#/milestones.ts";
-import {
-  centerOfMatch,
-  findShapes,
-  PLUS_TAKES,
-  SHAPE_POINTS,
-  type ShapeCells,
-  type ShapeId,
-} from "#/shapes.ts";
+import { pointsOfShape } from "#/scoring.ts";
+import { centerOfMatch, findShapes, PLUS_TAKES, type ShapeCells, type ShapeId } from "#/shapes.ts";
 import {
   isFinished,
   keysOnBoard,
@@ -123,12 +117,15 @@ const countShapes = (rules: Rules, position: Position, team: TeamNumber): Counte
   );
   const spared = new Set([...keysOnBoard(position.state.invincible, boardIndex), ...holdCenters]);
   const used = matches.flatMap(({ filled }) => filled.map((point) => keyAt(side, point)));
-  const points = matches.reduce((sum, { id }) => sum + SHAPE_POINTS[id], 0);
+  const points = matches.reduce(
+    (sum, { id }) => sum + pointsOfShape(position.state.scoring, id),
+    0,
+  );
   const consumed = new Set(used.filter((key) => !spared.has(key)));
   const settlements = matches.map(({ id, filled }) => ({
     team,
     shape: id,
-    points: SHAPE_POINTS[id],
+    points: pointsOfShape(position.state.scoring, id),
     consumed: filled.map((point) => keyAt(side, point)).filter((key) => !spared.has(key)),
   }));
   const scored = {

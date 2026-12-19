@@ -9,6 +9,9 @@ export const shapesMessages = {
   finish: "決着",
   pickObstacle: "消すお邪魔マスを選ぶ",
   resetBoard: (team: number) => `チーム ${team}: 自分の盤面をリセット`,
+  winScore: "勝ち点",
+  resetScore: "リセット点",
+  shapePoints: "形の点",
   grantReset: (team: number) => `チーム ${team} にリセットを許す`,
   shapeNames: {
     triple: "トリプル",

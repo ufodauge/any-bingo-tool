@@ -1,7 +1,16 @@
 import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 
-import { RESET_SCORE, WIN_SCORE } from "@any-bingo/plugin-rule-shapes/milestones.ts";
+import {
+  DEFAULT_SCORING,
+  resetScoreHalfOf,
+  SHAPE_POINTS_MAX,
+  SHAPE_POINTS_MIN,
+  withResetScore,
+  withShapePoints,
+  withWinScore,
+  type Scoring,
+} from "@any-bingo/plugin-rule-shapes/scoring.ts";
 import { SHAPE_IDS, type ShapeId } from "@any-bingo/plugin-rule-shapes/shapes.ts";
 
 import type { GameResult, GameSetup } from "#/game.ts";
@@ -35,6 +44,7 @@ type Options = {
   readonly invincibleStarts: readonly number[];
   readonly obstacleStarts: readonly number[];
   readonly jamWeight: number;
+  readonly scoring: Scoring;
   readonly workers: number;
   readonly sections: readonly SectionId[];
 };
@@ -64,6 +74,38 @@ const listOf = <T extends string>(text: string, allowed: readonly T[], name: str
     return found;
   });
 
+const shapePointsEntriesOf = (text: string): [ShapeId, number][] =>
+  text.split(",").map((item) => {
+    const [name = "", value = ""] = item.split("=").map((part) => part.trim());
+    const shape = SHAPE_IDS.find((id) => id === name);
+    const points = Number(value);
+    if (shape === undefined || !Number.isInteger(points)) {
+      throw new Error(
+        `--points: ${item} (${SHAPE_IDS.join(", ")} = ${SHAPE_POINTS_MIN}..${SHAPE_POINTS_MAX})`,
+      );
+    }
+    return [shape, points];
+  });
+
+const scoringOf = (
+  winScore: string | undefined,
+  resetScore: string | undefined,
+  points: string | undefined,
+): Scoring => {
+  const won = withWinScore(
+    DEFAULT_SCORING,
+    winScore === undefined ? DEFAULT_SCORING.winScore : Number(winScore),
+  );
+  const reset = withResetScore(
+    won,
+    resetScore === undefined ? resetScoreHalfOf(won.winScore) : Number(resetScore),
+  );
+  return shapePointsEntriesOf(points ?? "").reduce(
+    (scoring, [shape, value]) => withShapePoints(scoring, shape, value),
+    reset,
+  );
+};
+
 const optionsOf = (argv: readonly string[]): Options => {
   const { values } = parseArgs({
     args: [...argv],
@@ -78,6 +120,9 @@ const optionsOf = (argv: readonly string[]): Options => {
       "sweep-rates": { type: "string", default: "0.5,0.55,0.6,0.7" },
       "invincible-starts": { type: "string", default: "0,1,2,3" },
       "obstacle-starts": { type: "string", default: "0,1,2,3" },
+      "win-score": { type: "string" },
+      "reset-score": { type: "string" },
+      points: { type: "string" },
       "jam-weight": { type: "string", default: String(DEFAULT_JAM_WEIGHT) },
       workers: { type: "string", default: String(availableParallelism()) },
       sections: { type: "string", default: SECTION_IDS.join(",") },
@@ -95,6 +140,7 @@ const optionsOf = (argv: readonly string[]): Options => {
     invincibleStarts: values["invincible-starts"].split(",").map(Number),
     obstacleStarts: values["obstacle-starts"].split(",").map(Number),
     jamWeight: Number(values["jam-weight"]),
+    scoring: scoringOf(values["win-score"], values["reset-score"], values.points),
     workers: Number(values.workers),
     sections: listOf(values.sections, SECTION_IDS, "sections"),
   };
@@ -117,8 +163,8 @@ const setupOf = (
   gameIndex: number,
   { winRate, invincibleStart, obstacleStart, obstacleNearCenter, tripleJam }: Condition,
 ): GameSetup => {
-  const firstPolicy = policyOf(first, options.jamWeight);
-  const secondPolicy = policyOf(second, options.jamWeight);
+  const firstPolicy = policyOf(first, options.scoring.shapePoints, options.jamWeight);
+  const secondPolicy = policyOf(second, options.scoring.shapePoints, options.jamWeight);
   return {
     side: options.side,
     cap: options.cap,
@@ -127,6 +173,7 @@ const setupOf = (
     firstTeamObstacleStart: obstacleStart,
     obstacleStartNearCenter: obstacleNearCenter,
     tripleJam,
+    scoring: options.scoring,
     policies: seatOf(gameIndex) === 1 ? [firstPolicy, secondPolicy] : [secondPolicy, firstPolicy],
     seed: mixSeed(
       options.seed,
@@ -251,7 +298,7 @@ const roundsSection = (options: Options, matchups: readonly Matchup[]): string =
     ];
   });
   return [
-    `### 2. ${WIN_SCORE} 点までのラウンド数 (同じ方針どうし、打ち切り ${options.cap} ラウンド)`,
+    `### 2. ${options.scoring.winScore} 点までのラウンド数 (同じ方針どうし、打ち切り ${options.cap} ラウンド)`,
     markdownTable(["方針", "平均", "中央値", "10%", "90%", "打ち切り"], rows),
   ].join("\n\n");
 };
@@ -354,12 +401,12 @@ const milestoneSection = (options: Options, matchups: readonly Matchup[]): strin
     ];
   });
   return [
-    `### 5. ${RESET_SCORE} 点 (勝ち点の半分) に先に届いたチームが勝つ割合 (同じ方針どうし)`,
+    `### 5. ${options.scoring.resetScore} 点 (リセット点) に先に届いたチームが勝つ割合 (同じ方針どうし)`,
     markdownTable(
       ["方針", "先に届いた方が勝つ", "同時 (どちらが低いか決まらない)", "平均ラウンド"],
       rows,
     ),
-    `同じラウンドで両方が ${RESET_SCORE} 点に届いたときは、勝者側から処理する順で先に届いた方とする。`,
+    `同じラウンドで両方が ${options.scoring.resetScore} 点に届いたときは、勝者側から処理する順で先に届いた方とする。`,
   ].join("\n\n");
 };
 
@@ -675,7 +722,7 @@ const main = async (): Promise<void> => {
       tripleJamSection(options, matchups, await baseSweep(), await variantSweep()),
   };
   console.log(
-    `## 条件\n\n試合数 ${options.games} (各対戦)、種 ${options.seed}、盤面 ${options.side}x${options.side}、勝ち点 ${WIN_SCORE}、外のゲームの勝率 ${percent(options.winRate)} (1 番のチーム)、打ち切り ${options.cap} ラウンド、お邪魔の重み ${options.jamWeight}\n`,
+    `## 条件\n\n試合数 ${options.games} (各対戦)、種 ${options.seed}、盤面 ${options.side}x${options.side}、勝ち点 ${options.scoring.winScore}、リセット点 ${options.scoring.resetScore}、形の点 ${SHAPE_IDS.map((id) => `${SHAPE_LABELS[id]} ${options.scoring.shapePoints[id]}`).join("・")}、外のゲームの勝率 ${percent(options.winRate)} (1 番のチーム)、打ち切り ${options.cap} ラウンド、お邪魔の重み ${options.jamWeight}\n`,
   );
   for (const id of SECTION_IDS.filter((section) => options.sections.includes(section))) {
     console.log(`${await sections[id]()}\n`);

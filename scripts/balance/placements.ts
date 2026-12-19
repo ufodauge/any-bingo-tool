@@ -1,10 +1,6 @@
 import { keyAt } from "@any-bingo/plugin-rule-shapes/grid.ts";
-import {
-  SHAPE_IDS,
-  SHAPE_PATTERNS,
-  SHAPE_POINTS,
-  type ShapeId,
-} from "@any-bingo/plugin-rule-shapes/shapes.ts";
+import { DEFAULT_SCORING, type Scoring } from "@any-bingo/plugin-rule-shapes/scoring.ts";
+import { SHAPE_IDS, SHAPE_PATTERNS, type ShapeId } from "@any-bingo/plugin-rule-shapes/shapes.ts";
 
 import { rangeOf } from "#/random.ts";
 
@@ -220,8 +216,10 @@ export const bestCandidates = (
   );
 };
 
-export const pointsWeights = (): Weights => ({
-  complete: { ...SHAPE_POINTS },
+export const pointsWeights = (
+  shapePoints: Scoring["shapePoints"] = DEFAULT_SCORING.shapePoints,
+): Weights => ({
+  complete: { ...shapePoints },
   progress: Object.fromEntries(SHAPE_IDS.map((id) => [id, 0])) as Record<ShapeId, number>,
   usesInvincible: 0,
   jamWeight: 0,

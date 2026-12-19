@@ -14,7 +14,7 @@ const SELECT_OPTIONS_MAX = 16;
 export const NumberView = ({ node }: Props): ReactNode => {
   const send = useIntentSink();
   const sendNumber = (value: number) => {
-    if (!Number.isNaN(value)) send(node.intent, { kind: "number", value });
+    if (!Number.isNaN(value) && value !== node.value) send(node.intent, { kind: "number", value });
   };
   const optionCount = node.max - node.min + 1;
   return (
@@ -38,8 +38,12 @@ export const NumberView = ({ node }: Props): ReactNode => {
           aria-label={node.label}
           min={node.min}
           max={node.max}
-          value={node.value}
-          onChange={(e) => sendNumber(e.currentTarget.valueAsNumber)}
+          key={node.value}
+          defaultValue={node.value}
+          onBlur={(e) => sendNumber(e.currentTarget.valueAsNumber)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") sendNumber(e.currentTarget.valueAsNumber);
+          }}
         />
       )}
     </IconField>

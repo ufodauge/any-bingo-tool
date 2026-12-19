@@ -12,7 +12,8 @@ import { SIDE } from "#/__tests__/support.ts";
 import { shapesHandout, shapesSlotsOf, type ShapesHandoutFacts } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
-import { SHAPE_IDS, SHAPE_PATTERNS, SHAPE_POINTS } from "#/shapes.ts";
+import { DEFAULT_SCORING, withShapePoints, withWinScore } from "#/scoring.ts";
+import { SHAPE_IDS, SHAPE_PATTERNS } from "#/shapes.ts";
 import { emptyShapesState, type ShapesState } from "#/state.ts";
 
 const PAINT_TAG = 10;
@@ -73,12 +74,23 @@ describe("形づくりのハンドアウト", () => {
     });
   });
 
-  test("形の表の点は、得点の定義と同じ", () => {
-    const points = tableOf(handoutWith()).rows.map((row) => {
+  const pointsOfTable = (blocks: readonly DocBlock[]) =>
+    tableOf(blocks).rows.map((row) => {
       const cell = row[2];
       return cell?.kind === "text" ? Number(cell.text) : NaN;
     });
-    expect(points).toEqual(SHAPE_IDS.map((id) => SHAPE_POINTS[id]));
+
+  test("形の表の点は、既定の得点と同じ", () => {
+    expect(pointsOfTable(handoutWith())).toEqual(
+      SHAPE_IDS.map((id) => DEFAULT_SCORING.shapePoints[id]),
+    );
+  });
+
+  test("形の表の点は、設定した得点に変わる", () => {
+    const scoring = withShapePoints(DEFAULT_SCORING, "line", 7);
+    expect(pointsOfTable(handoutWith({ scoring }))).toEqual(
+      SHAPE_IDS.map((id) => scoring.shapePoints[id]),
+    );
   });
 
   test("形の図は、形の宣言の向きのまま、トリプルから順に描く", () => {
@@ -115,6 +127,7 @@ describe("形づくりのハンドアウトの差し込み口", () => {
     teams: { teamCount: 2, colorOwners: [1, 2] },
     guide: { steps: [], current: 0, actions: [] },
     enforcement: "hint",
+    scoring: DEFAULT_SCORING,
   } satisfies ShapesHandoutFacts;
 
   test.each(["hint", "block"] as const)(
@@ -131,4 +144,10 @@ describe("形づくりのハンドアウトの差し込み口", () => {
       expect(shapesHandout({ ...facts, enforcement }).length).toBeGreaterThan(0);
     },
   );
+
+  test("差し込み口の勝ち点とリセット点は、設定した点になる", () => {
+    const scoring = withWinScore(DEFAULT_SCORING, 20);
+    const { values } = shapesSlotsOf({ ...facts, scoring });
+    expect(values).toMatchObject({ winScore: scoring.winScore, resetScore: scoring.resetScore });
+  });
 });

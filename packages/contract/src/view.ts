@@ -135,6 +135,12 @@ export type ViewNode<I> =
       readonly children: readonly ViewNode<I>[];
     }
   | {
+      readonly kind: "disclosure";
+      readonly icon: IconName;
+      readonly label: string;
+      readonly children: readonly ViewNode<I>[];
+    }
+  | {
       readonly kind: "sides";
       readonly top: ViewNode<I>;
       readonly right: ViewNode<I>;

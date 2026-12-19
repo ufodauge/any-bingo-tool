@@ -2,9 +2,10 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { blank, drawn, positionOf, rulesWith, shown, SIDE } from "#/__tests__/support.ts";
 import { keyAt } from "#/grid.ts";
-import { lowestScoringTeams, RESET_SCORE, WIN_SCORE } from "#/milestones.ts";
+import { lowestScoringTeams } from "#/milestones.ts";
+import { DEFAULT_SCORING, withResetScore, withShapePoints, withWinScore } from "#/scoring.ts";
 import { resumeAfterPick, settleRound } from "#/settle.ts";
-import { findShapes, SHAPE_POINTS, type ShapeCells } from "#/shapes.ts";
+import { findShapes, type ShapeCells } from "#/shapes.ts";
 import { keysOnBoard, scoreOf } from "#/state.ts";
 
 const settleTeamOne = (rows: readonly string[], opponent: readonly string[] = [], state = {}) =>
@@ -57,7 +58,9 @@ describe("形の周りのマス", () => {
   });
 
   test("プラスは、四隅が塗られていても数え、重なる形も一緒に数える", () => {
-    expect(scoreAfter(["##.", "###", ".#."])).toBe(SHAPE_POINTS.plus + SHAPE_POINTS.cube);
+    expect(scoreAfter(["##.", "###", ".#."])).toBe(
+      DEFAULT_SCORING.shapePoints.plus + DEFAULT_SCORING.shapePoints.cube,
+    );
   });
 
   test("斜め 4 マスは、空きマスが満たされればトリプル 2 つ", () => {
@@ -204,7 +207,9 @@ describe("ホールド", () => {
   });
 
   test("H 形は、ホールドと、中の斜めのトリプル 2 つとして数える", () => {
-    expect(scoreAfter(["#.#", "###", "#.#"])).toBe(SHAPE_POINTS.hold + 2 * SHAPE_POINTS.triple);
+    expect(scoreAfter(["#.#", "###", "#.#"])).toBe(
+      DEFAULT_SCORING.shapePoints.hold + 2 * DEFAULT_SCORING.shapePoints.triple,
+    );
   });
 
   test("90 度回した形も認める", () => {
@@ -260,7 +265,7 @@ describe("得点の節目", () => {
   test("点の低いチームが、両方の盤面のリセット権を得る", () => {
     const settled = settleRound(
       rulesWith(),
-      positionOf([oneTriple, []], scored(RESET_SCORE - 1, 3)),
+      positionOf([oneTriple, []], scored(DEFAULT_SCORING.resetScore - 1, 3)),
       [1, 2],
     );
     expect(settled.state.reset).toEqual({ status: "granted", holder: 2, rights: [1, 1] });
@@ -268,12 +273,19 @@ describe("得点の節目", () => {
 
   test("リセット権は 1 度だけ配る", () => {
     const given = { status: "granted", holder: 2, rights: [0, 0] } as const;
-    const settled = settleTeamOne(oneTriple, [], { ...scored(RESET_SCORE - 1, 3), reset: given });
+    const settled = settleTeamOne(oneTriple, [], {
+      ...scored(DEFAULT_SCORING.resetScore - 1, 3),
+      reset: given,
+    });
     expect(settled.state.reset).toEqual(given);
   });
 
   test("同点なら権利を自動で配らず、GM の判断を待つ", () => {
-    const settled = settleTeamOne(oneTriple, [], scored(RESET_SCORE - 1, RESET_SCORE));
+    const settled = settleTeamOne(
+      oneTriple,
+      [],
+      scored(DEFAULT_SCORING.resetScore - 1, DEFAULT_SCORING.resetScore),
+    );
     expect(settled.state.reset.status).toBe("awaiting-gm");
   });
 
@@ -285,7 +297,7 @@ describe("得点の節目", () => {
   test("勝ち点に届いたら優勝で、あとから処理するチームの処理は行わない", () => {
     const settled = settleRound(
       rulesWith(),
-      positionOf([oneTriple, ["##", "##"]], scored(WIN_SCORE - 1, 0)),
+      positionOf([oneTriple, ["##", "##"]], scored(DEFAULT_SCORING.winScore - 1, 0)),
       [1, 2],
     );
     expect(settled.state.champion).toBe(1);
@@ -300,10 +312,36 @@ describe("得点の節目", () => {
           ["##", "##"],
           ["##", "##"],
         ],
-        scored(WIN_SCORE - 2, WIN_SCORE - 1),
+        scored(DEFAULT_SCORING.winScore - 2, DEFAULT_SCORING.winScore - 1),
       ),
       [2, 1],
     );
     expect(settled.state.champion).toBe(2);
+  });
+});
+
+describe("設定した点", () => {
+  const oneTriple = ["#", ".#", "..#"];
+  const scoredWith = (scoring: typeof DEFAULT_SCORING, scores: number[] = []) =>
+    settleTeamOne(oneTriple, [], { scoring, scores });
+
+  test("形の得点は、設定した点で数え、記録にも同じ点が残る", () => {
+    const settled = scoredWith(withShapePoints(DEFAULT_SCORING, "triple", 5));
+    expect(scoreOf(settled.state, 1)).toBe(5);
+    expect(settled.state.log.map(({ points }) => points)).toEqual([5]);
+  });
+
+  test("勝ち点は、設定した点で判定する", () => {
+    const scoring = withWinScore(DEFAULT_SCORING, 5);
+    expect(scoredWith(scoring, [scoring.winScore - 1]).state.champion).toBe(1);
+    expect(scoredWith(scoring, [scoring.winScore - 2]).state.champion).toBe(0);
+  });
+
+  test("リセット権の点は、設定した点で判定する", () => {
+    const scoring = withResetScore(DEFAULT_SCORING, 3);
+    const reached = scoredWith(scoring, [scoring.resetScore - 1]);
+    expect(reached.state.reset.status).not.toBe("dormant");
+    const notYet = scoredWith(scoring, [scoring.resetScore - 2]);
+    expect(notYet.state.reset.status).toBe("dormant");
   });
 });
