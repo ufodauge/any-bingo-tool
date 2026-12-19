@@ -31,7 +31,47 @@ export type Weights = {
   readonly complete: Readonly<Record<ShapeId, number>>;
   readonly progress: Readonly<Record<ShapeId, number>>;
   readonly usesInvincible: number;
+  readonly jamWeight: number;
+  readonly jamDamage?: ReadonlyMap<number, number>;
 };
+
+/**
+ * @example sumByKey([["a", 1], ["b", 2], ["a", 3]]).get("a") // => 4
+ */
+const sumByKey = <K>(entries: Iterable<readonly [K, number]>): Map<K, number> =>
+  [...entries].reduce(
+    (sums, [key, amount]) => sums.set(key, (sums.get(key) ?? 0) + amount),
+    new Map<K, number>(),
+  );
+
+export const DAMAGE_VALUE: Readonly<Record<ShapeId, number>> = {
+  triple: 1,
+  cube: 2,
+  diamond: 2,
+  plus: 3,
+  line: 3,
+  hold: 6,
+};
+
+const DAMAGE_REACH = 4;
+
+/**
+ * @example damageByKeyOf([{ id: "hold", missing: [3], vacant: [], usesInvincible: false }]).get(3) // => 6
+ */
+export const damageByKeyOf = (opponentOpens: readonly OpenPlacement[]): Map<number, number> =>
+  sumByKey(
+    opponentOpens
+      .filter(({ missing }) => missing.length <= DAMAGE_REACH)
+      .flatMap(({ id, missing, vacant }) =>
+        [...missing, ...vacant].map((key): [number, number] => [
+          key,
+          DAMAGE_VALUE[id] * 0.5 ** (missing.length - 1),
+        ]),
+      ),
+  );
+
+const jamBonusOf = (open: OpenPlacement, { jamWeight, jamDamage }: Weights): number =>
+  open.id === "diamond" ? jamWeight * (jamDamage?.get(open.vacant[0] ?? -1) ?? 0) : 0;
 
 export const PROGRESS_REACH = 6;
 
@@ -81,24 +121,21 @@ const valueOf = (open: OpenPlacement, candidate: readonly number[], weights: Wei
   if (countAbsent(open.vacant, candidate) < open.vacant.length) return 0;
   const remaining = countAbsent(open.missing, candidate);
   if (remaining === 0) {
-    return weights.complete[open.id] + (open.usesInvincible ? weights.usesInvincible : 0);
+    return (
+      weights.complete[open.id] +
+      (open.usesInvincible ? weights.usesInvincible : 0) +
+      jamBonusOf(open, weights)
+    );
   }
-  return remaining <= PROGRESS_REACH ? weights.progress[open.id] * 0.5 ** (remaining - 1) : 0;
+  return remaining <= PROGRESS_REACH
+    ? (weights.progress[open.id] + jamBonusOf(open, weights) * 0.5) * 0.5 ** (remaining - 1)
+    : 0;
 };
 
 const cellsOf = (open: OpenPlacement): number[] => [...open.missing, ...open.vacant];
 
 const pairKey = (size: number, a: number, b: number): number =>
   a < b ? a * size + b : b * size + a;
-
-/**
- * @example sumByKey([["a", 1], ["b", 2], ["a", 3]]).get("a") // => 4
- */
-const sumByKey = <K>(entries: Iterable<readonly [K, number]>): Map<K, number> =>
-  [...entries].reduce(
-    (sums, [key, amount]) => sums.set(key, (sums.get(key) ?? 0) + amount),
-    new Map<K, number>(),
-  );
 
 const singleGains = (opens: readonly OpenPlacement[], weights: Weights): Map<number, number> =>
   sumByKey(
@@ -187,4 +224,5 @@ export const pointsWeights = (): Weights => ({
   complete: { ...SHAPE_POINTS },
   progress: Object.fromEntries(SHAPE_IDS.map((id) => [id, 0])) as Record<ShapeId, number>,
   usesInvincible: 0,
+  jamWeight: 0,
 });
