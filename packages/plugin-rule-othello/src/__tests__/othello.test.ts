@@ -153,8 +153,17 @@ describe("盤面の見た目", () => {
     expect(markAt({ state: stateOf({ ...WINNER_PLACING, draft }) }, 7)).toBeUndefined();
   });
 
-  test("勝者を待っているあいだは、置けないマスの印を出さず、盤面を idle で弱める", () => {
-    expect(markAt({}, 0)).toEqual(["idle"]);
+  test("勝者を待っているあいだも、置けない空きマスに unavailable を出し、盤面を idle で弱める", () => {
+    expect(markAt({}, 0)).toEqual(["unavailable", "idle"]);
+  });
+
+  test("勝者を待っているあいだは、置けるマスに candidate を出さない", () => {
+    expect(markAt({}, 12)).toEqual(["idle"]);
+  });
+
+  test("勝者を待っているあいだの置けるマスは、前のラウンドで塗られたマスへの隣接で決める", () => {
+    const scene = { painted: { 12: 1 }, state: stateOf({ completedRounds: 1 }) };
+    expect([markAt(scene, 13), markAt(scene, 0)]).toEqual([["idle"], ["unavailable", "idle"]]);
   });
 
   test("下書きのマスに、置くチームの代表色を予告の色として返す", () => {

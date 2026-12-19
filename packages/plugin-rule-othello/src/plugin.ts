@@ -121,8 +121,9 @@ const hasPlacementsLeft = (ctx: OthelloContext): boolean =>
 const placementMarksAt = (ctx: OthelloContext, key: number): TileMark[] => {
   const board = placementBoardOf(ctx);
   const isPlacing = phaseOf(OTHELLO_TURN_PLAN, ctx.state.turn).kind === "placing";
-  if (!isPlacing || board === undefined || board.isPainted(key)) return [];
+  if (board === undefined || board.isPainted(key)) return [];
   if (!isPlaceable(board, key)) return ["unavailable"];
+  if (!isPlacing) return [];
   const isDraft = isDrafted(ctx.state.turn, {
     team: placingTeamOf(ctx),
     boardIndex: BOARD_INDEX,
