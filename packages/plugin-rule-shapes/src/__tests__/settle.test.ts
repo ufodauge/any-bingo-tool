@@ -134,9 +134,22 @@ describe("ダイヤ", () => {
     expect(drawn(settled, 0)).toEqual(blank());
   });
 
-  test("相手の盤面の同じ位置が塗られていたら、お邪魔を置かない", () => {
+  test("相手の盤面の同じ位置が塗られていたら、塗りを消してお邪魔を置く", () => {
     const settled = settleTeamOne(ring, [".", ".#"]);
+    expect(keysOnBoard(settled.state.obstacles, 1)).toEqual([keyOf(1, 1)]);
+    expect(drawn(settled, 1)).toEqual(shown([".", ".x"]));
+  });
+
+  test("後に処理する相手が同じ確定で取ったマスも潰し、相手はそのマスで形を作れない", () => {
+    const settled = settleRound(rulesWith(), positionOf([ring, ["#", ".#", "..#"]]), [1, 2]);
+    expect(scoreOf(settled.state, 2)).toBe(0);
+    expect(drawn(settled, 1)).toEqual(shown(["#", ".x", "..#"]));
+  });
+
+  test("相手の盤面の同じ位置が無敵マスなら、お邪魔を置かない", () => {
+    const settled = settleTeamOne(ring, [".", ".i"]);
     expect(keysOnBoard(settled.state.obstacles, 1)).toEqual([]);
+    expect(drawn(settled, 1)).toEqual(shown([".", ".i"]));
   });
 
   test("中央にお邪魔があると、ダイヤとして数えない", () => {

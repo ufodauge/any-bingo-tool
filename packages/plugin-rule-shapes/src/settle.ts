@@ -183,11 +183,13 @@ const placeObstacles = (
   boardIndex: number,
   centers: readonly number[],
 ): Position => {
-  const placeable = centers.filter((key) => position.colors[boardIndex]?.[key] === 0);
-  return withObstacles(position, boardIndex, [
-    ...keysOnBoard(position.state.obstacles, boardIndex),
-    ...placeable,
-  ]);
+  const invincible = new Set(keysOnBoard(position.state.invincible, boardIndex));
+  const existing = keysOnBoard(position.state.obstacles, boardIndex);
+  const placed = new Set(centers.filter((key) => !invincible.has(key) && !existing.includes(key)));
+  const crushed = withColors(position, boardIndex, (colors) =>
+    colors.map((color, key) => (placed.has(key) ? 0 : color)),
+  );
+  return withObstacles(crushed, boardIndex, [...existing, ...placed]);
 };
 
 const takeRandomCells = (
