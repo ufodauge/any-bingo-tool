@@ -26,7 +26,7 @@ type ReplaceContentIntent =
   | ({ readonly kind: "pick-random" } & TileAddress)
   | ({ readonly kind: "clear" } & TileAddress);
 
-const FILTER: ReplaceContentIntent = { kind: "filter" };
+// const FILTER: ReplaceContentIntent = { kind: "filter" };
 
 type ReplaceContentShape = {
   readonly state: KeyedRows;
@@ -78,13 +78,13 @@ const menuChildren = (
       arrangement: "row",
       children: [
         { kind: "resource-image", resource: resourceOf(value) },
-        {
-          kind: "search",
-          icon: "search",
-          label: replaceContentMessages.filter,
-          value: ctx.local.filter,
-          intent: FILTER,
-        },
+        // {
+        //   kind: "search",
+        //   icon: "search",
+        //   label: replaceContentMessages.filter,
+        //   value: ctx.local.filter,
+        //   intent: FILTER,
+        // },
         {
           kind: "button",
           icon: "dice-5",
