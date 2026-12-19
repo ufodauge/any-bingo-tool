@@ -8,7 +8,7 @@ export const WIN_SCORE_MAX = 99;
 
 export const RESET_SCORE_MIN = 1;
 
-export const SHAPE_POINTS_MIN = 1;
+export const SHAPE_POINTS_MIN = 0;
 
 export const SHAPE_POINTS_MAX = 9;
 

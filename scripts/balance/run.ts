@@ -75,7 +75,7 @@ const listOf = <T extends string>(text: string, allowed: readonly T[], name: str
   });
 
 const shapePointsEntriesOf = (text: string): [ShapeId, number][] =>
-  text.split(",").map((item) => {
+  (text.trim() === "" ? [] : text.split(",")).map((item) => {
     const [name = "", value = ""] = item.split("=").map((part) => part.trim());
     const shape = SHAPE_IDS.find((id) => id === name);
     const points = Number(value);
