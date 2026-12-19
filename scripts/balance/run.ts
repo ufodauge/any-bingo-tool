@@ -2,6 +2,15 @@ import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 
 import {
+  DEFAULT_EFFECT_SETUP,
+  EFFECT_IDS,
+  effectOfShape,
+  withShapeEffect,
+  type EffectId,
+  type EffectSetup,
+} from "@any-bingo/plugin-rule-shapes/effects.ts";
+import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
+import {
   DEFAULT_SCORING,
   resetScoreHalfOf,
   SHAPE_POINTS_MAX,
@@ -45,6 +54,7 @@ type Options = {
   readonly obstacleStarts: readonly number[];
   readonly jamWeight: number;
   readonly scoring: Scoring;
+  readonly effectSetup: EffectSetup;
   readonly workers: number;
   readonly sections: readonly SectionId[];
 };
@@ -58,14 +68,8 @@ const SHAPE_LABELS: Readonly<Record<ShapeId, string>> = {
   hold: "ホールド",
 };
 
-const EFFECT_LABELS: Readonly<Record<ShapeId, string>> = {
-  triple: "トリプル (効果なし)",
-  cube: "キューブ (お邪魔を 1 つ消す)",
-  diamond: "ダイヤ (相手にお邪魔)",
-  plus: "プラス (ランダムに 2 マス取る)",
-  line: "ライン (お邪魔をすべて消す)",
-  hold: "ホールド (無敵マス)",
-};
+const effectLabelOf = (effectSetup: EffectSetup, shape: ShapeId): string =>
+  `${SHAPE_LABELS[shape]} (${shapesMessages.effectNames[effectOfShape(effectSetup, shape)]})`;
 
 const listOf = <T extends string>(text: string, allowed: readonly T[], name: string): T[] =>
   text.split(",").map((item) => {
@@ -86,6 +90,26 @@ const shapePointsEntriesOf = (text: string): [ShapeId, number][] =>
     }
     return [shape, points];
   });
+
+const effectEntriesOf = (text: string): [ShapeId, EffectId][] =>
+  (text.trim() === "" ? [] : text.split(",")).map((item) => {
+    const [name = "", value = ""] = item.split("=").map((part) => part.trim());
+    const shape = SHAPE_IDS.find((id) => id === name);
+    const effect = EFFECT_IDS.find((id) => id === value);
+    if (shape === undefined || effect === undefined) {
+      throw new Error(`--effects: ${item} (${SHAPE_IDS.join(", ")} = ${EFFECT_IDS.join(", ")})`);
+    }
+    return [shape, effect];
+  });
+
+const effectSetupOf = (effects: string | undefined): EffectSetup =>
+  effectEntriesOf(effects ?? "").reduce((setup, [shape, effect]) => {
+    const changed = withShapeEffect(setup, shape, effect);
+    if (changed === setup && effectOfShape(setup, shape) !== effect) {
+      throw new Error(`--effects: ${shape} cannot have ${effect} (no center)`);
+    }
+    return changed;
+  }, DEFAULT_EFFECT_SETUP);
 
 const scoringOf = (
   winScore: string | undefined,
@@ -123,6 +147,7 @@ const optionsOf = (argv: readonly string[]): Options => {
       "win-score": { type: "string" },
       "reset-score": { type: "string" },
       points: { type: "string" },
+      effects: { type: "string" },
       "jam-weight": { type: "string", default: String(DEFAULT_JAM_WEIGHT) },
       workers: { type: "string", default: String(availableParallelism()) },
       sections: { type: "string", default: SECTION_IDS.join(",") },
@@ -141,6 +166,7 @@ const optionsOf = (argv: readonly string[]): Options => {
     obstacleStarts: values["obstacle-starts"].split(",").map(Number),
     jamWeight: Number(values["jam-weight"]),
     scoring: scoringOf(values["win-score"], values["reset-score"], values.points),
+    effectSetup: effectSetupOf(values.effects),
     workers: Number(values.workers),
     sections: listOf(values.sections, SECTION_IDS, "sections"),
   };
@@ -174,6 +200,7 @@ const setupOf = (
     obstacleStartNearCenter: obstacleNearCenter,
     tripleJam,
     scoring: options.scoring,
+    effectSetup: options.effectSetup,
     policies: seatOf(gameIndex) === 1 ? [firstPolicy, secondPolicy] : [secondPolicy, firstPolicy],
     seed: mixSeed(
       options.seed,
@@ -335,7 +362,7 @@ const shapesSection = (options: Options, matchups: readonly Matchup[]): string =
     ),
   ]);
   const countRows = SHAPE_IDS.map((shape) => [
-    EFFECT_LABELS[shape],
+    effectLabelOf(options.effectSetup, shape),
     ...perPolicy.map(({ counts }) => fixed(counts.totals[shape] / counts.teamGames, 2)),
   ]);
   return [
@@ -722,7 +749,7 @@ const main = async (): Promise<void> => {
       tripleJamSection(options, matchups, await baseSweep(), await variantSweep()),
   };
   console.log(
-    `## 条件\n\n試合数 ${options.games} (各対戦)、種 ${options.seed}、盤面 ${options.side}x${options.side}、勝ち点 ${options.scoring.winScore}、リセット点 ${options.scoring.resetScore}、形の点 ${SHAPE_IDS.map((id) => `${SHAPE_LABELS[id]} ${options.scoring.shapePoints[id]}`).join("・")}、外のゲームの勝率 ${percent(options.winRate)} (1 番のチーム)、打ち切り ${options.cap} ラウンド、お邪魔の重み ${options.jamWeight}\n`,
+    `## 条件\n\n試合数 ${options.games} (各対戦)、種 ${options.seed}、盤面 ${options.side}x${options.side}、勝ち点 ${options.scoring.winScore}、リセット点 ${options.scoring.resetScore}、形の点 ${SHAPE_IDS.map((id) => `${SHAPE_LABELS[id]} ${options.scoring.shapePoints[id]}`).join("・")}、形の効果 ${SHAPE_IDS.map((id) => effectLabelOf(options.effectSetup, id)).join("・")}、外のゲームの勝率 ${percent(options.winRate)} (1 番のチーム)、打ち切り ${options.cap} ラウンド、お邪魔の重み ${options.jamWeight}\n`,
   );
   for (const id of SECTION_IDS.filter((section) => options.sections.includes(section))) {
     console.log(`${await sections[id]()}\n`);

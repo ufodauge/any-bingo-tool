@@ -12,6 +12,8 @@ import { type SharedStateDecl } from "@any-bingo/contract/state.ts";
 import { enforcementCodec, DEFAULT_ENFORCEMENT } from "@any-bingo/rule-kit/enforcement.ts";
 import { emptyTurnState, turnStateCodec } from "@any-bingo/rule-kit/turn/state.ts";
 
+import { DEFAULT_EFFECT_SETUP, effectSetupCodec } from "#/effects.ts";
+import { sameIconCodec } from "#/sameIcon.ts";
 import { DEFAULT_SCORING, scoringCodec } from "#/scoring.ts";
 import { SHAPE_IDS } from "#/shapes.ts";
 
@@ -32,8 +34,9 @@ const keyListsPerBoardCodec = list(keyListCodec, { max: BOARD_COUNT_MAX });
 const effectsCodec = struct({
   picksLeft: uint({ max: MARK_CELLS_MAX }),
   clearsObstacles: bool,
-  diamondCenters: keyListCodec,
-  pluses: uint({ max: MARK_CELLS_MAX }),
+  obstacleCenters: keyListCodec,
+  randomTakes: uint({ max: MARK_CELLS_MAX }),
+  sameIcon: bool,
 });
 
 const pendingCodec = struct({
@@ -62,9 +65,11 @@ export const shapesStateCodec = struct({
   turn: turnStateCodec,
   enforcement: enforcementCodec,
   scoring: scoringCodec,
+  effectSetup: effectSetupCodec,
   scores: list(uint({ max: SCORE_MAX }), { max: TEAM_COUNT_MAX }),
   obstacles: keyListsPerBoardCodec,
   invincible: keyListsPerBoardCodec,
+  sameIcon: optional(sameIconCodec),
   reset: resetCodec,
   champion: uint({ max: TEAM_COUNT_MAX }),
   pending: optional(pendingCodec),
@@ -85,17 +90,20 @@ export type ResetState = ShapesState["reset"];
 export const NO_EFFECTS: Effects = {
   picksLeft: 0,
   clearsObstacles: false,
-  diamondCenters: [],
-  pluses: 0,
+  obstacleCenters: [],
+  randomTakes: 0,
+  sameIcon: false,
 };
 
 export const emptyShapesState = (): ShapesState => ({
   turn: emptyTurnState(),
   enforcement: DEFAULT_ENFORCEMENT,
   scoring: DEFAULT_SCORING,
+  effectSetup: DEFAULT_EFFECT_SETUP,
   scores: [],
   obstacles: [],
   invincible: [],
+  sameIcon: undefined,
   reset: { status: "dormant", holder: 0, rights: [] },
   champion: 0,
   pending: undefined,

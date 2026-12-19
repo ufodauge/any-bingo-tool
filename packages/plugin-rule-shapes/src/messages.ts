@@ -1,3 +1,4 @@
+import type { EffectId } from "#/effects.ts";
 import type { ShapeId } from "#/shapes.ts";
 
 export const shapesMessages = {
@@ -12,6 +13,9 @@ export const shapesMessages = {
   winScore: "勝ち点",
   resetScore: "リセット点",
   shapePoints: "形の点",
+  shapeEffects: "形の効果",
+  sameIconRounds: "そろえるラウンド数",
+  sameIconLeft: "アイコンをそろえる",
   grantReset: (team: number) => `チーム ${team} にリセットを許す`,
   shapeNames: {
     triple: "トリプル",
@@ -21,16 +25,26 @@ export const shapesMessages = {
     line: "ライン",
     hold: "ホールド",
   } satisfies Record<ShapeId, string>,
+  effectNames: {
+    none: "なし",
+    "pick-obstacle": "お邪魔を選んで消す",
+    "clear-obstacles": "お邪魔をすべて消す",
+    "place-obstacle": "お邪魔を置く",
+    "take-random": "ランダムに塗る",
+    invincible: "無敵",
+    "same-icon": "アイコンをそろえる",
+  } satisfies Record<EffectId, string>,
   nameList: (names: readonly string[]) => names.join("・"),
   handout: {
     tableHeader: ["形", "名前", "点", "効果"],
     effects: {
-      triple: "-",
-      cube: "自陣のお邪魔マスを 1 マス消す",
-      diamond: "中央と同じ位置の相手の盤面にお邪魔マスを置く",
-      plus: (takes: number) => `自陣の空きマスをランダムに ${takes} マス塗る`,
-      line: "自陣のお邪魔をすべて消す",
-      hold: "中央のマスが無敵になる",
+      none: "-",
+      pickObstacle: "自陣のお邪魔マスを 1 マス消す",
+      clearObstacles: "自陣のお邪魔をすべて消す",
+      placeObstacle: "中央と同じ位置の相手の盤面にお邪魔マスを置く",
+      takeRandom: (takes: number) => `自陣の空きマスをランダムに ${takes} マス塗る`,
+      invincible: "中央のマスが無敵になる",
+      sameIcon: (rounds: number) => `相手の盤面のアイコンが ${rounds} ラウンドの間そろう`,
     },
   },
 } as const;

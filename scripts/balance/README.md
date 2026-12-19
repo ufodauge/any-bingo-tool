@@ -10,12 +10,14 @@ vpx scripts/balance/run.ts [--games 1000] [--seed 1] [--side 7] [--win-rate 0.5]
   [--sections matchups,rounds,shapes,comeback,milestone,invincible,obstacle,triple-jam]
   [--sweep-rates 0.5,0.55,0.6,0.7] [--invincible-starts 0,1,2,3] [--obstacle-starts 0,1,2,3]
   [--jam-weight 1] [--win-score 15] [--reset-score 8] [--points triple=1,cube=2,diamond=2,plus=3,line=3,hold=2]
+  [--effects triple=none,cube=pick-obstacle,diamond=place-obstacle,plus=take-random,line=clear-obstacles,hold=invincible]
   [--snapshot-round 10] [--workers 16]
 vpx scripts/balance/check.ts
 ```
 
 - 同じ引数なら同じ結果になる (乱数は `--seed` と試合の番号から決める)。`--workers` を変えても結果は変わらない。
 - `--win-score`・`--reset-score`・`--points` は、ルールの設定 (勝ち点・リセットの点・形ごとの点) と同じ値で、省くと既定値になる。`--reset-score` を省くと勝ち点の半分 (切り上げ)。`--points` は変えたい形だけ書く。方針の見積もりも、この点で数える。
+- `--effects` は、形ごとの効果の割り当て (ルールの設定「形の効果」と同じ)。変えたい形だけ書き、省くと既定の割り当てになる。効果は `none`・`pick-obstacle`・`clear-obstacles`・`place-obstacle`・`take-random`・`invincible`・`same-icon`。`same-icon` (アイコンをそろえる) は外のゲームにしか効かないので、シミュレーションでは盤面に何もしない効果として扱う (アイコンの数を 0 として回す)。方針の見積もり (`policies.ts`) は既定の割り当てを前提にしているので、割り当てを変えると、方針の腕前の見積もりは実際の効果とずれる。
 - `--win-rate` は 1 番のチームが外のゲームで勝つ確率。表 4 は `--sweep-rates` の値で回す。
 - 7 方針で、`--sections` ごとに分けて回す。各対戦 1000 試合なら `matchups,rounds,shapes,milestone` と `comeback` が 5 分前後、500 試合なら `invincible,obstacle` と `triple-jam` が 7〜10 分 (16 スレッド)。`--sections` を省いて全部を一度に回すと、30 分以上かかる。
 - `check.ts` は、置き方の得点の見積もりが `findShapes` と一致することを、ランダムな盤面 3 万回の試行 (形がまだ無い盤面だけが対象で、270 件。うち 174 件は得点あり) で確かめる。

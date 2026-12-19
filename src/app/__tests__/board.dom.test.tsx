@@ -2,7 +2,9 @@ import { fillActionsMessages } from "@any-bingo/plugin-fill-actions/messages.ts"
 import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
 import { layoutShapeMessages } from "@any-bingo/plugin-layout-shape/messages.ts";
 import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
+import { DEFAULT_EFFECT_SETUP } from "@any-bingo/plugin-rule-shapes/effects.ts";
 import { DEFAULT_SCORING } from "@any-bingo/plugin-rule-shapes/scoring.ts";
+import { NO_EFFECTS } from "@any-bingo/plugin-rule-shapes/state.ts";
 import { wallsMessages } from "@any-bingo/plugin-walls/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
@@ -383,14 +385,16 @@ describe("選択を待つマス (プロンプト)", () => {
     turn: { completedRounds: 0, stage: 0, winner: 1, draft: [] },
     enforcement: "block",
     scoring: DEFAULT_SCORING,
+    effectSetup: DEFAULT_EFFECT_SETUP,
     scores: [],
     obstacles,
     invincible: [],
+    sameIcon: undefined,
     reset: { status: "dormant", holder: 0, rights: [] },
     champion: 0,
     pending: {
       team: 1,
-      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      effects: { ...NO_EFFECTS, picksLeft: 1 },
       waiting: [],
     },
     batch: 0,

@@ -9,12 +9,13 @@ import { blocksOfMarkdown, markdownUsingAllSlots } from "@any-bingo/rule-kit/han
 import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
+import { DEFAULT_EFFECT_SETUP } from "#/effects.ts";
 import { shapesHandout, shapesSlotsOf, type ShapesHandoutFacts } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import { DEFAULT_SCORING, withShapePoints, withWinScore } from "#/scoring.ts";
 import { SHAPE_IDS, SHAPE_PATTERNS } from "#/shapes.ts";
-import { emptyShapesState, type ShapesState } from "#/state.ts";
+import { emptyShapesState, NO_EFFECTS, type ShapesState } from "#/state.ts";
 
 const PAINT_TAG = 10;
 const SHAPES_TAG = 32;
@@ -110,7 +111,7 @@ describe("形づくりのハンドアウト", () => {
   test("流れの今の段は、お邪魔の選択待ちのとき、その段になる", () => {
     const pending = {
       team: 1,
-      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      effects: { ...NO_EFFECTS, picksLeft: 1 },
       waiting: [],
     };
     const flow = handoutWith({ obstacles: [[5], []], pending }).find(
@@ -128,6 +129,7 @@ describe("形づくりのハンドアウトの差し込み口", () => {
     guide: { steps: [], current: 0, actions: [] },
     enforcement: "hint",
     scoring: DEFAULT_SCORING,
+    effectSetup: DEFAULT_EFFECT_SETUP,
   } satisfies ShapesHandoutFacts;
 
   test.each(["hint", "block"] as const)(

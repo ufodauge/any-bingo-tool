@@ -74,6 +74,7 @@ export type ViewNode<I> =
     }
   | {
       readonly kind: "segmented";
+      readonly icon?: IconName;
       readonly label: string;
       readonly options: readonly Choice[];
       readonly selected: number;

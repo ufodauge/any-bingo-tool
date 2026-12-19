@@ -9,8 +9,9 @@ export const SIDE = 6;
 
 export const TEAMS: TeamsQuery = { teamCount: 2, colorOwners: [1, 2, 0] };
 
-export const rulesWith = (side = SIDE, seed = 7): Rules => ({
+export const rulesWith = (side = SIDE, seed = 7, iconCount = 0): Rules => ({
   side,
+  iconCount,
   teams: TEAMS,
   random: (...salt) => new SplitMix64(salt.reduce((hash, part) => hash * 31 + part + 1, seed)),
 });

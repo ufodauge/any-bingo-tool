@@ -1,4 +1,4 @@
-import type { Afterimage, TileMark } from "@any-bingo/contract/appearance.ts";
+import type { Afterimage, TileContent, TileMark } from "@any-bingo/contract/appearance.ts";
 import { paletteColorOrNone } from "@any-bingo/contract/color.ts";
 import type { IconName } from "@any-bingo/contract/icon.ts";
 import { rowOf, valueAt } from "@any-bingo/contract/keyed.ts";
@@ -6,6 +6,7 @@ import { NO_OPS, ALLOW, type Op } from "@any-bingo/contract/op.ts";
 import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { commandFor } from "@any-bingo/contract/port.ts";
 import { boardPort } from "@any-bingo/contract/ports/board.ts";
+import { iconsPort } from "@any-bingo/contract/ports/icons.ts";
 import {
   representativeColorOf,
   teamNumbersOf,
@@ -51,11 +52,23 @@ import {
 import { SHAPE_TURN_PLAN } from "@any-bingo/rule-kit/turn/plan.ts";
 import type { DraftEntry } from "@any-bingo/rule-kit/turn/state.ts";
 
+import {
+  effectsAvailableFor,
+  effectOfShape,
+  isEffectInUse,
+  SAME_ICON_ROUNDS_MAX,
+  SAME_ICON_ROUNDS_MIN,
+  withSameIconRounds,
+  withShapeEffect,
+  type EffectId,
+  type EffectSetup,
+} from "#/effects.ts";
 import { SIDE_MIN } from "#/grid.ts";
 import { shapesHandout } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { grantResetRights } from "#/milestones.ts";
 import { paintDiffCommands } from "#/paintDiff.ts";
+import { shownSameIconOf } from "#/sameIcon.ts";
 import {
   resetScoreMaxOf,
   RESET_SCORE_MIN,
@@ -88,6 +101,8 @@ type ShapesIntent =
   | { readonly kind: "set-win-score" }
   | { readonly kind: "set-reset-score" }
   | { readonly kind: "set-shape-points"; readonly shape: ShapeId }
+  | { readonly kind: "set-shape-effect"; readonly shape: ShapeId }
+  | { readonly kind: "set-same-icon-rounds" }
   | { readonly kind: "pick-obstacle" }
   | { readonly kind: "new-game" }
   | { readonly kind: "use-reset"; readonly boardIndex: number }
@@ -107,6 +122,8 @@ const SET_WIN_SCORE: ShapesIntent = { kind: "set-win-score" };
 
 const SET_RESET_SCORE: ShapesIntent = { kind: "set-reset-score" };
 
+const SET_SAME_ICON_ROUNDS: ShapesIntent = { kind: "set-same-icon-rounds" };
+
 const PICK_OBSTACLE: ShapesIntent = { kind: "pick-obstacle" };
 
 const NEW_GAME: ShapesIntent = { kind: "new-game" };
@@ -118,6 +135,7 @@ const isPlacementStopped = (state: ShapesState): boolean =>
 
 const rulesOf = (ctx: ShapesContext): Rules => ({
   side: ctx.read(boardPort).size,
+  iconCount: ctx.read(iconsPort).items.length,
   teams: ctx.read(teamsPort),
   random: (...salt) => ctx.random(...salt),
 });
@@ -370,6 +388,53 @@ const scoringSettingsOf = (scoring: Scoring): ViewNode<ShapesIntent>[] => [
   },
 ];
 
+const EFFECT_ICONS: Readonly<Record<EffectId, IconName>> = {
+  none: "ban",
+  "pick-obstacle": "mouse-pointer-click",
+  "clear-obstacles": "eraser",
+  "place-obstacle": "brick-wall",
+  "take-random": "dices",
+  invincible: "shield-check",
+  "same-icon": "replace",
+};
+
+const effectSettingsOf = (setup: EffectSetup): ViewNode<ShapesIntent>[] => [
+  {
+    kind: "disclosure",
+    icon: "puzzle",
+    label: shapesMessages.shapeEffects,
+    children: [
+      ...SHAPE_IDS.map((shape): ViewNode<ShapesIntent> => ({
+        kind: "segmented",
+        icon: SHAPE_ICONS[shape],
+        label: shapesMessages.shapeNames[shape],
+        options: effectsAvailableFor(shape).map((effect) => ({
+          icon: EFFECT_ICONS[effect],
+          label: shapesMessages.effectNames[effect],
+        })),
+        selected: effectsAvailableFor(shape).indexOf(effectOfShape(setup, shape)),
+        intent: { kind: "set-shape-effect", shape },
+      })),
+      ...(isEffectInUse(setup, "same-icon")
+        ? [
+            {
+              kind: "number",
+              icon: EFFECT_ICONS["same-icon"],
+              label: shapesMessages.sameIconRounds,
+              value: setup.sameIconRounds,
+              min: SAME_ICON_ROUNDS_MIN,
+              max: SAME_ICON_ROUNDS_MAX,
+              intent: SET_SAME_ICON_ROUNDS,
+            } satisfies ViewNode<ShapesIntent>,
+          ]
+        : []),
+    ],
+  },
+];
+
+const withEffectSetup = (ctx: ShapesContext, effectSetup: EffectSetup | undefined): readonly Op[] =>
+  effectSetup === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, effectSetup })];
+
 const withScoring = (ctx: ShapesContext, scoring: Scoring | undefined): readonly Op[] =>
   scoring === undefined ? NO_OPS : [ctx.setState({ ...ctx.state, scoring })];
 
@@ -378,6 +443,7 @@ const startNewGame = (ctx: ShapesContext): Op[] => [
     ...emptyShapesState(),
     enforcement: ctx.state.enforcement,
     scoring: ctx.state.scoring,
+    effectSetup: ctx.state.effectSetup,
   }),
   ...clearPaintCommands(ctx.read(tileColorPort)).map((command) =>
     ctx.command(tileColorPort, command),
@@ -400,14 +466,20 @@ export const shapesPlugin = definePlugin<ShapesShape>({
   state: shapesStateDecl,
   allows: ["conceal", "score", "tile-move"],
   consumes: [tileColorPort],
-  layer: "mark",
+  layer: "content",
   decorateTile: (ctx, { boardIndex, tile }) => {
     const marks = tileMarksOf(ctx, boardIndex, tile.key);
     const preview = draftPreviewAt(ctx.state.turn, ctx.read(teamsPort), boardIndex, tile.key);
     const afterimage = afterimageAt(ctx, boardIndex, tile.key);
-    return marks.length === 0 && preview === undefined && afterimage === undefined
+    const sameIcon = shownSameIconOf(ctx.state, boardIndex, ctx.read(iconsPort).items.length);
+    const content: TileContent | undefined =
+      sameIcon === undefined ? undefined : { kind: "resource", index: sameIcon };
+    return marks.length === 0 &&
+      preview === undefined &&
+      afterimage === undefined &&
+      content === undefined
       ? undefined
-      : { marks, preview, afterimage };
+      : { marks, preview, afterimage, content };
   },
   tools: [
     {
@@ -444,6 +516,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         guide: guideOf(ctx),
         enforcement: ctx.state.enforcement,
         scoring: ctx.state.scoring,
+        effectSetup: ctx.state.effectSetup,
       }),
     boardHeader: (ctx, boardIndex) => resetNodes(ctx, boardIndex),
     teamColumn: (ctx, teamIndex) => {
@@ -461,11 +534,21 @@ export const shapesPlugin = definePlugin<ShapesShape>({
           capacity: LOG_VISIBLE,
           entries: logEntriesOf(ctx, team),
         },
+        ...(ctx.state.sameIcon?.boardIndex !== boardOfTeam(team)
+          ? []
+          : [
+              {
+                kind: "counter",
+                label: shapesMessages.sameIconLeft,
+                value: ctx.state.sameIcon?.roundsLeft ?? 0,
+              } satisfies ViewNode<ShapesIntent>,
+            ]),
       ];
     },
     settings: (ctx) => [
       enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT),
       ...scoringSettingsOf(ctx.state.scoring),
+      ...effectSettingsOf(ctx.state.effectSetup),
     ],
     prompt: (ctx) => {
       const { pending } = ctx.state;
@@ -509,6 +592,23 @@ export const shapesPlugin = definePlugin<ShapesShape>({
           points === undefined
             ? undefined
             : withShapePoints(ctx.state.scoring, intent.shape, points),
+        );
+      }
+      case "set-shape-effect": {
+        const index = numberInputOf(input);
+        const effect = index === undefined ? undefined : effectsAvailableFor(intent.shape)[index];
+        return withEffectSetup(
+          ctx,
+          effect === undefined
+            ? undefined
+            : withShapeEffect(ctx.state.effectSetup, intent.shape, effect),
+        );
+      }
+      case "set-same-icon-rounds": {
+        const rounds = numberInputOf(input);
+        return withEffectSetup(
+          ctx,
+          rounds === undefined ? undefined : withSameIconRounds(ctx.state.effectSetup, rounds),
         );
       }
       case "pick-obstacle": {

@@ -1,11 +1,17 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { blank, drawn, positionOf, rulesWith, shown, SIDE } from "#/__tests__/support.ts";
+import {
+  DEFAULT_EFFECT_SETUP,
+  withSameIconRounds,
+  withShapeEffect,
+  type EffectId,
+} from "#/effects.ts";
 import { keyAt } from "#/grid.ts";
 import { lowestScoringTeams } from "#/milestones.ts";
 import { DEFAULT_SCORING, withResetScore, withShapePoints, withWinScore } from "#/scoring.ts";
-import { resumeAfterPick, settleRound } from "#/settle.ts";
-import { findShapes, type ShapeCells } from "#/shapes.ts";
+import { resumeAfterPick, settleRound, type Position } from "#/settle.ts";
+import { findShapes, hasCenter, SHAPE_IDS, type ShapeCells, type ShapeId } from "#/shapes.ts";
 import { keysOnBoard, scoreOf } from "#/state.ts";
 
 const settleTeamOne = (rows: readonly string[], opponent: readonly string[] = [], state = {}) =>
@@ -343,5 +349,147 @@ describe("設定した点", () => {
     expect(reached.state.reset.status).not.toBe("dormant");
     const notYet = scoredWith(scoring, [scoring.resetScore - 2]);
     expect(notYet.state.reset.status).toBe("dormant");
+  });
+});
+
+describe("効果の割り当て", () => {
+  const withAssignment = (shape: ShapeId, effect: EffectId) => ({
+    effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, shape, effect),
+  });
+  const ring = [".#.", "#.#", ".#."];
+
+  test("形の効果を「なし」にすると、点は数えても効果は起きない", () => {
+    const settled = settleTeamOne(ring, [], withAssignment("diamond", "none"));
+    expect(scoreOf(settled.state, 1)).toBe(DEFAULT_SCORING.shapePoints.diamond);
+    expect(keysOnBoard(settled.state.obstacles, 1)).toEqual([]);
+  });
+
+  test("ダイヤの効果を別の形に付けると、その形の中央と同じ位置にお邪魔を置く", () => {
+    const settled = settleTeamOne(
+      ["#.#", ".#.", "#.#"],
+      [],
+      withAssignment("triple", "place-obstacle"),
+    );
+    expect(keysOnBoard(settled.state.obstacles, 1)).toEqual([keyOf(1, 1)]);
+  });
+
+  test("ラインの中央は、5 マスの真ん中のマスになる", () => {
+    const settled = settleTeamOne(["#####"], [], withAssignment("line", "place-obstacle"));
+    expect(keysOnBoard(settled.state.obstacles, 1)).toEqual([keyOf(2, 0)]);
+  });
+
+  test("ホールドの効果をなくすと、中央も消える", () => {
+    const settled = settleTeamOne(["#.#", "###", "#.#"], [], withAssignment("hold", "none"));
+    expect(keysOnBoard(settled.state.invincible, 0)).toEqual([]);
+    expect(drawn(settled, 0)).toEqual(blank());
+  });
+
+  test("キューブの効果をお邪魔を選んで消すにしたまま、他の形にも同じ効果を付けると、数の分だけ選ばせる", () => {
+    const rows = ["##...x", "##..x.", "......", "......", "#####."];
+    const settled = settleTeamOne(rows, [], withAssignment("line", "pick-obstacle"));
+    expect(settled.state.pending?.effects.picksLeft).toBe(2);
+  });
+
+  test.each(SHAPE_IDS.filter((shape) => !hasCenter(shape)))(
+    "中央のない形 (%s) には、中央を使う効果を付けられない",
+    (shape) => {
+      expect(withShapeEffect(DEFAULT_EFFECT_SETUP, shape, "place-obstacle")).toBe(
+        DEFAULT_EFFECT_SETUP,
+      );
+      expect(withShapeEffect(DEFAULT_EFFECT_SETUP, shape, "invincible")).toBe(DEFAULT_EFFECT_SETUP);
+    },
+  );
+});
+
+describe("アイコンをそろえる", () => {
+  const SAME_ICON_COUNT = 5;
+  const sameIconOnCube = {
+    effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+  };
+  const rulesWithIcons = (seed = 7) => rulesWith(SIDE, seed, SAME_ICON_COUNT);
+  const cubeRows = ["##", "##"];
+  const settleCube = (rules = rulesWithIcons(), state = {}) =>
+    settleRound(rules, positionOf([cubeRows, []], { ...sameIconOnCube, ...state }), [1]);
+
+  test("効果が起きると、アイコンが 1 つ選ばれ、設定のラウンド数が残る", () => {
+    const { sameIcon } = settleCube().state;
+    expect(sameIcon?.icon).toBeLessThan(SAME_ICON_COUNT);
+    expect(sameIcon?.roundsLeft).toBe(DEFAULT_EFFECT_SETUP.sameIconRounds);
+  });
+
+  test("そろえられるのは、効果を起こしたチームの相手の盤面だけ", () => {
+    expect(settleCube().state.sameIcon?.boardIndex).toBe(1);
+    const second = settleRound(
+      rulesWithIcons(),
+      {
+        ...positionOf([[], cubeRows], sameIconOnCube),
+        colors: positionOf([[], cubeRows]).colors.map((row, i) =>
+          i === 1 ? row.map((c) => (c === 0 ? 0 : 2)) : row,
+        ),
+      },
+      [2],
+    );
+    expect(second.state.sameIcon?.boardIndex).toBe(0);
+  });
+
+  test("設定のラウンド数を変えると、残りのラウンド数も変わる", () => {
+    const effectSetup = withSameIconRounds(sameIconOnCube.effectSetup, 7);
+    expect(settleCube(rulesWithIcons(), { effectSetup }).state.sameIcon?.roundsLeft).toBe(7);
+  });
+
+  test("アイコンは状態と種から決まり、同じ入力なら同じアイコンになる", () => {
+    expect(settleCube().state.sameIcon).toEqual(settleCube().state.sameIcon);
+  });
+
+  test("種を変えると、選ばれるアイコンが変わりうる", () => {
+    const icons = new Set(
+      Array.from(
+        { length: 20 },
+        (_, seed) => settleCube(rulesWithIcons(seed)).state.sameIcon?.icon,
+      ),
+    );
+    expect(icons.size).toBeGreaterThan(1);
+  });
+
+  test("アイコンが無いときは、何も起きない", () => {
+    expect(settleCube(rulesWith()).state.sameIcon).toBeUndefined();
+  });
+
+  test("ラウンドが進むごとに残りが減り、使い切ると戻る", () => {
+    const started = settleCube();
+    const rounds = DEFAULT_EFFECT_SETUP.sameIconRounds;
+    const left = Array.from({ length: rounds }).reduce<{ position: Position; seen: number[] }>(
+      ({ position, seen }) => {
+        const next = settleRound(rulesWithIcons(), position, [1]);
+        return { position: next, seen: [...seen, next.state.sameIcon?.roundsLeft ?? 0] };
+      },
+      { position: started, seen: [] },
+    ).seen;
+    expect(left).toEqual([2, 1, 0]);
+  });
+
+  test("効果が重なったら、新しい方で数え直す", () => {
+    const aged = settleCube(rulesWithIcons(), {
+      sameIcon: { boardIndex: 1, icon: 1, roundsLeft: 1 },
+    });
+    expect(aged.state.sameIcon?.roundsLeft).toBe(DEFAULT_EFFECT_SETUP.sameIconRounds);
+  });
+
+  test("お邪魔を選ぶ待ちの間は進まず、選び終えたラウンドの効果として起きる", () => {
+    const rows = ["##...x", "##..x.", "......"];
+    const effectSetup = withShapeEffect(
+      withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "pick-obstacle"),
+      "triple",
+      "same-icon",
+    );
+    const waiting = settleRound(
+      rulesWithIcons(),
+      positionOf([[...rows, "#", ".#", "..#"].slice(0, 6), []], { effectSetup }),
+      [1],
+    );
+    expect(waiting.state.pending).toBeDefined();
+    expect(waiting.state.sameIcon).toBeUndefined();
+    const resumed = resumeAfterPick(rulesWithIcons(), waiting, keyOf(5, 0));
+    expect(resumed.state.sameIcon?.roundsLeft).toBe(effectSetup.sameIconRounds);
   });
 });

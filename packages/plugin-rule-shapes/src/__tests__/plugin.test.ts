@@ -1,18 +1,37 @@
+import type { TileDecoration } from "@any-bingo/contract/appearance.ts";
 import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { paletteColor } from "@any-bingo/contract/color.ts";
 import { keyedRowsState, type KeyedRows } from "@any-bingo/contract/keyed.ts";
 import { COLORS_MAX } from "@any-bingo/contract/limits.ts";
 import { ALLOW, deny, type Op } from "@any-bingo/contract/op.ts";
-import { definePlugin, erasePlugin, provide } from "@any-bingo/contract/plugin.ts";
+import {
+  definePlugin,
+  erasePlugin,
+  provide,
+  type AnyPluginDefinition,
+} from "@any-bingo/contract/plugin.ts";
 import { boardPort } from "@any-bingo/contract/ports/board.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import {
+  EMPTY_TILE_APPEARANCE,
+  inLayerOrder,
+  mergeTileAppearance,
+} from "@any-bingo/engine/appearance.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
-import { createHarness } from "@any-bingo/engine/testing/harness.ts";
+import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
+import {
+  DEFAULT_EFFECT_SETUP,
+  effectsAvailableFor,
+  effectSetupCodec,
+  EFFECT_IDS,
+  SAME_ICON_ROUNDS_MAX,
+  withShapeEffect,
+} from "#/effects.ts";
 import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import {
@@ -25,7 +44,7 @@ import {
   withWinScore,
 } from "#/scoring.ts";
 import { SHAPE_IDS } from "#/shapes.ts";
-import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts";
+import { emptyShapesState, NO_EFFECTS, shapesStateCodec, type ShapesState } from "#/state.ts";
 
 const PAINT_TAG = 10;
 const SHAPES_TAG = 32;
@@ -42,8 +61,13 @@ const paintStub = definePlugin<{ readonly state: KeyedRows }>({
 const rowWith = (painted: Readonly<Record<number, number>>): number[] =>
   Array.from({ length: SIDE * SIDE }, (_, key) => painted[key] ?? 0);
 
-const contextWith = (state: Partial<ShapesState> = {}, paint: number[][] = []) =>
+const contextWith = (
+  state: Partial<ShapesState> = {},
+  paint: number[][] = [],
+  icons = iconsNamed([]),
+) =>
   createHarness({
+    icons,
     plugins: [erasePlugin(paintStub), erasePlugin(shapesPlugin)],
     boards: gridBoards({ size: SIDE, count: 2, perBoardSeed: true }),
     sections: {
@@ -106,7 +130,13 @@ describe("宣言", () => {
       ],
       pending: {
         team: 1,
-        effects: { picksLeft: 1, clearsObstacles: true, diamondCenters: [7], pluses: 1 },
+        effects: {
+          ...NO_EFFECTS,
+          picksLeft: 1,
+          clearsObstacles: true,
+          obstacleCenters: [7],
+          randomTakes: 1,
+        },
         waiting: [2],
       },
     };
@@ -154,7 +184,7 @@ describe("置く道具", () => {
     expect(click(contextWith({ ...declared(1), champion: 1 }), 0, 3)).toEqual([]);
     const pending = {
       team: 1,
-      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      effects: { ...NO_EFFECTS, picksLeft: 1 },
       waiting: [],
     };
     expect(click(contextWith({ ...declared(1), pending }), 0, 3)).toEqual([]);
@@ -242,7 +272,7 @@ describe("確定", () => {
 describe("お邪魔の選択", () => {
   const pending = {
     team: 1,
-    effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+    effects: { ...NO_EFFECTS, picksLeft: 1 },
     waiting: [],
   };
   const waiting = () => contextWith({ obstacles: [[5, 9], []], pending });
@@ -353,7 +383,7 @@ describe("段の帯", () => {
   test("お邪魔の選択待ちは、終わりの前の段として、今の段になる", () => {
     const pending = {
       team: 1,
-      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      effects: { ...NO_EFFECTS, picksLeft: 1 },
       waiting: [],
     };
     const node = guide(contextWith({ obstacles: [[5], []], pending }));
@@ -375,7 +405,7 @@ describe("段の帯", () => {
   test("選択待ちの間は、選べるお邪魔のマスに candidate を出し、ほかのマスを idle で弱める", () => {
     const pending = {
       team: 1,
-      effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
+      effects: { ...NO_EFFECTS, picksLeft: 1 },
       waiting: [],
     };
     const ctx = contextWith({ ...declared(1), obstacles: [[5], []], pending });
@@ -577,5 +607,205 @@ describe("リセット権と設定", () => {
     expect(() =>
       encodeToBytes(shapesStateCodec, { ...emptyShapesState(), scoring: invalid }),
     ).toThrow();
+  });
+});
+
+describe("形の効果の設定", () => {
+  const effectNodesOf = (ctx: ReturnType<typeof contextWith>) => {
+    const disclosure = (shapesPlugin.views?.settings?.(ctx) ?? []).find(
+      (node) => node.kind === "disclosure" && node.label === shapesMessages.shapeEffects,
+    );
+    if (disclosure?.kind !== "disclosure") throw new Error("effects disclosure is missing");
+    return disclosure.children;
+  };
+
+  const rowOf = (ctx: ReturnType<typeof contextWith>, shape: (typeof SHAPE_IDS)[number]) => {
+    const node = effectNodesOf(ctx).find(
+      (candidate) =>
+        candidate.kind === "segmented" && candidate.label === shapesMessages.shapeNames[shape],
+    );
+    if (node?.kind !== "segmented") throw new Error(`${shape} is missing`);
+    return node;
+  };
+
+  const choose = (
+    ctx: ReturnType<typeof contextWith>,
+    shape: (typeof SHAPE_IDS)[number],
+    effect: string,
+  ) => {
+    const row = rowOf(ctx, shape);
+    const index = row.options.findIndex(
+      ({ label }) =>
+        label === shapesMessages.effectNames[effect as keyof typeof shapesMessages.effectNames],
+    );
+    return setStateOf(
+      shapesPlugin.handleIntent!(ctx, row.intent, { kind: "number", value: index }),
+    );
+  };
+
+  test("形ごとに効果の選択を出し、今の効果が選ばれている", () => {
+    const ctx = contextWith();
+    for (const shape of SHAPE_IDS) {
+      const row = rowOf(ctx, shape);
+      expect(row.options[row.selected]?.label).toBe(
+        shapesMessages.effectNames[DEFAULT_EFFECT_SETUP.assignment[shape]],
+      );
+    }
+  });
+
+  test("中央のない形の選択肢には、中央を使う効果を出さない", () => {
+    const cube = rowOf(contextWith(), "cube");
+    expect(cube.options.map(({ label }) => label)).toEqual(
+      effectsAvailableFor("cube").map((effect) => shapesMessages.effectNames[effect]),
+    );
+    expect(cube.options).toHaveLength(EFFECT_IDS.length - 2);
+  });
+
+  test("選ぶと、その形の効果だけが状態に入る", () => {
+    const written = choose(contextWith(), "triple", "same-icon").effectSetup;
+    expect(written).toEqual(withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon"));
+  });
+
+  test("アイコンをそろえる効果を使う形があるときだけ、ラウンド数の入力を出す", () => {
+    const rounds = (ctx: ReturnType<typeof contextWith>) =>
+      effectNodesOf(ctx).find(
+        (node) => node.kind === "number" && node.label === shapesMessages.sameIconRounds,
+      );
+    expect(rounds(contextWith())).toBeUndefined();
+    const using = contextWith({
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+    });
+    expect(rounds(using)).toMatchObject({ value: 3, max: SAME_ICON_ROUNDS_MAX });
+  });
+
+  test("ラウンド数を書くと状態に入り、範囲に収まる", () => {
+    const ctx = contextWith({
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+    });
+    const node = effectNodesOf(ctx).find((candidate) => candidate.kind === "number");
+    if (node?.kind !== "number") throw new Error("rounds input is missing");
+    const write = (value: number) =>
+      setStateOf(shapesPlugin.handleIntent!(ctx, node.intent, { kind: "number", value }));
+    expect(write(5).effectSetup.sameIconRounds).toBe(5);
+    expect(write(99).effectSetup.sameIconRounds).toBe(SAME_ICON_ROUNDS_MAX);
+  });
+
+  test("効果の割り当ては、状態をバイト列に書いて読むと同じになる", () => {
+    const state: ShapesState = {
+      ...emptyShapesState(),
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "hold", "same-icon"),
+      sameIcon: { boardIndex: 1, icon: 9, roundsLeft: 2 },
+    };
+    const bytes = Uint8Array.from(encodeToBytes(shapesStateCodec, state));
+    expect(decodeFromBytes(shapesStateCodec, bytes)).toEqual(state);
+  });
+
+  test("中央のない形に中央を使う効果を付けた状態は、書くときも読むときも受け付けない", () => {
+    const invalid = {
+      ...DEFAULT_EFFECT_SETUP,
+      assignment: { ...DEFAULT_EFFECT_SETUP.assignment, cube: "invincible" as const },
+    };
+    expect(() => encodeToBytes(effectSetupCodec, invalid)).toThrow();
+  });
+
+  test("効果の割り当てを変えると、ルール説明の表の効果の列も変わる", () => {
+    const effectsColumnOf = (state: Partial<ShapesState>) => {
+      const ctx = contextWith(state);
+      const blocks = shapesPlugin.views?.handout?.(ctx) ?? [];
+      const table = blocks.find((block) => block.kind === "table");
+      if (table?.kind !== "table") throw new Error("table is missing");
+      return table.rows.map((row) => row[3]);
+    };
+    const changed = effectsColumnOf({
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon"),
+    });
+    expect(changed).not.toEqual(effectsColumnOf({}));
+    expect(changed[0]).toEqual({
+      kind: "text",
+      text: shapesMessages.handout.effects.sameIcon(DEFAULT_EFFECT_SETUP.sameIconRounds),
+    });
+  });
+
+  test("新しいゲームでも効果の割り当ては残り、そろえたアイコンは戻る", () => {
+    const effectSetup = withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon");
+    const ctx = contextWith({ effectSetup, sameIcon: { boardIndex: 1, icon: 1, roundsLeft: 2 } });
+    const ops = shapesPlugin.handleIntent!(ctx, { kind: "new-game" }, NO_INPUT);
+    expect(setStateOf(ops)).toMatchObject({ effectSetup, sameIcon: undefined });
+  });
+});
+
+describe("そろえたアイコンの表示", () => {
+  const ICONS = iconsNamed(["a", "b", "c"]);
+  const contentAt = (ctx: ReturnType<typeof contextWith>, boardIndex: number, key: number) =>
+    shapesPlugin.decorateTile?.(ctx, { boardIndex, tile: unitTile(key), tileIndex: key })?.content;
+
+  test("そろえている間は、対象の盤面のすべてのマスが同じアイコンになり、もう一方の盤面は変わらない", () => {
+    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 2, roundsLeft: 2 } }, [], ICONS);
+    const keys = Array.from({ length: SIDE * SIDE }, (_, key) => key);
+    expect(keys.map((key) => contentAt(ctx, 1, key))).toEqual(
+      keys.map(() => ({ kind: "resource", index: 2 })),
+    );
+    expect(keys.map((key) => contentAt(ctx, 0, key))).toEqual(keys.map(() => undefined));
+  });
+
+  test("そろえていないときと、アイコンが無くなったときは、マスの中身を変えない", () => {
+    expect(contentAt(contextWith({}, [], ICONS), 0, 0)).toBeUndefined();
+    const gone = contextWith({ sameIcon: { boardIndex: 1, icon: 5, roundsLeft: 2 } }, [], ICONS);
+    expect(contentAt(gone, 0, 0)).toBeUndefined();
+  });
+
+  test("アイコンの上書きより後、伏せるより前に重なる", () => {
+    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 1, roundsLeft: 1 } }, [], ICONS);
+    const stub = (id: string, layer: "content" | "cover") =>
+      erasePlugin(definePlugin({ id, label: id, icon: "hash", layer }));
+    const replaced = stub("replaced", "content");
+    const covered = stub("covered", "cover");
+    const shapes = erasePlugin(shapesPlugin);
+    const decorations = new Map<AnyPluginDefinition, TileDecoration | undefined>([
+      [replaced, { content: { kind: "resource", index: 0 } }],
+      [covered, { content: { kind: "concealed", label: "0" } }],
+      [
+        shapes,
+        shapesPlugin.decorateTile?.(ctx, { boardIndex: 1, tile: unitTile(0), tileIndex: 0 }),
+      ],
+    ]);
+    const contentOf = (plugins: readonly AnyPluginDefinition[]) =>
+      inLayerOrder(plugins).reduce(
+        (appearance, plugin) => mergeTileAppearance(appearance, decorations.get(plugin) ?? {}),
+        EMPTY_TILE_APPEARANCE,
+      ).content;
+    expect(contentOf([replaced, shapes])).toEqual({ kind: "resource", index: 1 });
+    expect(contentOf([shapes, covered, replaced])).toEqual({ kind: "concealed", label: "0" });
+  });
+
+  test("残りのラウンド数を、そろえられた盤面のチームの列の記録の後ろに出す", () => {
+    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 0, roundsLeft: 2 } }, [], ICONS);
+    const nodes = shapesPlugin.views?.teamColumn?.(ctx, 1) ?? [];
+    expect(nodes.at(-1)).toEqual({
+      kind: "counter",
+      label: shapesMessages.sameIconLeft,
+      value: 2,
+    });
+    expect(shapesPlugin.views?.teamColumn?.(ctx, 0)).toHaveLength(nodes.length - 1);
+  });
+
+  test("形を確定したラウンドの結果は、1 回の書き込みで状態に入る", () => {
+    const effectSetup = withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon");
+    const painted = [rowWith({ 0: 1, 1: 1, 6: 1 }), rowWith({})];
+    const ctx = contextWith(
+      { ...declared(1, [{ team: 1, boardIndex: 0, key: 7 }]), effectSetup },
+      painted,
+      ICONS,
+    );
+    const ops = shapesPlugin.handleIntent!(
+      ctx,
+      { kind: "turn", intent: { kind: "confirm-draft" } },
+      NO_INPUT,
+    );
+    expect(ops.filter((op) => op.kind === "set-state")).toHaveLength(1);
+    expect(setStateOf(ops).sameIcon).toMatchObject({
+      boardIndex: 1,
+      roundsLeft: effectSetup.sameIconRounds,
+    });
   });
 });

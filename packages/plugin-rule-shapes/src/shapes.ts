@@ -2,6 +2,7 @@ import {
   definePattern,
   findPatternMatches,
   type CellField,
+  type Pattern,
   type PatternDef,
   type PatternMatch,
 } from "@any-bingo/rule-kit/board/patterns.ts";
@@ -9,7 +10,7 @@ import type { UnitPoint } from "@any-bingo/rule-kit/board/unitGrid.ts";
 
 import { keyAt } from "#/grid.ts";
 
-export const PLUS_TAKES = 2;
+export const RANDOM_TAKE_CELLS = 2;
 
 export const SHAPE_IDS = ["triple", "cube", "diamond", "plus", "line", "hold"] as const;
 
@@ -47,12 +48,36 @@ const fieldOf = (
 });
 
 /**
- * @example centerOfMatch({ id: "diamond", origin: { x: 1, y: 2 }, filled: [] }) // => { x: 2, y: 3 }
+ * @example centerOfPoints([{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 2 }]) // => { x: 1, y: 1 }
+ * @example centerOfPoints([{ x: 3, y: 2 }, { x: 4, y: 2 }, { x: 5, y: 2 }, { x: 6, y: 2 }, { x: 7, y: 2 }]) // => { x: 5, y: 2 }
+ * @example centerOfPoints([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }]) // => undefined
  */
-export const centerOfMatch = ({ origin }: PatternMatch<ShapeId>): UnitPoint => ({
-  x: origin.x + 1,
-  y: origin.y + 1,
-});
+export const centerOfPoints = (points: readonly UnitPoint[]): UnitPoint | undefined => {
+  if (points.length === 0) return undefined;
+  const xs = points.map(({ x }) => x);
+  const ys = points.map(({ y }) => y);
+  const [minX, maxX] = [Math.min(...xs), Math.max(...xs)];
+  const [minY, maxY] = [Math.min(...ys), Math.max(...ys)];
+  const isOddSpan = (min: number, max: number): boolean => (max - min) % 2 === 0;
+  return isOddSpan(minX, maxX) && isOddSpan(minY, maxY)
+    ? { x: (minX + maxX) / 2, y: (minY + maxY) / 2 }
+    : undefined;
+};
+
+export const centerOfMatch = ({ filled }: PatternMatch<ShapeId>): UnitPoint | undefined =>
+  centerOfPoints(filled);
+
+const filledPointsOf = ({ cells }: Pattern): UnitPoint[] =>
+  cells.flatMap((row, y) => row.flatMap((cell, x) => (cell === "filled" ? [{ x, y }] : [])));
+
+/**
+ * @example hasCenter("diamond") // => true
+ * @example hasCenter("cube") // => false
+ */
+export const hasCenter = (id: ShapeId): boolean =>
+  SHAPE_PATTERNS[id].variants.every(
+    (variant) => centerOfPoints(filledPointsOf(variant)) !== undefined,
+  );
 
 export const findShapes = (
   cells: ShapeCells,

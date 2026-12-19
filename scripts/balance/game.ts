@@ -1,6 +1,7 @@
 import type { TeamNumber, TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import { ownerOf, representativeColorOf } from "@any-bingo/contract/ports/teams.ts";
 import { shuffleArrayWith, SplitMix64 } from "@any-bingo/contract/util/random.ts";
+import type { EffectSetup } from "@any-bingo/plugin-rule-shapes/effects.ts";
 import { keyAt } from "@any-bingo/plugin-rule-shapes/grid.ts";
 import type { Scoring } from "@any-bingo/plugin-rule-shapes/scoring.ts";
 import {
@@ -47,6 +48,7 @@ export type GameSetup = {
   readonly obstacleStartNearCenter: boolean;
   readonly tripleJam: boolean;
   readonly scoring: Scoring;
+  readonly effectSetup: EffectSetup;
   readonly policies: readonly [Policy, Policy];
   readonly seed: number;
 };
@@ -63,6 +65,7 @@ const opponentOf = (team: TeamNumber): TeamNumber => (team === 1 ? 2 : 1);
 
 const emptyPosition = (
   scoring: Scoring,
+  effectSetup: EffectSetup,
   side: number,
   invincibleStart: readonly number[],
   obstacleStart: readonly number[],
@@ -70,6 +73,7 @@ const emptyPosition = (
   state: {
     ...emptyShapesState(),
     scoring,
+    effectSetup,
     invincible: [[...invincibleStart], []],
     obstacles: withKeysOnBoard(emptyShapesState().obstacles, 0, obstacleStart),
   },
@@ -107,6 +111,7 @@ const withRound = (position: Position, round: number): Position => ({
 
 const rulesOf = (side: number, seed: number): Rules => ({
   side,
+  iconCount: 0,
   teams: TEAMS,
   random: (...salt) => new SplitMix64(mixSeed(seed, ...salt)),
 });
@@ -146,7 +151,10 @@ const tripleCentersOf = (rules: Rules, position: Position, team: TeamNumber): nu
     (color) => ownerOf(TEAMS, color) === team,
   )
     .filter(({ id }) => id === "triple")
-    .map((match) => keyAt(rules.side, centerOfMatch(match)));
+    .flatMap((match) => {
+      const center = centerOfMatch(match);
+      return center === undefined ? [] : [keyAt(rules.side, center)];
+    });
 };
 
 const withObstaclesOnOpponent = (
@@ -266,7 +274,13 @@ export function* playRounds(setup: GameSetup): Generator<RoundRecord> {
   const obstacleStart = obstacleCandidates(side, seed, setup.obstacleStartNearCenter)
     .filter((key) => !invincibleStart.includes(key))
     .slice(0, setup.firstTeamObstacleStart);
-  let position = emptyPosition(setup.scoring, side, invincibleStart, obstacleStart);
+  let position = emptyPosition(
+    setup.scoring,
+    setup.effectSetup,
+    side,
+    invincibleStart,
+    obstacleStart,
+  );
   for (let round = 1; round <= cap; round++) {
     const outerWinner: TeamNumber = chance(rng, firstTeamOuterWinRate) ? 1 : 2;
     const order = [outerWinner, opponentOf(outerWinner)];

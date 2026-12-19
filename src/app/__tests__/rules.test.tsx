@@ -1,5 +1,6 @@
 import type { GameStatus } from "@any-bingo/engine/status.ts";
 import { boardHeaderViews, guideViews } from "@any-bingo/engine/views.ts";
+import { DEFAULT_EFFECT_SETUP } from "@any-bingo/plugin-rule-shapes/effects.ts";
 import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
 import { DEFAULT_SCORING } from "@any-bingo/plugin-rule-shapes/scoring.ts";
 import { ruleKitMessages } from "@any-bingo/rule-kit/messages.ts";
@@ -183,9 +184,11 @@ describe("形づくり", () => {
     turn: { completedRounds: 0, stage: 0, winner: 0, draft: [] },
     enforcement: "hint",
     scoring: DEFAULT_SCORING,
+    effectSetup: DEFAULT_EFFECT_SETUP,
     scores: [],
     obstacles: [],
     invincible: [],
+    sameIcon: undefined,
     reset: { status: "dormant", holder: 0, rights: [] },
     champion: 0,
     pending: undefined,

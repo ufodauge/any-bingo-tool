@@ -1,10 +1,10 @@
-// GameStatus をバイナリへ変換する (形式 v11)
+// GameStatus をバイナリへ変換する (形式 v12)
 //
 // プラグインを足しても FORMAT_VERSION は上げない。core の固定ヘッダーの後ろに、
 // プラグインごとのセクション (tag・長さ・本体) を並べる。
 //
 // レイアウト:
-//   byte 0   バージョン (= 11)
+//   byte 0   バージョン (= 12)
 //   byte 1   core のフラグ (下位 bit から)
 //     bit 0     boardCount - 1
 //     bit 1     allowSameElementOccurrence
@@ -55,7 +55,7 @@ import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import type { Registry } from "#/registry.ts";
 import { NO_RULE_TAG, type CoreStatus, type GameStatus, type PaletteEntry } from "#/status.ts";
 
-export const FORMAT_VERSION = 11;
+export const FORMAT_VERSION = 12;
 
 const COUNT_MAX = 255;
 const BOARD_SIZE_MIN = 3;
