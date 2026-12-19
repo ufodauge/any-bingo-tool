@@ -160,16 +160,22 @@ describe("置く道具", () => {
     expect(setStateOf(click(ctx, 0, 3)).turn.draft).toEqual([]);
   });
 
-  test("勝者は 2 マス、敗者は 1 マスまでしか入れない", () => {
+  test("勝者は 3 マス、敗者は 2 マスまでしか入れない", () => {
     const winnerFull = contextWith(
       declared(1, [
         { team: 1, boardIndex: 0, key: 1 },
         { team: 1, boardIndex: 0, key: 2 },
+        { team: 1, boardIndex: 0, key: 4 },
       ]),
     );
     expect(click(winnerFull, 0, 3)).toEqual([]);
-    expect(setStateOf(click(winnerFull, 1, 3)).turn.draft).toHaveLength(3);
-    const loserFull = contextWith(declared(1, [{ team: 2, boardIndex: 1, key: 1 }]));
+    expect(setStateOf(click(winnerFull, 1, 3)).turn.draft).toHaveLength(4);
+    const loserFull = contextWith(
+      declared(1, [
+        { team: 2, boardIndex: 1, key: 1 },
+        { team: 2, boardIndex: 1, key: 2 },
+      ]),
+    );
     expect(click(loserFull, 1, 3)).toEqual([]);
   });
 
@@ -323,6 +329,7 @@ describe("見た目", () => {
   test("置く段では、手数の残っているチームの盤面の空きマスに candidate を出す", () => {
     const full = [
       { team: 2, boardIndex: 1, key: 1 },
+      { team: 2, boardIndex: 1, key: 2 },
       { team: 1, boardIndex: 0, key: 3 },
     ];
     const ctx = contextWith({ ...declared(1, full), obstacles: [[5], []] }, [rowWith({ 4: 1 })]);
@@ -375,8 +382,8 @@ describe("段の帯", () => {
     const node = guide(contextWith(declared(2, [{ team: 1, boardIndex: 0, key: 3 }])));
     expect(node.current).toBe(1);
     expect(node.steps[node.current]?.quotas).toEqual([
-      { tint: paletteColor(2), total: 2, left: 2 },
-      { tint: paletteColor(1), total: 1, left: 0 },
+      { tint: paletteColor(2), total: 3, left: 3 },
+      { tint: paletteColor(1), total: 2, left: 1 },
     ]);
   });
 

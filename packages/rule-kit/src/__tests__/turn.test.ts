@@ -98,9 +98,9 @@ describe("オセロ風の手番", () => {
 describe("形づくりの手番", () => {
   const plan = SHAPE_TURN_PLAN;
 
-  test("勝者が 2 マス、敗者が 1 マスを同じ段で置き、確定 1 回でラウンドが終わる", () => {
+  test("勝者が 3 マス、敗者が 2 マスを同じ段で置き、確定 1 回でラウンドが終わる", () => {
     const turn = declareWinner(plan, emptyTurnState(), 1);
-    expect([1, 2].map((team) => placementLimitOf(plan, turn, TEAMS, team))).toEqual([2, 1]);
+    expect([1, 2].map((team) => placementLimitOf(plan, turn, TEAMS, team))).toEqual([3, 2]);
     const drafted = toggleDraft(plan, turn, TEAMS, entry(2, 5, 1));
     const done = confirmDraft(plan, drafted);
     expect(done.confirmed).toEqual([entry(2, 5, 1)]);

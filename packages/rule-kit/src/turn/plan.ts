@@ -18,7 +18,7 @@ export const OTHELLO_TURN_PLAN: TurnPlan = planOf([
 
 export const SHAPE_TURN_PLAN: TurnPlan = planOf([
   [
-    { role: "winner", limit: 2 },
-    { role: "loser", limit: 1 },
+    { role: "winner", limit: 3 },
+    { role: "loser", limit: 2 },
   ],
 ]);

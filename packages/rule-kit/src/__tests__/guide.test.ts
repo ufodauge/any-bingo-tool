@@ -154,21 +154,22 @@ describe("形づくりの段の列", () => {
     const flow = flowOf(plan, toggleDraft(plan, won, TEAMS, entry(2, 3, 1)));
     expect(iconsOf(flow)).toEqual(["dot", "square-plus", "dot"]);
     expect(flow.steps[1]?.quotas).toEqual([
-      { tint: paletteColor(1), total: 2, left: 2 },
-      { tint: paletteColor(2), total: 1, left: 0 },
+      { tint: paletteColor(1), total: 3, left: 3 },
+      { tint: paletteColor(2), total: 2, left: 1 },
     ]);
     expect(flow.steps[1]?.tint).toBeUndefined();
   });
 
   test("両チームが使い切るまでは置く段が今の段で、使い切ると確定の段になる", () => {
     const won = declareWinner(plan, emptyTurnState(), 1);
-    const loserDone = toggleDraft(plan, won, TEAMS, entry(2, 3, 1));
+    const loserDone = [entry(2, 3, 1), entry(2, 4, 1)].reduce(
+      (turn, drafted) => toggleDraft(plan, turn, TEAMS, drafted),
+      won,
+    );
     expect(flowOf(plan, loserDone).current).toBe(1);
-    const allDone = toggleDraft(
-      plan,
-      toggleDraft(plan, loserDone, TEAMS, entry(1, 1)),
-      TEAMS,
-      entry(1, 2),
+    const allDone = [entry(1, 1), entry(1, 2), entry(1, 4)].reduce(
+      (turn, drafted) => toggleDraft(plan, turn, TEAMS, drafted),
+      loserDone,
     );
     expect(flowOf(plan, allDone).current).toBe(2);
   });
