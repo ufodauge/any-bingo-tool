@@ -11,7 +11,7 @@ import { boardOfTeam } from "@any-bingo/rule-kit/ownership.ts";
 import { effectOfShape, type EffectId, type EffectSetup } from "#/effects.ts";
 import { keyAt } from "#/grid.ts";
 import { recordMilestones } from "#/milestones.ts";
-import { withSameIconAged, withSameIconStarted } from "#/sameIcon.ts";
+import { withSameIconsAged, withSameIconStarted } from "#/sameIcon.ts";
 import { pointsOfShape } from "#/scoring.ts";
 import {
   centerOfMatch,
@@ -300,7 +300,7 @@ const withNextBatchIn = (position: Position): Position => ({
 
 const withSameIconAgedIn = (position: Position): Position => ({
   ...position,
-  state: { ...position.state, sameIcon: withSameIconAged(position.state.sameIcon) },
+  state: { ...position.state, sameIcons: withSameIconsAged(position.state.sameIcons) },
 });
 
 export const settleRound = (

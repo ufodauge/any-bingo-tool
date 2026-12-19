@@ -68,7 +68,7 @@ import { shapesHandout } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { grantResetRights } from "#/milestones.ts";
 import { paintDiffCommands } from "#/paintDiff.ts";
-import { shownSameIconOf } from "#/sameIcon.ts";
+import { sameIconOn, shownSameIconOf } from "#/sameIcon.ts";
 import {
   resetScoreMaxOf,
   RESET_SCORE_MIN,
@@ -450,6 +450,13 @@ const startNewGame = (ctx: ShapesContext): Op[] => [
   ),
 ];
 
+const sameIconCounterOf = (ctx: ShapesContext, team: TeamNumber): ViewNode<ShapesIntent>[] => {
+  const sameIcon = sameIconOn(ctx.state, boardOfTeam(team));
+  return sameIcon === undefined
+    ? []
+    : [{ kind: "counter", label: shapesMessages.sameIconLeft, value: sameIcon.roundsLeft }];
+};
+
 export const shapesPlugin = definePlugin<ShapesShape>({
   id: "rule-shapes",
   tag: 32,
@@ -534,15 +541,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
           capacity: LOG_VISIBLE,
           entries: logEntriesOf(ctx, team),
         },
-        ...(ctx.state.sameIcon?.boardIndex !== boardOfTeam(team)
-          ? []
-          : [
-              {
-                kind: "counter",
-                label: shapesMessages.sameIconLeft,
-                value: ctx.state.sameIcon?.roundsLeft ?? 0,
-              } satisfies ViewNode<ShapesIntent>,
-            ]),
+        ...sameIconCounterOf(ctx, team),
       ];
     },
     settings: (ctx) => [

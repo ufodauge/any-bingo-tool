@@ -44,7 +44,7 @@ export const shapesMessages = {
       placeObstacle: "中央と同じ位置の相手の盤面にお邪魔マスを置く",
       takeRandom: (takes: number) => `自陣の空きマスをランダムに ${takes} マス塗る`,
       invincible: "中央のマスが無敵になる",
-      sameIcon: (rounds: number) => `相手の盤面のアイコンが ${rounds} ラウンドの間そろう`,
+      sameIcon: (rounds: number) => `相手の盤面のアイコンを ${rounds} ラウンドの間同一にする`,
     },
   },
 } as const;

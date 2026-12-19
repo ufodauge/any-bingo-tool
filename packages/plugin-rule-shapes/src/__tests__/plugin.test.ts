@@ -682,7 +682,10 @@ describe("形の効果の設定", () => {
     const using = contextWith({
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
     });
-    expect(rounds(using)).toMatchObject({ value: 3, max: SAME_ICON_ROUNDS_MAX });
+    expect(rounds(using)).toMatchObject({
+      value: DEFAULT_EFFECT_SETUP.sameIconRounds,
+      max: SAME_ICON_ROUNDS_MAX,
+    });
   });
 
   test("ラウンド数を書くと状態に入り、範囲に収まる", () => {
@@ -701,7 +704,7 @@ describe("形の効果の設定", () => {
     const state: ShapesState = {
       ...emptyShapesState(),
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "hold", "same-icon"),
-      sameIcon: { boardIndex: 1, icon: 9, roundsLeft: 2 },
+      sameIcons: [{ boardIndex: 1, icon: 9, roundsLeft: 2 }],
     };
     const bytes = Uint8Array.from(encodeToBytes(shapesStateCodec, state));
     expect(decodeFromBytes(shapesStateCodec, bytes)).toEqual(state);
@@ -735,9 +738,12 @@ describe("形の効果の設定", () => {
 
   test("新しいゲームでも効果の割り当ては残り、そろえたアイコンは戻る", () => {
     const effectSetup = withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon");
-    const ctx = contextWith({ effectSetup, sameIcon: { boardIndex: 1, icon: 1, roundsLeft: 2 } });
+    const ctx = contextWith({
+      effectSetup,
+      sameIcons: [{ boardIndex: 1, icon: 1, roundsLeft: 2 }],
+    });
     const ops = shapesPlugin.handleIntent!(ctx, { kind: "new-game" }, NO_INPUT);
-    expect(setStateOf(ops)).toMatchObject({ effectSetup, sameIcon: undefined });
+    expect(setStateOf(ops)).toMatchObject({ effectSetup, sameIcons: [] });
   });
 });
 
@@ -747,7 +753,7 @@ describe("そろえたアイコンの表示", () => {
     shapesPlugin.decorateTile?.(ctx, { boardIndex, tile: unitTile(key), tileIndex: key })?.content;
 
   test("そろえている間は、対象の盤面のすべてのマスが同じアイコンになり、もう一方の盤面は変わらない", () => {
-    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 2, roundsLeft: 2 } }, [], ICONS);
+    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 2, roundsLeft: 2 }] }, [], ICONS);
     const keys = Array.from({ length: SIDE * SIDE }, (_, key) => key);
     expect(keys.map((key) => contentAt(ctx, 1, key))).toEqual(
       keys.map(() => ({ kind: "resource", index: 2 })),
@@ -757,12 +763,12 @@ describe("そろえたアイコンの表示", () => {
 
   test("そろえていないときと、アイコンが無くなったときは、マスの中身を変えない", () => {
     expect(contentAt(contextWith({}, [], ICONS), 0, 0)).toBeUndefined();
-    const gone = contextWith({ sameIcon: { boardIndex: 1, icon: 5, roundsLeft: 2 } }, [], ICONS);
+    const gone = contextWith({ sameIcons: [{ boardIndex: 1, icon: 5, roundsLeft: 2 }] }, [], ICONS);
     expect(contentAt(gone, 0, 0)).toBeUndefined();
   });
 
   test("アイコンの上書きより後、伏せるより前に重なる", () => {
-    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 1, roundsLeft: 1 } }, [], ICONS);
+    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 1, roundsLeft: 1 }] }, [], ICONS);
     const stub = (id: string, layer: "content" | "cover") =>
       erasePlugin(definePlugin({ id, label: id, icon: "hash", layer }));
     const replaced = stub("replaced", "content");
@@ -786,7 +792,7 @@ describe("そろえたアイコンの表示", () => {
   });
 
   test("残りのラウンド数を、そろえられた盤面のチームの列の記録の後ろに出す", () => {
-    const ctx = contextWith({ sameIcon: { boardIndex: 1, icon: 0, roundsLeft: 2 } }, [], ICONS);
+    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 0, roundsLeft: 2 }] }, [], ICONS);
     const nodes = shapesPlugin.views?.teamColumn?.(ctx, 1) ?? [];
     expect(nodes.at(-1)).toEqual({
       kind: "counter",
@@ -810,9 +816,8 @@ describe("そろえたアイコンの表示", () => {
       NO_INPUT,
     );
     expect(ops.filter((op) => op.kind === "set-state")).toHaveLength(1);
-    expect(setStateOf(ops).sameIcon).toMatchObject({
-      boardIndex: 1,
-      roundsLeft: effectSetup.sameIconRounds,
-    });
+    expect(setStateOf(ops).sameIcons).toMatchObject([
+      { boardIndex: 1, roundsLeft: effectSetup.sameIconRounds },
+    ]);
   });
 });

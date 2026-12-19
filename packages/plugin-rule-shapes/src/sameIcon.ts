@@ -18,23 +18,29 @@ export const withSameIconStarted = (
   icon: number,
 ): ShapesState => ({
   ...state,
-  sameIcon: { boardIndex, icon, roundsLeft: state.effectSetup.sameIconRounds },
+  sameIcons: [
+    ...state.sameIcons.filter((entry) => entry.boardIndex !== boardIndex),
+    { boardIndex, icon, roundsLeft: state.effectSetup.sameIconRounds },
+  ],
 });
 
 /**
- * @example withSameIconAged({ boardIndex: 1, icon: 4, roundsLeft: 2 }) // => { boardIndex: 1, icon: 4, roundsLeft: 1 }
- * @example withSameIconAged({ boardIndex: 1, icon: 4, roundsLeft: 1 }) // => undefined
+ * @example withSameIconsAged([{ boardIndex: 1, icon: 4, roundsLeft: 2 }]) // => [{ boardIndex: 1, icon: 4, roundsLeft: 1 }]
+ * @example withSameIconsAged([{ boardIndex: 1, icon: 4, roundsLeft: 1 }]) // => []
  */
-export const withSameIconAged = (sameIcon: SameIcon | undefined): SameIcon | undefined =>
-  sameIcon === undefined || sameIcon.roundsLeft <= 1
-    ? undefined
-    : { ...sameIcon, roundsLeft: sameIcon.roundsLeft - 1 };
+export const withSameIconsAged = (sameIcons: readonly SameIcon[]): SameIcon[] =>
+  sameIcons
+    .filter(({ roundsLeft }) => roundsLeft > 1)
+    .map((entry) => ({ ...entry, roundsLeft: entry.roundsLeft - 1 }));
+
+export const sameIconOn = (state: ShapesState, boardIndex: number): SameIcon | undefined =>
+  state.sameIcons.find((entry) => entry.boardIndex === boardIndex);
 
 export const shownSameIconOf = (
   state: ShapesState,
   boardIndex: number,
   iconCount: number,
-): number | undefined =>
-  state.sameIcon?.boardIndex === boardIndex && state.sameIcon.icon < iconCount
-    ? state.sameIcon.icon
-    : undefined;
+): number | undefined => {
+  const icon = sameIconOn(state, boardIndex)?.icon;
+  return icon !== undefined && icon < iconCount ? icon : undefined;
+};

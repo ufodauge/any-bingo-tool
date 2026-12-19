@@ -18,7 +18,7 @@ export const SAME_ICON_ROUNDS_MIN = 1;
 
 export const SAME_ICON_ROUNDS_MAX = 9;
 
-const DEFAULT_SAME_ICON_ROUNDS = 3;
+const DEFAULT_SAME_ICON_ROUNDS = 1;
 
 const EFFECT_NEEDS_CENTER: Readonly<Record<EffectId, boolean>> = {
   none: false,

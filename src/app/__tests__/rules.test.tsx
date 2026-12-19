@@ -188,7 +188,7 @@ describe("形づくり", () => {
     scores: [],
     obstacles: [],
     invincible: [],
-    sameIcon: undefined,
+    sameIcons: [],
     reset: { status: "dormant", holder: 0, rights: [] },
     champion: 0,
     pending: undefined,
