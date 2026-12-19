@@ -81,26 +81,18 @@ describe("形づくりのハンドアウト", () => {
     expect(points).toEqual(SHAPE_IDS.map((id) => SHAPE_POINTS[id]));
   });
 
-  test("形の図は、塗られたマスと空いていることをトリプルから順に正しく描く", () => {
-    const figure = tableOf(handoutWith()).rows[0]?.[0];
-    expect(figure).toMatchObject({
-      kind: "diagram",
-      diagram: {
-        label: "トリプル",
-        columns: 3,
-        cells: [
-          "vacant",
-          "vacant",
-          "filled",
-          "vacant",
-          "filled",
-          "vacant",
-          "filled",
-          "vacant",
-          "vacant",
-        ],
-      },
-    });
+  test("形の図は、形の宣言の向きのまま、トリプルから順に描く", () => {
+    const figures = tableOf(handoutWith()).rows.map((row) => row[0]);
+    expect(figures).toEqual(
+      SHAPE_IDS.map((id) => ({
+        kind: "diagram",
+        diagram: {
+          label: shapesMessages.shapeNames[id],
+          columns: SHAPE_PATTERNS[id].variants[0]!.width,
+          cells: SHAPE_PATTERNS[id].variants[0]!.cells.flat(),
+        },
+      })),
+    );
   });
 
   test("流れの今の段は、お邪魔の選択待ちのとき、その段になる", () => {

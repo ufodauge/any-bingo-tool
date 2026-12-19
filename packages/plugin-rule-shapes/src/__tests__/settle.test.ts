@@ -4,7 +4,7 @@ import { blank, drawn, positionOf, rulesWith, shown, SIDE } from "#/__tests__/su
 import { keyAt } from "#/grid.ts";
 import { lowestScoringTeams } from "#/milestones.ts";
 import { resumeAfterPick, settleRound } from "#/settle.ts";
-import { findShapes, type ShapeCells } from "#/shapes.ts";
+import { findShapes, SHAPE_POINTS, type ShapeCells } from "#/shapes.ts";
 import { keysOnBoard, scoreOf } from "#/state.ts";
 
 const settleTeamOne = (rows: readonly string[], opponent: readonly string[] = [], state = {}) =>
@@ -37,21 +37,27 @@ describe("トリプル", () => {
   });
 });
 
-describe("形の空きマス", () => {
-  test("トリプルの空きマスに塗られたマスがあると、数えない", () => {
-    expect(scoreAfter(["..#", ".#.", "#.#"])).toBe(0);
+describe("形の周りのマス", () => {
+  test("トリプルは、周りのマスが塗られていても数える", () => {
+    expect(scoreAfter(["..#", ".#.", "#.#"])).toBe(1);
+    expect(scoreAfter([".#.#", ".##", ".#"])).toBe(1);
   });
 
-  test("トリプルの空きマスにお邪魔があっても、数える", () => {
+  test("トリプルは、周りのマスにお邪魔があっても数える", () => {
     expect(scoreAfter(["..#", ".#.", "#.x"])).toBe(1);
   });
 
-  test("ダイヤの四隅にお邪魔があると、数えない", () => {
-    expect(scoreAfter(["x#.", "#.#", ".#."])).toBe(0);
+  test("ダイヤは、四隅が塗られていても、お邪魔があっても数える", () => {
+    expect(scoreAfter(["##.", "#.#", ".#."])).toBe(2);
+    expect(scoreAfter(["x#.", "#.#", ".#."])).toBe(2);
   });
 
-  test("プラスの四隅に塗られたマスがあると、プラスとして数えない", () => {
-    expect(scoreAfter(["##.", "###", ".#."])).toBe(2);
+  test("ダイヤは、中央にお邪魔があると数えない", () => {
+    expect(scoreAfter([".#.", "#x#", ".#."])).toBe(0);
+  });
+
+  test("プラスは、四隅が塗られていても数え、重なる形も一緒に数える", () => {
+    expect(scoreAfter(["##.", "###", ".#."])).toBe(SHAPE_POINTS.plus + SHAPE_POINTS.cube);
   });
 
   test("斜め 4 マスは、空きマスが満たされればトリプル 2 つ", () => {
@@ -197,8 +203,8 @@ describe("ホールド", () => {
     expect(drawn(settled, 0)).toEqual(shown(["", ".i"]));
   });
 
-  test("H 形は 2 点で、中の斜めはトリプルに数えない", () => {
-    expect(scoreAfter(["#.#", "###", "#.#"])).toBe(2);
+  test("H 形は、ホールドと、中の斜めのトリプル 2 つとして数える", () => {
+    expect(scoreAfter(["#.#", "###", "#.#"])).toBe(SHAPE_POINTS.hold + 2 * SHAPE_POINTS.triple);
   });
 
   test("90 度回した形も認める", () => {
@@ -212,8 +218,10 @@ describe("ホールド", () => {
     expect(keysOnBoard(settled.state.invincible, 0)).toEqual([centerKey]);
   });
 
-  test("空きのマスが塗られていたら、ホールドにならない", () => {
-    expect(keysOnBoard(settleTeamOne(["###", "###", "###"]).state.invincible, 0)).toEqual([]);
+  test("空きのマスが塗られていても、ホールドになる", () => {
+    expect(keysOnBoard(settleTeamOne(["###", "###", "###"]).state.invincible, 0)).toEqual([
+      centerKey,
+    ]);
   });
 
   test("無敵のマスは消えずに残り、複数の形の一部として数えられる", () => {

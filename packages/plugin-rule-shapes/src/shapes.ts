@@ -25,23 +25,15 @@ export const SHAPE_IDS = ["triple", "cube", "diamond", "plus", "line", "hold"] a
 export type ShapeId = (typeof SHAPE_IDS)[number];
 
 export const SHAPE_PATTERNS: Readonly<Record<ShapeId, PatternDef<ShapeId>>> = {
-  triple: definePattern("triple", ["..#", ".#.", "#.."], "quarter-turns"),
+  triple: definePattern("triple", ["??#", "?#?", "#??"], "quarter-turns"),
   cube: definePattern("cube", ["##", "##"], "fixed"),
-  diamond: definePattern("diamond", [".#.", "#.#", ".#."], "fixed"),
-  plus: definePattern("plus", [".#.", "###", ".#."], "fixed"),
+  diamond: definePattern("diamond", ["?#?", "#.#", "?#?"], "fixed"),
+  plus: definePattern("plus", ["?#?", "###", "?#?"], "fixed"),
   line: definePattern("line", ["#####"], "quarter-turns"),
-  hold: definePattern("hold", ["#.#", "###", "#.#"], "quarter-turns"),
+  hold: definePattern("hold", ["#?#", "###", "#?#"], "quarter-turns"),
 };
 
-const LENIENT_PATTERNS: readonly PatternDef<ShapeId>[] = [
-  SHAPE_PATTERNS.triple,
-  SHAPE_PATTERNS.cube,
-  SHAPE_PATTERNS.plus,
-  SHAPE_PATTERNS.line,
-  SHAPE_PATTERNS.hold,
-];
-
-const STRICT_PATTERNS: readonly PatternDef<ShapeId>[] = [SHAPE_PATTERNS.diamond];
+const PATTERNS: readonly PatternDef<ShapeId>[] = SHAPE_IDS.map((id) => SHAPE_PATTERNS[id]);
 
 export type ShapeCells = {
   readonly side: number;
@@ -50,20 +42,16 @@ export type ShapeCells = {
   readonly invincible: ReadonlySet<number>;
 };
 
-type Vacancy = "obstacles-vacant" | "obstacles-occupied";
-
 const fieldOf = (
   { side, colors, obstacles }: ShapeCells,
   ownsColor: (color: number) => boolean,
-  vacancy: Vacancy,
 ): CellField => ({
   width: side,
   height: side,
   isFilled: (point) => ownsColor(colors[keyAt(side, point)] ?? 0),
   isVacant: (point) => {
     const key = keyAt(side, point);
-    if (colors[key] !== 0) return false;
-    return vacancy === "obstacles-vacant" || !obstacles.has(key);
+    return colors[key] === 0 && !obstacles.has(key);
   },
 });
 
@@ -79,7 +67,6 @@ export const findShapes = (
   cells: ShapeCells,
   ownsColor: (color: number) => boolean,
 ): PatternMatch<ShapeId>[] =>
-  [
-    ...findPatternMatches(fieldOf(cells, ownsColor, "obstacles-vacant"), LENIENT_PATTERNS),
-    ...findPatternMatches(fieldOf(cells, ownsColor, "obstacles-occupied"), STRICT_PATTERNS),
-  ].filter(({ filled }) => filled.some((point) => !cells.invincible.has(keyAt(cells.side, point))));
+  findPatternMatches(fieldOf(cells, ownsColor), PATTERNS).filter(({ filled }) =>
+    filled.some((point) => !cells.invincible.has(keyAt(cells.side, point))),
+  );
