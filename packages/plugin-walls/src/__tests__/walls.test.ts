@@ -2,9 +2,9 @@ import { paletteColor } from "@any-bingo/contract/color.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import { buildTopology } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
-import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { boardsOfRects, gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
+import { nodeOfKind } from "@any-bingo/engine/testing/viewNodes.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { wallsPlugin, wallsState } from "#/plugin.ts";

@@ -1,9 +1,9 @@
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
-import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts";
+import { nodeOfKind } from "@any-bingo/engine/testing/viewNodes.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { matchingIcons, pickRandomReplacement } from "#/filter.ts";
