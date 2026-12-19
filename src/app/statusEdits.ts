@@ -128,17 +128,6 @@ export const withContents = (status: GameStatus, contents: TileContents): GameSt
   core: { ...status.core, contents },
 });
 
-export const withCarried = (status: GameStatus, tag: number, carried: boolean): GameStatus => {
-  const others = status.core.keptTags.filter((keptTag) => keptTag !== tag);
-  return {
-    ...status,
-    core: {
-      ...status.core,
-      keptTags: carried ? others : [...others, tag].toSorted((a, b) => a - b),
-    },
-  };
-};
-
 export const withRuleTag = (status: GameStatus, ruleTag: number): GameStatus => ({
   ...status,
   core: { ...status.core, ruleTag },

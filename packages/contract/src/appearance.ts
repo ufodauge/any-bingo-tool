@@ -27,6 +27,8 @@ export type TileContent =
   | { readonly kind: "concealed"; readonly label: string }
   | { readonly kind: "none" };
 
+export type Afterimage = { readonly id: string; readonly color: ColorRef };
+
 export type TileDecoration = {
   readonly background?: ColorRef;
   readonly ring?: ColorRef;
@@ -35,6 +37,7 @@ export type TileDecoration = {
   readonly badges?: readonly Badge[];
   readonly note?: string;
   readonly marks?: readonly TileMark[];
+  readonly afterimage?: Afterimage;
   readonly hidesNote?: true;
 };
 

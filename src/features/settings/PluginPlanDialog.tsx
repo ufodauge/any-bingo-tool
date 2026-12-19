@@ -57,22 +57,15 @@ const TextList = ({ items }: { items: readonly string[] }): ReactNode => (
 
 const Section = ({ title, children }: { title: string; children: ReactNode }): ReactNode => (
   <section className={styles.section}>
-    <h3 className={styles.heading}>{title}</h3>
-    {children}
+    <h3 className={styles.heading3}>{title}</h3>
+    <div className={styles.sectionContent}>{children}</div>
   </section>
 );
 
-const EnableBody = ({
-  plugin,
-  requirement,
-}: {
-  plugin: AnyPluginDefinition;
-  requirement: Requirement;
-}): ReactNode => (
-  <>
-    <Section title={messagesOf(plugin).enableTitle}>
-      <PluginList plugins={[plugin, ...requirement.plugins]} />
-    </Section>
+const EnableBody = ({ requirement }: { requirement: Requirement }): ReactNode => (
+  <div className={styles.enableBody}>
+    <h2 className={styles.heading2}>{settingsMessages.requirements.mismatches}</h2>
+    <span>{settingsMessages.requirements.changeSettings}</span>
     {requirement.fixes.length > 0 && (
       <Section title={settingsMessages.requirements.settingsTitle}>
         <TextList items={requirement.fixes.map(({ condition }) => conditionStepOf(condition))} />
@@ -83,12 +76,12 @@ const EnableBody = ({
         <PluginList plugins={requirement.disables} />
       </Section>
     )}
-  </>
+  </div>
 );
 
 export const PluginPlanDialog = ({ dialogRef, plan, onConfirm, onDeselect }: Props): ReactNode => (
   <Dialog dialogRef={dialogRef}>
-    {plan?.kind === "enable" && <EnableBody plugin={plan.plugin} requirement={plan.requirement} />}
+    {plan?.kind === "enable" && <EnableBody requirement={plan.requirement} />}
     {plan?.kind === "disable" && (
       <Section title={settingsMessages.requirements.disableTitle}>
         <PluginList plugins={plan.dependents} />

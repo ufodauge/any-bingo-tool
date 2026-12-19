@@ -187,6 +187,8 @@ describe("形づくり", () => {
     reset: { status: "dormant", holder: 0, rights: [] },
     champion: 0,
     pending: undefined,
+    batch: 0,
+    log: [],
     ...state,
   });
 

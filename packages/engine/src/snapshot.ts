@@ -7,7 +7,6 @@ export type SectionTag = number;
 
 export type EngineSnapshot = {
   readonly sections: Readonly<Record<SectionTag, unknown>>;
-  readonly keptTags: readonly SectionTag[];
   readonly locals: ReadonlyMap<PluginId, unknown>;
   readonly boards: BoardsQuery;
   readonly teams: TeamsQuery;

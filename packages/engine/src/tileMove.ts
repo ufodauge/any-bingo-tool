@@ -1,4 +1,3 @@
-import type { IconName } from "@any-bingo/contract/icon.ts";
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import { isUnitCellBoard, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import type { TileAt, TileMove } from "@any-bingo/contract/state.ts";
@@ -7,49 +6,26 @@ import { unchangedExecution, type Execution } from "#/execution.ts";
 import { sharedStateOf } from "#/pluginState.ts";
 import type { EngineScope } from "#/scope.ts";
 import type { EngineSnapshot } from "#/snapshot.ts";
+import { tileBoundPluginsOf, type FeatureTag, type TileBoundPlugin } from "#/tileBound.ts";
 
-export type FeatureTag = number;
+const tileMoverOf = (scope: EngineScope): AnyPluginDefinition | undefined =>
+  scope.resolution.active.plugins.find((plugin) => plugin.tileMove !== undefined);
 
-type TileBoundPlugin = {
-  readonly plugin: AnyPluginDefinition;
-  readonly tag: FeatureTag;
-  readonly tileBound: NonNullable<NonNullable<AnyPluginDefinition["state"]>["tileBound"]>;
+const keptTagsOf = (scope: EngineScope): readonly FeatureTag[] => {
+  const mover = tileMoverOf(scope);
+  return mover?.tileMove?.keptTags(sharedStateOf(mover, scope.snapshot)) ?? [];
 };
-
-export type TileBoundFeature = {
-  readonly tag: FeatureTag;
-  readonly icon: IconName;
-  readonly label: string;
-};
-
-const tileBoundPluginsOf = (plugins: readonly AnyPluginDefinition[]): readonly TileBoundPlugin[] =>
-  plugins.flatMap((plugin) =>
-    plugin.state?.tileBound === undefined || plugin.tag === undefined
-      ? []
-      : [{ plugin, tag: plugin.tag, tileBound: plugin.state.tileBound }],
-  );
-
-export const isTileBound = (plugin: AnyPluginDefinition): boolean =>
-  plugin.state?.tileBound !== undefined && plugin.tag !== undefined;
-
-export const tileBoundFeaturesOf = (scope: EngineScope): readonly TileBoundFeature[] =>
-  tileBoundPluginsOf(scope.resolution.active.plugins).map(({ plugin, tag }) => ({
-    tag,
-    icon: plugin.icon,
-    label: plugin.label,
-  }));
-
-export const movingTagsOf = (scope: EngineScope): readonly FeatureTag[] =>
-  tileBoundFeaturesOf(scope)
-    .map(({ tag }) => tag)
-    .filter((tag) => !scope.snapshot.keptTags.includes(tag));
 
 const movingPluginsOf = (scope: EngineScope): readonly TileBoundPlugin[] => {
-  const moving = movingTagsOf(scope);
-  return tileBoundPluginsOf(scope.resolution.active.plugins).filter(({ tag }) =>
-    moving.includes(tag),
+  if (tileMoverOf(scope) === undefined) return [];
+  const kept = keptTagsOf(scope);
+  return tileBoundPluginsOf(scope.resolution.active.plugins).filter(
+    ({ tag }) => !kept.includes(tag),
   );
 };
+
+export const movingTagsOf = (scope: EngineScope): readonly FeatureTag[] =>
+  movingPluginsOf(scope).map(({ tag }) => tag);
 
 const isOccupiedBy = (
   bound: readonly TileBoundPlugin[],

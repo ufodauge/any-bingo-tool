@@ -86,7 +86,6 @@ export const resolutionAtom = atom((get): EnabledResolution =>
 
 const snapshotAtom = atom((get): EngineSnapshot => ({
   sections: get(gameStatusAtom).sections,
-  keptTags: get(gameStatusAtom).core.keptTags,
   locals: get(localStatesAtom),
   boards: get(boardsQueryAtom),
   teams: get(teamsQueryAtom),

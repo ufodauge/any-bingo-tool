@@ -15,6 +15,8 @@
   --color-accent: light-dark(oklch(52% 0.17 255), oklch(72% 0.14 255));
   --color-accent-text: light-dark(oklch(99% 0 0), oklch(18% 0.02 255));
   --color-accent-soft: light-dark(oklch(52% 0.17 255 / 0.16), oklch(72% 0.14 255 / 0.26));
+  --color-primary: var(--color-text);
+  --color-primary-text: var(--color-ground);
   --color-danger: light-dark(oklch(52% 0.19 25), oklch(72% 0.16 25));
   --color-danger-soft: light-dark(oklch(52% 0.19 25 / 0.1), oklch(72% 0.16 25 / 0.18));
   --color-disabled-surface: light-dark(oklch(93% 0.004 250), oklch(29% 0.006 250));

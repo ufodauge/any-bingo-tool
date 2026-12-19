@@ -13,6 +13,7 @@ import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { SIDE } from "#/__tests__/support.ts";
+import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts";
 
@@ -88,6 +89,11 @@ describe("宣言", () => {
       invincible: [[], [8]],
       reset: { status: "granted", holder: 2, rights: [1, 0] },
       champion: 0,
+      batch: 7,
+      log: [
+        { batch: 6, team: 2, shape: "plus", points: 3, consumed: [8, 13, 14, 15, 20] },
+        { batch: 7, team: 1, shape: "hold", points: 2, consumed: [1, 3] },
+      ],
       pending: {
         team: 1,
         effects: { picksLeft: 1, clearsObstacles: true, diamondCenters: [7], pluses: 1 },
@@ -181,6 +187,43 @@ describe("確定", () => {
     ]);
   });
 
+  test("形ができた確定は、消えた形を記録に残し、そのマスに残像を出す", () => {
+    const paint = [rowWith({ 7: 1, 14: 1 })];
+    const ctx = contextWith(declared(1, [{ team: 1, boardIndex: 0, key: 0 }]), paint);
+    const after = contextWith(
+      setStateOf(shapesPlugin.handleIntent!(ctx, confirm, NO_INPUT)),
+      paint,
+    );
+    expect(after.state.log).toEqual([
+      { batch: 1, team: 1, shape: "triple", points: 1, consumed: [0, 7, 14] },
+    ]);
+    const at = { boardIndex: 0, tile: unitTile(7), tileIndex: 7 };
+    expect(shapesPlugin.decorateTile?.(after, at)?.afterimage?.id).toBe("1");
+    const elsewhere = { boardIndex: 0, tile: unitTile(8), tileIndex: 8 };
+    expect(shapesPlugin.decorateTile?.(after, elsewhere)?.afterimage).toBeUndefined();
+    const opponent = { boardIndex: 1, tile: unitTile(7), tileIndex: 7 };
+    expect(shapesPlugin.decorateTile?.(after, opponent)?.afterimage).toBeUndefined();
+  });
+
+  test("チームの列に、そのチームの記録を新しい順に出す", () => {
+    const ctx = contextWith({
+      batch: 2,
+      log: [
+        { batch: 1, team: 1, shape: "triple", points: 1, consumed: [] },
+        { batch: 1, team: 2, shape: "cube", points: 2, consumed: [] },
+        { batch: 2, team: 1, shape: "plus", points: 3, consumed: [] },
+      ],
+    });
+    const log = shapesPlugin.views?.teamColumn?.(ctx, 0)?.find((node) => node.kind === "log");
+    expect(log).toMatchObject({
+      entries: [
+        { id: "2-0", amount: 3, fresh: true },
+        { id: "1-0", amount: 1 },
+      ],
+    });
+    expect(log?.kind === "log" && log.entries[1]?.fresh).toBeUndefined();
+  });
+
   test("勝者を決める前の確定は何もしない", () => {
     expect(shapesPlugin.handleIntent!(contextWith(), confirm, NO_INPUT)).toEqual([]);
   });
@@ -266,9 +309,12 @@ describe("見た目", () => {
 
   test("チームの欄に、そのチームの得点を出す", () => {
     const ctx = contextWith({ scores: [7, 3] });
-    expect(shapesPlugin.views?.teamColumn?.(ctx, 1)).toEqual([
-      { kind: "counter", label: "得点", value: 3, mark: paletteColor(2) },
-    ]);
+    expect(shapesPlugin.views?.teamColumn?.(ctx, 1)?.[0]).toEqual({
+      kind: "counter",
+      label: shapesMessages.score,
+      value: 3,
+      mark: paletteColor(2),
+    });
   });
 });
 
@@ -310,7 +356,10 @@ describe("段の帯", () => {
     ]);
     expect(node.current).toBe(3);
     expect(node.actions).toEqual([]);
-    expect(node.steps[3]).toMatchObject({ label: "消すお邪魔を選ぶ", tint: paletteColor(1) });
+    expect(node.steps[3]).toMatchObject({
+      label: shapesMessages.pickObstacle,
+      tint: paletteColor(1),
+    });
   });
 
   test("選択待ちの間は、選べるお邪魔のマスに candidate を出し、ほかのマスを idle で弱める", () => {
@@ -327,7 +376,10 @@ describe("段の帯", () => {
   test("勝ちが決まったら、今の段は最後の段で、優勝のチームを示し、操作は新しいゲームだけになる", () => {
     const node = guide(contextWith({ champion: 2 }));
     expect(node.current).toBe(3);
-    expect(node.steps[3]).toMatchObject({ label: "チーム 2 の優勝", tint: paletteColor(2) });
+    expect(node.steps[3]).toMatchObject({
+      label: shapesMessages.champion(2),
+      tint: paletteColor(2),
+    });
     expect(node.actions).toMatchObject([{ kind: "button", icon: "play" }]);
   });
 

@@ -30,7 +30,6 @@ export type CoreStatus = {
   palette: PaletteEntry[];
   layoutTag: number;
   ruleTag: number;
-  keptTags: number[];
 };
 
 export type GameStatus = {
@@ -60,7 +59,6 @@ export const createDefaultGameStatus = (layoutTag: number): GameStatus => ({
     palette: DEFAULT_PALETTE.map((entry) => ({ ...entry })),
     layoutTag,
     ruleTag: NO_RULE_TAG,
-    keptTags: [],
   },
   sections: {},
 });

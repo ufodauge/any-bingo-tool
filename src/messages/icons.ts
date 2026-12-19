@@ -14,10 +14,9 @@ export const iconsMessages = {
   reset: "初期設定に戻す",
   columns: {
     element: "アイコン",
-    enabled: "出現",
-    required: "必須",
+    enabled: "有効化",
+    required: "出現を必須化",
     weight: "抽選確率",
-    requiredHint: "付けると盤面に必ず 1 つ出現する",
   },
   mixedWeight: "複数",
   clearSelection: "選択を解除",

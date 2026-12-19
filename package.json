@@ -38,6 +38,7 @@
     "@any-bingo/plugin-rule-othello": "workspace:*",
     "@any-bingo/plugin-rule-shapes": "workspace:*",
     "@any-bingo/plugin-score": "workspace:*",
+    "@any-bingo/plugin-tile-move": "workspace:*",
     "@any-bingo/plugin-walls": "workspace:*",
     "@any-bingo/rule-kit": "workspace:*",
     "@dnd-kit/helpers": "catalog:",

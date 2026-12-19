@@ -1,6 +1,6 @@
 export const othelloMessages = {
-  label: "オセロ風",
+  label: "オセロ",
   placeTool: "置くマスを選ぶ",
-  noPlacementsLeft: "置けるマスがなく、終わり",
+  noPlacementsLeft: "置けるマスがない",
   sizeList: (sizes: readonly number[]) => sizes.join("・"),
 } as const;

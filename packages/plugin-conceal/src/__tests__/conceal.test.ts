@@ -61,6 +61,12 @@ describe("設定", () => {
     return concealPlugin.views?.settings?.(concealContext(hiddenBits));
   };
 
+  test("見本は、ラベルを持たない", () => {
+    const [group] = render(0) ?? [];
+    expect(group).toMatchObject({ children: [{ kind: "swatch" }, {}, {}] });
+    expect(JSON.stringify(group)).not.toContain('"label":""');
+  });
+
   test("伏せているボードがなければ未塗り色、あれば伏せ色の見本を出す", () => {
     expect(render(0)).toMatchObject([
       { kind: "group", children: [{ kind: "swatch", color: tokenColor("unpainted") }, {}, {}] },

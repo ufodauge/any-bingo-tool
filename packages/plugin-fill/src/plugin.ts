@@ -113,6 +113,7 @@ export const fillPlugin = definePlugin<FillShape>({
             label: fillMessages.paintColor,
             colors: unpaintedAndPalette(colorCount),
             itemLabels: swatchLabelsOf(colorCount),
+            itemTooltips: false,
             shape: "fill",
             selected: ctx.local.paintColor,
             intent: CHOOSE_PAINT_COLOR,

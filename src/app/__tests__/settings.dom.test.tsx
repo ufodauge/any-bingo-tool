@@ -37,7 +37,7 @@ describe("ルールの選択", () => {
 
     chooseRadio("ビンゴ");
 
-    expect(planDialog().getByText(settingsMessages.requirements.rule.enableTitle)).toBeDefined();
+    expect(planDialog().getByText(settingsMessages.requirements.mismatches)).toBeDefined();
     expect(planDialog().getByText(ruleMessages.conditions.boardCount(2))).toBeDefined();
     expect(chosenRuleTag(app)).toBe(before);
   });

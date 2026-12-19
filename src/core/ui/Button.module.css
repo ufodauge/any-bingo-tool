@@ -40,6 +40,18 @@
     cursor: not-allowed;
   }
 
+  &[data-variant="primary"] {
+    background-color: var(--color-primary);
+    box-shadow: none;
+    color: var(--color-primary-text);
+    font-weight: var(--weight-strong);
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-primary) 82%, var(--color-ground));
+    }
+  }
+
   &[data-variant="quiet"] {
     background-color: transparent;
     box-shadow: none;

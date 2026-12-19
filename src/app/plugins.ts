@@ -14,6 +14,7 @@ import { bingoPlugin } from "@any-bingo/plugin-rule-bingo/plugin.ts";
 import { othelloPlugin } from "@any-bingo/plugin-rule-othello/plugin.ts";
 import { shapesPlugin } from "@any-bingo/plugin-rule-shapes/plugin.ts";
 import { scorePlugin } from "@any-bingo/plugin-score/plugin.ts";
+import { tileMovePlugin } from "@any-bingo/plugin-tile-move/plugin.ts";
 import { wallsPlugin } from "@any-bingo/plugin-walls/plugin.ts";
 
 export const BUILTIN_PLUGINS: readonly AnyPluginDefinition[] = [
@@ -30,6 +31,7 @@ export const BUILTIN_PLUGINS: readonly AnyPluginDefinition[] = [
   erasePlugin(piecesPlugin),
   erasePlugin(memoPlugin),
   erasePlugin(replaceContentPlugin),
+  erasePlugin(tileMovePlugin),
   erasePlugin(bingoPlugin),
   erasePlugin(othelloPlugin),
   erasePlugin(shapesPlugin),

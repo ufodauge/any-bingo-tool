@@ -14,6 +14,7 @@ export type RegistryProblem =
       readonly port: PortId;
       readonly ids: readonly PluginId[];
     }
+  | { readonly kind: "duplicate-tile-mover"; readonly ids: readonly PluginId[] }
   | { readonly kind: "layout-slot-without-layout"; readonly id: PluginId }
   | { readonly kind: "unknown-default-layout"; readonly id: PluginId };
 
@@ -103,6 +104,13 @@ const providerProblems = (plugins: readonly AnyPluginDefinition[]): RegistryProb
     ids: group.map(({ id }) => id),
   }));
 
+const tileMoverProblems = (plugins: readonly AnyPluginDefinition[]): RegistryProblem[] => {
+  const movers = plugins.filter((plugin) => plugin.tileMove !== undefined);
+  return movers.length > 1
+    ? [{ kind: "duplicate-tile-mover", ids: movers.map(({ id }) => id) }]
+    : [];
+};
+
 const layoutSlotProblems = (plugins: readonly AnyPluginDefinition[]): RegistryProblem[] =>
   plugins
     .filter((plugin) => plugin.slot === "layout" && plugin.layout === undefined)
@@ -118,6 +126,7 @@ export const registryProblemsOf = (input: RegistryInput): readonly RegistryProbl
   ...tagProblems(input.plugins),
   ...toolProblems(input.plugins),
   ...providerProblems(input.plugins),
+  ...tileMoverProblems(input.plugins),
   ...layoutSlotProblems(input.plugins),
   ...defaultLayoutProblems(input),
 ];

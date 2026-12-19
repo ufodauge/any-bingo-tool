@@ -26,6 +26,7 @@ export const SwatchesView = ({ node }: Props): ReactNode => {
       value={node.selected}
       colors={node.colors.map(cssColorOf)}
       shape={SHAPES[node.shape]}
+      tooltip={node.itemTooltips !== false}
       none={node.none && { label: node.none.label, Icon: iconOf(node.none.icon) }}
       labelOf={(value) => node.itemLabels[value - offset] ?? node.label}
       onChange={(value) => {

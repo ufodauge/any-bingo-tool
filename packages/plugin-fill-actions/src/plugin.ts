@@ -85,9 +85,10 @@ const menuNodesOf = (
 ): readonly ViewNode<FillActionsIntent>[] => [
   {
     kind: "swatches",
-    label: fillActionsMessages.section,
+    label: fillActionsMessages.paintColor,
     colors: unpaintedAndPalette(colorCount),
     itemLabels: swatchLabelsOf(colorCount),
+    itemTooltips: false,
     shape: "fill",
     selected: params.color,
     intent: CHOOSE_COLOR,
@@ -123,19 +124,20 @@ const menuNodesOf = (
             } satisfies ViewNode<FillActionsIntent>,
           ]
         : []),
-      ...(candidateCount > 0
-        ? [
-            {
-              kind: "button",
-              icon: "brush",
-              label: fillActionsMessages.run,
-              closesMenu: true,
-              intent: { kind: "run", boardIndex: at.boardIndex, key: at.tile.key },
-            } satisfies ViewNode<FillActionsIntent>,
-          ]
-        : []),
     ],
   },
+  ...(candidateCount > 0
+    ? [
+        {
+          kind: "button",
+          icon: "brush",
+          label: fillActionsMessages.run,
+          prominence: "primary",
+          closesMenu: true,
+          intent: { kind: "run", boardIndex: at.boardIndex, key: at.tile.key },
+        } satisfies ViewNode<FillActionsIntent>,
+      ]
+    : []),
 ];
 
 const cellMenuOf = (
@@ -146,7 +148,6 @@ const cellMenuOf = (
   return plan === undefined
     ? undefined
     : {
-        label: fillActionsMessages.section,
         icon: "paint-bucket",
         children: menuNodesOf(plan, at),
       };

@@ -23,7 +23,9 @@ import {
   keysOnBoard,
   scoreOf,
   withKeysOnBoard,
+  withNextBatch,
   withScore,
+  withSettlements,
   type Effects,
   type ShapesState,
 } from "#/state.ts";
@@ -123,9 +125,18 @@ const countShapes = (rules: Rules, position: Position, team: TeamNumber): Counte
   const used = matches.flatMap(({ filled }) => filled.map((point) => keyAt(side, point)));
   const points = matches.reduce((sum, { id }) => sum + SHAPE_POINTS[id], 0);
   const consumed = new Set(used.filter((key) => !spared.has(key)));
+  const settlements = matches.map(({ id, filled }) => ({
+    team,
+    shape: id,
+    points: SHAPE_POINTS[id],
+    consumed: filled.map((point) => keyAt(side, point)).filter((key) => !spared.has(key)),
+  }));
   const scored = {
     ...position,
-    state: withScore(position.state, team, scoreOf(position.state, team) + points),
+    state: withSettlements(
+      withScore(position.state, team, scoreOf(position.state, team) + points),
+      settlements,
+    ),
   };
   return {
     position: withInvincible(
@@ -234,11 +245,16 @@ const settleQueue = (
   return settleQueue(rules, recorded, waiting);
 };
 
+const withNextBatchIn = (position: Position): Position => ({
+  ...position,
+  state: withNextBatch(position.state),
+});
+
 export const settleRound = (
   rules: Rules,
   position: Position,
   order: readonly TeamNumber[],
-): Position => settleQueue(rules, position, order);
+): Position => settleQueue(rules, withNextBatchIn(position), order);
 
 export const resumeAfterPick = (rules: Rules, position: Position, picked: number): Position => {
   const { pending } = position.state;
@@ -246,8 +262,9 @@ export const resumeAfterPick = (rules: Rules, position: Position, picked: number
   const own = boardOfTeam(pending.team);
   const obstacles = keysOnBoard(position.state.obstacles, own);
   if (!obstacles.includes(picked)) return position;
+  const batched = withNextBatchIn(position);
   const resumed = withObstacles(
-    { ...position, state: { ...position.state, pending: undefined } },
+    { ...batched, state: { ...batched.state, pending: undefined } },
     own,
     obstacles.filter((key) => key !== picked),
   );

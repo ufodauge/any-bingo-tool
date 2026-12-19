@@ -1,8 +1,8 @@
 export const scoreMessages = {
-  label: "集計",
-  countMode: "数え方",
+  label: "スコア",
+  countMode: "集計方法",
   countByTiles: "マス数",
   countByArea: "面積",
-  unpainted: "未塗り",
+  unpainted: "塗っていないマス",
   colorNumber: (value: number) => `色 ${value}`,
 } as const;

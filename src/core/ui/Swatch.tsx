@@ -9,6 +9,7 @@ export type SwatchShape = "dot" | "ring" | "bar";
 type Props = {
   color?: string;
   label: string;
+  tooltip?: boolean;
   selected?: boolean;
   shape?: SwatchShape;
   children?: ReactNode;
@@ -18,12 +19,13 @@ type Props = {
 export const Swatch = ({
   color,
   label,
+  tooltip = true,
   selected = false,
   shape = "dot",
   children,
   onSelect,
 }: Props) => (
-  <Tooltip label={label}>
+  <Tooltip label={tooltip ? label : undefined}>
     <button
       type="button"
       aria-label={label}

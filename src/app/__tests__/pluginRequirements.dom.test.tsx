@@ -1,3 +1,6 @@
+import { fillActionsMessages } from "@any-bingo/plugin-fill-actions/messages.ts";
+import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
+import { outlineMessages } from "@any-bingo/plugin-outline/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -41,9 +44,9 @@ describe("前提がそろっているプラグインを有効にする", () => {
     openApp();
     openSettings();
 
-    pressToggle("縁どり");
+    pressToggle(outlineMessages.label);
 
-    expect(isOn("縁どり")).toBe(true);
+    expect(isOn(outlineMessages.label)).toBe(true);
     expect(openPlanDialog()).toBeUndefined();
   });
 });
@@ -52,39 +55,39 @@ describe("他のプラグインが使う機能を切る", () => {
   test("一緒に使えなくなるプラグインを示し、まとめて無効にすると全部が切れる", () => {
     openApp();
     openSettings();
-    expect(isOn("塗るメニュー")).toBe(true);
+    expect(isOn(fillActionsMessages.label)).toBe(true);
 
-    pressToggle("塗り");
+    pressToggle(fillMessages.label);
 
     const dialog = within(planDialog());
     expect(dialog.getByText(settingsMessages.requirements.disableTitle)).toBeTruthy();
-    expect(dialog.getByText("塗るメニュー")).toBeTruthy();
+    expect(dialog.getByText(fillActionsMessages.label)).toBeTruthy();
     pressButton(settingsMessages.requirements.disableAll);
 
-    expect(isOn("塗り")).toBe(false);
-    expect(isOn("塗るメニュー")).toBe(false);
+    expect(isOn(fillMessages.label)).toBe(false);
+    expect(isOn(fillActionsMessages.label)).toBe(false);
     closeSettings();
   });
 
   test("やめると、どれも切れない", () => {
     openApp();
     openSettings();
-    pressToggle("塗り");
+    pressToggle(fillMessages.label);
 
     pressButton(settingsMessages.requirements.cancel);
 
-    expect(isOn("塗り")).toBe(true);
-    expect(isOn("塗るメニュー")).toBe(true);
+    expect(isOn(fillMessages.label)).toBe(true);
+    expect(isOn(fillActionsMessages.label)).toBe(true);
   });
 
   test("使われていないプラグインは、尋ねずに切れる", () => {
     openApp();
     openSettings();
-    pressToggle("縁どり");
+    pressToggle(outlineMessages.label);
 
-    pressToggle("縁どり");
+    pressToggle(outlineMessages.label);
 
-    expect(isOn("縁どり")).toBe(false);
+    expect(isOn(outlineMessages.label)).toBe(false);
     expect(openPlanDialog()).toBeUndefined();
   });
 });

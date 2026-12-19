@@ -1,12 +1,13 @@
 import type { ShapeId } from "#/shapes.ts";
 
 export const shapesMessages = {
-  label: "形づくり",
+  label: "タイル",
   placeTool: "置く",
   score: "得点",
-  champion: (team: number) => `チーム ${team} の優勝`,
+  log: "記録",
+  champion: (team: number) => `チーム ${team} の勝ち`,
   finish: "決着",
-  pickObstacle: "消すお邪魔を選ぶ",
+  pickObstacle: "消すお邪魔マスを選ぶ",
   resetBoard: (team: number) => `チーム ${team}: 自分の盤面をリセット`,
   grantReset: (team: number) => `チーム ${team} にリセットを許す`,
   shapeNames: {
@@ -22,8 +23,8 @@ export const shapesMessages = {
     tableHeader: ["形", "名前", "点", "効果"],
     effects: {
       triple: "-",
-      cube: "自陣のお邪魔を 1 つ選んで消す",
-      diamond: "中央と同じ位置の相手の盤面にお邪魔を置く",
+      cube: "自陣のお邪魔マスを 1 マス消す",
+      diamond: "中央と同じ位置の相手の盤面にお邪魔マスを置く",
       plus: (takes: number) => `自陣の空きマスをランダムに ${takes} マス塗る`,
       line: "自陣のお邪魔をすべて消す",
       hold: "中央のマスが無敵になる",

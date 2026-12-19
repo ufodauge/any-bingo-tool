@@ -1,5 +1,6 @@
 import {
   DECORATION_LAYERS,
+  type Afterimage,
   type Badge,
   type DecorationLayer,
   type EdgeDecoration,
@@ -22,6 +23,7 @@ export type TileAppearance = {
   readonly badges: readonly Badge[];
   readonly note?: string;
   readonly marks: readonly TileMark[];
+  readonly afterimage?: Afterimage;
   readonly hidesNote?: true;
 };
 
@@ -56,6 +58,7 @@ export const mergeTileAppearance = (
     preview: next.preview,
     content: next.content,
     note: next.note,
+    afterimage: next.afterimage,
   }),
   badges: [...base.badges, ...(next.badges ?? [])],
   marks: uniqueInOrder([...base.marks, ...(next.marks ?? [])]),

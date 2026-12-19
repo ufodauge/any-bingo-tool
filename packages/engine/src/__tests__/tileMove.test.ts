@@ -1,19 +1,32 @@
+import { list, uint } from "@any-bingo/contract/codec/codec.ts";
 import { keyedRowsState, type KeyedRows } from "@any-bingo/contract/keyed.ts";
 import { definePlugin, erasePlugin, type AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { scopeOf } from "#/__tests__/support.ts";
-import {
-  canMoveTile,
-  isTileMovable,
-  moveTile,
-  movingTagsOf,
-  tileBoundFeaturesOf,
-} from "#/tileMove.ts";
+import { tileBoundFeaturesOf } from "#/tileBound.ts";
+import { canMoveTile, isTileMovable, moveTile, movingTagsOf } from "#/tileMove.ts";
 
 const BOUND_TAG = 41;
 const OTHER_BOUND_TAG = 42;
 const FREE_TAG = 43;
+const MOVER_TAG = 44;
+
+const moverPlugin = erasePlugin(
+  definePlugin<{ readonly state: number[] }>({
+    id: "mover",
+    tag: MOVER_TAG,
+    label: "mover",
+    icon: "move",
+    enabledByDefault: true,
+    state: {
+      codec: list(uint({ max: 127 }), { max: 127 }),
+      lifetime: "persistent",
+      empty: () => [],
+    },
+    tileMove: { keptTags: (kept) => kept },
+  }),
+);
 
 const keyedPlugin = (id: string, tag: number, movesWithTile: boolean) =>
   erasePlugin(
@@ -36,6 +49,7 @@ const plugins = (): AnyPluginDefinition[] => [
   keyedPlugin("bound", BOUND_TAG, true),
   keyedPlugin("other-bound", OTHER_BOUND_TAG, true),
   keyedPlugin("free", FREE_TAG, false),
+  moverPlugin,
 ];
 
 const row = (values: Record<number, number>, length = 9): number[] =>
@@ -48,14 +62,20 @@ type Setup = {
 };
 
 const scopeWith = ({ sections, keptTags, boardCount }: Setup) =>
-  scopeOf({ plugins: plugins(), sections, ...(keptTags && { keptTags }), boardCount });
+  scopeOf({
+    plugins: plugins(),
+    sections: { ...(keptTags && { [MOVER_TAG]: [...keptTags] }), ...sections },
+    boardCount,
+  });
 
 const moved = (
   setup: Setup,
   move: { boardIndex?: number; from: number; to: number },
 ): Record<number, unknown> => {
   const scope = scopeWith(setup);
-  return moveTile(scope, { boardIndex: 0, ...move }).after.sections;
+  const { [MOVER_TAG]: _kept, ...sections } = moveTile(scope, { boardIndex: 0, ...move }).after
+    .sections;
+  return sections;
 };
 
 describe("マスの移動", () => {
@@ -122,6 +142,25 @@ describe("マスの移動", () => {
   });
 });
 
+describe("マスを動かす機能", () => {
+  const sections = { [BOUND_TAG]: [row({ 1: 3 })] };
+  const withoutMover = (overrides: Record<string, boolean>) =>
+    scopeOf({ plugins: plugins(), sections, selection: { overrides } });
+
+  test("無効なら、動かせるマスも動かす操作もない", () => {
+    const scope = withoutMover({ mover: false });
+    expect(isTileMovable(scope, { boardIndex: 0, key: 1 })).toBe(false);
+    expect(canMoveTile(scope, { boardIndex: 0, from: 1, to: 7 })).toBe(false);
+    expect(movingTagsOf(scope)).toEqual([]);
+    expect(moveTile(scope, { boardIndex: 0, from: 1, to: 7 }).after.sections).toBe(sections);
+  });
+
+  test("有効なら、動かせる", () => {
+    const scope = withoutMover({});
+    expect(isTileMovable(scope, { boardIndex: 0, key: 1 })).toBe(true);
+  });
+});
+
 describe("動かさずに残す機能", () => {
   test("残す機能に選んだ状態だけが動き、残す状態は元のマスに残る", () => {
     const setup = {
@@ -153,7 +192,9 @@ describe("動かさずに残す機能", () => {
   test("動く機能は、マスに付く有効な機能から残す機能を除いたもの。無効な機能の tag が入っていても害はない", () => {
     const scope = scopeWith({ sections: {}, keptTags: [OTHER_BOUND_TAG, 99] });
     expect(movingTagsOf(scope)).toEqual([BOUND_TAG]);
-    expect(tileBoundFeaturesOf(scope).map(({ tag, label }) => [tag, label])).toEqual([
+    expect(
+      tileBoundFeaturesOf(scope.resolution.active.plugins).map(({ tag, label }) => [tag, label]),
+    ).toEqual([
       [BOUND_TAG, "bound"],
       [OTHER_BOUND_TAG, "other-bound"],
     ]);

@@ -146,7 +146,7 @@ motion:
 
 部品は `src/core/ui/` にあり、画面側は部品だけを使う。
 
-- **Button** (default / quiet / danger): default は rest の影、quiet は影なし、danger は赤い文字。`pressed` の間は accent の文字と薄い塗り。
+- **Button** (default / primary / quiet / danger): primary は 1 つの面に 1 つだけの主の操作で、アイコンと文字のラベルを見せ、`--color-primary` (本文色) の塗りと反転した文字で、流れの最後に置く。default は rest の影、quiet は影なし、danger は赤い文字。`pressed` の間は accent の文字と薄い塗り。
 - **IconButton / IconToggle**: アイコンだけの正方形ボタン。名前はツールチップと `aria-label`。`IconToggle` は `aria-pressed` を持つ。アイコンは操作ごとに別のものを選ぶ。
 - **IconLabel / IconField**: アイコンだけのラベル (名前はツールチップ) と、それを前に付けた入力欄。
 - **Disclosure**: `<details>` の畳める節。summary はアイコンと短い見出しとシェブロン。既定で閉じる。普段触らない設定を入れる。

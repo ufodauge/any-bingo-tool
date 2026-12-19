@@ -170,7 +170,7 @@ export const othelloPlugin = definePlugin<OthelloShape>({
     { kind: "team-count", equals: 2 },
   ],
   state: othelloState,
-  allows: ["conceal", "score"],
+  allows: ["conceal", "score", "tile-move"],
   consumes: [tileColorPort],
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) => {

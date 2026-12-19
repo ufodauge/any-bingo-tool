@@ -10,6 +10,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { TILE_COLOR_TAG, tileColorStub } from "#/__tests__/tileColorStub.ts";
 import { menuPrefsLocal, type MenuPrefs } from "#/menuPrefs.ts";
+import { fillActionsMessages } from "#/messages.ts";
 import { fillActionsPlugin } from "#/plugin.ts";
 
 const prefs = (patch: Partial<MenuPrefs> = {}): MenuPrefs => ({
@@ -48,7 +49,7 @@ const run = (patch: Partial<MenuPrefs>, rows: number[][] = []) =>
 
 describe("マスのメニュー", () => {
   test("色・対象・上書き・実行を出し、色の選択肢は未塗りとパレットの全色", () => {
-    const [swatches, segmented, row] = menuChildren({ color: 2 });
+    const [swatches, segmented, row, runButton] = menuChildren({ color: 2 });
     expect(swatches).toMatchObject({
       kind: "swatches",
       colors: [tokenColor("unpainted"), paletteColor(1), paletteColor(2), paletteColor(3)],
@@ -61,11 +62,28 @@ describe("マスのメニュー", () => {
     });
     expect(row).toMatchObject({
       kind: "group",
-      children: [
-        { kind: "toggle", icon: "layers", pressed: false },
-        { kind: "button", icon: "brush", closesMenu: true, intent: RUN },
-      ],
+      children: [{ kind: "toggle", icon: "layers", pressed: false }],
     });
+    expect(runButton).toMatchObject({
+      kind: "button",
+      icon: "brush",
+      prominence: "primary",
+      closesMenu: true,
+      intent: RUN,
+    });
+  });
+
+  test("色の見本は、ツールチップを出さず、グループの名前を持つ", () => {
+    expect(menuChildren()[0]).toMatchObject({
+      itemTooltips: false,
+      label: fillActionsMessages.paintColor,
+    });
+  });
+
+  test("メニューの区切りは見出しを持たない", () => {
+    expect(fillActionsPlugin.views?.cellMenu?.(contextWith({}, []), at)).not.toHaveProperty(
+      "label",
+    );
   });
 
   test("選んだ色がパレットの色数を超えていたら、最後の色に丸める", () => {
@@ -75,14 +93,14 @@ describe("マスのメニュー", () => {
   test("ランダムのときだけ、マスの数の入力を出し、上限は候補の数にする", () => {
     const [, , row] = menuChildren({ target: "random", count: 20 });
     expect(row).toMatchObject({
-      children: [{}, { kind: "number", icon: "hash", value: 9, min: 1, max: 9 }, {}],
+      children: [{}, { kind: "number", icon: "hash", value: 9, min: 1, max: 9 }],
     });
   });
 
   test("候補がないとき、実行を出さない", () => {
-    const [, , row] = menuChildren({ target: "self" }, [[0, 0, 0, 0, 1]]);
-    expect(row).toMatchObject({ children: [{ kind: "toggle" }] });
-    expect(JSON.stringify(row)).not.toContain('"brush"');
+    const children = menuChildren({ target: "self" }, [[0, 0, 0, 0, 1]]);
+    expect(children).toHaveLength(3);
+    expect(JSON.stringify(children)).not.toContain('"brush"');
   });
 
   test("盤面にないマスには出さない", () => {

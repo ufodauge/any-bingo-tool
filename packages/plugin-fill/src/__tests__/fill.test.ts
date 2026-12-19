@@ -79,6 +79,7 @@ describe("ペイント", () => {
       kind: "swatches",
       colors: [tokenColor("unpainted"), paletteColor(1), paletteColor(2), paletteColor(3)],
       selected: 1,
+      itemTooltips: false,
     });
     expect(
       fillPlugin.handleIntent?.(ctx, { kind: "choose-paint-color" }, { kind: "number", value: 3 }),

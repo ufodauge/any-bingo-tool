@@ -133,10 +133,7 @@ export const EditIconsForm = () => {
                 <span />
                 <IconLabel Icon={Shapes} label={iconsMessages.columns.element} />
                 <IconLabel Icon={SquareCheckBig} label={iconsMessages.columns.enabled} />
-                <IconLabel
-                  Icon={Star}
-                  label={`${iconsMessages.columns.required}: ${iconsMessages.columns.requiredHint}`}
-                />
+                <IconLabel Icon={Star} label={iconsMessages.columns.required} />
                 <IconLabel Icon={Scale} label={iconsMessages.columns.weight} />
               </div>
               {iconConfigs.map((config) => (

@@ -306,6 +306,9 @@ importers:
       '@any-bingo/plugin-score':
         specifier: workspace:*
         version: link:packages/plugin-score
+      '@any-bingo/plugin-tile-move':
+        specifier: workspace:*
+        version: link:packages/plugin-tile-move
       '@any-bingo/plugin-walls':
         specifier: workspace:*
         version: link:packages/plugin-walls
@@ -527,6 +530,16 @@ importers:
         version: link:../engine
 
   packages/plugin-score:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-tile-move:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*

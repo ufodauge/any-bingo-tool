@@ -11,8 +11,9 @@ type Props = { node: Extract<ViewNode<unknown>, { kind: "swatch" }> };
 export const SwatchView = ({ node }: Props): ReactNode => (
   <Tooltip label={node.label}>
     <span
-      role="img"
+      role={node.label === undefined ? undefined : "img"}
       aria-label={node.label}
+      aria-hidden={node.label === undefined ? true : undefined}
       className={styles.swatch}
       style={{ "--swatch": cssColorOf(node.color) } as CSSProperties}
     />

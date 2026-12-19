@@ -3,9 +3,10 @@ import type { AnyPort, CommandOf, QueryOf } from "#/port.ts";
 import { boardPort } from "#/ports/board.ts";
 import { iconsPort } from "#/ports/icons.ts";
 import { teamsPort } from "#/ports/teams.ts";
+import { tileBoundPort } from "#/ports/tileBound.ts";
 import type { SplitMix64 } from "#/util/random.ts";
 
-export const ENGINE_PORTS = [boardPort, teamsPort, iconsPort] as const;
+export const ENGINE_PORTS = [boardPort, teamsPort, iconsPort, tileBoundPort] as const;
 
 export type EnginePort = (typeof ENGINE_PORTS)[number];
 

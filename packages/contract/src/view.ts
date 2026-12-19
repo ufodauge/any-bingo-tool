@@ -26,6 +26,13 @@ export type FlowStep = {
   readonly quotas: readonly StepQuota[];
 };
 
+export type LogEntry = {
+  readonly id: string;
+  readonly label: string;
+  readonly amount?: number;
+  readonly fresh?: true;
+};
+
 export type ToggleGridCell<I> = {
   readonly label: string;
   readonly pressed: boolean;
@@ -48,9 +55,15 @@ export type ViewNode<I> =
       readonly disabled?: boolean;
       readonly pressed?: boolean;
       readonly tint?: ColorRef;
-      readonly prominence?: "quiet" | "default";
+      readonly prominence?: "quiet" | "default" | "primary";
       readonly closesMenu?: true;
       readonly hotkey?: Hotkey;
+    }
+  | {
+      readonly kind: "log";
+      readonly label: string;
+      readonly capacity: number;
+      readonly entries: readonly LogEntry[];
     }
   | {
       readonly kind: "toggle";
@@ -71,6 +84,7 @@ export type ViewNode<I> =
       readonly label: string;
       readonly colors: readonly ColorRef[];
       readonly itemLabels: readonly string[];
+      readonly itemTooltips?: false;
       readonly shape: SwatchShape;
       readonly none?: Choice;
       readonly selected: number;
@@ -114,7 +128,7 @@ export type ViewNode<I> =
       readonly resource?: IconResourceIndex;
       readonly ring?: ColorRef;
     }
-  | { readonly kind: "swatch"; readonly label: string; readonly color: ColorRef }
+  | { readonly kind: "swatch"; readonly label?: string; readonly color: ColorRef }
   | {
       readonly kind: "toggle-grid";
       readonly label: string;
@@ -151,7 +165,7 @@ export type InputValue =
 export const NO_INPUT: InputValue = { kind: "none" };
 
 export type MenuSection<I> = {
-  readonly label: string;
+  readonly label?: string;
   readonly icon: IconName;
   readonly children: readonly ViewNode<I>[];
 };

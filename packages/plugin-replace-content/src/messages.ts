@@ -1,5 +1,5 @@
 export const replaceContentMessages = {
-  label: "アイコンの差し替え",
+  label: "アイコンの上書き",
   section: "アイコン",
   filter: "絞り込み",
   random: "ランダムに選ぶ",

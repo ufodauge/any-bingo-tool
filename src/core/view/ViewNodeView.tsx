@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ButtonView } from "#/core/view/ButtonView.tsx";
 import { CounterView } from "#/core/view/CounterView.tsx";
 import { GroupView } from "#/core/view/GroupView.tsx";
+import { LogView } from "#/core/view/LogView.tsx";
 import { NumberView } from "#/core/view/NumberView.tsx";
 import { ResourceChoicesView } from "#/core/view/ResourceChoicesView.tsx";
 import { ResourceImageView } from "#/core/view/ResourceImageView.tsx";
@@ -25,6 +26,8 @@ export const ViewNodeView = ({ node }: Props): ReactNode => {
       return <CounterView node={node} />;
     case "button":
       return <ButtonView node={node} />;
+    case "log":
+      return <LogView node={node} />;
     case "toggle":
       return <ToggleView node={node} />;
     case "segmented":

@@ -43,6 +43,13 @@ export const MarkerColorSetters = () => {
         {markerColors.map(({ color, owner }, index) => (
           <ViewTransition key={index} name={`marker-color-${index}`} enter="pop" exit="pop">
             <div className={styles.row}>
+              {markerColors.length > 1 && (
+                <IconButton
+                  Icon={Trash2}
+                  label={commonMessages.remove}
+                  onClick={() => removeColor(index)}
+                />
+              )}
               <input
                 type="color"
                 aria-label={settingsMessages.markers.color}
@@ -64,13 +71,6 @@ export const MarkerColorSetters = () => {
                   setMarkerColors({ action: "try-set-owner", index, owner: next })
                 }
               />
-              {markerColors.length > 1 && (
-                <IconButton
-                  Icon={Trash2}
-                  label={commonMessages.remove}
-                  onClick={() => removeColor(index)}
-                />
-              )}
             </div>
           </ViewTransition>
         ))}

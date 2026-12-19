@@ -1,4 +1,4 @@
-import { uint } from "@any-bingo/contract/codec/codec.ts";
+import { list, uint } from "@any-bingo/contract/codec/codec.ts";
 import { definePlugin, erasePlugin, provide } from "@any-bingo/contract/plugin.ts";
 import { describe, expect, test } from "vite-plus/test";
 
@@ -94,6 +94,27 @@ describe("登録の検証", () => {
     );
     expect(problemsOf([grid, counter, rival])).toEqual([
       { kind: "duplicate-port-provider", port: "counter", ids: ["counter", "rival"] },
+    ]);
+  });
+
+  test("マスを動かす機能が 2 つ出たら失敗する", () => {
+    const mover = (id: string, tag: number) =>
+      erasePlugin(
+        definePlugin<{ readonly state: number[] }>({
+          id,
+          tag,
+          label: id,
+          icon: "move",
+          state: {
+            codec: list(uint({ max: 99 }), { max: 9 }),
+            lifetime: "persistent",
+            empty: () => [],
+          },
+          tileMove: { keptTags: (kept) => kept },
+        }),
+      );
+    expect(problemsOf([grid, mover("a", 40), mover("b", 41)])).toEqual([
+      { kind: "duplicate-tile-mover", ids: ["a", "b"] },
     ]);
   });
 

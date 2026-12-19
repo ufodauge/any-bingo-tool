@@ -289,6 +289,13 @@ export const TileView = ({
           )}
         </div>
       )}
+      {appearance.afterimage !== undefined && (
+        <span
+          key={appearance.afterimage.id}
+          className={styles.afterimage}
+          style={{ "--afterimage": cssColorOf(appearance.afterimage.color) } as CSSProperties}
+        />
+      )}
       {movable && <TileHandle />}
       <CellMenu boardIndex={boardIndex} tile={tile} tileIndex={tileIndex} />
     </div>

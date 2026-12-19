@@ -8,14 +8,14 @@ import { iconOf } from "#/core/view/icons.ts";
 import styles from "#/features/board/CellMenuSection.module.css";
 
 type Props = {
-  label: string;
+  label?: string;
   icon: IconName;
   children: ReactNode;
 };
 
 export const CellMenuSection = ({ label, icon, children }: Props): ReactNode => (
   <section className={styles.section} aria-label={label}>
-    <span className={styles.mark}>
+    <span className={styles.mark} aria-hidden={label === undefined ? true : undefined}>
       <Tooltip label={label}>
         <Icon Icon={iconOf(icon)} />
       </Tooltip>

@@ -77,6 +77,27 @@
   }
 }
 
+.afterimage {
+  grid-area: 1 / 1;
+  border-radius: inherit;
+  background: var(--afterimage);
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-slow) var(--ease-out) var(--duration-base),
+    scale var(--duration-slow) var(--ease-out) var(--duration-base);
+
+  @starting-style {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .concealed {
   display: grid;
   color: var(--color-text-muted);

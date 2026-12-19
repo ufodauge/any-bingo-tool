@@ -1,6 +1,8 @@
 import { concealMessages } from "@any-bingo/plugin-conceal/messages.ts";
 import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
 import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
+import { tileMoveMessages as tileMoveFeatureMessages } from "@any-bingo/plugin-tile-move/messages.ts";
+import { tileMovePlugin } from "@any-bingo/plugin-tile-move/plugin.ts";
 // @vitest-environment jsdom
 import { act, fireEvent, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
@@ -18,10 +20,10 @@ import {
   stubBrowserBetweenTests,
   type RenderedApp,
 } from "#/app/__tests__/domSupport.tsx";
+import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
 import { LONG_PRESS_MS } from "#/features/board/touchControls.ts";
 import { settingsMessages } from "#/messages/settings.ts";
-import { tileMoveMessages } from "#/messages/tileMove.ts";
 
 stubBrowserBetweenTests();
 
@@ -48,11 +50,6 @@ const withMovableTile = (): RenderedApp => {
   pressButton(piecesMessages.placeTool);
   clickOn(app.tile(0, FROM));
   return app;
-};
-
-const openHandleMenu = (app: RenderedApp, key: number): HTMLElement => {
-  fireEvent.click(within(app.tile(0, key)).getByRole("button", { name: tileMoveMessages.handle }));
-  return within(app.tile(0, key)).getByRole("group", { name: tileMoveMessages.carried });
 };
 
 describe("マスの取っ手", () => {
@@ -181,7 +178,12 @@ describe("マスの取っ手", () => {
   test("ルールを選んでいても、取っ手が出る", () => {
     const app = openApp((status) => ({
       ...status,
-      core: { ...status.core, boardSize: 3, boardCount: 2, ruleTag: 0 },
+      core: {
+        ...status.core,
+        boardSize: 3,
+        boardCount: 2,
+        ruleTag: builtinRegistry.pluginById("rule-bingo")!.tag!,
+      },
     }));
     expect(handleOf(app.tile(0, 0))).toBeNull();
     pressButton(fillMessages.paintTool);
@@ -192,23 +194,39 @@ describe("マスの取っ手", () => {
   });
 });
 
-describe("取っ手のメニュー", () => {
-  test("取っ手を押すと、動かすものを選ぶトグルが開く", () => {
+const featureGroup = () =>
+  within(document.body).getByRole("group", { name: settingsMessages.features.group });
+
+const carriedToggle = (label: string): HTMLElement =>
+  within(
+    within(featureGroup()).getByRole("group", { name: tileMoveFeatureMessages.carried }),
+  ).getByRole("button", { name: label });
+
+describe("マスを動かす機能", () => {
+  test("オフにすると、取っ手が出ない", () => {
     const app = withMovableTile();
-
-    const group = openHandleMenu(app, FROM);
-
-    expect(within(group).getByRole("button", { name: piecesMessages.label })).toBeTruthy();
-    expect(within(group).getByRole("button", { name: "塗り" })).toBeTruthy();
-    expect(within(group).getByRole("button", { name: "塗り" }).getAttribute("aria-pressed")).toBe(
-      "true",
+    openSettings();
+    fireEvent.click(
+      within(featureGroup()).getByRole("checkbox", { name: tileMoveFeatureMessages.label }),
     );
+    closeSettings();
+
+    expect(handleOf(app.tile(0, FROM))).toBeNull();
+  });
+
+  test("設定に、マスに付く機能が、一緒に動かすものとして並ぶ", () => {
+    withMovableTile();
+    openSettings();
+
+    expect(carriedToggle(piecesMessages.label).getAttribute("aria-pressed")).toBe("true");
+    expect(carriedToggle(fillMessages.label).getAttribute("aria-pressed")).toBe("true");
   });
 
   test("キャラを動かさないものに選ぶと、塗りだけが動き、キャラは元のマスに残る", async () => {
     const app = withMovableTile();
-    const group = openHandleMenu(app, FROM);
-    fireEvent.click(within(group).getByRole("button", { name: piecesMessages.label }));
+    openSettings();
+    fireEvent.click(carriedToggle(piecesMessages.label));
+    closeSettings();
 
     await grabAndDrop(grabHandle(app, FROM), app.tile(0, TO));
 
@@ -217,39 +235,19 @@ describe("取っ手のメニュー", () => {
     expect(pieceKeys(app)).toEqual([FROM]);
   });
 
-  test("選んだ内容は URL に入り、設定の画面の同じトグルにも反映される", () => {
+  test("選んだ内容は、動かす機能の状態として URL に入り、設定に反映される", () => {
     const app = withMovableTile();
-    const group = openHandleMenu(app, FROM);
-    fireEvent.click(within(group).getByRole("button", { name: piecesMessages.label }));
-
-    expect(app.store.get(gameStatusAtom).core.keptTags).toHaveLength(1);
     openSettings();
-    const row = within(document.body)
-      .getAllByRole("button", { name: tileMoveMessages.carry })
-      .map((button) => button.getAttribute("aria-pressed"));
-    expect(row).toContain("false");
+    fireEvent.click(carriedToggle(piecesMessages.label));
+
+    const kept = app.store.get(gameStatusAtom).sections[tileMovePlugin.tag!];
+    expect(kept).toHaveLength(1);
+    expect(carriedToggle(piecesMessages.label).getAttribute("aria-pressed")).toBe("false");
     closeSettings();
   });
 });
 
 describe("機能のそばの設定", () => {
-  const featureGroup = () =>
-    within(document.body).getByRole("group", { name: settingsMessages.features.group });
-
-  test("マスに付く機能の行に、マスと一緒に動かすトグルが出るのは、オンのときだけ", () => {
-    openApp();
-    openSettings();
-    const piecesRow = () =>
-      within(featureGroup()).queryAllByRole("button", { name: tileMoveMessages.carry });
-    const before = piecesRow().length;
-
-    fireEvent.click(within(featureGroup()).getByRole("checkbox", { name: piecesMessages.label }));
-
-    expect(piecesRow()).toHaveLength(before + 1);
-    fireEvent.click(within(featureGroup()).getByRole("checkbox", { name: piecesMessages.label }));
-    expect(piecesRow()).toHaveLength(before);
-  });
-
   test("機能に紐づく設定は、その機能の行に出る", () => {
     openApp();
     openSettings();

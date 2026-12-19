@@ -9,6 +9,7 @@ import type { AnyPort, CommandEnvelope, Port } from "#/port.ts";
 import type { BoardsQuery } from "#/ports/board.ts";
 import type { TeamsQuery } from "#/ports/teams.ts";
 import type { LocalStateDecl, SharedStateDecl } from "#/state.ts";
+import type { TileMoveDecl } from "#/tileMove.ts";
 import type { ToolDecl } from "#/tool.ts";
 import type { EdgeId } from "#/topology/topology.ts";
 import type { InputValue, MenuSection, Prompt, ViewNode } from "#/view.ts";
@@ -78,6 +79,7 @@ export type PluginDefinition<X extends PluginShape = PluginShape> = {
   readonly allows?: readonly PluginId[];
   readonly state?: SharedStateDecl<StateOf<X>>;
   readonly local?: LocalStateDecl<LocalOf<X>>;
+  readonly tileMove?: TileMoveDecl<StateOf<X>>;
   readonly consumes?: PortsOf<X>;
   readonly provides?: readonly Provision<StateOf<X>>[];
   readonly layout?: LayoutDecl<StateOf<X>>;

@@ -45,7 +45,6 @@ const settingsOf = (ctx: ConcealContext): readonly ViewNode<ConcealIntent>[] => 
     children: [
       {
         kind: "swatch",
-        label: concealMessages.concealedColor,
         color: tokenColor(ctx.state > 0 ? "concealed" : "unpainted"),
       },
       ...BOARD_TOGGLES.map(({ boardIndex, icon, label }): ViewNode<ConcealIntent> => ({

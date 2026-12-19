@@ -17,6 +17,7 @@ type Props = {
   shape?: SwatchShape;
   none?: None;
   labelOf?: (value: number) => string;
+  tooltip?: boolean;
 };
 
 const defaultLabelOf = commonMessages.colorNumber;
@@ -28,12 +29,18 @@ export const SwatchPicker = ({
   shape = "dot",
   none,
   labelOf = defaultLabelOf,
+  tooltip,
 }: Props) => {
   const offset = none ? 1 : 0;
   return (
     <div className={styles.picker}>
       {none && (
-        <Swatch label={none.label} selected={value === 0} onSelect={() => onChange(0)}>
+        <Swatch
+          label={none.label}
+          tooltip={tooltip}
+          selected={value === 0}
+          onSelect={() => onChange(0)}
+        >
           <Icon Icon={none.Icon} size="sm" />
         </Swatch>
       )}
@@ -42,6 +49,7 @@ export const SwatchPicker = ({
           key={`${color}-${i}`}
           color={color}
           label={labelOf(i + offset)}
+          tooltip={tooltip}
           shape={shape}
           selected={value === i + offset}
           onSelect={() => onChange(i + offset)}

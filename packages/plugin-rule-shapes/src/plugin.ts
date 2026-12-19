@@ -1,4 +1,4 @@
-import type { TileMark } from "@any-bingo/contract/appearance.ts";
+import type { Afterimage, TileMark } from "@any-bingo/contract/appearance.ts";
 import { paletteColorOrNone } from "@any-bingo/contract/color.ts";
 import { rowOf, valueAt } from "@any-bingo/contract/keyed.ts";
 import { NO_OPS, ALLOW, type Op } from "@any-bingo/contract/op.ts";
@@ -12,7 +12,12 @@ import {
   type TeamNumber,
 } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
-import { numberInputOf, type FlowStep, type ViewNode } from "@any-bingo/contract/view.ts";
+import {
+  numberInputOf,
+  type FlowStep,
+  type LogEntry,
+  type ViewNode,
+} from "@any-bingo/contract/view.ts";
 import {
   denialMarkOf,
   enforcementOfInput,
@@ -55,7 +60,9 @@ import {
   isAwaitingPick,
   isFinished,
   emptyShapesState,
+  freshSettlementsOf,
   keysOnBoard,
+  LOG_VISIBLE,
   scoreOf,
   shapesStateDecl,
   type ShapesState,
@@ -214,6 +221,35 @@ const tileMarksOf = (ctx: ShapesContext, boardIndex: number, key: number): TileM
   ];
 };
 
+const afterimageAt = (
+  ctx: ShapesContext,
+  boardIndex: number,
+  key: number,
+): Afterimage | undefined => {
+  const fresh = freshSettlementsOf(ctx.state).filter(
+    ({ team, consumed }) => boardOfTeam(team) === boardIndex && consumed.includes(key),
+  );
+  const color = paletteColorOrNone(representativeColorOf(ctx.read(teamsPort), fresh[0]?.team ?? 0));
+  return fresh.length === 0 || color === undefined
+    ? undefined
+    : { id: String(ctx.state.batch), color };
+};
+
+const logEntriesOf = (ctx: ShapesContext, team: TeamNumber): LogEntry[] =>
+  ctx.state.log
+    .map((settlement, index, log) => ({
+      settlement,
+      ordinal: log.slice(0, index).filter(({ batch }) => batch === settlement.batch).length,
+    }))
+    .filter(({ settlement }) => settlement.team === team)
+    .toReversed()
+    .map(({ settlement, ordinal }) => ({
+      id: `${settlement.batch}-${ordinal}`,
+      label: shapesMessages.shapeNames[settlement.shape],
+      amount: settlement.points,
+      ...(settlement.batch === ctx.state.batch ? { fresh: true as const } : {}),
+    }));
+
 const resetNodes = (ctx: ShapesContext, boardIndex: number): ViewNode<ShapesIntent>[] => {
   const { reset } = ctx.state;
   const teams = ctx.read(teamsPort);
@@ -290,13 +326,16 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     { kind: "per-board-seed" },
   ],
   state: shapesStateDecl,
-  allows: ["conceal", "score"],
+  allows: ["conceal", "score", "tile-move"],
   consumes: [tileColorPort],
   layer: "mark",
   decorateTile: (ctx, { boardIndex, tile }) => {
     const marks = tileMarksOf(ctx, boardIndex, tile.key);
     const preview = draftPreviewAt(ctx.state.turn, ctx.read(teamsPort), boardIndex, tile.key);
-    return marks.length === 0 && preview === undefined ? undefined : { marks, preview };
+    const afterimage = afterimageAt(ctx, boardIndex, tile.key);
+    return marks.length === 0 && preview === undefined && afterimage === undefined
+      ? undefined
+      : { marks, preview, afterimage };
   },
   tools: [
     {
@@ -342,6 +381,12 @@ export const shapesPlugin = definePlugin<ShapesShape>({
           label: shapesMessages.score,
           value: scoreOf(ctx.state, team),
           mark: paletteColorOrNone(representativeColorOf(ctx.read(teamsPort), team)),
+        },
+        {
+          kind: "log",
+          label: shapesMessages.log,
+          capacity: LOG_VISIBLE,
+          entries: logEntriesOf(ctx, team),
         },
       ];
     },

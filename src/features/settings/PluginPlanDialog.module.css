@@ -1,10 +1,26 @@
-.section {
+.enableBody {
   display: grid;
-  gap: var(--space-1);
-  margin-block-end: var(--space-3);
+  gap: var(--space-4);
 }
 
-.heading {
+.section {
+  display: grid;
+  gap: var(--space-2);
+
+  .sectionContent {
+    display: grid;
+    padding-left: var(--space-4);
+    gap: var(--space-2);
+  }
+}
+
+.heading2 {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+}
+
+.heading3 {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);

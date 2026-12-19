@@ -14,6 +14,7 @@ import {
   tileTarget,
   unitTile,
 } from "#/__tests__/support.ts";
+import { othelloMessages } from "#/messages.ts";
 import { isPlaceable, placeableKeysOf } from "#/placement.ts";
 import { othelloPlugin } from "#/plugin.ts";
 import { othelloState } from "#/state.ts";
@@ -258,7 +259,7 @@ describe("段の帯", () => {
   test("置けるマスがなくなったら、今の段は最後の段になり、操作は新しいゲームだけになる", () => {
     const node = guide({ painted: FULL_BOARD, state: stateOf({ completedRounds: 3 }) });
     expect(node.current).toBe(5);
-    expect(node.steps[5]).toMatchObject({ label: "置けるマスがなく、終わり" });
+    expect(node.steps[5]).toMatchObject({ label: othelloMessages.noPlacementsLeft });
     expect(node.actions).toMatchObject([{ kind: "button", icon: "play" }]);
   });
 

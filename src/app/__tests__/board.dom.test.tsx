@@ -316,6 +316,41 @@ describe("マスのメニュー", () => {
     expect(within(popover).getByRole("button", { name: fillActionsMessages.run })).toBeDefined();
   });
 
+  test("塗るボタンは、文字のラベルを持つ主の操作で、メニューの最後に 1 つだけ置く", () => {
+    const app = openApp();
+    const run = within(openMenuOf(app, 12)).getByRole("button", { name: fillActionsMessages.run });
+
+    expect(run.getAttribute("data-variant")).toBe("primary");
+    expect(run.textContent).toBe(fillActionsMessages.run);
+    expect(run.closest("section")!.querySelectorAll("[data-variant=primary]")).toHaveLength(1);
+    expect(run.parentElement!.lastElementChild).toBe(run);
+  });
+
+  test("色の見本は、読み上げの名前を残し、ツールチップを出さない", () => {
+    const app = openApp();
+    const popover = openMenuOf(app, 12);
+    const unpainted = within(popover).getByRole("button", { name: fillActionsMessages.unpainted });
+
+    expect(unpainted.closest("[role=tooltip]")).toBeNull();
+    expect(unpainted.parentElement!.querySelector("[role=tooltip]")).toBeNull();
+    expect(
+      within(popover)
+        .getByRole("button", { name: fillActionsMessages.colorNumber(1) })
+        .parentElement!.querySelector("[role=tooltip]"),
+    ).toBeNull();
+  });
+
+  test("メニューの区切りは、見出しを持たない", () => {
+    const app = openApp();
+    const section = within(openMenuOf(app, 12))
+      .getByRole("button", {
+        name: fillActionsMessages.run,
+      })
+      .closest("section")!;
+
+    expect(section.hasAttribute("aria-label")).toBe(false);
+  });
+
   test("メニューを開く前には、中身が描かれない", () => {
     const app = openApp();
 
@@ -364,6 +399,8 @@ describe("選択を待つマス (プロンプト)", () => {
       effects: { picksLeft: 1, clearsObstacles: false, diamondCenters: [], pluses: 0 },
       waiting: [],
     },
+    batch: 0,
+    log: [],
   });
 
   const shapesGameWithPendingPick = (): RenderedApp => {
