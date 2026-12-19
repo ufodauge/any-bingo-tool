@@ -69,7 +69,7 @@ const richGame = () => {
 
 const reopenedFromUrl = () => createStore().get(gameStatusAtom);
 
-describe("状態の URL (形式 v10)", () => {
+describe("状態の URL (今の形式)", () => {
   test("マスを動かすときに残す機能の選択が、URL に入って往復できる", () => {
     const store = gameWith((status) => status);
     intentTo(

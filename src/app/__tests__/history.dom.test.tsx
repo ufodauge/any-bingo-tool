@@ -11,6 +11,8 @@ import {
   stubBrowserBetweenTests,
   type RenderedApp,
 } from "#/app/__tests__/domSupport.tsx";
+import { headerMessages } from "#/messages/header.ts";
+import { teamsMessages } from "#/messages/teams.ts";
 
 stubBrowserBetweenTests();
 
@@ -24,7 +26,7 @@ const paintingApp = (): RenderedApp => {
   const app = openApp();
   stops.push(app.stopShortcuts);
   pressButton(fillMessages.paintTool);
-  pressButton("色 1");
+  pressButton(fillMessages.colorNumber(1));
   return app;
 };
 
@@ -39,31 +41,31 @@ describe("元に戻す・やり直す (ボタン)", () => {
   test("操作する前は、元に戻すもやり直すも押せない", () => {
     paintingApp();
 
-    expect(isDisabled("元に戻す")).toBe(true);
-    expect(isDisabled("やり直す")).toBe(true);
+    expect(isDisabled(headerMessages.undo)).toBe(true);
+    expect(isDisabled(headerMessages.redo)).toBe(true);
   });
 
   test("ドラッグで塗った複数のマスは、元に戻すボタン 1 回で全部戻る", () => {
     const app = paintingApp();
     dragAcross([app.tile(0, 0), app.tile(0, 1), app.tile(0, 2)]);
-    expect(isDisabled("元に戻す")).toBe(false);
+    expect(isDisabled(headerMessages.undo)).toBe(false);
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect([0, 1, 2].map((key) => paletteIndexOf(app.tile(0, key)))).toEqual([0, 0, 0]);
-    expect(isDisabled("元に戻す")).toBe(true);
-    expect(isDisabled("やり直す")).toBe(false);
+    expect(isDisabled(headerMessages.undo)).toBe(true);
+    expect(isDisabled(headerMessages.redo)).toBe(false);
   });
 
   test("やり直すボタンで、元に戻した塗りが戻る", () => {
     const app = paintingApp();
     dragAcross([app.tile(0, 0), app.tile(0, 1)]);
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
-    pressButton("やり直す");
+    pressButton(headerMessages.redo);
 
     expect([0, 1].map((key) => paletteIndexOf(app.tile(0, key)))).toEqual([1, 1]);
-    expect(isDisabled("やり直す")).toBe(true);
+    expect(isDisabled(headerMessages.redo)).toBe(true);
   });
 
   test("別々のドラッグは、元に戻すボタンで 1 つずつ戻る", () => {
@@ -71,7 +73,7 @@ describe("元に戻す・やり直す (ボタン)", () => {
     dragAcross([app.tile(0, 0), app.tile(0, 1)]);
     dragAcross([app.tile(0, 5), app.tile(0, 6)]);
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect([0, 1, 5, 6].map((key) => paletteIndexOf(app.tile(0, key)))).toEqual([1, 1, 0, 0]);
   });
@@ -111,7 +113,9 @@ describe("元に戻す・やり直す (キーボードの割り当て)", () => {
   test("文字を入力する欄の中では、Ctrl+Z で盤面は元に戻らない", () => {
     const app = paintingApp();
     dragAcross([app.tile(0, 3)]);
-    const memberName = within(document.body).getAllByRole("textbox", { name: "メンバー名" })[0]!;
+    const memberName = within(document.body).getAllByRole("textbox", {
+      name: teamsMessages.memberName,
+    })[0]!;
 
     pressKey({ key: "z", ctrlKey: true }, memberName);
 
@@ -132,10 +136,10 @@ describe("操作の一貫性", () => {
   test("元に戻したあとに新しく塗ると、やり直しはできなくなる", () => {
     const app = paintingApp();
     dragAcross([app.tile(0, 3)]);
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     dragAcross([app.tile(0, 7)]);
 
-    expect(isDisabled("やり直す")).toBe(true);
+    expect(isDisabled(headerMessages.redo)).toBe(true);
   });
 });

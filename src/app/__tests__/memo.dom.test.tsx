@@ -10,24 +10,20 @@ import {
   closeSettings,
   enablePlugin,
   openApp,
+  openCellMenu,
   openSettings,
   pressButton,
   stubBrowserBetweenTests,
   type RenderedApp,
 } from "#/app/__tests__/domSupport.tsx";
+import { headerMessages } from "#/messages/header.ts";
 
 stubBrowserBetweenTests();
 
 const KEY = 24;
 
-const openMenuOf = (app: RenderedApp, key: number): HTMLElement => {
-  const trigger = within(app.tile(0, key)).getByRole("button", { name: "マスのメニュー" });
-  fireEvent.click(trigger);
-  return document.getElementById(trigger.getAttribute("popovertarget")!)!;
-};
-
 const fieldOf = (app: RenderedApp): HTMLTextAreaElement =>
-  within(openMenuOf(app, KEY)).getByLabelText(memoMessages.field);
+  within(openCellMenu(app, KEY)).getByLabelText(memoMessages.field);
 
 const typeNote = (app: RenderedApp, text: string): void => {
   const field = fieldOf(app);
@@ -65,7 +61,7 @@ describe("メモ", () => {
     expect(noteOf(app)).toBeUndefined();
     fireEvent.blur(field);
     expect(noteOf(app)).toBe("ひとり");
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect(noteOf(app)).toBeUndefined();
   });
@@ -91,7 +87,7 @@ describe("メモ", () => {
     expect(noteOf(app)).toBeUndefined();
   });
 
-  test("バッジがあるマスでは、バッジの下に出る", () => {
+  test("バッジがあるマスでは、メモはバッジの後に出る", () => {
     const app = withMemo();
     enablePlugin(piecesMessages.label);
     pressButton(piecesMessages.placeTool);
@@ -101,8 +97,7 @@ describe("メモ", () => {
 
     const note = noteElementOf(app);
     expect(note?.textContent).toBe("ひとり");
-    expect(note?.previousElementSibling).toBe(app.badge(0, KEY));
-    expect(note?.parentElement).toBe(app.badge(0, KEY).parentElement);
+    expect(app.badge(0, KEY).compareDocumentPosition(note!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   test("盤面を伏せているマスでは、メモを出さない", () => {

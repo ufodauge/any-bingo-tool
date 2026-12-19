@@ -2,6 +2,7 @@ import { paletteColor } from "@any-bingo/contract/color.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -110,7 +111,7 @@ describe("縁どりのマスのメニュー", () => {
       tile: unitTile(1),
       tileIndex: 1,
     });
-    expect(section?.children[0]).toMatchObject({
+    expect(nodeOfKind(section?.children, "swatches")).toMatchObject({
       kind: "swatches",
       selected: 3,
       closesMenu: true,

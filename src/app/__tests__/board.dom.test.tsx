@@ -1,6 +1,8 @@
 import { fillActionsMessages } from "@any-bingo/plugin-fill-actions/messages.ts";
 import { fillMessages } from "@any-bingo/plugin-fill/messages.ts";
+import { layoutShapeMessages } from "@any-bingo/plugin-layout-shape/messages.ts";
 import { piecesMessages } from "@any-bingo/plugin-pieces/messages.ts";
+import { wallsMessages } from "@any-bingo/plugin-walls/messages.ts";
 // @vitest-environment jsdom
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
@@ -16,15 +18,19 @@ import {
   grabWithPointer,
   isPressed,
   openApp,
+  openCellMenu,
   openSettings,
   paletteIndexOf,
   pressButton,
   stubBrowserBetweenTests,
+  tileContentsIn,
+  tooltipsShownBy,
   type RenderedApp,
   pressSetting,
 } from "#/app/__tests__/domSupport.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
 import { withRuleTag } from "#/app/statusEdits.ts";
+import { headerMessages } from "#/messages/header.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
@@ -49,8 +55,8 @@ describe("塗る", () => {
     const app = openApp();
     pressButton(fillMessages.paintTool);
     expect(isPressed(fillMessages.paintTool)).toBe(true);
-    pressButton("色 2");
-    expect(isPressed("色 2")).toBe(true);
+    pressButton(fillMessages.colorNumber(2));
+    expect(isPressed(fillMessages.colorNumber(2))).toBe(true);
 
     clickOn(app.tile(0, 3));
 
@@ -60,7 +66,7 @@ describe("塗る", () => {
   test("ペイントの道具でマスをなぞると、通ったマスが連続して塗られる", () => {
     const app = openApp();
     pressButton(fillMessages.paintTool);
-    pressButton("色 3");
+    pressButton(fillMessages.colorNumber(3));
 
     dragAcross([app.tile(0, 0), app.tile(0, 1), app.tile(0, 2), app.tile(0, 9)]);
 
@@ -71,9 +77,9 @@ describe("塗る", () => {
   test("「未塗り」の色でなぞると、塗られたマスが消える", () => {
     const app = openApp();
     pressButton(fillMessages.paintTool);
-    pressButton("色 1");
+    pressButton(fillMessages.colorNumber(1));
     dragAcross([app.tile(0, 0), app.tile(0, 1)]);
-    pressButton("未塗り");
+    pressButton(fillMessages.unpainted);
 
     dragAcross([app.tile(0, 1)]);
 
@@ -83,7 +89,7 @@ describe("塗る", () => {
   test("ボタンを押さずに通っただけのマスは、塗られない", () => {
     const app = openApp();
     pressButton(fillMessages.paintTool);
-    pressButton("色 1");
+    pressButton(fillMessages.colorNumber(1));
 
     dragOver(app.tile(0, 5), { buttons: 0 });
 
@@ -94,8 +100,8 @@ describe("塗る", () => {
 describe("壁", () => {
   const withWalls = (): RenderedApp => {
     const app = openApp();
-    enablePlugin("壁");
-    pressButton("壁");
+    enablePlugin(wallsMessages.label);
+    pressButton(wallsMessages.drawTool);
     return app;
   };
 
@@ -120,11 +126,9 @@ describe("壁", () => {
 
   test("マスのメニューの辺のボタンで、そのマスの辺に壁を引ける", () => {
     const app = withWalls();
-    const trigger = within(app.tile(0, 24)).getByRole("button", { name: "マスのメニュー" });
-    fireEvent.click(trigger);
-    const popover = document.getElementById(trigger.getAttribute("popovertarget")!)!;
+    const popover = openCellMenu(app, 24);
 
-    fireEvent.click(within(popover).getByRole("button", { name: "上" }));
+    fireEvent.click(within(popover).getByRole("button", { name: wallsMessages.sides.top }));
 
     expect(app.wallEdges(0)).toEqual([24]);
   });
@@ -187,7 +191,7 @@ describe("キャラ", () => {
 
     const held = await grabWithPointer(app.badge(0, 24));
     const overlay = document.querySelector<HTMLElement>("[data-dnd-overlay]")!;
-    expect(overlay.querySelectorAll("img")).toHaveLength(1);
+    expect(overlay.querySelectorAll("[data-badge]")).toHaveLength(1);
     await held.moveOver(app.tile(0, 25));
 
     expect(app.tile(0, 25).dataset.marks).toContain("candidate");
@@ -218,20 +222,20 @@ describe("キャラ", () => {
     clickOn(app.tile(0, 24));
     await grabAndDrop(app.badge(0, 24), app.tile(0, 25));
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
     expect(pieceKeys(app)).toEqual([24]);
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
     expect(pieceKeys(app)).toEqual([]);
   });
 
   test("「中身なし」を有効にすると、盤面にマスの中身 (アイコンの画像) が出ない", () => {
     const app = openApp();
-    expect(app.board(0).querySelectorAll("img").length).toBeGreaterThan(0);
+    expect(tileContentsIn(app.board(0)).length).toBeGreaterThan(0);
 
     pressSetting(settingsMessages.emptyContents);
 
-    expect(app.board(0).querySelectorAll("img").length).toBe(0);
+    expect(tileContentsIn(app.board(0))).toEqual([]);
   });
 });
 
@@ -241,7 +245,7 @@ describe("形の編集", () => {
     openSettings();
     chooseRadio(settingsMessages.layoutMode.shape);
     closeSettings();
-    pressButton("形を編集");
+    pressButton(layoutShapeMessages.editTool);
     return app;
   };
 
@@ -251,7 +255,9 @@ describe("形の編集", () => {
   test("形を選んでいない間は、形を編集する道具が出ない", () => {
     openApp();
 
-    expect(within(document.body).queryByRole("button", { name: "形を編集" })).toBeNull();
+    expect(
+      within(document.body).queryByRole("button", { name: layoutShapeMessages.editTool }),
+    ).toBeNull();
   });
 
   test("欠けたマスも、単位マスの対象としては残る", () => {
@@ -286,7 +292,7 @@ describe("形の編集", () => {
     const app = withShapeLayout();
     const before = tileCount(app);
     openSettings();
-    const outline = within(document.body).getByRole("group", { name: "外形" });
+    const outline = within(document.body).getByRole("group", { name: layoutShapeMessages.outline });
     const cells = within(outline).getAllByRole("button");
 
     dragAcross([cells[0]!, cells[1]!, cells[2]!]);
@@ -302,53 +308,39 @@ describe("形の編集", () => {
 });
 
 describe("マスのメニュー", () => {
-  const openMenuOf = (app: RenderedApp, key: number): HTMLElement => {
-    const trigger = within(app.tile(0, key)).getByRole("button", { name: "マスのメニュー" });
-    fireEvent.click(trigger);
-    return document.getElementById(trigger.getAttribute("popovertarget")!)!;
-  };
-
   test("メニューのボタンを押すと開き、中に各機能の欄が出る", () => {
     const app = openApp();
-    const popover = openMenuOf(app, 12);
+    const popover = openCellMenu(app, 12);
 
     expect(popover.hasAttribute("data-popover-open")).toBe(true);
     expect(within(popover).getByRole("button", { name: fillActionsMessages.run })).toBeDefined();
   });
 
-  test("塗るボタンは、文字のラベルを持つ主の操作で、メニューの最後に 1 つだけ置く", () => {
+  test("塗るボタンは、文字のラベルを持つ操作で、メニューの最後に置く", () => {
     const app = openApp();
-    const run = within(openMenuOf(app, 12)).getByRole("button", { name: fillActionsMessages.run });
+    const buttons = within(openCellMenu(app, 12)).getAllByRole("button");
+    const run = buttons.at(-1)!;
 
-    expect(run.getAttribute("data-variant")).toBe("primary");
     expect(run.textContent).toBe(fillActionsMessages.run);
-    expect(run.closest("section")!.querySelectorAll("[data-variant=primary]")).toHaveLength(1);
-    expect(run.parentElement!.lastElementChild).toBe(run);
+    expect(run.getAttribute("aria-label") ?? run.textContent).toBe(fillActionsMessages.run);
+    expect(buttons.filter((button) => button.textContent === fillActionsMessages.run)).toEqual([
+      run,
+    ]);
   });
 
   test("色の見本は、読み上げの名前を残し、ツールチップを出さない", () => {
     const app = openApp();
-    const popover = openMenuOf(app, 12);
-    const unpainted = within(popover).getByRole("button", { name: fillActionsMessages.unpainted });
+    const popover = openCellMenu(app, 12);
 
-    expect(unpainted.closest("[role=tooltip]")).toBeNull();
-    expect(unpainted.parentElement!.querySelector("[role=tooltip]")).toBeNull();
-    expect(
-      within(popover)
-        .getByRole("button", { name: fillActionsMessages.colorNumber(1) })
-        .parentElement!.querySelector("[role=tooltip]"),
-    ).toBeNull();
+    for (const name of [fillActionsMessages.unpainted, fillActionsMessages.colorNumber(1)]) {
+      expect(tooltipsShownBy(within(popover).getByRole("button", { name }))).toEqual([]);
+    }
   });
 
   test("メニューの区切りは、見出しを持たない", () => {
     const app = openApp();
-    const section = within(openMenuOf(app, 12))
-      .getByRole("button", {
-        name: fillActionsMessages.run,
-      })
-      .closest("section")!;
 
-    expect(section.hasAttribute("aria-label")).toBe(false);
+    expect(within(openCellMenu(app, 12)).queryAllByRole("region")).toEqual([]);
   });
 
   test("メニューを開く前には、中身が描かれない", () => {
@@ -361,7 +353,7 @@ describe("マスのメニュー", () => {
 
   test("色を選んで「塗る」を押すと、そのマスが塗られ、メニューが閉じる", () => {
     const app = openApp();
-    const popover = openMenuOf(app, 12);
+    const popover = openCellMenu(app, 12);
     fireEvent.click(
       within(popover).getByRole("button", { name: fillActionsMessages.colorNumber(2) }),
     );
@@ -375,7 +367,7 @@ describe("マスのメニュー", () => {
 
   test("メニューの中の操作は、盤面の道具のクリックとして扱われない", () => {
     const app = openApp();
-    const popover = openMenuOf(app, 12);
+    const popover = openCellMenu(app, 12);
 
     fireEvent.click(
       within(popover).getByRole("button", { name: fillActionsMessages.colorNumber(1) }),

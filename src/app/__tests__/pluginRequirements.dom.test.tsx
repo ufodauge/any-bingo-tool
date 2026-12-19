@@ -9,6 +9,7 @@ import {
   closeSettings,
   openApp,
   openSettings,
+  shownDialogs,
   pressButton,
   stubBrowserBetweenTests,
 } from "#/app/__tests__/domSupport.tsx";
@@ -16,11 +17,8 @@ import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
-const openDialogs = (): HTMLElement[] =>
-  Array.from(document.querySelectorAll<HTMLElement>("dialog[open]"));
-
 const openPlanDialog = (): HTMLElement | undefined =>
-  openDialogs().find(
+  shownDialogs().find(
     (dialog) => within(dialog).queryByText(settingsMessages.requirements.cancel) !== null,
   );
 

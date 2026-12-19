@@ -2,6 +2,7 @@ import { paletteColor } from "@any-bingo/contract/color.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import { buildTopology } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { boardsOfRects, gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -121,7 +122,7 @@ describe("壁のマスのメニュー", () => {
   test("上下左右のボタンは、その側の辺が全部選んだ色のとき押された状態で、色を付ける", () => {
     const ctx = wallsContext([rowWith({ 0: 2 })], 2);
     const section = wallsPlugin.views?.cellMenu?.(ctx, at);
-    expect(section?.children[0]).toMatchObject({
+    expect(nodeOfKind(section?.children, "sides")).toMatchObject({
       kind: "sides",
       top: { pressed: true, tint: paletteColor(2), disabled: false },
       bottom: { pressed: false, tint: undefined },
@@ -133,7 +134,9 @@ describe("壁のマスのメニュー", () => {
   test("消しゴムの色のときは、パレットの 1 色目で扱う", () => {
     const ctx = wallsContext([rowWith({ 0: 1 })], 0);
     const section = wallsPlugin.views?.cellMenu?.(ctx, at);
-    expect(section?.children[0]).toMatchObject({ top: { pressed: true, tint: paletteColor(1) } });
+    expect(nodeOfKind(section?.children, "sides")).toMatchObject({
+      top: { pressed: true, tint: paletteColor(1) },
+    });
   });
 
   test("ボタンを押すと、その側の辺だけが選んだ色に変わり、もう一度押すと消える", () => {

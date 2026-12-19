@@ -7,6 +7,8 @@ import { App } from "#/App.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
 import { statusCodec } from "#/app/statusCodec.ts";
 import { startUndoRedoShortcuts } from "#/features/undoRedoShortcuts.ts";
+import { boardMessages } from "#/messages/board.ts";
+import { headerMessages } from "#/messages/header.ts";
 
 type Store = ReturnType<typeof createStore>;
 
@@ -295,6 +297,13 @@ const shownByRole = (role: "button" | "radio" | "checkbox", name: string | RegEx
   return found[0]!;
 };
 
+export const shownDialogs = (): HTMLElement[] =>
+  within(document.body)
+    .queryAllByRole("dialog", { hidden: true })
+    .filter((dialog) => !inClosedDialog(dialog));
+
+export const outermostDialog = (): HTMLElement => shownDialogs()[0]!;
+
 export const pressButton = (name: string | RegExp): void => {
   fireEvent.click(shownByRole("button", name));
 };
@@ -309,17 +318,39 @@ export const isChecked = (name: string | RegExp): boolean =>
 export const isPressed = (name: string | RegExp): boolean =>
   shownByRole("button", name).getAttribute("aria-pressed") === "true";
 
+export const emphasisOf = (button: HTMLElement): string | null =>
+  button.getAttribute("data-variant");
+
+export const openCellMenu = (app: RenderedApp, key: number): HTMLElement => {
+  const trigger = within(app.tile(0, key)).getByRole("button", { name: boardMessages.cellMenu });
+  fireEvent.click(trigger);
+  return document.getElementById(trigger.getAttribute("popovertarget")!)!;
+};
+
+export const tooltipsShownBy = (element: HTMLElement): HTMLElement[] => {
+  fireEvent.pointerEnter(element);
+  fireEvent.focus(element);
+  return within(document.body)
+    .queryAllByRole("tooltip", { hidden: true })
+    .filter((tip) => tip.hasAttribute(POPOVER_OPEN));
+};
+
+export const tileContentsIn = (root: HTMLElement): HTMLElement[] =>
+  within(root).queryAllByTestId("tile-content");
+
 export const paletteIndexOf = (tile: HTMLElement): number => {
   const match = /var\(--palette-(?<index>\d+)\)/.exec(tile.getAttribute("style") ?? "");
   return match?.groups === undefined ? 0 : Number(match.groups.index);
 };
 
 export const openSettings = (): void => {
-  pressButton("設定");
+  pressButton(headerMessages.openSettings);
 };
 
 export const closeSettings = (): void => {
-  document.querySelectorAll("dialog").forEach((dialog) => dialog.close());
+  within(document.body)
+    .queryAllByRole("dialog", { hidden: true })
+    .forEach((dialog) => (dialog as HTMLDialogElement).close());
 };
 
 export const toggleFeature = (name: string | RegExp): void => {

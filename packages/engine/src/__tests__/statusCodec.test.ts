@@ -8,7 +8,7 @@ import { GRID_LAYOUT_ID, GRID_LAYOUT_TAG, layoutPlugin } from "#/__tests__/suppo
 import { unwrapErr, unwrapOk } from "#/__tests__/unwrap.ts";
 import { createRegistry } from "#/registry.ts";
 import { createDefaultGameStatus, type GameStatus } from "#/status.ts";
-import { createStatusCodec } from "#/statusCodec.ts";
+import { createStatusCodec, FORMAT_VERSION } from "#/statusCodec.ts";
 
 const TAG_TILE = 5;
 const TAG_EDGE = 6;
@@ -135,9 +135,13 @@ describe("v6 のセクション (TLV)", () => {
     }
   });
 
-  test("v10 以外のバージョンは読めない", () => {
+  test("今の版以外のバージョンは読めない", () => {
     const bytes = codec.encode(baseStatus());
-    for (const version of [0, 1, 4, 5, 6, 7, 8, 9]) {
+    const otherVersions = [
+      ...Array.from({ length: FORMAT_VERSION }, (_, i) => i),
+      FORMAT_VERSION + 1,
+    ];
+    for (const version of otherVersions) {
       expect(() => codec.decode(Uint8Array.from([version, ...bytes.slice(1)]))).toThrow();
     }
   });

@@ -25,6 +25,7 @@ const BadgeFace = ({ badge }: BadgeProps): ReactNode => {
   const url = badge.resource === undefined ? undefined : resources[badge.resource]?.url;
   return (
     <span
+      data-badge={badge.id}
       className={styles.badge}
       style={badge.ring ? ({ "--badge-ring": cssColorOf(badge.ring) } as CSSProperties) : undefined}
     >

@@ -1,5 +1,6 @@
 /// <reference types="node" />
 // @vitest-environment jsdom
+import { bingoMessages } from "@any-bingo/plugin-rule-bingo/messages.ts";
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
@@ -8,6 +9,7 @@ import {
   closeSettings,
   openApp,
   openSettings,
+  outermostDialog,
   pressButton,
   stubBrowserBetweenTests,
 } from "#/app/__tests__/domSupport.tsx";
@@ -15,16 +17,17 @@ import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
 import { withRuleTag } from "#/app/statusEdits.ts";
 import { commonMessages } from "#/messages/common.ts";
+import { headerMessages } from "#/messages/header.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
 
-const settings = () => within(document.querySelector<HTMLElement>("dialog[open]")!);
+const settings = () => within(outermostDialog());
 
 const BINGO_TAG = builtinRegistry.pluginById("rule-bingo")!.tag!;
 
-const planDialog = () => within(document.querySelector<HTMLElement>("dialog[open]")!);
+const planDialog = () => within(outermostDialog());
 
 const chosenRuleTag = (app: ReturnType<typeof openApp>): number =>
   app.store.get(gameStatusAtom).core.ruleTag;
@@ -35,7 +38,7 @@ describe("ルールの選択", () => {
     const before = chosenRuleTag(app);
     openSettings();
 
-    chooseRadio("ビンゴ");
+    chooseRadio(bingoMessages.label);
 
     expect(planDialog().getByText(settingsMessages.requirements.mismatches)).toBeDefined();
     expect(planDialog().getByText(ruleMessages.conditions.boardCount(2))).toBeDefined();
@@ -45,7 +48,7 @@ describe("ルールの選択", () => {
   test("承認すると、ルールが選ばれ、足りない条件が直る", () => {
     const app = openApp();
     openSettings();
-    chooseRadio("ビンゴ");
+    chooseRadio(bingoMessages.label);
 
     pressButton(settingsMessages.requirements.rule.enableAll);
 
@@ -57,12 +60,12 @@ describe("ルールの選択", () => {
   test("承認で変えた設定とルールは、元に戻すボタン 1 回で全部戻る", () => {
     const app = openApp();
     openSettings();
-    chooseRadio("ビンゴ");
+    chooseRadio(bingoMessages.label);
     const before = app.store.get(gameStatusAtom);
     pressButton(settingsMessages.requirements.rule.enableAll);
     closeSettings();
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect(app.store.get(gameStatusAtom)).toEqual(before);
   });
@@ -71,7 +74,7 @@ describe("ルールの選択", () => {
     const app = openApp();
     const before = app.store.get(gameStatusAtom);
     openSettings();
-    chooseRadio("ビンゴ");
+    chooseRadio(bingoMessages.label);
 
     pressButton(settingsMessages.requirements.cancel);
 
@@ -82,7 +85,7 @@ describe("ルールの選択", () => {
     const app = openApp((status) => ({ ...status, core: { ...status.core, boardCount: 2 } }));
     openSettings();
 
-    chooseRadio("ビンゴ");
+    chooseRadio(bingoMessages.label);
 
     expect(chosenRuleTag(app)).toBe(BINGO_TAG);
     expect(settings().queryByText(settingsMessages.requirements.cancel)).toBeNull();
@@ -163,7 +166,7 @@ describe("色の持ち主", () => {
     );
     closeSettings();
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect(app.store.get(gameStatusAtom).core.palette[0]?.owner).toBe(before);
   });

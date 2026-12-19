@@ -4,6 +4,7 @@ import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import { tileColorPort, type TileColorCommand } from "@any-bingo/contract/ports/tileColor.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -74,7 +75,7 @@ describe("マスのメニュー", () => {
   });
 
   test("色の見本は、ツールチップを出さず、グループの名前を持つ", () => {
-    expect(menuChildren()[0]).toMatchObject({
+    expect(nodeOfKind(menuChildren(), "swatches")).toMatchObject({
       itemTooltips: false,
       label: fillActionsMessages.paintColor,
     });
@@ -87,7 +88,7 @@ describe("マスのメニュー", () => {
   });
 
   test("選んだ色がパレットの色数を超えていたら、最後の色に丸める", () => {
-    expect(menuChildren({ color: 9 })[0]).toMatchObject({ selected: 3 });
+    expect(nodeOfKind(menuChildren({ color: 9 }), "swatches")).toMatchObject({ selected: 3 });
   });
 
   test("ランダムのときだけ、マスの数の入力を出し、上限は候補の数にする", () => {

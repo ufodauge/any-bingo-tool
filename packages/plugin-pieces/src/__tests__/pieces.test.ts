@@ -3,6 +3,7 @@ import { PIECES_PER_BOARD_MAX } from "@any-bingo/contract/limits.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -240,7 +241,9 @@ describe("キャラのマスのメニュー", () => {
   test("上限まで置いたら、置くボタンは押せない", () => {
     const full: PieceRows = [Array.from({ length: PIECES_PER_BOARD_MAX }, () => piece(0))];
     const section = piecesPlugin.views?.cellMenu?.(piecesContext(full), at(0, 1));
-    expect(section?.children[0]).toMatchObject({ children: [{ kind: "button", disabled: true }] });
+    expect(nodeOfKind(section?.children, "group")).toMatchObject({
+      children: [{ kind: "button", disabled: true }],
+    });
   });
 
   test("置く・外す意図で並びを書き換える", () => {

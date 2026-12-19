@@ -334,7 +334,7 @@ describe("段の帯", () => {
   test("勝者が決まったら置く段が今の段で、両チームの残りの数を並べる", () => {
     const node = guide(contextWith(declared(2, [{ team: 1, boardIndex: 0, key: 3 }])));
     expect(node.current).toBe(1);
-    expect(node.steps[1]?.quotas).toEqual([
+    expect(node.steps[node.current]?.quotas).toEqual([
       { tint: paletteColor(2), total: 2, left: 2 },
       { tint: paletteColor(1), total: 1, left: 0 },
     ]);
@@ -356,7 +356,7 @@ describe("段の帯", () => {
     ]);
     expect(node.current).toBe(3);
     expect(node.actions).toEqual([]);
-    expect(node.steps[3]).toMatchObject({
+    expect(node.steps[node.current]).toMatchObject({
       label: shapesMessages.pickObstacle,
       tint: paletteColor(1),
     });
@@ -376,7 +376,7 @@ describe("段の帯", () => {
   test("勝ちが決まったら、今の段は最後の段で、優勝のチームを示し、操作は新しいゲームだけになる", () => {
     const node = guide(contextWith({ champion: 2 }));
     expect(node.current).toBe(3);
-    expect(node.steps[3]).toMatchObject({
+    expect(node.steps[node.current]).toMatchObject({
       label: shapesMessages.champion(2),
       tint: paletteColor(2),
     });

@@ -22,7 +22,7 @@ const editor = () =>
 const firstIconTile = (): HTMLElement =>
   editor()
     .getAllByRole("button", { pressed: false })
-    .find((button) => button.querySelector("img") !== null)!;
+    .find((button) => within(button).queryByRole("img") !== null)!;
 
 const openEditor = (): void => {
   openApp();

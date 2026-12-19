@@ -13,11 +13,13 @@ import {
   toggleFeature,
   openApp,
   openSettings,
+  outermostDialog,
   pressButton,
   stubBrowserBetweenTests,
 } from "#/app/__tests__/domSupport.tsx";
 import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
+import { headerMessages } from "#/messages/header.ts";
 import { ruleMessages } from "#/messages/rules.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
@@ -25,9 +27,7 @@ stubBrowserBetweenTests();
 
 const OTHELLO_TAG = builtinRegistry.pluginById("rule-othello")!.tag!;
 
-const openDialog = () => document.querySelector<HTMLElement>("dialog[open]")!;
-
-const planDialog = () => within(openDialog());
+const planDialog = () => within(outermostDialog());
 
 const chosenRuleTag = (app: ReturnType<typeof openApp>): number =>
   app.store.get(gameStatusAtom).core.ruleTag;
@@ -82,7 +82,7 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     pressButton(settingsMessages.requirements.rule.enableAll);
     closeSettings();
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect(app.store.get(gameStatusAtom)).toEqual(before);
   });
@@ -95,9 +95,7 @@ describe("ルールを選ぶときに、ルールが使わない機能を切る"
     chooseRadio(othelloMessages.label);
 
     expect(chosenRuleTag(app)).toBe(OTHELLO_TAG);
-    expect(document.querySelector("dialog[open]")?.textContent).not.toContain(
-      settingsMessages.requirements.cancel,
-    );
+    expect(outermostDialog().textContent).not.toContain(settingsMessages.requirements.cancel);
   });
 
   test("ルールを外しても、切った機能は戻らない", () => {

@@ -155,7 +155,9 @@ const TileContent = ({ appearance, defaultResource }: ContentProps): ReactNode =
       return null;
     case "resource": {
       const url = resources[content.index]?.url;
-      return url === undefined ? null : <img draggable={false} src={url} alt="" />;
+      return url === undefined ? null : (
+        <img data-testid="tile-content" draggable={false} src={url} alt="" />
+      );
     }
   }
 };

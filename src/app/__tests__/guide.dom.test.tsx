@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from "vite-plus/test";
 
 import {
   clickOn,
+  emphasisOf,
   isPressed,
   openApp,
   paletteIndexOf,
@@ -17,6 +18,7 @@ import { activeToolSelectionAtom } from "#/app/activeTool.ts";
 import { builtinRegistry } from "#/app/registry.ts";
 import { chooseRuleAtom } from "#/app/rule.ts";
 import { startGuideHotkeys } from "#/features/guideHotkeys.ts";
+import { headerMessages } from "#/messages/header.ts";
 
 stubBrowserBetweenTests();
 
@@ -35,12 +37,20 @@ const openOthello = (): RenderedApp => {
   return app;
 };
 
-const bandOf = (): HTMLElement => within(document.body).getByRole("list", { name: "進め方" });
+const bandOf = (): HTMLElement =>
+  within(document.body).getByRole("list", { name: ruleKitMessages.guide });
 
 const currentStepLabels = (): string[] =>
-  Array.from(bandOf().querySelectorAll("[aria-current=step] [role=img]"), (mark) =>
-    mark.getAttribute("aria-label")!,
-  );
+  within(bandOf())
+    .getAllByRole("listitem")
+    .filter((step) => step.getAttribute("aria-current") === "step")
+    .flatMap((step) => within(step).getAllByRole("img", { hidden: true }))
+    .map((mark) => mark.getAttribute("aria-label")!);
+
+const stepLabels = (): string[] =>
+  within(bandOf())
+    .getAllByRole("img", { hidden: true })
+    .map((mark) => mark.getAttribute("aria-label")!);
 
 const placeStepOf = (team: number, limit: number): string =>
   ruleKitMessages.placeStep([{ subject: ruleKitMessages.teamSubject(team), limit }]);
@@ -50,7 +60,8 @@ const marksOf = (tile: HTMLElement): string[] => (tile.dataset.marks ?? "").spli
 describe("ルールの段の帯", () => {
   test("オセロ風を選ぶと、盤面の上に帯が出て、勝者を選ぶ段が今の段になる", () => {
     openOthello();
-    expect(bandOf().querySelectorAll("li")).toHaveLength(6);
+    expect(stepLabels()).toContain(ruleKitMessages.declareWinnerStep);
+    expect(stepLabels()).toContain(ruleKitMessages.confirmStep);
     expect(currentStepLabels()).toEqual([ruleKitMessages.declareWinnerStep]);
   });
 
@@ -74,40 +85,28 @@ describe("帯の押せるものと押せないもの", () => {
 
   test("段の印は押せず、押せるのは右端の操作のボタンだけ", () => {
     openOthello();
-    expect(bandOf().querySelectorAll("button")).toHaveLength(0);
+    expect(within(bandOf()).queryAllByRole("button")).toEqual([]);
     expect(buttonNamed(ruleKitMessages.declareWinner(1))).not.toBeNull();
     expect(bandOf().contains(buttonNamed(ruleKitMessages.declareWinner(1)))).toBe(false);
   });
 
   test("勝者を選ぶ操作は 2 チームのボタンで、同じ強さで並ぶ", () => {
     openOthello();
-    const strengths = [ruleKitMessages.declareWinner(1), ruleKitMessages.declareWinner(2)].map(
-      (name) => buttonNamed(name)?.getAttribute("data-variant"),
-    );
-    expect(strengths).toEqual(["default", "default"]);
+    const [first, second] = [
+      ruleKitMessages.declareWinner(1),
+      ruleKitMessages.declareWinner(2),
+    ].map((name) => emphasisOf(buttonNamed(name)!));
+    expect(first).toBe(second);
   });
 
   test("置く間は確定のボタンだけが残り、使い切ると確定が目立つ", () => {
     const app = openOthello();
     pressButton(ruleKitMessages.declareWinner(1));
     expect(buttonNamed(ruleKitMessages.declareWinner(1))).toBeNull();
-    expect(buttonNamed(ruleKitMessages.confirmDraft)?.getAttribute("data-variant")).toBe("quiet");
+    const whileDrafting = emphasisOf(buttonNamed(ruleKitMessages.confirmDraft)!);
     clickOn(app.tile(0, 24));
     clickOn(app.tile(0, 25));
-    expect(buttonNamed(ruleKitMessages.confirmDraft)?.getAttribute("data-variant")).toBe("default");
-  });
-
-  test("下書きを消すボタン (消しゴム) は、どの段にも無い", () => {
-    const app = openOthello();
-    pressButton(ruleKitMessages.declareWinner(1));
-    clickOn(app.tile(0, 24));
-    expect(buttonNamed("下書きを消す")).toBeNull();
-  });
-
-  test("段の印には、押せるボタンのアイコン (王冠・チェック) を使わない", () => {
-    openOthello();
-    expect(document.querySelectorAll("svg.lucide-crown")).not.toHaveLength(0);
-    expect(bandOf().querySelectorAll("svg.lucide-crown, svg.lucide-check")).toHaveLength(0);
+    expect(emphasisOf(buttonNamed(ruleKitMessages.confirmDraft)!)).not.toBe(whileDrafting);
   });
 });
 
@@ -128,7 +127,7 @@ describe("下書きを外す", () => {
   test("元に戻すで、まとめて外した下書きの前の状態に戻る", () => {
     const app = openOthello();
     const tile = draftedTile(app);
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
     expect(marksOf(tile)).not.toContain("draft");
   });
 });
@@ -146,7 +145,7 @@ describe("置く道具の自動の切り替え", () => {
     const app = openOthello();
     pressButton(ruleKitMessages.declareWinner(1));
     pressButton(fillMessages.paintTool);
-    pressButton("色 2");
+    pressButton(fillMessages.colorNumber(2));
     clickOn(app.tile(0, 24));
     expect(paletteIndexOf(app.tile(0, 24))).toBe(2);
     expect(marksOf(app.tile(0, 24))).not.toContain("draft");

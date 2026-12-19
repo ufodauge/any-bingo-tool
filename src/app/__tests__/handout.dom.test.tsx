@@ -134,9 +134,7 @@ describe("ルールの説明のパネル", () => {
     openShapes();
     const opened = openHandout();
     const figures = SHAPE_IDS.map((id) => {
-      const diagram = opened.querySelector(
-        `[role=img][aria-label="${shapesMessages.shapeNames[id]}"]`,
-      )!;
+      const diagram = within(opened).getByRole("img", { name: shapesMessages.shapeNames[id] });
       return Array.from(diagram.children, (cell) => cell.getAttribute("data-cell"));
     });
     expect(figures).toEqual(SHAPE_IDS.map((id) => SHAPE_PATTERNS[id].variants[0]!.cells.flat()));

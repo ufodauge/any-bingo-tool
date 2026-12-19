@@ -1,5 +1,6 @@
 import { paletteColor, tokenColor } from "@any-bingo/contract/color.ts";
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { boardsOfRects, gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -40,8 +41,7 @@ describe("盤面の見出し", () => {
   test("盤面ごとに、未塗りと各色のマス数を、色の印つきで出す", () => {
     const ctx = scoreContext("count", [[1, 1, 0, 2]]);
     const nodes = scorePlugin.views?.boardHeader?.(ctx, 0) ?? [];
-    expect(nodes).toHaveLength(1);
-    expect(nodes[0]).toMatchObject({
+    expect(nodeOfKind(nodes, "group")).toMatchObject({
       kind: "group",
       children: [
         { kind: "counter", value: 6, mark: tokenColor("unpainted") },

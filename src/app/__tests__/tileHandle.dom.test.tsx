@@ -23,6 +23,7 @@ import {
 import { builtinRegistry } from "#/app/registry.ts";
 import { gameStatusAtom } from "#/app/status.ts";
 import { LONG_PRESS_MS } from "#/features/board/touchControls.ts";
+import { headerMessages } from "#/messages/header.ts";
 import { settingsMessages } from "#/messages/settings.ts";
 
 stubBrowserBetweenTests();
@@ -45,7 +46,7 @@ const withMovableTile = (): RenderedApp => {
   const app = openApp();
   enablePlugin(piecesMessages.label);
   pressButton(fillMessages.paintTool);
-  pressButton("色 2");
+  pressButton(fillMessages.colorNumber(2));
   clickOn(app.tile(0, FROM));
   pressButton(piecesMessages.placeTool);
   clickOn(app.tile(0, FROM));
@@ -63,7 +64,7 @@ describe("マスの取っ手", () => {
   test("種のアイコンがある盤面でも、塗りを動かせる", async () => {
     const app = openApp();
     pressButton(fillMessages.paintTool);
-    pressButton("色 2");
+    pressButton(fillMessages.colorNumber(2));
     clickOn(app.tile(0, FROM));
 
     await grabAndDrop(grabHandle(app, FROM), app.tile(0, TO));
@@ -116,7 +117,7 @@ describe("マスの取っ手", () => {
     const app = withMovableTile();
     await grabAndDrop(grabHandle(app, FROM), app.tile(0, TO));
 
-    pressButton("元に戻す");
+    pressButton(headerMessages.undo);
 
     expect(paletteIndexOf(app.tile(0, FROM))).toBe(2);
     expect(paletteIndexOf(app.tile(0, TO))).toBe(0);
@@ -129,7 +130,7 @@ describe("マスの取っ手", () => {
     const held = await grabWithPointer(grabHandle(app, FROM));
     const overlay = document.querySelector<HTMLElement>("[data-dnd-overlay]")!;
     expect(overlay.children).toHaveLength(1);
-    expect(overlay.querySelector("[data-badge], img")).not.toBeNull();
+    expect(overlay.querySelector("[data-badge]")).not.toBeNull();
     expect(app.tile(0, FROM).hasAttribute("data-grabbed")).toBe(true);
 
     await held.moveOver(app.tile(0, TO));
@@ -187,7 +188,7 @@ describe("マスの取っ手", () => {
     }));
     expect(handleOf(app.tile(0, 0))).toBeNull();
     pressButton(fillMessages.paintTool);
-    pressButton("色 2");
+    pressButton(fillMessages.colorNumber(2));
     clickOn(app.tile(0, 0));
 
     expect(handleOf(app.tile(0, 0))).not.toBeNull();

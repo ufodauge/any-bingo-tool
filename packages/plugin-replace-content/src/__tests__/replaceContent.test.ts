@@ -1,6 +1,7 @@
 import { erasePlugin } from "@any-bingo/contract/plugin.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
+import { nodeOfKind } from "@any-bingo/engine/__tests__/viewNodes.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts";
 import { describe, expect, test } from "vite-plus/test";
@@ -75,7 +76,7 @@ describe("中身の差し替えのメニュー", () => {
 
   test("候補が無ければランダムは押せず、差し替えが無ければ外す操作を出さない", () => {
     const menu = section([[]], "zzz");
-    expect(menu?.children[0]).toMatchObject({
+    expect(nodeOfKind(menu?.children, "group")).toMatchObject({
       children: [
         { kind: "resource-image", resource: undefined },
         { kind: "search" },
