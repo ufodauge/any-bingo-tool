@@ -40,12 +40,6 @@ export const Header = memo(function Header() {
   return (
     <div className={styles.bar}>
       <div className={styles.group}>
-        {activeTool !== undefined && (
-          <PluginViewNodes
-            pluginId={activeTool.plugin.id}
-            nodes={toolOptionViews(scope, activeTool)}
-          />
-        )}
         <div className={styles.history}>
           <IconButton
             Icon={Undo2}
@@ -83,6 +77,12 @@ export const Header = memo(function Header() {
           pressed={boardCount === 2}
           onPressedChange={(pressed) => startTransition(() => setBoardCount(pressed ? 2 : 1))}
         />
+        {activeTool !== undefined && (
+          <PluginViewNodes
+            pluginId={activeTool.plugin.id}
+            nodes={toolOptionViews(scope, activeTool)}
+          />
+        )}
       </div>
       <div className={styles.seeds}>
         {seedScope === "per-board" ? (
