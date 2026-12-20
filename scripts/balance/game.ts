@@ -3,13 +3,9 @@ import { ownerOf, representativeColorOf } from "@any-bingo/contract/ports/teams.
 import { shuffleArrayWith, SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import type { EffectSetup } from "@any-bingo/plugin-rule-shapes/effects.ts";
 import { keyAt } from "@any-bingo/plugin-rule-shapes/grid.ts";
+import type { Position, Rules } from "@any-bingo/plugin-rule-shapes/position.ts";
 import type { Scoring } from "@any-bingo/plugin-rule-shapes/scoring.ts";
-import {
-  resumeAfterPick,
-  settleRound,
-  type Position,
-  type Rules,
-} from "@any-bingo/plugin-rule-shapes/settle.ts";
+import { resumeAfterPick, settleRound } from "@any-bingo/plugin-rule-shapes/settle.ts";
 import {
   centerOfMatch,
   findShapes,

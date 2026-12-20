@@ -10,8 +10,9 @@ import {
 } from "#/effects.ts";
 import { keyAt } from "#/grid.ts";
 import { lowestScoringTeams } from "#/milestones.ts";
+import type { Position } from "#/position.ts";
 import { DEFAULT_SCORING, withResetScore, withShapePoints, withWinScore } from "#/scoring.ts";
-import { resumeAfterPick, settleRound, type Position } from "#/settle.ts";
+import { resumeAfterPick, settleRound } from "#/settle.ts";
 import { findShapes, hasCenter, SHAPE_IDS, type ShapeCells, type ShapeId } from "#/shapes.ts";
 import { keysOnBoard, scoreOf } from "#/state.ts";
 

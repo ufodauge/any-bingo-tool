@@ -1,49 +1,33 @@
-import {
-  ownerOf,
-  representativeColorOf,
-  type TeamNumber,
-  type TeamsQuery,
-} from "@any-bingo/contract/ports/teams.ts";
-import { shuffleArrayWith, type SplitMix64 } from "@any-bingo/contract/util/random.ts";
+import { ownerOf, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import type { PatternMatch } from "@any-bingo/rule-kit/board/patterns.ts";
-import { pickIconCells } from "@any-bingo/rule-kit/iconCells.ts";
 import { boardOfTeam } from "@any-bingo/rule-kit/ownership.ts";
 
 import { effectOfShape, type EffectId, type EffectSetup } from "#/effects.ts";
+import { placeObstacles, startSameIcon, takeRandomCells } from "#/effectsApply.ts";
 import { keyAt } from "#/grid.ts";
 import { recordMilestones } from "#/milestones.ts";
-import { withSameIconsAged, withSameIconStarted } from "#/sameIcon.ts";
-import { pointsOfShape } from "#/scoring.ts";
 import {
-  centerOfMatch,
-  findShapes,
-  RANDOM_TAKE_CELLS,
-  type ShapeCells,
-  type ShapeId,
-} from "#/shapes.ts";
+  cellsOf,
+  opponentBoardOf,
+  teamsOf,
+  withColors,
+  withInvincible,
+  withNextBatchIn,
+  withObstacles,
+  withSameIconAgedIn,
+  type Position,
+  type Rules,
+} from "#/position.ts";
+import { pointsOfShape } from "#/scoring.ts";
+import { centerOfMatch, findShapes, type ShapeId } from "#/shapes.ts";
 import {
   isFinished,
   keysOnBoard,
   scoreOf,
-  withKeysOnBoard,
-  withNextBatch,
   withScore,
   withSettlements,
   type Effects,
-  type ShapesState,
 } from "#/state.ts";
-
-export type Rules = {
-  readonly side: number;
-  readonly iconCount: number;
-  readonly teams: TeamsQuery;
-  random(...salt: readonly number[]): SplitMix64;
-};
-
-export type Position = {
-  readonly state: ShapesState;
-  readonly colors: readonly (readonly number[])[];
-};
 
 type TeamStep =
   | { readonly kind: "settled"; readonly position: Position }
@@ -52,57 +36,6 @@ type TeamStep =
 type Counted = { readonly position: Position; readonly effects: Effects };
 
 const ITERATIONS_MAX = 64;
-
-const SAME_ICON_SALT = 0x51c0;
-
-const teamsOf = ({ teamCount }: TeamsQuery): TeamNumber[] =>
-  Array.from({ length: teamCount }, (_, i) => i + 1);
-
-const opponentBoardOf = (teams: TeamsQuery, team: TeamNumber): number =>
-  boardOfTeam(teamsOf(teams).find((other) => other !== team) ?? team);
-
-const cellsOf = ({ side }: Rules, { state, colors }: Position, boardIndex: number): ShapeCells => ({
-  side,
-  colors: colors[boardIndex] ?? [],
-  obstacles: new Set(keysOnBoard(state.obstacles, boardIndex)),
-  invincible: new Set(keysOnBoard(state.invincible, boardIndex)),
-});
-
-const withColors = (
-  position: Position,
-  boardIndex: number,
-  update: (colors: readonly number[]) => number[],
-): Position => ({
-  ...position,
-  colors: position.colors.map((colors, i) => (i === boardIndex ? update(colors) : colors)),
-});
-
-const withObstacles = (
-  position: Position,
-  boardIndex: number,
-  keys: readonly number[],
-): Position => ({
-  ...position,
-  state: {
-    ...position.state,
-    obstacles: withKeysOnBoard(position.state.obstacles, boardIndex, keys),
-  },
-});
-
-const withInvincible = (
-  position: Position,
-  boardIndex: number,
-  keys: readonly number[],
-): Position => ({
-  ...position,
-  state: {
-    ...position.state,
-    invincible: withKeysOnBoard(position.state.invincible, boardIndex, [
-      ...keysOnBoard(position.state.invincible, boardIndex),
-      ...keys,
-    ]),
-  },
-});
 
 const matchesWithEffect = (
   setup: EffectSetup,
@@ -179,68 +112,6 @@ const countShapes = (rules: Rules, position: Position, team: TeamNumber): Counte
   };
 };
 
-const placeObstacles = (
-  position: Position,
-  boardIndex: number,
-  centers: readonly number[],
-): Position => {
-  const invincible = new Set(keysOnBoard(position.state.invincible, boardIndex));
-  const existing = keysOnBoard(position.state.obstacles, boardIndex);
-  const placed = new Set(centers.filter((key) => !invincible.has(key) && !existing.includes(key)));
-  const crushed = withColors(position, boardIndex, (colors) =>
-    colors.map((color, key) => (placed.has(key) ? 0 : color)),
-  );
-  return withObstacles(crushed, boardIndex, [...existing, ...placed]);
-};
-
-const takeRandomCells = (
-  rules: Rules,
-  position: Position,
-  team: TeamNumber,
-  randomTakes: number,
-): Position => {
-  const boardIndex = boardOfTeam(team);
-  const color = representativeColorOf(rules.teams, team);
-  const obstacles = new Set(keysOnBoard(position.state.obstacles, boardIndex));
-  const empties = (position.colors[boardIndex] ?? []).flatMap((value, key) =>
-    value === 0 && !obstacles.has(key) ? [key] : [],
-  );
-  if (randomTakes === 0 || color === 0) return position;
-  const rng = rules.random(
-    position.state.turn.completedRounds,
-    team,
-    scoreOf(position.state, team),
-    empties.length,
-  );
-  const taken = new Set(shuffleArrayWith(empties, rng).slice(0, randomTakes * RANDOM_TAKE_CELLS));
-  return withColors(position, boardIndex, (colors) =>
-    colors.map((value, key) => (taken.has(key) ? color : value)),
-  );
-};
-
-const startSameIcon = (rules: Rules, position: Position, team: TeamNumber): Position => {
-  if (rules.iconCount === 0) return position;
-  const rng = rules.random(
-    SAME_ICON_SALT,
-    position.state.turn.completedRounds,
-    team,
-    scoreOf(position.state, team),
-    rules.iconCount,
-  );
-  const picked = pickIconCells({
-    iconCount: rules.iconCount,
-    keys: Array.from({ length: rules.side * rules.side }, (_, key) => key),
-    count: position.state.effectSetup.sameIconCells,
-    random: rng,
-  });
-  return picked === undefined
-    ? position
-    : {
-        ...position,
-        state: withSameIconStarted(position.state, opponentBoardOf(rules.teams, team), picked),
-      };
-};
-
 const applyEffects = (
   rules: Rules,
   position: Position,
@@ -302,16 +173,6 @@ const settleQueue = (
   };
   return settleQueue(rules, recorded, waiting);
 };
-
-const withNextBatchIn = (position: Position): Position => ({
-  ...position,
-  state: withNextBatch(position.state),
-});
-
-const withSameIconAgedIn = (position: Position): Position => ({
-  ...position,
-  state: { ...position.state, sameIcons: withSameIconsAged(position.state.sameIcons) },
-});
 
 export const settleRound = (
   rules: Rules,
