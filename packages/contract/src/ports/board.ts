@@ -60,6 +60,8 @@ export const topologyOf = (board: BoardFacts): Topology => {
   return built;
 };
 
-export const isUnitCellBoard = (board: BoardFacts): boolean =>
-  board.present.every((unit) => unit === 1) &&
+export const hasOnlyUnitTiles = (board: BoardFacts): boolean =>
   board.rects.every(({ width, height }) => width === 1 && height === 1);
+
+export const isUnitCellBoard = (board: BoardFacts): boolean =>
+  board.present.every((unit) => unit === 1) && hasOnlyUnitTiles(board);

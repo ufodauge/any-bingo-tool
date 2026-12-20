@@ -1,9 +1,10 @@
 import { list, uint } from "@any-bingo/contract/codec/codec.ts";
 import { keyedRowsState, type KeyedRows } from "@any-bingo/contract/keyed.ts";
+import type { LayoutDecl } from "@any-bingo/contract/layout.ts";
 import { definePlugin, erasePlugin, type AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { scopeOf } from "#/__tests__/support.ts";
+import { gridLayoutDecl, scopeOf } from "#/__tests__/support.ts";
 import { tileBoundFeaturesOf } from "#/tileBound.ts";
 import { canMoveTile, isTileMovable, moveTile, movingTagsOf } from "#/tileMove.ts";
 
@@ -158,6 +159,52 @@ describe("マスを動かす機能", () => {
   test("有効なら、動かせる", () => {
     const scope = withoutMover({});
     expect(isTileMovable(scope, { boardIndex: 0, key: 1 })).toBe(true);
+  });
+});
+
+const layoutOf = (id: string, decl: LayoutDecl<undefined>) =>
+  erasePlugin(
+    definePlugin({ id, tag: 2, label: id, icon: "grid-3x3", slot: "layout", layout: decl }),
+  );
+
+const HOLE_UNIT = 4;
+
+const holedLayout = layoutOf("holed", {
+  ...gridLayoutDecl(false),
+  compute: (input) => {
+    const full = gridLayoutDecl(false).compute(input);
+    const present = Uint8Array.from(full.present, (on, unit) => (unit === HOLE_UNIT ? 0 : on));
+    const rects = full.rects.filter((_, unit) => unit !== HOLE_UNIT);
+    return { ...full, present, rects, contentSlots: rects.length };
+  },
+});
+
+const mergedLayout = layoutOf("merged", {
+  ...gridLayoutDecl(false),
+  compute: (input) => {
+    const full = gridLayoutDecl(false).compute(input);
+    const rects = [{ x: 0, y: 0, width: 2, height: 1 }, ...full.rects.slice(2)];
+    return { ...full, rects, contentSlots: rects.length };
+  },
+});
+
+describe("盤面の形", () => {
+  const sections = { [BOUND_TAG]: [row({ 1: 3 })] };
+
+  test("穴のある盤面でも、盤面にあるマスどうしなら動かせる", () => {
+    const scope = scopeOf({ plugins: plugins(), sections, layouts: [holedLayout] });
+    expect(isTileMovable(scope, { boardIndex: 0, key: 1 })).toBe(true);
+    expect(canMoveTile(scope, { boardIndex: 0, from: 1, to: 7 })).toBe(true);
+  });
+
+  test("複数のユニットにまたがるマスがある盤面では、動かせない", () => {
+    const scope = scopeOf({
+      plugins: plugins(),
+      sections: { [BOUND_TAG]: [row({ 5: 3 })] },
+      layouts: [mergedLayout],
+    });
+    expect(isTileMovable(scope, { boardIndex: 0, key: 5 })).toBe(false);
+    expect(canMoveTile(scope, { boardIndex: 0, from: 5, to: 7 })).toBe(false);
   });
 });
 

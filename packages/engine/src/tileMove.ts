@@ -1,5 +1,5 @@
 import type { AnyPluginDefinition } from "@any-bingo/contract/plugin.ts";
-import { isUnitCellBoard, topologyOf } from "@any-bingo/contract/ports/board.ts";
+import { hasOnlyUnitTiles, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import type { TileAt, TileMove } from "@any-bingo/contract/state.ts";
 
 import { unchangedExecution, type Execution } from "#/execution.ts";
@@ -34,15 +34,15 @@ const isOccupiedBy = (
 ): boolean =>
   bound.some(({ plugin, tileBound }) => tileBound.occupies(sharedStateOf(plugin, snapshot), at));
 
-const hasUnitCellBoards = ({ snapshot }: EngineScope): boolean =>
-  snapshot.boards.boards.every(isUnitCellBoard);
+const hasOnlyUnitTileBoards = ({ snapshot }: EngineScope): boolean =>
+  snapshot.boards.boards.every(hasOnlyUnitTiles);
 
 export const isTileMovable = (scope: EngineScope, at: TileAt): boolean =>
-  hasUnitCellBoards(scope) && isOccupiedBy(movingPluginsOf(scope), scope.snapshot, at);
+  hasOnlyUnitTileBoards(scope) && isOccupiedBy(movingPluginsOf(scope), scope.snapshot, at);
 
 export const canMoveTile = (scope: EngineScope, { boardIndex, from, to }: TileMove): boolean => {
   const board = scope.snapshot.boards.boards[boardIndex];
-  if (board === undefined || from === to || !hasUnitCellBoards(scope)) return false;
+  if (board === undefined || from === to || !hasOnlyUnitTileBoards(scope)) return false;
   const topology = topologyOf(board);
   if (topology.tileByKey(from) === undefined || topology.tileByKey(to) === undefined) return false;
   const moving = movingPluginsOf(scope);
