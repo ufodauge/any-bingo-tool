@@ -6,6 +6,7 @@ import {
 } from "@any-bingo/contract/ports/teams.ts";
 import { shuffleArrayWith, type SplitMix64 } from "@any-bingo/contract/util/random.ts";
 import type { PatternMatch } from "@any-bingo/rule-kit/board/patterns.ts";
+import { pickIconCells } from "@any-bingo/rule-kit/iconCells.ts";
 import { boardOfTeam } from "@any-bingo/rule-kit/ownership.ts";
 
 import { effectOfShape, type EffectId, type EffectSetup } from "#/effects.ts";
@@ -226,11 +227,18 @@ const startSameIcon = (rules: Rules, position: Position, team: TeamNumber): Posi
     scoreOf(position.state, team),
     rules.iconCount,
   );
-  const icon = Math.min(rules.iconCount - 1, rng.nextInt(0, rules.iconCount));
-  return {
-    ...position,
-    state: withSameIconStarted(position.state, opponentBoardOf(rules.teams, team), icon),
-  };
+  const picked = pickIconCells({
+    iconCount: rules.iconCount,
+    keys: Array.from({ length: rules.side * rules.side }, (_, key) => key),
+    count: position.state.effectSetup.sameIconCells,
+    random: rng,
+  });
+  return picked === undefined
+    ? position
+    : {
+        ...position,
+        state: withSameIconStarted(position.state, opponentBoardOf(rules.teams, team), picked),
+      };
 };
 
 const applyEffects = (

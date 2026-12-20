@@ -26,6 +26,7 @@ import {
   enforcementSetting,
   verdictOf,
 } from "@any-bingo/rule-kit/enforcement.ts";
+import { shownCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 import { boardOfTeam, teamColorRef, teamOfBoard } from "@any-bingo/rule-kit/ownership.ts";
 import {
   applyTurnIntent,
@@ -58,6 +59,7 @@ import {
   isEffectInUse,
   SAME_ICON_ROUNDS_MAX,
   SAME_ICON_ROUNDS_MIN,
+  withSameIconCells,
   withSameIconRounds,
   withShapeEffect,
   type EffectId,
@@ -68,7 +70,7 @@ import { shapesHandout } from "#/handout.ts";
 import { shapesMessages } from "#/messages.ts";
 import { grantResetRights } from "#/milestones.ts";
 import { paintDiffCommands } from "#/paintDiff.ts";
-import { sameIconOn, shownSameIconOf } from "#/sameIcon.ts";
+import { sameIconOn, shownSameIconAt } from "#/sameIcon.ts";
 import {
   resetScoreMaxOf,
   RESET_SCORE_MIN,
@@ -103,6 +105,7 @@ type ShapesIntent =
   | { readonly kind: "set-shape-points"; readonly shape: ShapeId }
   | { readonly kind: "set-shape-effect"; readonly shape: ShapeId }
   | { readonly kind: "set-same-icon-rounds" }
+  | { readonly kind: "set-same-icon-cells" }
   | { readonly kind: "pick-obstacle" }
   | { readonly kind: "new-game" }
   | { readonly kind: "use-reset"; readonly boardIndex: number }
@@ -123,6 +126,8 @@ const SET_WIN_SCORE: ShapesIntent = { kind: "set-win-score" };
 const SET_RESET_SCORE: ShapesIntent = { kind: "set-reset-score" };
 
 const SET_SAME_ICON_ROUNDS: ShapesIntent = { kind: "set-same-icon-rounds" };
+
+const SET_SAME_ICON_CELLS: ShapesIntent = { kind: "set-same-icon-cells" };
 
 const PICK_OBSTACLE: ShapesIntent = { kind: "pick-obstacle" };
 
@@ -398,7 +403,12 @@ const EFFECT_ICONS: Readonly<Record<EffectId, IconName>> = {
   "same-icon": "replace",
 };
 
-const effectSettingsOf = (setup: EffectSetup): ViewNode<ShapesIntent>[] => [
+const boardCellCountOf = (ctx: ShapesContext): number => {
+  const { size } = ctx.read(boardPort);
+  return size * size;
+};
+
+const effectSettingsOf = (setup: EffectSetup, cellCount: number): ViewNode<ShapesIntent>[] => [
   {
     kind: "disclosure",
     icon: "puzzle",
@@ -425,6 +435,15 @@ const effectSettingsOf = (setup: EffectSetup): ViewNode<ShapesIntent>[] => [
               min: SAME_ICON_ROUNDS_MIN,
               max: SAME_ICON_ROUNDS_MAX,
               intent: SET_SAME_ICON_ROUNDS,
+            } satisfies ViewNode<ShapesIntent>,
+            {
+              kind: "number",
+              icon: EFFECT_ICONS["same-icon"],
+              label: shapesMessages.sameIconCells,
+              value: shownCellCountOf(setup.sameIconCells, cellCount),
+              min: 1,
+              max: cellCount,
+              intent: SET_SAME_ICON_CELLS,
             } satisfies ViewNode<ShapesIntent>,
           ]
         : []),
@@ -478,7 +497,12 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     const marks = tileMarksOf(ctx, boardIndex, tile.key);
     const preview = draftPreviewAt(ctx.state.turn, ctx.read(teamsPort), boardIndex, tile.key);
     const afterimage = afterimageAt(ctx, boardIndex, tile.key);
-    const sameIcon = shownSameIconOf(ctx.state, boardIndex, ctx.read(iconsPort).items.length);
+    const sameIcon = shownSameIconAt(
+      ctx.state,
+      boardIndex,
+      tile.key,
+      ctx.read(iconsPort).items.length,
+    );
     const content: TileContent | undefined =
       sameIcon === undefined ? undefined : { kind: "resource", index: sameIcon };
     return marks.length === 0 &&
@@ -547,7 +571,7 @@ export const shapesPlugin = definePlugin<ShapesShape>({
     settings: (ctx) => [
       enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT),
       ...scoringSettingsOf(ctx.state.scoring),
-      ...effectSettingsOf(ctx.state.effectSetup),
+      ...effectSettingsOf(ctx.state.effectSetup, boardCellCountOf(ctx)),
     ],
     prompt: (ctx) => {
       const { pending } = ctx.state;
@@ -608,6 +632,15 @@ export const shapesPlugin = definePlugin<ShapesShape>({
         return withEffectSetup(
           ctx,
           rounds === undefined ? undefined : withSameIconRounds(ctx.state.effectSetup, rounds),
+        );
+      }
+      case "set-same-icon-cells": {
+        const cells = numberInputOf(input);
+        return withEffectSetup(
+          ctx,
+          cells === undefined
+            ? undefined
+            : withSameIconCells(ctx.state.effectSetup, cells, boardCellCountOf(ctx)),
         );
       }
       case "pick-obstacle": {

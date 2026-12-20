@@ -1,3 +1,4 @@
+import { MARK_CELLS_MAX } from "@any-bingo/contract/limits.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { blank, drawn, positionOf, rulesWith, shown, SIDE } from "#/__tests__/support.ts";
@@ -479,6 +480,43 @@ describe("アイコンをそろえる", () => {
     expect(icons.size).toBeGreaterThan(1);
   });
 
+  describe("そろえるマス数", () => {
+    const CELLS = SIDE * SIDE;
+    const withCells = (sameIconCells: number) => ({
+      effectSetup: { ...sameIconOnCube.effectSetup, sameIconCells },
+    });
+    const keysAfter = (sameIconCells: number, seed = 7) =>
+      settleCube(rulesWithIcons(seed), withCells(sameIconCells)).state.sameIcons[0]?.keys;
+
+    test("n マスだけが選ばれ、すべて盤面のマスで重ならない", () => {
+      const keys = keysAfter(5) ?? [];
+      expect(keys).toHaveLength(5);
+      expect(new Set(keys).size).toBe(5);
+      expect(keys.every((key) => key >= 0 && key < CELLS)).toBe(true);
+    });
+
+    test("n がマス数以上なら、全マスが選ばれる", () => {
+      const all = Array.from({ length: CELLS }, (_, key) => key);
+      expect(keysAfter(CELLS)).toEqual(all);
+      expect(keysAfter(MARK_CELLS_MAX)).toEqual(all);
+      expect(settleCube().state.sameIcons[0]?.keys).toEqual(all);
+    });
+
+    test("やり直しても同じマスが選ばれ、種を変えると選びが変わりうる", () => {
+      expect(keysAfter(5)).toEqual(keysAfter(5));
+      const variants = new Set(
+        Array.from({ length: 20 }, (_, seed) => JSON.stringify(keysAfter(5, seed))),
+      );
+      expect(variants.size).toBeGreaterThan(1);
+    });
+
+    test("選ばれたマスは、アイコンと同じ状態に持つ", () => {
+      const [sameIcon] = settleCube(rulesWithIcons(), withCells(3)).state.sameIcons;
+      expect(sameIcon).toMatchObject({ boardIndex: 1, roundsLeft: expect.any(Number) });
+      expect(sameIcon?.keys).toHaveLength(3);
+    });
+  });
+
   test("アイコンが無いときは、何も起きない", () => {
     expect(settleCube(rulesWith()).state.sameIcons).toEqual([]);
   });
@@ -499,7 +537,7 @@ describe("アイコンをそろえる", () => {
 
   test("効果が重なったら、新しい方で数え直す", () => {
     const aged = settleCube(rulesWithIcons(), {
-      sameIcons: [{ boardIndex: 1, icon: 1, roundsLeft: 1 }],
+      sameIcons: [{ boardIndex: 1, icon: 1, keys: [0], roundsLeft: 1 }],
     });
     expect(aged.state.sameIcons.map(({ roundsLeft }) => roundsLeft)).toEqual([
       DEFAULT_EFFECT_SETUP.sameIconRounds,

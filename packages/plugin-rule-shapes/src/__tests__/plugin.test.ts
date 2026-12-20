@@ -2,7 +2,7 @@ import type { TileDecoration } from "@any-bingo/contract/appearance.ts";
 import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { paletteColor } from "@any-bingo/contract/color.ts";
 import { keyedRowsState, type KeyedRows } from "@any-bingo/contract/keyed.ts";
-import { COLORS_MAX } from "@any-bingo/contract/limits.ts";
+import { COLORS_MAX, MARK_CELLS_MAX } from "@any-bingo/contract/limits.ts";
 import { ALLOW, deny, type Op } from "@any-bingo/contract/op.ts";
 import {
   definePlugin,
@@ -700,11 +700,49 @@ describe("形の効果の設定", () => {
     expect(write(99).effectSetup.sameIconRounds).toBe(SAME_ICON_ROUNDS_MAX);
   });
 
+  describe("そろえるマス数", () => {
+    const CELLS = SIDE * SIDE;
+    const using = contextWith({
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+    });
+    const cellsNode = (ctx: ReturnType<typeof contextWith>) =>
+      effectNodesOf(ctx).find(
+        (node) => node.kind === "number" && node.label === shapesMessages.sameIconCells,
+      );
+    const write = (ctx: ReturnType<typeof contextWith>, value: number) => {
+      const node = cellsNode(ctx);
+      if (node?.kind !== "number") throw new Error("cells input is missing");
+      return setStateOf(shapesPlugin.handleIntent!(ctx, node.intent, { kind: "number", value }))
+        .effectSetup.sameIconCells;
+    };
+
+    test("アイコンをそろえる効果を使う形があるときだけ出し、既定は盤面のマス数まで (全マス) を見せる", () => {
+      expect(cellsNode(contextWith())).toBeUndefined();
+      expect(cellsNode(using)).toMatchObject({ value: CELLS, min: 1, max: CELLS });
+    });
+
+    test("マス数より小さい値はそのまま保存し、マス数以上は全マスを表す上限で保存する", () => {
+      expect(write(using, 4)).toBe(4);
+      expect(write(using, CELLS)).toBe(MARK_CELLS_MAX);
+      expect(write(using, CELLS + 10)).toBe(MARK_CELLS_MAX);
+    });
+
+    test("保存した値がマス数より小さければ、そのまま見せる", () => {
+      const saved = contextWith({
+        effectSetup: {
+          ...withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+          sameIconCells: 5,
+        },
+      });
+      expect(cellsNode(saved)).toMatchObject({ value: 5 });
+    });
+  });
+
   test("効果の割り当ては、状態をバイト列に書いて読むと同じになる", () => {
     const state: ShapesState = {
       ...emptyShapesState(),
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "hold", "same-icon"),
-      sameIcons: [{ boardIndex: 1, icon: 9, roundsLeft: 2 }],
+      sameIcons: [{ boardIndex: 1, icon: 9, keys: [0, 5, 35], roundsLeft: 2 }],
     };
     const bytes = Uint8Array.from(encodeToBytes(shapesStateCodec, state));
     expect(decodeFromBytes(shapesStateCodec, bytes)).toEqual(state);
@@ -736,11 +774,30 @@ describe("形の効果の設定", () => {
     });
   });
 
+  test("そろえるマス数がマス数未満なら、ルール説明の効果の文にマス数が入る", () => {
+    const cells = 5;
+    const ctx = contextWith({
+      effectSetup: {
+        ...withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon"),
+        sameIconCells: cells,
+      },
+    });
+    const table = shapesPlugin.views?.handout?.(ctx)?.find((block) => block.kind === "table");
+    if (table?.kind !== "table") throw new Error("table is missing");
+    expect(table.rows[0]?.[3]).toEqual({
+      kind: "text",
+      text: shapesMessages.handout.effects.sameIconCells(
+        cells,
+        DEFAULT_EFFECT_SETUP.sameIconRounds,
+      ),
+    });
+  });
+
   test("新しいゲームでも効果の割り当ては残り、そろえたアイコンは戻る", () => {
     const effectSetup = withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon");
     const ctx = contextWith({
       effectSetup,
-      sameIcons: [{ boardIndex: 1, icon: 1, roundsLeft: 2 }],
+      sameIcons: [{ boardIndex: 1, icon: 1, keys: [0], roundsLeft: 2 }],
     });
     const ops = shapesPlugin.handleIntent!(ctx, { kind: "new-game" }, NO_INPUT);
     expect(setStateOf(ops)).toMatchObject({ effectSetup, sameIcons: [] });
@@ -752,8 +809,14 @@ describe("そろえたアイコンの表示", () => {
   const contentAt = (ctx: ReturnType<typeof contextWith>, boardIndex: number, key: number) =>
     shapesPlugin.decorateTile?.(ctx, { boardIndex, tile: unitTile(key), tileIndex: key })?.content;
 
-  test("そろえている間は、対象の盤面のすべてのマスが同じアイコンになり、もう一方の盤面は変わらない", () => {
-    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 2, roundsLeft: 2 }] }, [], ICONS);
+  const allKeys = Array.from({ length: SIDE * SIDE }, (_, key) => key);
+
+  test("そろえている間は、対象の盤面のそろえるマスだけが同じアイコンになり、もう一方の盤面は変わらない", () => {
+    const ctx = contextWith(
+      { sameIcons: [{ boardIndex: 1, icon: 2, keys: allKeys, roundsLeft: 2 }] },
+      [],
+      ICONS,
+    );
     const keys = Array.from({ length: SIDE * SIDE }, (_, key) => key);
     expect(keys.map((key) => contentAt(ctx, 1, key))).toEqual(
       keys.map(() => ({ kind: "resource", index: 2 })),
@@ -761,14 +824,31 @@ describe("そろえたアイコンの表示", () => {
     expect(keys.map((key) => contentAt(ctx, 0, key))).toEqual(keys.map(() => undefined));
   });
 
+  test("そろえるマスが一部なら、選ばれていないマスは変わらない", () => {
+    const ctx = contextWith(
+      { sameIcons: [{ boardIndex: 1, icon: 2, keys: [3, 7], roundsLeft: 2 }] },
+      [],
+      ICONS,
+    );
+    expect(allKeys.filter((key) => contentAt(ctx, 1, key) !== undefined)).toEqual([3, 7]);
+  });
+
   test("そろえていないときと、アイコンが無くなったときは、マスの中身を変えない", () => {
     expect(contentAt(contextWith({}, [], ICONS), 0, 0)).toBeUndefined();
-    const gone = contextWith({ sameIcons: [{ boardIndex: 1, icon: 5, roundsLeft: 2 }] }, [], ICONS);
+    const gone = contextWith(
+      { sameIcons: [{ boardIndex: 1, icon: 5, keys: [0], roundsLeft: 2 }] },
+      [],
+      ICONS,
+    );
     expect(contentAt(gone, 0, 0)).toBeUndefined();
   });
 
   test("アイコンの上書きより後、伏せるより前に重なる", () => {
-    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 1, roundsLeft: 1 }] }, [], ICONS);
+    const ctx = contextWith(
+      { sameIcons: [{ boardIndex: 1, icon: 1, keys: [0], roundsLeft: 1 }] },
+      [],
+      ICONS,
+    );
     const stub = (id: string, layer: "content" | "cover") =>
       erasePlugin(definePlugin({ id, label: id, icon: "hash", layer }));
     const replaced = stub("replaced", "content");
@@ -792,7 +872,11 @@ describe("そろえたアイコンの表示", () => {
   });
 
   test("残りのラウンド数を、そろえられた盤面のチームの列の記録の後ろに出す", () => {
-    const ctx = contextWith({ sameIcons: [{ boardIndex: 1, icon: 0, roundsLeft: 2 }] }, [], ICONS);
+    const ctx = contextWith(
+      { sameIcons: [{ boardIndex: 1, icon: 0, keys: [0], roundsLeft: 2 }] },
+      [],
+      ICONS,
+    );
     const nodes = shapesPlugin.views?.teamColumn?.(ctx, 1) ?? [];
     expect(nodes.at(-1)).toEqual({
       kind: "counter",

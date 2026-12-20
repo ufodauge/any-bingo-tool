@@ -9,6 +9,7 @@ import {
   turnGmBlocks,
 } from "@any-bingo/rule-kit/handout/handout.ts";
 import type { HandoutSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
+import { shownCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 import type { Guide } from "@any-bingo/rule-kit/turn/guide.ts";
 
 import { effectOfShape, type EffectId, type EffectSetup } from "#/effects.ts";
@@ -30,32 +31,48 @@ export type ShapesHandoutFacts = {
   readonly effectSetup: EffectSetup;
 };
 
-const effectTextsOf = ({ sameIconRounds }: EffectSetup): Record<EffectId, string> => ({
+const sameIconTextOf = ({ sameIconRounds, sameIconCells }: EffectSetup, size: number): string => {
+  const cells = shownCellCountOf(sameIconCells, size * size);
+  return cells >= size * size
+    ? handout.effects.sameIcon(sameIconRounds)
+    : handout.effects.sameIconCells(cells, sameIconRounds);
+};
+
+const effectTextsOf = (setup: EffectSetup, size: number): Record<EffectId, string> => ({
   none: handout.effects.none,
   "pick-obstacle": handout.effects.pickObstacle,
   "clear-obstacles": handout.effects.clearObstacles,
   "place-obstacle": handout.effects.placeObstacle,
   "take-random": handout.effects.takeRandom(RANDOM_TAKE_CELLS),
   invincible: handout.effects.invincible,
-  "same-icon": handout.effects.sameIcon(sameIconRounds),
+  "same-icon": sameIconTextOf(setup, size),
 });
 
 const textCell = (text: string): DocCell => ({ kind: "text", text });
 
-const shapeRowOf = (scoring: Scoring, effectSetup: EffectSetup, id: ShapeId): DocCell[] => [
+const shapeRowOf = (
+  scoring: Scoring,
+  effectSetup: EffectSetup,
+  size: number,
+  id: ShapeId,
+): DocCell[] => [
   {
     kind: "diagram",
     diagram: diagramOfPattern(SHAPE_PATTERNS[id].variants[0]!, shapesMessages.shapeNames[id]),
   },
   textCell(shapesMessages.shapeNames[id]),
   textCell(String(pointsOfShape(scoring, id))),
-  textCell(effectTextsOf(effectSetup)[effectOfShape(effectSetup, id)]),
+  textCell(effectTextsOf(effectSetup, size)[effectOfShape(effectSetup, id)]),
 ];
 
-export const shapeTableOf = (scoring: Scoring, effectSetup: EffectSetup): DocBlock => ({
+export const shapeTableOf = (
+  scoring: Scoring,
+  effectSetup: EffectSetup,
+  size: number,
+): DocBlock => ({
   kind: "table",
   header: handout.tableHeader,
-  rows: SHAPE_IDS.map((id) => shapeRowOf(scoring, effectSetup, id)),
+  rows: SHAPE_IDS.map((id) => shapeRowOf(scoring, effectSetup, size, id)),
 });
 
 const rotatedShapeNames = (): string[] =>
@@ -88,7 +105,7 @@ export const shapesSlotsOf = ({
   fragments: {
     teamColors: [teamColorsOf(teams)],
     flow: [flowListOf(guide)],
-    shapeTable: [shapeTableOf(scoring, effectSetup)],
+    shapeTable: [shapeTableOf(scoring, effectSetup, size)],
     turnGm: turnGmBlocks(),
   },
 });

@@ -15,6 +15,7 @@ export const shapesMessages = {
   shapePoints: "形の点",
   shapeEffects: "形の効果",
   sameIconRounds: "そろえるラウンド数",
+  sameIconCells: "そろえるマス数",
   sameIconLeft: "アイコンをそろえる",
   grantReset: (team: number) => `チーム ${team} にリセットを許す`,
   shapeNames: {
@@ -45,6 +46,8 @@ export const shapesMessages = {
       takeRandom: (takes: number) => `自陣の空きマスをランダムに ${takes} マス塗る`,
       invincible: "中央のマスが無敵になる",
       sameIcon: (rounds: number) => `相手の盤面のアイコンを ${rounds} ラウンドの間同一にする`,
+      sameIconCells: (cells: number, rounds: number) =>
+        `相手の盤面のランダムな ${cells} マスのアイコンを ${rounds} ラウンドの間同一にする`,
     },
   },
 } as const;

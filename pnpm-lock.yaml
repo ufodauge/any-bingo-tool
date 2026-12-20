@@ -303,6 +303,9 @@ importers:
       '@any-bingo/plugin-rule-shapes':
         specifier: workspace:*
         version: link:packages/plugin-rule-shapes
+      '@any-bingo/plugin-same-icon':
+        specifier: workspace:*
+        version: link:packages/plugin-same-icon
       '@any-bingo/plugin-score':
         specifier: workspace:*
         version: link:packages/plugin-score
@@ -517,6 +520,19 @@ importers:
         version: link:../engine
 
   packages/plugin-rule-shapes:
+    dependencies:
+      '@any-bingo/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@any-bingo/rule-kit':
+        specifier: workspace:*
+        version: link:../rule-kit
+    devDependencies:
+      '@any-bingo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/plugin-same-icon:
     dependencies:
       '@any-bingo/contract':
         specifier: workspace:*

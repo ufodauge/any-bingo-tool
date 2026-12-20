@@ -1,4 +1,6 @@
 import { enumOf, refine, struct, uint, type Infer } from "@any-bingo/contract/codec/codec.ts";
+import { MARK_CELLS_MAX } from "@any-bingo/contract/limits.ts";
+import { storedCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 
 import { hasCenter, SHAPE_IDS, type ShapeId } from "#/shapes.ts";
 
@@ -58,6 +60,7 @@ export const effectSetupCodec = refine(
   struct({
     assignment: effectsOfShapesCodec,
     sameIconRounds: uint({ min: SAME_ICON_ROUNDS_MIN, max: SAME_ICON_ROUNDS_MAX }),
+    sameIconCells: uint({ min: 1, max: MARK_CELLS_MAX }),
   }),
   ({ assignment }) => isAssignmentAvailable(assignment),
   "An effect that needs a center cannot belong to a shape without one",
@@ -75,6 +78,7 @@ export const DEFAULT_EFFECT_SETUP: EffectSetup = {
     hold: "invincible",
   },
   sameIconRounds: DEFAULT_SAME_ICON_ROUNDS,
+  sameIconCells: MARK_CELLS_MAX,
 };
 
 export const effectsAvailableFor = (shape: ShapeId): EffectId[] =>
@@ -98,4 +102,13 @@ export const withShapeEffect = (
 export const withSameIconRounds = (setup: EffectSetup, rounds: number): EffectSetup => ({
   ...setup,
   sameIconRounds: Math.min(Math.max(rounds, SAME_ICON_ROUNDS_MIN), SAME_ICON_ROUNDS_MAX),
+});
+
+export const withSameIconCells = (
+  setup: EffectSetup,
+  cells: number,
+  cellCount: number,
+): EffectSetup => ({
+  ...setup,
+  sameIconCells: storedCellCountOf(cells, cellCount),
 });
