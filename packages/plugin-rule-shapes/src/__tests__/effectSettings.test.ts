@@ -3,7 +3,7 @@ import { MARK_CELLS_MAX } from "@any-bingo/contract/limits.ts";
 import { NO_INPUT } from "@any-bingo/contract/view.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { SIDE, contextWith, setStateOf } from "#/__tests__/support.ts";
+import { SIDE, contextWith, setStateOf, settingNodesOf } from "#/__tests__/support.ts";
 import {
   DEFAULT_EFFECT_SETUP,
   effectsAvailableFor,
@@ -18,18 +18,14 @@ import { SHAPE_IDS } from "#/shapes.ts";
 import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts";
 
 describe("形の効果の設定", () => {
-  const effectNodesOf = (ctx: ReturnType<typeof contextWith>) => {
-    const disclosure = (shapesPlugin.views?.settings?.(ctx) ?? []).find(
-      (node) => node.kind === "disclosure" && node.label === shapesMessages.shapeEffects,
-    );
-    if (disclosure?.kind !== "disclosure") throw new Error("effects disclosure is missing");
-    return disclosure.children;
-  };
+  const effectNodesOf = (ctx: ReturnType<typeof contextWith>) =>
+    settingNodesOf(shapesPlugin.views?.settings?.(ctx) ?? []);
 
   const rowOf = (ctx: ReturnType<typeof contextWith>, shape: (typeof SHAPE_IDS)[number]) => {
     const node = effectNodesOf(ctx).find(
       (candidate) =>
-        candidate.kind === "segmented" && candidate.label === shapesMessages.shapeNames[shape],
+        candidate.kind === "segmented" &&
+        candidate.label === shapesMessages.shapeEffectOf(shapesMessages.shapeNames[shape]),
     );
     if (node?.kind !== "segmented") throw new Error(`${shape} is missing`);
     return node;
@@ -49,6 +45,29 @@ describe("形の効果の設定", () => {
       shapesPlugin.handleIntent!(ctx, row.intent, { kind: "number", value: index }),
     );
   };
+
+  test("形の点と効果は 1 つの折りたたみに、形ごとの 1 行 (点と効果) で並び、使うときのそろえる設定も同じ中に入る", () => {
+    const using = contextWith({
+      effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
+    });
+    const disclosures = (shapesPlugin.views?.settings?.(using) ?? []).filter(
+      (node) => node.kind === "disclosure",
+    );
+    expect(disclosures).toHaveLength(1);
+    const inside = settingNodesOf(
+      disclosures[0]?.kind === "disclosure" ? disclosures[0].children : [],
+    );
+    for (const shape of SHAPE_IDS) {
+      const row = inside.find(
+        (node) => node.kind === "group" && node.label === shapesMessages.shapeNames[shape],
+      );
+      if (row?.kind !== "group") throw new Error(`${shape} row is missing`);
+      expect(row.children.map(({ kind }) => kind)).toEqual(["number", "segmented"]);
+    }
+    const labels = inside.flatMap((node) => (node.kind === "number" ? [node.label] : []));
+    expect(labels).toContain(shapesMessages.sameIconRounds);
+    expect(labels).toContain(shapesMessages.sameIconCells);
+  });
 
   test("形ごとに効果の選択を出し、今の効果が選ばれている", () => {
     const ctx = contextWith();
@@ -92,7 +111,10 @@ describe("形の効果の設定", () => {
     const ctx = contextWith({
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
     });
-    const node = effectNodesOf(ctx).find((candidate) => candidate.kind === "number");
+    const node = effectNodesOf(ctx).find(
+      (candidate) =>
+        candidate.kind === "number" && candidate.label === shapesMessages.sameIconRounds,
+    );
     if (node?.kind !== "number") throw new Error("rounds input is missing");
     const write = (value: number) =>
       setStateOf(shapesPlugin.handleIntent!(ctx, node.intent, { kind: "number", value }));

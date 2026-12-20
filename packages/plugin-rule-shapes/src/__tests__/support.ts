@@ -6,6 +6,7 @@ import type { TeamsQuery } from "@any-bingo/contract/ports/teams.ts";
 import { tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
 import type { Tile } from "@any-bingo/contract/topology/topology.ts";
 import { SplitMix64 } from "@any-bingo/contract/util/random.ts";
+import type { ViewNode } from "@any-bingo/contract/view.ts";
 import { gridBoards } from "@any-bingo/engine/testing/boards.ts";
 import { createHarness, iconsNamed } from "@any-bingo/engine/testing/harness.ts";
 
@@ -123,3 +124,10 @@ export const paintCommandsOf = (ops: readonly Op[]) =>
 
 export const markOf = (ctx: ReturnType<typeof contextWith>, boardIndex: number, key: number) =>
   shapesPlugin.decorateTile?.(ctx, { boardIndex, tile: unitTile(key), tileIndex: key })?.marks;
+
+export const settingNodesOf = <I>(nodes: readonly ViewNode<I>[]): ViewNode<I>[] =>
+  nodes.flatMap((node) =>
+    node.kind === "group" || node.kind === "disclosure"
+      ? [node, ...settingNodesOf(node.children)]
+      : [node],
+  );

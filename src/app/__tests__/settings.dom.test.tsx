@@ -1,6 +1,8 @@
 /// <reference types="node" />
 // @vitest-environment jsdom
 import { bingoMessages } from "@any-bingo/plugin-rule-bingo/messages.ts";
+import { shapesMessages } from "@any-bingo/plugin-rule-shapes/messages.ts";
+import { shapesPlugin } from "@any-bingo/plugin-rule-shapes/plugin.ts";
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, test } from "vite-plus/test";
 
@@ -27,10 +29,45 @@ const settings = () => within(outermostDialog());
 
 const BINGO_TAG = builtinRegistry.pluginById("rule-bingo")!.tag!;
 
+const SHAPES_TAG = builtinRegistry.pluginById(shapesPlugin.id)!.tag!;
+
+const openShapesSettings = (): void => {
+  openApp((status) => ({
+    ...withRuleTag(status, SHAPES_TAG),
+    core: {
+      ...withRuleTag(status, SHAPES_TAG).core,
+      boardSize: 6,
+      boardCount: 2,
+      seedScope: "per-board",
+    },
+  }));
+  openSettings();
+};
+
 const planDialog = () => within(outermostDialog());
 
 const chosenRuleTag = (app: ReturnType<typeof openApp>): number =>
   app.store.get(gameStatusAtom).core.ruleTag;
+
+describe("ルールの設定のまとまり", () => {
+  test("選んだルールの設定は、ルールの名前の付いた 1 つのまとまりに入る", () => {
+    openShapesSettings();
+
+    const group = settings().getByRole("group", { name: shapesMessages.label });
+
+    expect(group.getAttribute("data-slot-settings")).toBe("rule");
+    expect(
+      within(group).getByRole("group", { name: shapesMessages.shapeNames.triple }),
+    ).toBeDefined();
+  });
+
+  test("ルールを選ばないと、ルールの設定のまとまりは出ない", () => {
+    openApp();
+    openSettings();
+
+    expect(settings().queryByRole("group", { name: shapesMessages.label })).toBeNull();
+  });
+});
 
 describe("ルールの選択", () => {
   test("条件に合わないルールを選ぶと、ルールは選ばずに確認のダイアログが出る", () => {

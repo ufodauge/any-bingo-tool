@@ -7,7 +7,7 @@ export type Choice = { readonly icon: IconName; readonly label: string };
 
 export type SwatchShape = "fill" | "ring" | "bar";
 
-export type Arrangement = "row" | "wrap" | "column";
+export type Arrangement = "row" | "wrap" | "column" | "table";
 
 export const HOTKEYS = ["enter"] as const;
 

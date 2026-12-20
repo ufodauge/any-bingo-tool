@@ -18,7 +18,7 @@ import { shapesMessages } from "#/messages.ts";
 import { toggleDraftOnClick } from "#/placement.ts";
 import { grantReset, resetNodes, spendResetRight } from "#/resets.ts";
 import { handleTurnIntent, pickObstacle, startNewGame } from "#/round.ts";
-import { boardCellCountOf, effectSettingsOf, scoringSettingsOf } from "#/settingsView.ts";
+import { boardCellCountOf, shapesSettingsOf } from "#/settingsView.ts";
 import {
   setEnforcement,
   setResetScore,
@@ -73,11 +73,13 @@ export const shapesPlugin = definePlugin<ShapesShape>({
       }),
     boardHeader: resetNodes,
     teamColumn: (ctx, teamIndex) => teamColumnOf(ctx, teamIndex + 1),
-    settings: (ctx) => [
-      enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT),
-      ...scoringSettingsOf(ctx.state.scoring),
-      ...effectSettingsOf(ctx.state.effectSetup, boardCellCountOf(ctx)),
-    ],
+    settings: (ctx) =>
+      shapesSettingsOf(
+        enforcementSetting(ctx.state.enforcement, SET_ENFORCEMENT),
+        ctx.state.scoring,
+        ctx.state.effectSetup,
+        boardCellCountOf(ctx),
+      ),
     prompt: pickPromptOf,
   },
   handleIntent: (ctx, intent, input) => {

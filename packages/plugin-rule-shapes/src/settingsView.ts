@@ -56,83 +56,113 @@ export const boardCellCountOf = (ctx: ShapesContext): number => {
   return size * size;
 };
 
-export const scoringSettingsOf = (scoring: Scoring): ViewNode<ShapesIntent>[] => [
-  {
-    kind: "number",
-    icon: "trophy",
-    label: shapesMessages.winScore,
-    value: scoring.winScore,
-    min: WIN_SCORE_MIN,
-    max: WIN_SCORE_MAX,
-    intent: SET_WIN_SCORE,
-  },
-  {
-    kind: "number",
-    icon: "shuffle",
-    label: shapesMessages.resetScore,
-    value: scoring.resetScore,
-    min: RESET_SCORE_MIN,
-    max: resetScoreMaxOf(scoring),
-    intent: SET_RESET_SCORE,
-  },
-  {
-    kind: "disclosure",
-    icon: "shapes",
-    label: shapesMessages.shapePoints,
-    children: SHAPE_IDS.map((shape) => ({
+const ruleScoreSettingsOf = (
+  enforcement: ViewNode<ShapesIntent>,
+  scoring: Scoring,
+): ViewNode<ShapesIntent> => ({
+  kind: "group",
+  arrangement: "wrap",
+  children: [
+    enforcement,
+    {
       kind: "number",
-      icon: SHAPE_ICONS[shape],
-      label: shapesMessages.shapeNames[shape],
-      value: scoring.shapePoints[shape],
-      min: SHAPE_POINTS_MIN,
-      max: SHAPE_POINTS_MAX,
-      intent: { kind: "set-shape-points", shape },
-    })),
-  },
-];
+      icon: "trophy",
+      label: shapesMessages.winScore,
+      value: scoring.winScore,
+      min: WIN_SCORE_MIN,
+      max: WIN_SCORE_MAX,
+      intent: SET_WIN_SCORE,
+    },
+    {
+      kind: "number",
+      icon: "shuffle",
+      label: shapesMessages.resetScore,
+      value: scoring.resetScore,
+      min: RESET_SCORE_MIN,
+      max: resetScoreMaxOf(scoring),
+      intent: SET_RESET_SCORE,
+    },
+  ],
+});
 
-export const effectSettingsOf = (
+const shapeRowOf = (
+  shape: ShapeId,
+  scoring: Scoring,
   setup: EffectSetup,
-  cellCount: number,
-): ViewNode<ShapesIntent>[] => [
-  {
-    kind: "disclosure",
-    icon: "puzzle",
-    label: shapesMessages.shapeEffects,
+): ViewNode<ShapesIntent> => {
+  const shapeName = shapesMessages.shapeNames[shape];
+  const effects = effectsAvailableFor(shape);
+  return {
+    kind: "group",
+    label: shapeName,
+    arrangement: "row",
     children: [
-      ...SHAPE_IDS.map((shape): ViewNode<ShapesIntent> => ({
-        kind: "segmented",
+      {
+        kind: "number",
         icon: SHAPE_ICONS[shape],
-        label: shapesMessages.shapeNames[shape],
-        options: effectsAvailableFor(shape).map((effect) => ({
+        label: shapesMessages.shapePointsOf(shapeName),
+        value: scoring.shapePoints[shape],
+        min: SHAPE_POINTS_MIN,
+        max: SHAPE_POINTS_MAX,
+        intent: { kind: "set-shape-points", shape },
+      },
+      {
+        kind: "segmented",
+        label: shapesMessages.shapeEffectOf(shapeName),
+        options: effects.map((effect) => ({
           icon: EFFECT_ICONS[effect],
           label: shapesMessages.effectNames[effect],
         })),
-        selected: effectsAvailableFor(shape).indexOf(effectOfShape(setup, shape)),
+        selected: effects.indexOf(effectOfShape(setup, shape)),
         intent: { kind: "set-shape-effect", shape },
-      })),
-      ...(isEffectInUse(setup, "same-icon")
-        ? [
-            {
-              kind: "number",
-              icon: EFFECT_ICONS["same-icon"],
-              label: shapesMessages.sameIconRounds,
-              value: setup.sameIconRounds,
-              min: SAME_ICON_ROUNDS_MIN,
-              max: SAME_ICON_ROUNDS_MAX,
-              intent: SET_SAME_ICON_ROUNDS,
-            } satisfies ViewNode<ShapesIntent>,
-            {
-              kind: "number",
-              icon: EFFECT_ICONS["same-icon"],
-              label: shapesMessages.sameIconCells,
-              value: shownCellCountOf(setup.sameIconCells, cellCount),
-              min: 1,
-              max: cellCount,
-              intent: SET_SAME_ICON_CELLS,
-            } satisfies ViewNode<ShapesIntent>,
-          ]
-        : []),
+      },
+    ],
+  };
+};
+
+const sameIconSettingsOf = (setup: EffectSetup, cellCount: number): ViewNode<ShapesIntent> => ({
+  kind: "group",
+  arrangement: "wrap",
+  children: [
+    {
+      kind: "number",
+      icon: EFFECT_ICONS["same-icon"],
+      label: shapesMessages.sameIconRounds,
+      value: setup.sameIconRounds,
+      min: SAME_ICON_ROUNDS_MIN,
+      max: SAME_ICON_ROUNDS_MAX,
+      intent: SET_SAME_ICON_ROUNDS,
+    },
+    {
+      kind: "number",
+      icon: "hash",
+      label: shapesMessages.sameIconCells,
+      value: shownCellCountOf(setup.sameIconCells, cellCount),
+      min: 1,
+      max: cellCount,
+      intent: SET_SAME_ICON_CELLS,
+    },
+  ],
+});
+
+export const shapesSettingsOf = (
+  enforcement: ViewNode<ShapesIntent>,
+  scoring: Scoring,
+  setup: EffectSetup,
+  cellCount: number,
+): ViewNode<ShapesIntent>[] => [
+  ruleScoreSettingsOf(enforcement, scoring),
+  {
+    kind: "disclosure",
+    icon: "shapes",
+    label: shapesMessages.shapes,
+    children: [
+      {
+        kind: "group",
+        arrangement: "table",
+        children: SHAPE_IDS.map((shape) => shapeRowOf(shape, scoring, setup)),
+      },
+      ...(isEffectInUse(setup, "same-icon") ? [sameIconSettingsOf(setup, cellCount)] : []),
     ],
   },
 ];

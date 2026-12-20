@@ -1,7 +1,7 @@
 import { decodeFromBytes, encodeToBytes } from "@any-bingo/contract/codec/codec.ts";
 import { describe, expect, test } from "vite-plus/test";
 
-import { contextWith, setStateOf } from "#/__tests__/support.ts";
+import { contextWith, setStateOf, settingNodesOf } from "#/__tests__/support.ts";
 import { shapesMessages } from "#/messages.ts";
 import { shapesPlugin } from "#/plugin.ts";
 import {
@@ -19,7 +19,9 @@ import { emptyShapesState, shapesStateCodec, type ShapesState } from "#/state.ts
 describe("設定", () => {
   test("お邪魔のマスを塗らせない設定をトグルで出し、選んだ値を状態に書く", () => {
     const ctx = contextWith();
-    const [setting] = shapesPlugin.views?.settings?.(ctx) ?? [];
+    const setting = settingNodesOf(shapesPlugin.views?.settings?.(ctx) ?? []).find(
+      (node) => node.kind === "toggle",
+    );
     expect(setting).toMatchObject({ kind: "toggle", pressed: false });
     const ops = shapesPlugin.handleIntent!(
       ctx,
@@ -30,9 +32,10 @@ describe("設定", () => {
   });
 
   const numberNodesOf = (ctx: ReturnType<typeof contextWith>) =>
-    (shapesPlugin.views?.settings?.(ctx) ?? []).flatMap((node) =>
-      node.kind === "disclosure" ? node.children : [node],
-    );
+    settingNodesOf(shapesPlugin.views?.settings?.(ctx) ?? []);
+
+  const pointsLabelOf = (shape: (typeof SHAPE_IDS)[number]) =>
+    shapesMessages.shapePointsOf(shapesMessages.shapeNames[shape]);
 
   const inputOf = (ctx: ReturnType<typeof contextWith>, label: string) => {
     const node = numberNodesOf(ctx).find(
@@ -55,10 +58,10 @@ describe("設定", () => {
       value: scoring.resetScore,
       max: resetScoreMaxOf(scoring),
     });
-    expect(inputOf(ctx, shapesMessages.shapeNames.hold).value).toBe(6);
-    expect(
-      SHAPE_IDS.every((id) => inputOf(ctx, shapesMessages.shapeNames[id]).max === SHAPE_POINTS_MAX),
-    ).toBe(true);
+    expect(inputOf(ctx, pointsLabelOf("hold")).value).toBe(6);
+    expect(SHAPE_IDS.every((id) => inputOf(ctx, pointsLabelOf(id)).max === SHAPE_POINTS_MAX)).toBe(
+      true,
+    );
   });
 
   test("勝ち点を書くと状態に入り、リセット点は勝ち点より小さい値に収まる", () => {
@@ -79,7 +82,7 @@ describe("設定", () => {
 
   test("形の点を書くと、その形だけが変わる", () => {
     const ctx = contextWith();
-    expect(write(ctx, shapesMessages.shapeNames.plus, 5).scoring).toEqual(
+    expect(write(ctx, pointsLabelOf("plus"), 5).scoring).toEqual(
       withShapePoints(DEFAULT_SCORING, "plus", 5),
     );
   });
