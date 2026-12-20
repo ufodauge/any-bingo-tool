@@ -7,6 +7,8 @@ import { nodeOfKind } from "@any-bingo/engine/testing/viewNodes.ts";
 import { describe, expect, test } from "vite-plus/test";
 
 import { candidatesOf, pickRandomReplacement } from "#/candidates.ts";
+import { iconPrefsLocal, type IconPrefs } from "#/iconPrefs.ts";
+import { replaceContentMessages } from "#/messages.ts";
 import { REPLACE_CONTENT_VALUE_MAX, replaceContentPlugin, replaceContentState } from "#/plugin.ts";
 
 const REPLACE_CONTENT_TAG = 23;
@@ -18,12 +20,17 @@ const unitTile = (key: number): Tile => ({
   width: 1,
   height: 1,
 });
-const replaceContext = (rows: number[][], labels = ICON_LABELS) =>
+const prefs = (patch: Partial<IconPrefs> = {}): IconPrefs => ({
+  ...iconPrefsLocal.empty(),
+  ...patch,
+});
+const replaceContext = (rows: number[][], labels = ICON_LABELS, patch: Partial<IconPrefs> = {}) =>
   createHarness({
     plugins: [erasePlugin(replaceContentPlugin)],
     boards: gridBoards({ size: 3, count: 1 }),
     icons: iconsNamed(labels),
     sections: { [REPLACE_CONTENT_TAG]: rows },
+    locals: { "replace-content": prefs(patch) },
   }).contextFor(replaceContentPlugin);
 
 const emptyRow = () => Array.from({ length: 9 }, () => 0);
@@ -54,32 +61,78 @@ describe("中身の差し替えの見た目", () => {
 });
 
 describe("中身の差し替えのメニュー", () => {
-  const menuOf = (rows: number[][], labels = ICON_LABELS) =>
-    replaceContentPlugin.views?.cellMenu?.(replaceContext(rows, labels), at(1))?.children;
-  const buttonWithIcon = (rows: number[][], icon: string, labels = ICON_LABELS) =>
-    nodeOfKind(menuOf(rows, labels), "group")?.children.find(
+  const menuOf = (rows: number[][], labels = ICON_LABELS, patch: Partial<IconPrefs> = {}) =>
+    replaceContentPlugin.views?.cellMenu?.(replaceContext(rows, labels, patch), at(1))?.children;
+  const buttonWithIcon = (menu: ReturnType<typeof menuOf>, icon: string) =>
+    nodeOfKind(menu, "group")?.children.find(
       (node) => node.kind === "button" && node.icon === icon,
     );
+  const runButton = (menu: ReturnType<typeof menuOf>) =>
+    (menu ?? []).find((node) => node.kind === "button" && node.prominence === "primary");
 
-  test("今の差し替えを見せ、全てのアイコンを候補に出す", () => {
-    const menu = menuOf([[0, 2]]);
+  test("今の差し替えを見せ、全てのアイコンを候補に出し、選んだ候補は設定から選ぶ", () => {
+    const menu = menuOf([[0, 2]], ICON_LABELS, { chosen: 3 });
     expect(nodeOfKind(nodeOfKind(menu, "group")?.children, "resource-image")).toMatchObject({
       resource: 1,
     });
     expect(nodeOfKind(menu, "resource-choices")).toMatchObject({
       items: ICON_LABELS.map((_, index) => index),
+      selected: 2,
+    });
+  });
+
+  test("候補を選んでいなければ、何も選ばれていない", () => {
+    expect(nodeOfKind(menuOf([[0, 2]]), "resource-choices")?.selected).toBeUndefined();
+  });
+
+  test("アイコンが無ければランダムは押せない", () => {
+    expect(buttonWithIcon(menuOf([[]]), "dice-5")).toMatchObject({ disabled: false });
+    expect(buttonWithIcon(menuOf([[]], []), "dice-5")).toMatchObject({ disabled: true });
+  });
+
+  test("差し替えが無ければ、元に戻す操作を出さない", () => {
+    expect(buttonWithIcon(menuOf([[0, 2]]), "undo-2")).toBeDefined();
+    expect(buttonWithIcon(menuOf([[]]), "undo-2")).toBeUndefined();
+  });
+
+  test("対象の選択肢は 3 つで、選んでいる対象を示す", () => {
+    expect(
+      nodeOfKind(menuOf([[]], ICON_LABELS, { target: "neighbors" }), "segmented"),
+    ).toMatchObject({
+      label: replaceContentMessages.targetsLabel,
+      options: [{ icon: "square" }, { icon: "move" }, { icon: "shuffle" }],
       selected: 1,
     });
   });
 
-  test("アイコンが無ければランダムは押せない", () => {
-    expect(buttonWithIcon([[]], "dice-5")).toMatchObject({ disabled: false });
-    expect(buttonWithIcon([[]], "dice-5", [])).toMatchObject({ disabled: true });
+  test("ランダムのときだけ、マスの数の入力を出し、上限は候補の数にする", () => {
+    const countOf = (patch: Partial<IconPrefs>) =>
+      nodeOfKind(
+        menuOf([[]], ICON_LABELS, patch)?.flatMap((node) =>
+          node.kind === "group" ? node.children : [],
+        ),
+        "number",
+      );
+    expect(countOf({ target: "self" })).toBeUndefined();
+    expect(countOf({ target: "random", count: 20, chosen: 1 })).toMatchObject({
+      value: 9,
+      min: 1,
+      max: 9,
+    });
   });
 
-  test("差し替えが無ければ、元に戻す操作を出さない", () => {
-    expect(buttonWithIcon([[0, 2]], "undo-2")).toBeDefined();
-    expect(buttonWithIcon([[]], "undo-2")).toBeUndefined();
+  test("主の操作は、候補を選んでいて、差し替えるマスがあるときだけ出す", () => {
+    expect(runButton(menuOf([[]]))).toBeUndefined();
+    expect(runButton(menuOf([[]], ICON_LABELS, { chosen: 1 }))).toMatchObject({
+      label: replaceContentMessages.run,
+      closesMenu: true,
+    });
+    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1 }))).toBeUndefined();
+    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1, overwrite: true }))).toBeDefined();
+  });
+
+  test("アイコンの数を超えた選択は、選んでいないものとして扱う", () => {
+    expect(runButton(menuOf([[]], ICON_LABELS, { chosen: 9 }))).toBeUndefined();
   });
 });
 
@@ -89,32 +142,100 @@ describe("中身の差し替えの操作", () => {
     intent: Parameters<NonNullable<typeof replaceContentPlugin.handleIntent>>[1],
     input = NO_INPUT,
     labels = ICON_LABELS,
-  ) => replaceContentPlugin.handleIntent?.(replaceContext(rows, labels), intent, input);
+    patch: Partial<IconPrefs> = {},
+  ) => replaceContentPlugin.handleIntent?.(replaceContext(rows, labels, patch), intent, input);
   const address = { boardIndex: 0, key: 4 };
+  const local = (patch: Partial<IconPrefs>) => [{ kind: "set-local", value: prefs(patch) }];
+  const run = (rows: number[][], patch: Partial<IconPrefs>) =>
+    handle(rows, { kind: "run", ...address }, NO_INPUT, ICON_LABELS, patch);
 
-  test("候補を選ぶと、そのマスに資源の番号 + 1 を書く。範囲外は無視する", () => {
-    expect(handle([[]], { kind: "choose", ...address }, { kind: "number", value: 2 })).toEqual([
-      setState(rowWith({ 4: 3 })),
-    ]);
-    expect(handle([[]], { kind: "choose", ...address }, { kind: "number", value: 3 })).toEqual([]);
-    expect(handle([[]], { kind: "choose", ...address }, NO_INPUT)).toEqual([]);
+  test("候補を選ぶと、資源の番号 + 1 を選択に書くだけで、盤面は変えない。範囲外は無視する", () => {
+    expect(handle([[]], { kind: "choose" }, { kind: "number", value: 2 })).toEqual(
+      local({ chosen: 3 }),
+    );
+    expect(handle([[]], { kind: "choose" }, { kind: "number", value: 3 })).toEqual([]);
+    expect(handle([[]], { kind: "choose" }, NO_INPUT)).toEqual([]);
   });
 
-  test("外すと 0 に戻す", () => {
-    expect(handle([rowWith({ 4: 2 })], { kind: "clear", ...address })).toEqual([
-      setState(emptyRow()),
+  test("外すと、そのマスだけ 0 に戻す", () => {
+    expect(handle([rowWith({ 4: 2, 5: 1 })], { kind: "clear", ...address })).toEqual([
+      setState(rowWith({ 5: 1 })),
     ]);
   });
 
-  test("ランダムは、今の差し替え以外を、状態から決まる乱数で選ぶ", () => {
-    const pick = () => handle([rowWith({ 4: 1 })], { kind: "pick-random", ...address });
+  test("ランダムは、今の選択以外を、状態から決まる乱数で選択に書く", () => {
+    const pick = () =>
+      handle([[]], { kind: "pick-random", ...address }, NO_INPUT, ICON_LABELS, { chosen: 1 });
     const [op] = pick() ?? [];
-    expect(op).not.toEqual(setState(rowWith({ 4: 1 })));
+    expect(op).toMatchObject({ kind: "set-local" });
+    expect(op).not.toEqual(local({ chosen: 1 })[0]);
     expect(pick()).toEqual([op]);
   });
 
   test("アイコンが無ければランダムは何もしない", () => {
     expect(handle([[]], { kind: "pick-random", ...address }, NO_INPUT, [])).toEqual([]);
+  });
+
+  test("対象・上書き・個数を、メモリだけの設定に書く", () => {
+    expect(handle([[]], { kind: "choose-target" }, { kind: "number", value: 2 })).toEqual(
+      local({ target: "random" }),
+    );
+    expect(handle([[]], { kind: "choose-target" }, { kind: "number", value: 7 })).toEqual([]);
+    expect(handle([[]], { kind: "toggle-overwrite" }, { kind: "boolean", value: true })).toEqual(
+      local({ overwrite: true }),
+    );
+    expect(handle([[]], { kind: "choose-count" }, { kind: "number", value: 4.7 })).toEqual(
+      local({ count: 4 }),
+    );
+    expect(iconPrefsLocal.persistence).toBe("session");
+    expect(iconPrefsLocal.accept(prefs({ chosen: 2 }))).toEqual(prefs({ chosen: 2 }));
+    expect(iconPrefsLocal.accept({ ...prefs(), chosen: -1 })).toBeUndefined();
+  });
+
+  test("差し替え: このマスのみ。差し替え済みは、上書きしないと変えない", () => {
+    expect(run([[]], { chosen: 2 })).toEqual([setState(rowWith({ 4: 2 }))]);
+    expect(run([rowWith({ 4: 3 })], { chosen: 2 })).toEqual([]);
+    expect(run([rowWith({ 4: 3 })], { chosen: 2, overwrite: true })).toEqual([
+      setState(rowWith({ 4: 2 })),
+    ]);
+  });
+
+  test("差し替え: 上下左右のうち、差し替え済みでない隣だけ書く", () => {
+    expect(run([rowWith({ 1: 3 })], { chosen: 2, target: "neighbors" })).toEqual([
+      setState(rowWith({ 1: 3, 3: 2, 5: 2, 7: 2 })),
+    ]);
+    expect(run([rowWith({ 1: 3 })], { chosen: 2, target: "neighbors", overwrite: true })).toEqual([
+      setState(rowWith({ 1: 2, 3: 2, 5: 2, 7: 2 })),
+    ]);
+  });
+
+  test("差し替え: ランダムは数だけ、差し替え済みでないマスから選び、同じ状態なら同じ結果になる", () => {
+    const patch = { chosen: 1, target: "random", count: 3 } as const;
+    const rows = [rowWith({ 0: 2, 1: 2 })];
+    const first = run(rows, patch);
+    const row = ((first ?? [])[0] as { value: number[][] }).value[0]!;
+    const written = row.flatMap((value, key) => (value === 1 ? [key] : []));
+    expect(written).toHaveLength(3);
+    expect(written.every((key) => key >= 2)).toBe(true);
+    expect(run(rows, patch)).toEqual(first);
+  });
+
+  test("差し替え: ランダムの数が候補より多ければ、候補をすべて書く", () => {
+    const rows = [rowWith({ 0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 })];
+    expect(run(rows, { chosen: 1, target: "random", count: 9 })).toEqual([
+      setState(rowWith({ 0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 1, 8: 1 })),
+    ]);
+  });
+
+  test("差し替え: 上書きのランダムは、選んだ候補と違うマスだけを対象にする", () => {
+    const rows = [rowWith({ 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 })];
+    expect(run(rows, { chosen: 1, target: "random", count: 9, overwrite: true })).toEqual([
+      setState(rowWith({ 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 })),
+    ]);
+  });
+
+  test("候補を選んでいなければ、差し替えない", () => {
+    expect(run([[]], {})).toEqual([]);
   });
 });
 

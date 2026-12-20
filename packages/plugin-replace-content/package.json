@@ -10,7 +10,8 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@any-bingo/contract": "workspace:*"
+    "@any-bingo/contract": "workspace:*",
+    "@any-bingo/rule-kit": "workspace:*"
   },
   "devDependencies": {
     "@any-bingo/engine": "workspace:*"

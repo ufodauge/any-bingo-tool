@@ -1,8 +1,8 @@
 import { representativeColorOf, type TeamNumber } from "@any-bingo/contract/ports/teams.ts";
 import { shuffleArrayWith } from "@any-bingo/contract/util/random.ts";
-import { pickIconCells } from "@any-bingo/rule-kit/iconCells.ts";
 import { boardOfTeam } from "@any-bingo/rule-kit/ownership.ts";
 
+import { pickIconCells } from "#/iconCells.ts";
 import {
   opponentBoardOf,
   withColors,

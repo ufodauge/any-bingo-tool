@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { computeTargets, targetCandidates } from "#/cellActions.ts";
+import {
+  cellTargetPrefsLocal,
+  computeTargets,
+  countFromInput,
+  countRangeOf,
+  targetCandidates,
+} from "#/cellTargets.ts";
 
 const allKeys = [0, 3, 5, 8];
 const row = [1, 0, 0, 0, 0, 2, 0, 0, 0];
@@ -8,9 +14,10 @@ const params = {
   overwrite: false,
   key: 3,
   row,
+  empty: 0,
+  value: 1,
   neighbors: [0, 5, 8],
   allKeys,
-  color: 1,
 };
 const FIRST = () => 0;
 
@@ -51,5 +58,36 @@ describe("computeTargets", () => {
       3, 5, 8,
     ]);
     expect(computeTargets({ ...random, count: 0 }, FIRST)).toEqual([]);
+  });
+});
+
+describe("空の値", () => {
+  test("空とする値は呼び出し側が決める", () => {
+    const other = { ...params, empty: 9, row: [9, 9, 9, 4, 9, 9, 9, 9, 9] };
+    expect(targetCandidates({ ...other, target: "self" })).toEqual([]);
+    expect(targetCandidates({ ...other, target: "neighbors" })).toEqual([0, 5, 8]);
+  });
+});
+
+describe("個数", () => {
+  test("入力は整数に切り捨て、1 未満や数でないときは 1 にする", () => {
+    expect(countFromInput({ kind: "number", value: 4.7 })).toBe(4);
+    expect(countFromInput({ kind: "number", value: -2 })).toBe(1);
+    expect(countFromInput({ kind: "none" })).toBe(1);
+  });
+
+  test("上限は候補の数で、候補がなくても 1", () => {
+    expect(countRangeOf(20, 9)).toEqual({ value: 9, min: 1, max: 9 });
+    expect(countRangeOf(3, 0)).toEqual({ value: 1, min: 1, max: 1 });
+  });
+});
+
+describe("メニューの設定", () => {
+  test("端末に残さず、自分の形だけを受け入れる", () => {
+    const prefs = cellTargetPrefsLocal.empty();
+    expect(cellTargetPrefsLocal.persistence).toBe("session");
+    expect(cellTargetPrefsLocal.accept(prefs)).toEqual(prefs);
+    expect(cellTargetPrefsLocal.accept({ ...prefs, target: "x" })).toBeUndefined();
+    expect(cellTargetPrefsLocal.accept({ ...prefs, count: 0 })).toBeUndefined();
   });
 });

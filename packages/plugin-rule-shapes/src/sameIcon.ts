@@ -1,8 +1,8 @@
 import { merge, struct, uint, type Infer } from "@any-bingo/contract/codec/codec.ts";
 import { BOARD_COUNT_MAX } from "@any-bingo/contract/limits.ts";
-import { hasIconCell, iconCellsCodec, type IconCells } from "@any-bingo/rule-kit/iconCells.ts";
 
 import { SAME_ICON_ROUNDS_MAX, SAME_ICON_ROUNDS_MIN } from "#/effects.ts";
+import { hasIconCell, iconCellsCodec, type IconCells } from "#/iconCells.ts";
 import type { ShapesState } from "#/state.ts";
 
 export const sameIconCodec = merge(

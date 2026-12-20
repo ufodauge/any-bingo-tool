@@ -4,7 +4,6 @@ import { definePlugin, type ContextOf } from "@any-bingo/contract/plugin.ts";
 import { boardPort, topologyOf } from "@any-bingo/contract/ports/board.ts";
 import { colorCountOf, teamsPort } from "@any-bingo/contract/ports/teams.ts";
 import { paintCommand, tileColorPort } from "@any-bingo/contract/ports/tileColor.ts";
-import { clamp } from "@any-bingo/contract/util/number.ts";
 import {
   booleanInputOf,
   numberInputOf,
@@ -12,15 +11,18 @@ import {
   type MenuSection,
   type ViewNode,
 } from "@any-bingo/contract/view.ts";
-
 import {
+  CELL_TARGETS,
   computeTargets,
+  countFromInput,
+  countRangeOf,
   fingerprintOf,
   targetCandidates,
   type CellTarget,
   type TargetParams,
-} from "#/cellActions.ts";
-import { CELL_TARGETS, menuPrefsLocal, type MenuPrefs } from "#/menuPrefs.ts";
+} from "@any-bingo/rule-kit/cellTargets.ts";
+
+import { menuPrefsLocal, type MenuPrefs } from "#/menuPrefs.ts";
 import { fillActionsMessages } from "#/messages.ts";
 import { swatchLabelsOf, unpaintedAndPalette } from "#/swatches.ts";
 
@@ -50,10 +52,11 @@ const TARGET_CHOICES: Readonly<Record<CellTarget, Choice>> = {
   random: { icon: "shuffle", label: fillActionsMessages.targetRandom },
 };
 
-const COUNT_MIN = 1;
+const UNPAINTED = 0;
 
 type MenuPlan = {
   readonly params: TargetParams;
+  readonly color: number;
   readonly colorCount: number;
   readonly candidateCount: number;
   readonly count: number;
@@ -65,22 +68,29 @@ const planOf = (ctx: FillActionsContext, boardIndex: number, key: number): MenuP
   const topology = topologyOf(board);
   const colorCount = colorCountOf(ctx.read(teamsPort));
   const { target, overwrite, color: chosenColor, count: chosenCount } = ctx.local;
+  const color = Math.min(chosenColor, colorCount);
   const params: TargetParams = {
     target,
     overwrite,
     key,
     row: ctx.read(tileColorPort)[boardIndex] ?? [],
+    empty: UNPAINTED,
+    value: color,
     neighbors: topology.neighbors(key),
     allKeys: topology.tiles.map((tile) => tile.key),
-    color: Math.min(chosenColor, colorCount),
   };
   const candidateCount = targetCandidates(params).length;
-  const count = clamp(chosenCount, { min: COUNT_MIN, max: Math.max(candidateCount, COUNT_MIN) });
-  return { params, colorCount, candidateCount, count };
+  return {
+    params,
+    color,
+    colorCount,
+    candidateCount,
+    count: countRangeOf(chosenCount, candidateCount).value,
+  };
 };
 
 const menuNodesOf = (
-  { params, colorCount, candidateCount, count }: MenuPlan,
+  { params, color, colorCount, candidateCount, count }: MenuPlan,
   at: TileRef,
 ): readonly ViewNode<FillActionsIntent>[] => [
   {
@@ -90,7 +100,7 @@ const menuNodesOf = (
     itemLabels: swatchLabelsOf(colorCount),
     itemTooltips: false,
     shape: "fill",
-    selected: params.color,
+    selected: color,
     intent: CHOOSE_COLOR,
   },
   {
@@ -117,9 +127,7 @@ const menuNodesOf = (
               kind: "number",
               icon: "hash",
               label: fillActionsMessages.count,
-              value: count,
-              min: COUNT_MIN,
-              max: Math.max(candidateCount, COUNT_MIN),
+              ...countRangeOf(count, candidateCount),
               intent: CHOOSE_COUNT,
             } satisfies ViewNode<FillActionsIntent>,
           ]
@@ -159,14 +167,14 @@ const runOpsOf = (ctx: FillActionsContext, boardIndex: number, key: number): rea
   const random = ctx.random(
     boardIndex,
     key,
-    plan.params.color,
+    plan.color,
     plan.count,
     fingerprintOf(plan.params.row),
   );
   const keys = computeTargets({ ...plan.params, count: plan.count }, () => random.next());
   return keys.length === 0
     ? NO_OPS
-    : [ctx.command(tileColorPort, paintCommand(boardIndex, keys, plan.params.color))];
+    : [ctx.command(tileColorPort, paintCommand(boardIndex, keys, plan.color))];
 };
 
 const withPrefs = (ctx: FillActionsContext, patch: Partial<MenuPrefs>): readonly Op[] => [
@@ -196,10 +204,7 @@ export const fillActionsPlugin = definePlugin<FillActionsShape>({
         return overwrite === undefined ? NO_OPS : withPrefs(ctx, { overwrite });
       }
       case "choose-count": {
-        const count = numberInputOf(input);
-        return count === undefined
-          ? withPrefs(ctx, { count: COUNT_MIN })
-          : withPrefs(ctx, { count: Math.max(COUNT_MIN, Math.trunc(count)) });
+        return withPrefs(ctx, { count: countFromInput(input) });
       }
       case "run":
         return runOpsOf(ctx, intent.boardIndex, intent.key);

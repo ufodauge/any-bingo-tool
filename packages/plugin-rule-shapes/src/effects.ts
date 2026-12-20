@@ -1,7 +1,7 @@
 import { enumOf, refine, struct, uint, type Infer } from "@any-bingo/contract/codec/codec.ts";
 import { MARK_CELLS_MAX } from "@any-bingo/contract/limits.ts";
-import { storedCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 
+import { storedCellCountOf } from "#/iconCells.ts";
 import { hasCenter, SHAPE_IDS, type ShapeId } from "#/shapes.ts";
 
 export const EFFECT_IDS = [

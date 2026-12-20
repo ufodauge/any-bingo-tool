@@ -9,12 +9,12 @@ import {
   turnGmBlocks,
 } from "@any-bingo/rule-kit/handout/handout.ts";
 import type { HandoutSlots } from "@any-bingo/rule-kit/handout/markdown.ts";
-import { shownCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 import type { Guide } from "@any-bingo/rule-kit/turn/guide.ts";
 
 import { effectOfShape, type EffectId, type EffectSetup } from "#/effects.ts";
 import { SIDE_MIN } from "#/grid.ts";
 import markdown from "#/handout.md" with { type: "text" };
+import { shownCellCountOf } from "#/iconCells.ts";
 import { shapesMessages } from "#/messages.ts";
 import { pointsOfShape, type Scoring } from "#/scoring.ts";
 import { RANDOM_TAKE_CELLS, SHAPE_IDS, SHAPE_PATTERNS, type ShapeId } from "#/shapes.ts";

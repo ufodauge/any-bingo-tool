@@ -1,7 +1,6 @@
 import type { IconName } from "@any-bingo/contract/icon.ts";
 import { boardPort } from "@any-bingo/contract/ports/board.ts";
 import type { ViewNode } from "@any-bingo/contract/view.ts";
-import { shownCellCountOf } from "@any-bingo/rule-kit/iconCells.ts";
 
 import {
   effectsAvailableFor,
@@ -12,6 +11,7 @@ import {
   type EffectId,
   type EffectSetup,
 } from "#/effects.ts";
+import { shownCellCountOf } from "#/iconCells.ts";
 import {
   SET_RESET_SCORE,
   SET_SAME_ICON_CELLS,
