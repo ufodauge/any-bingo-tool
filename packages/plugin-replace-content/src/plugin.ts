@@ -122,19 +122,17 @@ const paramsOf = (
 const runNodeOf = (
   params: TargetParams,
   address: TileAddress,
-): readonly ViewNode<ReplaceContentIntent>[] =>
-  params.value !== NO_CHOSEN_ICON && targetCandidates(params).length > 0
-    ? [
-        {
-          kind: "button",
-          icon: "replace",
-          label: replaceContentMessages.run,
-          prominence: "primary",
-          closesMenu: true,
-          intent: { kind: "run", ...address },
-        },
-      ]
-    : [];
+): readonly ViewNode<ReplaceContentIntent>[] => [
+  {
+    kind: "button",
+    icon: "replace",
+    label: replaceContentMessages.run,
+    prominence: "primary",
+    disabled: params.value === NO_CHOSEN_ICON || targetCandidates(params).length <= 0,
+    closesMenu: true,
+    intent: { kind: "run", ...address },
+  },
+];
 
 const targetNodesOf = (
   ctx: ReplaceContentContext,
@@ -248,7 +246,7 @@ export const replaceContentPlugin = definePlugin<ReplaceContentShape>({
   decorateTile: (ctx, { boardIndex, tile }) => {
     const index = resourceOf(valueAt(ctx.state, boardIndex, tile.key));
     const known = index !== undefined && index < ctx.read(iconsPort).items.length;
-    return known ? { content: { kind: "resource", index } } : undefined;
+    return known ? { content: { kind: "resource", index }, marks: ["replaced"] } : undefined;
   },
   views: {
     cellMenu: (ctx, { boardIndex, tile }) => ({
@@ -279,11 +277,12 @@ export const replaceContentPlugin = definePlugin<ReplaceContentShape>({
         return [replaceTilesOp(ctx, intent.boardIndex, [intent.key], NO_REPLACEMENT)];
       case "pick-random": {
         const current = chosenValueOf(ctx);
-        const random = ctx.random(intent.boardIndex, intent.key, current);
+        const draws = ctx.local.draws;
+        const random = ctx.random(intent.boardIndex, intent.key, current, draws);
         const picked = pickRandomReplacement(candidatesOf(ctx.read(iconsPort).items), current, () =>
           random.next(),
         );
-        return picked === undefined ? NO_OPS : withPrefs(ctx, { chosen: picked });
+        return picked === undefined ? NO_OPS : withPrefs(ctx, { chosen: picked, draws: draws + 1 });
       }
       case "run":
         return runOps(ctx, intent);

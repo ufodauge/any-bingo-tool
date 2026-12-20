@@ -15,7 +15,11 @@ import { boardMessages } from "#/messages/board.ts";
 
 import styles from "#/features/board/CellMenu.module.css";
 
-type Props = { boardIndex: number; tile: Tile; tileIndex: number };
+type Props = {
+  boardIndex: number;
+  tile: Tile;
+  tileIndex: number;
+};
 
 const MenuSections = ({ boardIndex, tile, tileIndex }: Props): ReactNode => {
   const scope = useAtomValue(engineScopeAtom);
@@ -42,7 +46,9 @@ export const CellMenu = (props: Props): ReactNode => {
     (plugin) => plugin.views?.cellMenu !== undefined,
   );
 
-  if (!hasMenu) return null;
+  if (!hasMenu) {
+    return null;
+  }
 
   return (
     <>

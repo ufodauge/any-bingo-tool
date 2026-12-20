@@ -21,7 +21,7 @@ describe("そろえたアイコンの表示", () => {
 
   const allKeys = Array.from({ length: SIDE * SIDE }, (_, key) => key);
 
-  test("そろえている間は、対象の盤面のそろえるマスだけが同じアイコンになり、もう一方の盤面は変わらない", () => {
+  test("そろえている間は、対象の盤面の同一にするマスだけが同じアイコンになり、もう一方の盤面は変わらない", () => {
     const ctx = contextWith(
       { sameIcons: [{ boardIndex: 1, icon: 2, keys: allKeys, roundsLeft: 2 }] },
       [],
@@ -34,7 +34,7 @@ describe("そろえたアイコンの表示", () => {
     expect(keys.map((key) => contentAt(ctx, 0, key))).toEqual(keys.map(() => undefined));
   });
 
-  test("そろえるマスが一部なら、選ばれていないマスは変わらない", () => {
+  test("同一にするマスが一部なら、選ばれていないマスは変わらない", () => {
     const ctx = contextWith(
       { sameIcons: [{ boardIndex: 1, icon: 2, keys: [3, 7], roundsLeft: 2 }] },
       [],

@@ -416,7 +416,7 @@ describe("効果の割り当て", () => {
   );
 });
 
-describe("アイコンをそろえる", () => {
+describe("アイコンを同一にする", () => {
   const boardsOf = (sameIcons: readonly { readonly boardIndex: number }[]) =>
     sameIcons.map(({ boardIndex }) => boardIndex);
   const SAME_ICON_COUNT = 5;
@@ -481,7 +481,7 @@ describe("アイコンをそろえる", () => {
     expect(icons.size).toBeGreaterThan(1);
   });
 
-  describe("そろえるマス数", () => {
+  describe("同一にするマス数", () => {
     const CELLS = SIDE * SIDE;
     const withCells = (sameIconCells: number) => ({
       effectSetup: { ...sameIconOnCube.effectSetup, sameIconCells },

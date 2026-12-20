@@ -277,4 +277,16 @@
     outline: calc(var(--border-width) * 3) double var(--color-text);
     outline-offset: calc(var(--border-width) * -3);
   }
+
+  &[data-marks~="replaced"]::after {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: end start;
+    inline-size: 22%;
+    aspect-ratio: 1;
+    border-end-start-radius: inherit;
+    background: color-mix(in oklab, var(--tile-ink) 55%, transparent);
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+    pointer-events: none;
+  }
 }

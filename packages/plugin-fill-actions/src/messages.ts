@@ -1,7 +1,7 @@
 export const fillActionsMessages = {
   label: "メニュー",
   paintColor: "塗る色",
-  run: "この条件で塗る",
+  run: "塗る",
   unpainted: "未塗り",
   colorNumber: (index: number) => `色 ${index}`,
   targetsLabel: "塗るマス",

@@ -10,5 +10,5 @@ export const replaceContentMessages = {
   targetRandom: "ランダムに選んだマス",
   overwrite: "上書き済みも差し替える",
   count: "差し替えるマスの数",
-  run: "この条件で差し替える",
+  run: "差し替える",
 } as const;

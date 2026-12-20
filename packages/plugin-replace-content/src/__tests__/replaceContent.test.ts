@@ -43,13 +43,19 @@ describe("中身の差し替えの見た目", () => {
   const ctx = replaceContext([[0, 2, 1, 9]]);
 
   test("値 n はアイコン資源の n 番目 (0 始まりで n - 1) を中身にし、中身の層に置く", () => {
-    expect(replaceContentPlugin.decorateTile?.(ctx, at(1))).toEqual({
-      content: { kind: "resource", index: 1 },
+    expect(replaceContentPlugin.decorateTile?.(ctx, at(1))?.content).toEqual({
+      kind: "resource",
+      index: 1,
     });
-    expect(replaceContentPlugin.decorateTile?.(ctx, at(2))).toEqual({
-      content: { kind: "resource", index: 0 },
+    expect(replaceContentPlugin.decorateTile?.(ctx, at(2))?.content).toEqual({
+      kind: "resource",
+      index: 0,
     });
     expect(replaceContentPlugin.layer).toBe("content");
+  });
+
+  test("差し替えたマスには、差し替えたことを示す印を付ける", () => {
+    expect(replaceContentPlugin.decorateTile?.(ctx, at(1))?.marks).toEqual(["replaced"]);
   });
 
   test("差し替えなし・行やキーが無い・アイコンの範囲外は何もしない", () => {
@@ -121,18 +127,23 @@ describe("中身の差し替えのメニュー", () => {
     });
   });
 
-  test("主の操作は、候補を選んでいて、差し替えるマスがあるときだけ出す", () => {
-    expect(runButton(menuOf([[]]))).toBeUndefined();
+  test("主の操作は常に出し、候補を選んでいて、差し替えるマスがあるときだけ押せる", () => {
+    expect(runButton(menuOf([[]]))).toMatchObject({ disabled: true });
     expect(runButton(menuOf([[]], ICON_LABELS, { chosen: 1 }))).toMatchObject({
       label: replaceContentMessages.run,
       closesMenu: true,
+      disabled: false,
     });
-    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1 }))).toBeUndefined();
-    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1, overwrite: true }))).toBeDefined();
+    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1 }))).toMatchObject({
+      disabled: true,
+    });
+    expect(runButton(menuOf([[0, 2]], ICON_LABELS, { chosen: 1, overwrite: true }))).toMatchObject({
+      disabled: false,
+    });
   });
 
   test("アイコンの数を超えた選択は、選んでいないものとして扱う", () => {
-    expect(runButton(menuOf([[]], ICON_LABELS, { chosen: 9 }))).toBeUndefined();
+    expect(runButton(menuOf([[]], ICON_LABELS, { chosen: 9 }))).toMatchObject({ disabled: true });
   });
 });
 
@@ -168,8 +179,24 @@ describe("中身の差し替えの操作", () => {
       handle([[]], { kind: "pick-random", ...address }, NO_INPUT, ICON_LABELS, { chosen: 1 });
     const [op] = pick() ?? [];
     expect(op).toMatchObject({ kind: "set-local" });
-    expect(op).not.toEqual(local({ chosen: 1 })[0]);
+    expect((op as { value: IconPrefs }).value.chosen).not.toBe(1);
     expect(pick()).toEqual([op]);
+  });
+
+  test("ランダムを続けて押すと、2 つの間を往復せず、全ての候補に行き渡る", () => {
+    const labels = Array.from({ length: 8 }, (_, i) => `Icon${i}`);
+    const pressRandom = (current: IconPrefs): IconPrefs => {
+      const [op] =
+        handle([[]], { kind: "pick-random", ...address }, NO_INPUT, labels, current) ?? [];
+      return (op as { value: IconPrefs }).value;
+    };
+    const visited = new Set<number>();
+    let current = prefs();
+    for (let i = 0; i < 64; i++) {
+      current = pressRandom(current);
+      visited.add(current.chosen);
+    }
+    expect(visited.size).toBe(labels.length);
   });
 
   test("アイコンが無ければランダムは何もしない", () => {
@@ -190,6 +217,12 @@ describe("中身の差し替えの操作", () => {
     expect(iconPrefsLocal.persistence).toBe("session");
     expect(iconPrefsLocal.accept(prefs({ chosen: 2 }))).toEqual(prefs({ chosen: 2 }));
     expect(iconPrefsLocal.accept({ ...prefs(), chosen: -1 })).toBeUndefined();
+    expect(iconPrefsLocal.accept({ ...prefs(), draws: -1 })).toBeUndefined();
+  });
+
+  test("ランダムの回数を持たない古い設定も、回数 0 として読む", () => {
+    const { draws: _draws, ...withoutDraws } = prefs({ chosen: 2 });
+    expect(iconPrefsLocal.accept(withoutDraws)).toEqual(prefs({ chosen: 2 }));
   });
 
   test("差し替え: このマスのみ。差し替え済みは、上書きしないと変えない", () => {

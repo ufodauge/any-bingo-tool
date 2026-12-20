@@ -14,7 +14,7 @@
 
 .popover {
   position-anchor: --cell-menu-button;
-  position-area: bottom span-left;
+  position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline;
   inline-size: max-content;
   min-inline-size: calc(var(--control-size) * 7.5);

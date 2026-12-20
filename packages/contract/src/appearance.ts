@@ -14,6 +14,7 @@ export type TileMark =
   | "unavailable"
   | "obstacle"
   | "invincible"
+  | "replaced"
   | "idle";
 
 export type Badge = {

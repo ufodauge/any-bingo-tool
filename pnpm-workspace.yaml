@@ -15,19 +15,19 @@ catalog:
   entries:
     "@testing-library/dom": 10.4.2
     "@testing-library/react": 16.3.3
-    "@types/node": 26.6.11
-    "@types/react": 19.3.3
+    "@types/node": 26.6.12
+    "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
     "@vitejs/plugin-react": 6.3.1
     eslint-plugin-react-hooks: 7.1.1
     jotai: 3.1.0
     jsdom: 31.3.0
-    "@dnd-kit/helpers": 0.5.3
-    "@dnd-kit/react": 0.5.3
+    "@dnd-kit/helpers": 0.5.4
+    "@dnd-kit/react": 0.5.4
     css-modules-content-mapper: 0.6.0
-    knip: 6.54.0
-    lucide-react: 1.89.0
-    oxc-transform-react: 0.158.0
+    knip: 6.56.2
+    lucide-react: 1.94.0
+    oxc-transform-react: 0.156.0
     react: 19.3.1
     react-dom: 19.3.1
     typescript: 7.1.2

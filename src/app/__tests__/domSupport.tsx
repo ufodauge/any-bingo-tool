@@ -107,6 +107,9 @@ const installDragEnvironment = (): void => {
   globalThis.ResizeObserver ??= InertObserver as unknown as typeof ResizeObserver;
   const stubs = {
     getAnimations: () => [],
+    scrollIntoView(this: Element) {
+      revealedElements.push(this);
+    },
     elementFromPoint: () => null,
     getBoundingClientRect(this: Element) {
       return layoutRectOf(this);
@@ -123,6 +126,10 @@ const installDragEnvironment = (): void => {
     value: stubs.getAnimations,
   });
 };
+
+const revealedElements: Element[] = [];
+
+export const lastRevealedElement = (): Element | undefined => revealedElements.at(-1);
 
 installPopoverApi();
 installDialogApi();
@@ -141,6 +148,7 @@ const cachedIcons = Array.from({ length: ICON_COUNT }, (_, i) => ({
 }));
 
 const resetBrowser = (): void => {
+  revealedElements.length = 0;
   localStorage.clear();
   localStorage.setItem("icons:resource-cache", JSON.stringify(cachedIcons));
   history.replaceState(null, "", "/");

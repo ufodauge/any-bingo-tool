@@ -15,9 +15,9 @@ export const shapesMessages = {
   shapes: "形",
   shapePointsOf: (shapeName: string) => `${shapeName}の点`,
   shapeEffectOf: (shapeName: string) => `${shapeName}の効果`,
-  sameIconRounds: "そろえるラウンド数",
-  sameIconCells: "そろえるマス数",
-  sameIconLeft: "アイコンをそろえる",
+  sameIconRounds: "同一にするラウンド数",
+  sameIconCells: "同一にするマス数",
+  sameIconLeft: "アイコンを同一にする",
   grantReset: (team: number) => `チーム ${team} にリセットを許す`,
   shapeNames: {
     triple: "トリプル",
@@ -34,7 +34,7 @@ export const shapesMessages = {
     "place-obstacle": "お邪魔を置く",
     "take-random": "ランダムに塗る",
     invincible: "無敵",
-    "same-icon": "アイコンをそろえる",
+    "same-icon": "アイコンを同一にする",
   } satisfies Record<EffectId, string>,
   nameList: (names: readonly string[]) => names.join("・"),
   handout: {

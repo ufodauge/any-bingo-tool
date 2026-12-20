@@ -49,7 +49,7 @@ describe("アイコンとマスの抽選", () => {
   });
 });
 
-describe("そろえるマス数の保存と表示", () => {
+describe("同一にするマス数の保存と表示", () => {
   test("マス数以上は上限で保存し、盤面を大きくしても全マスのまま", () => {
     expect(storedCellCountOf(9, 9)).toBe(MARK_CELLS_MAX);
     expect(storedCellCountOf(20, 9)).toBe(MARK_CELLS_MAX);

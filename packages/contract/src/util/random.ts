@@ -1,3 +1,5 @@
+const UINT32_RANGE = 0x100000000;
+
 export class SplitMix64 {
   #state: bigint;
 
@@ -11,7 +13,7 @@ export class SplitMix64 {
     z = (z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n;
     z = (z ^ (z >> 27n)) * 0x94d049bb133111ebn;
     z = z ^ (z >> 31n);
-    return Number(z & 0xffffffffn) / 0xffffffff;
+    return Number(z & 0xffffffffn) / UINT32_RANGE;
   }
 
   public nextInt(min: number, max: number) {
@@ -22,7 +24,7 @@ export class SplitMix64 {
 export const shuffleArrayWith = <T>(array: readonly T[], rand: SplitMix64) => {
   const result = [...array];
   for (let i = array.length - 1; i > 0; i--) {
-    const j = rand.nextInt(0, i);
+    const j = rand.nextInt(0, i + 1);
     [result[i], result[j]] = [result[j], result[i]];
   }
 

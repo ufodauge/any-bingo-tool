@@ -1,6 +1,7 @@
 import type { ViewNode } from "@any-bingo/contract/view.ts";
 import { useId, type ReactNode } from "react";
 
+import { useRevealOnChange } from "#/core/effects/useRevealOnChange.ts";
 import { Button } from "#/core/ui/Button.tsx";
 import { Tooltip } from "#/core/ui/Tooltip.tsx";
 import { useIconResources, useIntentSink } from "#/core/view/context.ts";
@@ -17,6 +18,7 @@ const ANCHOR_NAME = "--resource-choices-trigger";
 const ChoiceButtons = ({ node, onChosen }: Props & { onChosen?: (element: Element) => void }) => {
   const send = useIntentSink();
   const resources = useIconResources();
+  const revealSelected = useRevealOnChange(node.selected);
   return (
     <div className={styles.items} data-presentation={node.presentation}>
       {node.items.map((index) => {
@@ -24,6 +26,7 @@ const ChoiceButtons = ({ node, onChosen }: Props & { onChosen?: (element: Elemen
         return (
           <Button
             key={index}
+            ref={index === node.selected ? revealSelected : undefined}
             variant="quiet"
             pressed={index === node.selected}
             aria-label={label}

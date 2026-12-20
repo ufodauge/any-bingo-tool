@@ -55,7 +55,7 @@ import { elementsEqual, jsonEqual } from "@any-bingo/contract/util/equal.ts";
 import type { Registry } from "#/registry.ts";
 import { NO_RULE_TAG, type CoreStatus, type GameStatus, type PaletteEntry } from "#/status.ts";
 
-export const FORMAT_VERSION = 15;
+export const FORMAT_VERSION = 16;
 
 const COUNT_MAX = 255;
 const BOARD_SIZE_MIN = 3;

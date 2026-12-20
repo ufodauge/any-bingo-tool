@@ -46,7 +46,7 @@ describe("形の効果の設定", () => {
     );
   };
 
-  test("形の点と効果は 1 つの折りたたみに、形ごとの 1 行 (点と効果) で並び、使うときのそろえる設定も同じ中に入る", () => {
+  test("形の点と効果は 1 つの折りたたみに、形ごとの 1 行 (点と効果) で並び、使うときの同一にする設定も同じ中に入る", () => {
     const using = contextWith({
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
     });
@@ -92,7 +92,7 @@ describe("形の効果の設定", () => {
     expect(written).toEqual(withShapeEffect(DEFAULT_EFFECT_SETUP, "triple", "same-icon"));
   });
 
-  test("アイコンをそろえる効果を使う形があるときだけ、ラウンド数の入力を出す", () => {
+  test("アイコンを同一にする効果を使う形があるときだけ、ラウンド数の入力を出す", () => {
     const rounds = (ctx: ReturnType<typeof contextWith>) =>
       effectNodesOf(ctx).find(
         (node) => node.kind === "number" && node.label === shapesMessages.sameIconRounds,
@@ -122,7 +122,7 @@ describe("形の効果の設定", () => {
     expect(write(99).effectSetup.sameIconRounds).toBe(SAME_ICON_ROUNDS_MAX);
   });
 
-  describe("そろえるマス数", () => {
+  describe("同一にするマス数", () => {
     const CELLS = SIDE * SIDE;
     const using = contextWith({
       effectSetup: withShapeEffect(DEFAULT_EFFECT_SETUP, "cube", "same-icon"),
@@ -138,7 +138,7 @@ describe("形の効果の設定", () => {
         .effectSetup.sameIconCells;
     };
 
-    test("アイコンをそろえる効果を使う形があるときだけ出し、既定は盤面のマス数まで (全マス) を見せる", () => {
+    test("アイコンを同一にする効果を使う形があるときだけ出し、既定は盤面のマス数まで (全マス) を見せる", () => {
       expect(cellsNode(contextWith())).toBeUndefined();
       expect(cellsNode(using)).toMatchObject({ value: CELLS, min: 1, max: CELLS });
     });
@@ -196,7 +196,7 @@ describe("形の効果の設定", () => {
     });
   });
 
-  test("そろえるマス数がマス数未満なら、ルール説明の効果の文にマス数が入る", () => {
+  test("同一にするマス数がマス数未満なら、ルール説明の効果の文にマス数が入る", () => {
     const cells = 5;
     const ctx = contextWith({
       effectSetup: {
